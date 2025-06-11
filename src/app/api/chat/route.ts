@@ -21,10 +21,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Message is required' }, { status: 400 });
     }
 
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || ''); // Provide a fallback for type safety
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-preview-04-17" }); // Or 'gemini-1.5-flash', etc.
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-preview-04-17" });
 
-    // Create a prompt based on the current step and context
     const step = context?.step as DesignStep;
     let prompt = `${STEP_PROMPTS[step] || STEP_PROMPTS.welcome}\n\n`;
 
@@ -44,8 +43,6 @@ export async function POST(req: Request) {
     const response = await result.response;
     const text = response.text();
 
-    // For visualization step, you would typically integrate with an image generation API
-    // This is a placeholder for the image URL
     const image = step === 'visualization' ? 'https://placeholder.com/product-image.jpg' : undefined;
 
     return NextResponse.json({
@@ -53,9 +50,8 @@ export async function POST(req: Request) {
       image
     }, { status: 200 });
 
-  } catch (error: any) { // Use 'any' for error type if you're not specifically typing it
+  } catch (error: any) {
     console.error("Gemini API error:", error);
-    // Return a more informative error message
     return NextResponse.json(
       { message: "Error communicating with Gemini API", error: error.message || "Unknown error" },
       { status: 500 }
@@ -63,7 +59,6 @@ export async function POST(req: Request) {
   }
 }
 
-// Optional: If you need to handle other HTTP methods
 export async function GET() {
   return NextResponse.json({ message: 'GET method not supported for this API.' }, { status: 405 });
 }

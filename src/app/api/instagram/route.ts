@@ -8,8 +8,6 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'Instagram username is required' }, { status: 400 });
         }
 
-        // TODO: Implement Meta Graph API integration
-        // This is a placeholder response
         return NextResponse.json({
             success: true,
             data: {
