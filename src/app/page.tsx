@@ -1,25 +1,30 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Send, Instagram, ArrowRight } from "lucide-react";
+import { Send, Instagram, ArrowRight, Store, Package, DollarSign, Image as ImageIcon } from "lucide-react";
 
-type DesignStep = 'instagram' | 'goals' | 'audience' | 'features' | 'feedback';
+type DesignStep = 'welcome' | 'instagram' | 'brand' | 'products' | 'visualization' | 'pricing' | 'storefront';
 
 const stepLabels = {
-  instagram: "Instagram Connection",
-  goals: "Product Goals",
-  audience: "Target Audience",
-  features: "Key Features",
-  feedback: "Review & Feedback"
+  welcome: "Welcome",
+  instagram: "Instagram Setup",
+  brand: "Brand Vision",
+  products: "Product Selection",
+  visualization: "Product Visualization",
+  pricing: "Pricing Structure",
+  storefront: "Store Setup"
 };
 
+const welcomeMessage = "Your personal brand, effortlessly brought to life. Tell us your vision, and we'll connect the dots.";
+
 export default function Home() {
-  type Message = { text: string; sender: string };
+  type Message = { text: string; sender: string; image?: string };
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [currentStep, setCurrentStep] = useState<DesignStep>('instagram');
+  const [currentStep, setCurrentStep] = useState<DesignStep>('welcome');
   const [instagramUsername, setInstagramUsername] = useState("");
+  const [brandInfo, setBrandInfo] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -31,12 +36,7 @@ export default function Home() {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    // Initialize conversation
-    const welcomeMessage = {
-      text: "Welcome to the Product Design Assistant! Let's start by connecting your Instagram account. What's your Instagram username?",
-      sender: "assistant"
-    };
-    setMessages([welcomeMessage]);
+    setMessages([{ text: welcomeMessage, sender: "assistant" }]);
   }, []);
 
   const handleInstagramIntegration = async (username: string) => {
@@ -55,11 +55,10 @@ export default function Home() {
 
       const data = await response.json();
       setInstagramUsername(username);
-      setCurrentStep('goals');
+      setCurrentStep('brand');
       
-      // Add success message and move to next step
       setMessages(prev => [...prev, {
-        text: `Great! I've connected to your Instagram account. Now, let's talk about your product goals. What are you looking to achieve with your product?`,
+        text: `Great! I've connected to your Instagram account (@${username}). Now, tell me more about your brand vision and what you're looking to create.`,
         sender: "assistant"
       }]);
     } catch (error) {
@@ -71,6 +70,15 @@ export default function Home() {
     }
   };
 
+  const handleBrandInfo = async (info: string) => {
+    setBrandInfo(info);
+    setCurrentStep('products');
+    setMessages(prev => [...prev, {
+      text: "Based on your brand description, here are some product suggestions that could work well for you:",
+      sender: "assistant"
+    }]);
+  };
+
   const sendMessage = async () => {
     if (!input.trim()) return;
 
@@ -80,7 +88,9 @@ export default function Home() {
     setIsLoading(true);
 
     try {
-      if (currentStep === 'instagram') {
+      if (currentStep === 'welcome') {
+        setCurrentStep('instagram');
+      } else if (currentStep === 'instagram') {
         await handleInstagramIntegration(input);
       } else {
         const response = await fetch("/api/chat", {
@@ -92,7 +102,8 @@ export default function Home() {
             message: input,
             context: {
               step: currentStep,
-              instagramUsername
+              instagramUsername,
+              brandInfo
             }
           }),
         });
@@ -102,7 +113,11 @@ export default function Home() {
         }
 
         const data = await response.json();
-        const assistantMessage = { text: data.reply, sender: "assistant" };
+        const assistantMessage = { 
+          text: data.reply,
+          sender: "assistant",
+          image: data.image
+        };
         setMessages((prev) => [...prev, assistantMessage]);
       }
     } catch (error) {
@@ -123,20 +138,56 @@ export default function Home() {
     }
   };
 
+  const getStepIcon = (step: DesignStep) => {
+    switch (step) {
+      case 'welcome':
+        return <Instagram className="w-4 h-4" />;
+      case 'instagram':
+        return <Instagram className="w-4 h-4" />;
+      case 'brand':
+        return <Package className="w-4 h-4" />;
+      case 'products':
+        return <Package className="w-4 h-4" />;
+      case 'visualization':
+        return <ImageIcon className="w-4 h-4" />;
+      case 'pricing':
+        return <DollarSign className="w-4 h-4" />;
+      case 'storefront':
+        return <Store className="w-4 h-4" />;
+    }
+  };
+
+  const getInputPlaceholder = () => {
+    switch (currentStep) {
+      case 'welcome':
+        return "Tell us about yourself and your brand, or share your Instagram handle...";
+      case 'instagram':
+        return "Enter your Instagram username...";
+      case 'brand':
+        return "Tell us about your brand vision...";
+      case 'products':
+        return "Select a product or ask for more suggestions...";
+      case 'visualization':
+        return "Share your thoughts on the product design...";
+      case 'pricing':
+        return "Choose a pricing structure or ask for more details...";
+      case 'storefront':
+        return "Customize your store or ask for suggestions...";
+      default:
+        return "Type your message...";
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <div className="w-full max-w-4xl h-[90vh] flex flex-col bg-white rounded-2xl shadow-xl overflow-hidden">
         {/* Header */}
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-semibold text-gray-900">Product Design Assistant</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Brand Builder</h1>
             <div className="flex items-center space-x-2 text-sm text-gray-500">
-              <Instagram className="w-4 h-4" />
-              {instagramUsername ? (
-                <span>@{instagramUsername}</span>
-              ) : (
-                <span>Not connected</span>
-              )}
+              {getStepIcon(currentStep)}
+              <span>{stepLabels[currentStep]}</span>
             </div>
           </div>
           {/* Progress Steps */}
@@ -182,6 +233,11 @@ export default function Home() {
                 `}
               >
                 {msg.text}
+                {msg.image && (
+                  <div className="mt-3">
+                    <img src={msg.image} alt="Generated product" className="rounded-lg w-full" />
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -207,7 +263,7 @@ export default function Home() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder={currentStep === 'instagram' ? "Enter your Instagram username..." : "Type your message..."}
+              placeholder={getInputPlaceholder()}
               className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all duration-200"
               style={{ minHeight: "44px", maxHeight: "120px" }}
               disabled={isLoading}
