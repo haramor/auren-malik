@@ -14,6 +14,10 @@ import {
   RefreshCw,
   ExternalLink,
 } from "lucide-react";
+import useCurrentUser from "@/hooks/useCurrentUser";
+import { Button } from "@/components/ui/button";
+import { signOut } from "next-auth/react";
+import Link from "next/link";
 
 type DesignStep =
   | "welcome" // This step will now handle initial profile info
@@ -757,8 +761,33 @@ export default function BrandBuilderFlow() {
     );
   };
 
+  const user = useCurrentUser();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <div className="h-[90vh] flex mr-8">
+        <div className="bg-white rounded-2xl shadow-xl h-fit p-4 min-w-40">
+          {user ? (
+            <div className="flex flex-col gap-2">
+              <p>{user.email}</p>
+              <Button onClick={() => signOut()}>Log out</Button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <Button asChild>
+                <Link href="/auth/login">Log in</Link>
+              </Button>
+              <Button
+                asChild
+                variant="secondary"
+                className="bg-gradient-to-r from-secondary to-secondary/80"
+              >
+                <Link href="/auth/signup">Sign up</Link>
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
       <div className="w-full max-w-4xl h-[90vh] flex flex-col bg-white rounded-2xl shadow-xl overflow-hidden">
         {/* Header */}
         <div className="p-6 border-b border-gray-100">
