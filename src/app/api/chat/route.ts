@@ -1,64 +1,482 @@
 // src/app/api/chat/route.ts
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { NextResponse } from 'next/server'; // Import NextResponse for API routes
+import { NextResponse } from 'next/server';
 
-type DesignStep = 'welcome' | 'brand' | 'products' | 'visualization' | 'pricing' | 'storefront';
+// Initialize Gemini
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+type DesignStep = 
+  | 'welcome' 
+  // 'profile-setup' is now merged into 'welcome' in page.tsx, so we can remove it from here if not used
+  | 'product-suggestions' 
+  | 'product-selection' 
+  | 'product-design' 
+  | 'store-theme' 
+  | 'storefront-preview' 
+  | 'pricing' 
+  | 'factory-approval' 
+  | 'final-launch';
+
+interface ChatContext {
+  step: DesignStep;
+  instagramUsername?: string;
+  userProfile?: {
+    vibe?: string;
+    audience?: string;
+    interests?: string;
+    uploadedPhotos?: any[];
+  };
+  selectedProduct?: string;
+  productDesign?: {
+    customText?: string;
+    logoUrl?: string;
+    designPreferences?: string;
+  };
+  selectedTheme?: string;
+  selectedPricing?: string; // This is correctly defined here
+  setupType?: string;
+  regenerate?: boolean;
+  confirmation?: string;
+  customization?: string;
+  changes?: string;
+}
+
+// Master prompt for all responses
+const MASTER_PROMPT_INJECTION = `
+Be ultra concise, use as few words as possible to convey all necessary information. Be very convincing and hook the influencer/user as well as you can.
+`;
 
 const STEP_PROMPTS: Record<DesignStep, string> = {
-  welcome: "You are a brand builder assistant. Help users start their brand journey by understanding their vision or Instagram presence.",
-  brand: "Analyze the user's brand description and provide personalized product suggestions that align with their vision.",
-  products: "Based on the user's brand and selected products, generate detailed product descriptions and visualizations.",
-  visualization: "Create a detailed visualization of the selected product, including design elements and features.",
-  pricing: "Present different pricing structures and cost options based on the selected products and brand positioning.",
-  storefront: "Help the user set up their online storefront with customization options and best practices."
+  welcome: `You are a brand builder assistant helping users launch their personal brand. 
+Be enthusiastic and encouraging. Guide them through the onboarding process with clear next steps.`,
+
+  // Since 'profile-setup' is being merged into 'welcome' in page.tsx, we can adjust or remove this if not explicitly needed
+ // For now, keeping it here for clarity if it's still referenced somewhere else, but it won't be hit by the new page.tsx logic for welcome
+//   'profile-setup': `Help users set up their profile by understanding their audience and brand vibe. 
+// If they provided Instagram, analyze their content style and audience.
+// If they uploaded photos, analyze the visual style and aesthetic.
+// Ask follow-up questions to understand their target audience demographics and interests.
+// Be encouraging and help them see the potential in their brand.`,
+
+  'product-suggestions': `Based on the user's profile, vibe, and audience, suggest 3 specific product categories that would work well for their brand.
+Each suggestion should be exciting and tailored to their niche.
+Consider trending products, their audience demographics, and profit potential.
+Be specific about why each product fits their brand.`,
+
+  'product-selection': `The user has selected a product category. Confirm their choice and get them excited about the possibilities.
+Explain how this product aligns with their brand and audience.
+Ask about any specific customization ideas they might have.
+Guide them toward the design phase with enthusiasm.`,
+
+  'product-design': `Help the user customize their product design. 
+Ask about custom text, quotes, colors, logos, and overall aesthetic.
+Be encouraging about their creative vision and provide helpful suggestions.
+Guide them through the design process step by step.`,
+
+  'store-theme': `Present store theme options that match their brand aesthetic.
+Each theme should reflect their personality and appeal to their target audience.
+Consider their product type and brand vibe when suggesting themes.`,
+
+  'storefront-preview': `Generate a preview of their online store with the selected theme and product.
+Show them how professional and appealing their store will look.
+Include store name suggestions based on their brand.
+Make them excited about their business potential.`,
+
+  pricing: `Present 3 pricing strategy options with clear profit calculations:
+1. Premium Strategy - Higher margins, luxury positioning
+2. Competitive Strategy - Market-rate pricing, volume focus  
+3. Value Strategy - Lower entry price, mass appeal
+Show profit potential and explain the strategy behind each option.`,
+
+  'factory-approval': `Confirm that the factory has approved their product and is creating samples.
+Be professional yet exciting about this milestone.
+Prepare them for the pricing phase.`,
+
+  'final-launch': `Congratulate them on completing their brand setup!
+Show excitement about their profit potential and business launch.
+Provide clear next steps for going live with their store.`
 };
 
-export async function POST(req: Request) {
+// Sample data generators (these will still be used to populate structured data like products, themes, pricing, etc.)
+const generateProductSuggestions = (userProfile: any, instagramUsername?: string) => {
+  const suggestions = [
+    {
+      name: "Custom Phone Cases",
+      description: "Trendy phone cases with your personal quotes and aesthetic",
+      category: "Tech Accessories",
+      audience: "Gen Z & Millennials",
+    },
+    {
+      name: "Motivational Apparel",
+      description: "T-shirts and hoodies with inspiring messages that match your vibe",
+      category: "Fashion & Lifestyle",
+      audience: "Personal development enthusiasts",
+    },
+    {
+      name: "Custom Sticker Packs",
+      description: "Instagram-worthy stickers featuring your brand aesthetic",
+      category: "Accessories",
+      audience: "Social media enthusiasts",
+    }
+  ];
+
+  // Customize based on user profile
+  if (userProfile?.vibe?.toLowerCase().includes('fitness')) {
+    suggestions.push({
+      name: "Eco-Friendly Water Bottles",
+      description: "Sustainable bottles with motivational fitness quotes",
+      category: "Fitness & Health",
+      audience: "Health-conscious individuals",
+    });
+  }
+
+  if (userProfile?.vibe?.toLowerCase().includes('beauty') || userProfile?.vibe?.toLowerCase().includes('makeup')) {
+    suggestions.push({
+      name: "Custom Makeup Bags",
+      description: "Stylish cosmetic bags with your signature aesthetic",
+      category: "Beauty & Fashion",
+      audience: "Beauty enthusiasts",
+    });
+  }
+
+  return suggestions.slice(0, 3);
+};
+
+const generateStoreThemes = (userProfile: any, productCategory: string) => {
+  return [
+    {
+      name: "Minimalist Chic",
+      description: "Clean, modern design with plenty of white space and elegant typography",
+      primaryColor: "#f8f9fa",
+      accent: "#2c3e50",
+      vibe: "Professional and sophisticated"
+    },
+    {
+      name: "Bold & Vibrant",
+      description: "Eye-catching colors and dynamic layouts that demand attention",
+      primaryColor: "#ff6b6b",
+      accent: "#4ecdc4",
+      vibe: "Energetic and youthful"
+    },
+    {
+      name: "Earth Tones",
+      description: "Warm, natural colors that create a cozy and authentic feeling",
+      primaryColor: "#d4a574",
+      accent: "#8b956d",
+      vibe: "Organic and authentic"
+    },
+    {
+      name: "Dark Mode Elite",
+      description: "Sleek dark theme with premium gold accents for luxury appeal",
+      primaryColor: "#1a1a1a",
+      accent: "#ffd700",
+      vibe: "Premium and exclusive"
+    }
+  ];
+};
+
+const generatePricingOptions = (productCategory: string) => {
+  const baseOptions = [
+    {
+      name: "Premium Strategy",
+      description: "High-end positioning with maximum profit margins",
+      price: 29.99,
+      cost: 8.50,
+      profit: 21.49,
+      margin: "71%",
+      strategy: "Target quality-conscious customers willing to pay premium prices"
+    },
+    {
+      name: "Competitive Strategy", 
+      description: "Market-rate pricing for broader appeal and steady sales",
+      price: 19.99,
+      cost: 8.50,
+      profit: 11.49,
+      margin: "57%",
+      strategy: "Balanced approach for consistent volume and profit"
+    },
+    {
+      name: "Value Strategy",
+      description: "Lower entry price to capture price-sensitive customers",
+      price: 14.99,
+      cost: 8.50,
+      profit: 6.49,
+      margin: "43%",
+      strategy: "High volume sales with competitive pricing"
+    }
+  ];
+
+  // Adjust pricing based on product category
+  if (productCategory?.toLowerCase().includes('apparel') || productCategory?.toLowerCase().includes('clothing')) {
+    return baseOptions.map(option => ({
+      ...option,
+      price: option.price + 10,
+      cost: option.cost + 3,
+      profit: option.price + 10 - (option.cost + 3)
+    }));
+  }
+
+  return baseOptions;
+};
+
+const generateStorePreview = (username: string, theme: string, product: string) => {
+  const storeName = username ? `${username.charAt(0).toUpperCase() + username.slice(1)} Brand` : "Your Brand Store";
+  const storeUrl = username ? `${username.toLowerCase()}-store.com` : "your-store.com";
+  
+  return {
+    name: storeName,
+    url: storeUrl,
+    theme: theme,
+    featuredProduct: product,
+    description: `A beautiful ${theme.toLowerCase()} store showcasing your ${product.toLowerCase()}`
+  };
+};
+
+export async function POST(request: Request) {
   try {
-    const { message, context } = await req.json();
+    const { message, context }: { message: string; context: ChatContext } = await request.json();
+    
+    // Destructure selectedPricing from context here
+    const { step, instagramUsername, userProfile, selectedProduct, productDesign, selectedTheme, selectedPricing } = context;
+    
+    let response = '';
+    let additionalData: any = {};
 
-    if (!message) {
-      return NextResponse.json({ message: 'Message is required' }, { status: 400 });
+    // Get the appropriate prompt for the current step
+    const systemPrompt = STEP_PROMPTS[step];
+    
+    // Construct the prompt for Gemini, including the master prompt and an example format
+    let geminiPrompt = `${MASTER_PROMPT_INJECTION}\n${systemPrompt}\n\nUser context: ${JSON.stringify(context)}\nUser message: ${message}\n\n`;
+
+    // Add example response format for the assistant
+    switch (step) {
+        // case 'profile-setup':
+        //   geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+        //   {
+        //     "reply": "Amazing! Your Instagram hints at your vibe. Tell me: who are your followers (age, interests, lifestyle)? What content resonates most? This helps us craft perfect products! 🎯"
+        //   }
+        //   \`\`\``;
+        //   break;
+        case 'product-suggestions':
+          geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+          {
+            "reply": "Based on your vibe & audience, here are winning product ideas! 🎉 Tailored for your niche, huge profit potential. Tap one or suggest others!",
+            "products": [
+              {
+                "name": "Custom Phone Cases",
+                "description": "Trendy phone cases with your personal quotes and aesthetic",
+                "category": "Tech Accessories",
+                "audience": "Gen Z & Millennials"
+              },
+              {
+                "name": "Motivational Apparel",
+                "description": "T-shirts and hoodies with inspiring messages that match your vibe",
+                "category": "Fashion & Lifestyle",
+                "audience": "Personal development enthusiasts"
+              },
+              {
+                "name": "Custom Sticker Packs",
+                "description": "Instagram-worthy stickers featuring your brand aesthetic",
+                "category": "Accessories",
+                "audience": "Social media enthusiasts"
+              }
+            ]
+          }
+          \`\`\``;
+          break;
+        case 'product-selection':
+          geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+          {
+            "reply": "YES! ${selectedProduct} is smart. 🎯 Perfect fit: audience alignment, high profit, easy customization. Make it yours! Ready to design? 🎨✨"
+          }
+          \`\`\``;
+          break;
+        case 'product-design':
+          if (context.customization) {
+            geminiPrompt += `Example response format for the assistant (after customization input):\n\`\`\`json
+            {
+              "reply": "Love it! '${context.customization}' captures your voice. Generating your custom mockup now. Looks incredible! What do you think? Ready or tweaks? 🎨",
+              "image": "/api/placeholder/400/400"
+            }
+            \`\`\``;
+          } else {
+            geminiPrompt += `Example response format for the assistant (initial design prompt):\n\`\`\`json
+            {
+              "reply": "Time to make it YOURS! 🎨 Customize: text (quotes, mantras), visuals (logo, colors, graphics), style (minimalist, bold, vintage). What elements for your product? ✨"
+            }
+            \`\`\``;
+          }
+          break;
+        case 'store-theme':
+          geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+          {
+            "reply": "Design your store! 🏪✨ Themes match your aesthetic, making products irresistible. Choose your vibe – it's your customer's first impression! 🎨",
+            "themes": [
+              {
+                "name": "Minimalist Chic",
+                "description": "Clean, modern design with plenty of white space and elegant typography",
+                "primaryColor": "#f8f9fa",
+                "accent": "#2c3e50",
+                "vibe": "Professional and sophisticated"
+              },
+              {
+                "name": "Bold & Vibrant",
+                "description": "Eye-catching colors and dynamic layouts that demand attention",
+                "primaryColor": "#ff6b6b",
+                "accent": "#4ecdc4",
+                "vibe": "Energetic and youthful"
+              }
+            ]
+          }
+          \`\`\``;
+          break;
+        case 'storefront-preview':
+          if (context.changes) {
+            geminiPrompt += `Example response format for the assistant (after changes input):\n\`\`\`json
+            {
+              "reply": "Feedback received! Updating store. ✨ Here's your enhanced preview! Your suggestions shine. Ready or more tweaks? 🎨",
+              "storePreview": {
+                "name": "Your Brand Store",
+                "url": "your-store.com",
+                "theme": "Minimalist Chic",
+                "featuredProduct": "Custom Phone Cases",
+                "description": "A beautiful minimalist chic store showcasing your custom phone cases"
+              }
+            }
+            \`\`\``;
+          } else {
+            geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+            {
+              "reply": "🎉 WOW! Your store is stunning! Aesthetic on point, conversions incoming. ${selectedTheme} theme, ${selectedProduct} showcase, premium feel. You built this! Next: factory approval! 🚀",
+              "storePreview": {
+                "name": "Your Brand Store",
+                "url": "your-store.com",
+                "theme": "Minimalist Chic",
+                "featuredProduct": "Custom Phone Cases",
+                "description": "A beautiful minimalist chic store showcasing your custom phone cases"
+              }
+            }
+            \`\`\``;
+          }
+          break;
+        case 'pricing':
+          geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+          {
+            "reply": "💰 Final step: Pricing! 3 proven strategies, clear profits shown. Choose based on goals: Premium (high profit, luxury), Competitive (balanced sales), Value (high volume). Your brand, your choice! 📈",
+            "pricing": [
+              {
+                "name": "Premium Strategy",
+                "description": "High-end positioning with maximum profit margins",
+                "price": 29.99,
+                "cost": 8.50,
+                "profit": 21.49,
+                "margin": "71%",
+                "strategy": "Target quality-conscious customers willing to pay premium prices"
+              },
+              {
+                "name": "Competitive Strategy", 
+                "description": "Market-rate pricing for broader appeal and steady sales",
+                "price": 19.99,
+                "cost": 8.50,
+                "profit": 11.49,
+                "margin": "57%",
+                "strategy": "Balanced approach for consistent volume and profit"
+              }
+            ]
+          }
+          \`\`\``;
+          break;
+        case 'final-launch':
+          geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+          {
+            "reply": "🎉🎊 CONGRATS! Your brand is LIVE! 🎊🎉 Product: ${selectedProduct}, Store: ${selectedTheme}, Pricing: ${selectedPricing}. Potential profit: $${selectedPricing?.includes('$') ? selectedPricing.match(/\$(\d+\.?\d*)/)?.[1] || '15' : '15'} per sale. 100 units = $${(parseFloat(selectedPricing?.includes('$') ? selectedPricing.match(/\$(\d+\.?\d*)/)?.[1] || '15' : '15') * 100).toLocaleString()} profit! Sample creating, store live, payments set, shipping handled. You're a brand owner! 🏆 Sell & build! 💪✨"
+          }
+          \`\`\``;
+          break;
+        case 'welcome':
+          geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+          {
+            "reply": "Let's launch your brand! Guided, no skills needed. Tell me what you like, I'll build it. 🚀"
+          }
+          \`\`\``;
+          break;
+        case 'factory-approval':
+          geminiPrompt += `Example response format for the assistant:\n\`\`\`json
+          {
+            "reply": "Good news! Factory approved your product. Sample creating now. 🥳"
+          }
+          \`\`\``;
+          break;
     }
 
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-preview-04-17" });
+    geminiPrompt += `Based on the above, please provide a response in the exact JSON format, do not include any other text outside of the JSON. Make sure the 'reply' field is always present, and other fields like 'products', 'themes', 'pricing', 'image', or 'storePreview' are included only when relevant to the step and generated content.`;
 
-    const step = context?.step as DesignStep;
-    let prompt = `${STEP_PROMPTS[step] || STEP_PROMPTS.welcome}\n\n`;
+    const result = await model.generateContent(geminiPrompt);
+    const textResponse = result.response.text();
 
-    if (context?.instagramUsername) {
-      prompt += `User's Instagram: @${context.instagramUsername}\n`;
+    let parsedResponse;
+    try {
+      const jsonString = textResponse.replace(/```json\n|\n```/g, '');
+      parsedResponse = JSON.parse(jsonString);
+    } catch (parseError) {
+      console.error("Failed to parse Gemini JSON response:", parseError);
+      console.error("Raw Gemini response:", textResponse);
+      return NextResponse.json(
+        { 
+          reply: "I received a response, but couldn't understand it. Please try again or provide more context.", 
+          error: true 
+        },
+        { status: 500 }
+      );
     }
 
-    if (context?.brandInfo) {
-      prompt += `Brand Information: ${context.brandInfo}\n`;
+    switch (step) {
+      case 'product-suggestions':
+        additionalData.products = generateProductSuggestions(userProfile, instagramUsername);
+        break;
+      case 'store-theme':
+        additionalData.themes = generateStoreThemes(userProfile, selectedProduct || '');
+        break;
+      case 'pricing':
+        additionalData.pricing = generatePricingOptions(selectedProduct || '');
+        break;
+      case 'storefront-preview':
+        if (!context.changes) {
+          additionalData.storePreview = generateStorePreview(instagramUsername || '', selectedTheme || '', selectedProduct || '');
+        } else {
+            additionalData.storePreview = generateStorePreview(instagramUsername || '', selectedTheme || '', selectedProduct || ''); // Regenerate for simplicity
+        }
+        break;
+      case 'product-design':
+        if (context.customization) {
+          additionalData.image = "/api/placeholder/400/400"; // Placeholder for generated design
+        }
+        break;
     }
-
-    prompt += `User's message: ${message}\n\n`;
-    prompt += `Provide a helpful, specific response that guides the user through this step of the brand building process. `;
-    prompt += `Keep responses concise and actionable.`;
-
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-
-    const image = step === 'visualization' ? 'https://placeholder.com/product-image.jpg' : undefined;
 
     return NextResponse.json({
-      reply: text,
-      image
-    }, { status: 200 });
+      reply: parsedResponse.reply, // Use the reply from Gemini's parsed response
+      ...additionalData, // Include any structured data from our helper functions
+      ...(parsedResponse.image && { image: parsedResponse.image }), // Include image if present in Gemini's response
+      ...(parsedResponse.products && { products: parsedResponse.products }), // Include products if present in Gemini's response
+      ...(parsedResponse.themes && { themes: parsedResponse.themes }), // Include themes if present in Gemini's response
+      ...(parsedResponse.pricing && { pricing: parsedResponse.pricing }), // Include pricing if present in Gemini's response
+      ...(parsedResponse.storePreview && { storePreview: parsedResponse.storePreview }), // Include storePreview if present in Gemini's response
+    });
 
-  } catch (error: any) {
-    console.error("Gemini API error:", error);
+  } catch (error) {
+    console.error('API Error:', error);
     return NextResponse.json(
-      { message: "Error communicating with Gemini API", error: error.message || "Unknown error" },
+      { 
+        reply: "I encountered an error processing your request. Let's try that again!", 
+        error: true 
+      },
       { status: 500 }
     );
   }
 }
 
 export async function GET() {
-  return NextResponse.json({ message: 'GET method not supported for this API.' }, { status: 405 });
+  return NextResponse.json({ message: "Brand Builder API is running!" });
 }
