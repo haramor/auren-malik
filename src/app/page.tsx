@@ -49,6 +49,36 @@ type Message = {
   showUpload?: boolean;
   showQuickActions?: boolean;
   quickActions?: string[];
+  isTyping?: boolean;
+  typingComplete?: boolean;
+};
+
+// Typing Animation Component
+const TypingText = ({ 
+  text, 
+  speed = 30, 
+  onComplete 
+}: { 
+  text: string; 
+  speed?: number; 
+  onComplete?: () => void; 
+}) => {
+  const [displayedText, setDisplayedText] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    if (currentIndex < text.length) {
+      const timer = setTimeout(() => {
+        setDisplayedText(prev => prev + text[currentIndex]);
+        setCurrentIndex(prev => prev + 1);
+      }, speed);
+      return () => clearTimeout(timer);
+    } else if (onComplete) {
+      onComplete();
+    }
+  }, [currentIndex, text, speed, onComplete]);
+
+  return <span>{displayedText}</span>;
 };
 
 export default function BrandBuilderFlow() {
@@ -70,6 +100,7 @@ export default function BrandBuilderFlow() {
     customText: "",
     logoUrl: "",
     designPreferences: "",
+    imageUrl: "", // To store the generated image URL
   });
   const [selectedTheme, setSelectedTheme] = useState("");
   const [selectedPricing, setSelectedPricing] = useState("");
@@ -85,29 +116,64 @@ export default function BrandBuilderFlow() {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    // Initial welcome messages
+    // Initial welcome messages with typing animation
     const welcomeMessages = [
       {
         text: "Let's launch your new brand. I'll guide you step by step - no design, business, or tech skills needed. Just tell me what you like, and I'll do the heavy lifting 🚀",
         sender: "assistant",
-      },
-      {
-        text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos/reels, or just tell us about yourself.",
-        sender: "assistant",
-        showQuickActions: true,
-        quickActions: [
-          "Login with Instagram",
-          "Upload Photos/Reels",
-          "Tell us about yourself",
-        ],
+        isTyping: true,
+        typingComplete: false,
       },
     ];
     setMessages(welcomeMessages);
+
+    // Add second message after first one completes typing
+    setTimeout(() => {
+      setMessages(prev => [
+        ...prev.map(msg => ({ ...msg, typingComplete: true })),
+        {
+          text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos/reels, or just tell us about yourself.",
+          sender: "assistant",
+          showQuickActions: true,
+          quickActions: [
+            "Login with Instagram",
+            "Upload Photos/Reels",
+            "Tell us about yourself",
+          ],
+          isTyping: true,
+          typingComplete: false,
+        }
+      ]);
+    }, 3000); // Delay for first message typing
   }, []);
+
+  const addTypingMessage = (messageData: Partial<Message>) => {
+    const typingMessage: Message = {
+      text: messageData.text || "",
+      sender: "assistant",
+      isTyping: true,
+      typingComplete: false,
+      ...messageData,
+    };
+
+    setMessages(prev => [...prev, typingMessage]);
+
+    // Mark typing as complete after animation
+    setTimeout(() => {
+      setMessages(prev => 
+        prev.map((msg, index) => 
+          index === prev.length - 1 
+            ? { ...msg, typingComplete: true }
+            : msg
+        )
+      );
+    }, (messageData.text?.length || 0) * 30 + 500); // Typing speed + buffer
+  };
 
   const handleStepProgression = async (
     userInput: string,
-    actionType?: string
+    actionType?: string,
+    uploadedImageBase64?: string // Added for image upload
   ) => {
     const userMessage = { text: userInput, sender: "user" };
     setMessages((prev) => [...prev, userMessage]);
@@ -117,8 +183,20 @@ export default function BrandBuilderFlow() {
       let assistantMessage: Message;
       let nextStep: DesignStep = currentStep;
 
+      // Create conversation history for context
+      const conversationHistory = messages.map(msg => ({
+        role: msg.sender === "user" ? "user" : "assistant",
+        content: msg.text
+      }));
+
+      // Add the current user message to history
+      conversationHistory.push({
+        role: "user",
+        content: userInput
+      });
+
       switch (currentStep) {
-        case "welcome": // This now handles what "profile-setup" used to handle as well
+        case "welcome":
           if (
             actionType === "instagram" ||
             userInput.includes("@") ||
@@ -126,15 +204,16 @@ export default function BrandBuilderFlow() {
           ) {
             const username = userInput.replace("@", "").split(" ")[0];
             setInstagramUsername(username);
-            nextStep = "product-suggestions"; // Directly move to product suggestions
+            nextStep = "product-suggestions";
 
             const response = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: userInput,
+                conversationHistory,
                 context: {
-                  step: "product-suggestions", // Request product suggestions
+                  step: "product-suggestions",
                   instagramUsername: username,
                   setupType: "instagram",
                 },
@@ -145,7 +224,7 @@ export default function BrandBuilderFlow() {
             assistantMessage = {
               text: data.reply,
               sender: "assistant",
-              products: data.products, // Expect products back
+              products: data.products,
               showQuickActions: true,
               quickActions: [
                 "Generate New Ideas",
@@ -156,26 +235,23 @@ export default function BrandBuilderFlow() {
             actionType === "upload" ||
             userInput.toLowerCase().includes("upload")
           ) {
-            nextStep = "product-suggestions"; // Directly move to product suggestions
+            nextStep = "product-suggestions";
             assistantMessage = {
               text: "Great! Please upload a few photos or reels that represent your style and content. Once uploaded, I'll suggest product ideas based on your visuals.",
               sender: "assistant",
               showUpload: true,
-              showQuickActions: true, // Allow user to proceed after "uploading" (simulated)
+              showQuickActions: true,
               quickActions: [
                 "I've uploaded my content, suggest products",
                 "Tell us about yourself instead",
               ],
             };
-            // In a real app, you'd handle the actual file upload here.
-            // For now, assume a quick action will trigger product suggestions after "upload".
           } else {
-            // Manual profile description (vibe and audience combined for simplicity)
             setUserProfile((prev) => ({
               ...prev,
               vibe: userInput,
               audience: userInput,
-            })); // Combine for now
+            }));
             nextStep = "product-suggestions";
 
             const response = await fetch("/api/chat", {
@@ -183,9 +259,10 @@ export default function BrandBuilderFlow() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: userInput,
+                conversationHistory,
                 context: {
                   step: "product-suggestions",
-                  userProfile: { vibe: userInput, audience: userInput }, // Send combined info
+                  userProfile: { vibe: userInput, audience: userInput },
                 },
               }),
             });
@@ -206,12 +283,12 @@ export default function BrandBuilderFlow() {
 
         case "product-suggestions":
           if (userInput === "Generate New Ideas") {
-            // Regenerate product ideas
             const regenResponse = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: "Generate new product ideas",
+                conversationHistory,
                 context: {
                   step: "product-suggestions",
                   instagramUsername,
@@ -235,16 +312,16 @@ export default function BrandBuilderFlow() {
           } else if (
             userInput === "I've uploaded my content, suggest products"
           ) {
-            // This is a quick action after "upload photos"
             nextStep = "product-suggestions";
             const response = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: "User uploaded photos, now suggest products.",
+                conversationHistory,
                 context: {
                   step: "product-suggestions",
-                  userProfile: { uploadedPhotos: ["mock_url_1", "mock_url_2"] }, // Simulate uploaded photos
+                  userProfile: { uploadedPhotos: ["mock_url_1", "mock_url_2"] },
                   setupType: "upload",
                 },
               }),
@@ -261,7 +338,6 @@ export default function BrandBuilderFlow() {
               ],
             };
           } else {
-            // Product selected or custom idea
             setSelectedProductCategory(userInput);
             nextStep = "product-selection";
 
@@ -270,6 +346,7 @@ export default function BrandBuilderFlow() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: userInput,
+                conversationHistory,
                 context: {
                   step: "product-selection",
                   instagramUsername,
@@ -288,7 +365,6 @@ export default function BrandBuilderFlow() {
           break;
 
         case "product-selection":
-          // Confirm selection and move to design
           nextStep = "product-design";
 
           const designResponse = await fetch("/api/chat", {
@@ -296,6 +372,7 @@ export default function BrandBuilderFlow() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               message: userInput,
+              conversationHistory,
               context: {
                 step: "product-design",
                 instagramUsername,
@@ -310,12 +387,8 @@ export default function BrandBuilderFlow() {
           assistantMessage = {
             text: designData.reply,
             sender: "assistant",
-            showUpload: true, // Keep showUpload here for design assets
-            showQuickActions: true,
-            quickActions: [
-              "I'm happy with this design",
-              "Let me customize it more",
-            ],
+            showUpload: true,
+            showQuickActions: false,
           };
           break;
 
@@ -328,6 +401,7 @@ export default function BrandBuilderFlow() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: "Generate store themes",
+                conversationHistory,
                 context: {
                   step: "store-theme",
                   instagramUsername,
@@ -345,20 +419,65 @@ export default function BrandBuilderFlow() {
               themes: themeData.themes,
             };
           } else {
-            // Continue customizing
-            setProductDesign((prev) => ({ ...prev, customText: userInput }));
+            // User is providing input for design or uploading an image
+            let imageGenPrompt = userInput;
+            let generatedImageUrl = productDesign.imageUrl; // Keep existing image if no new one is generated
 
+            // If an image was uploaded, prioritize it for image-to-image or context
+            if (uploadedImageBase64) {
+              // You might send the image to /api/image-gen directly or use it as context
+              // For now, let's assume it's part of the prompt context or used for image-to-image
+              console.log(
+                "Uploaded image will be used for design:",
+                uploadedImageBase64.substring(0, 50) + "..."
+              );
+              // If you want to use the uploaded image as the base for image generation:
+              // You'd ideally send uploadedImageBase64 to your /api/image-gen with the prompt
+              // For this example, let's just use the prompt
+            }
+
+            // Call your image generation API
+            const imageGenResponse = await fetch("/api/image-gen", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                prompt: `${selectedProductCategory} with ${imageGenPrompt}`,
+                image: uploadedImageBase64, // Send uploaded image if available for image-to-image
+              }),
+            });
+
+            if (imageGenResponse.ok) {
+              const imageData = await imageGenResponse.json();
+              if (imageData.imageUrl) {
+                generatedImageUrl = imageData.imageUrl;
+                setProductDesign((prev) => ({
+                  ...prev,
+                  customText: userInput,
+                  imageUrl: generatedImageUrl,
+                }));
+              }
+            } else {
+              console.error(
+                "Image generation failed:",
+                await imageGenResponse.text()
+              );
+              // Handle error, perhaps set a default image or show an error message
+            }
+
+            // Continue with chat API for text response
             const customResponse = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: userInput,
+                conversationHistory,
                 context: {
                   step: "product-design",
                   instagramUsername,
                   userProfile,
                   selectedProductCategory,
                   customization: userInput,
+                  currentDesignImageUrl: generatedImageUrl, // Send the generated image URL as context
                 },
               }),
             });
@@ -367,7 +486,7 @@ export default function BrandBuilderFlow() {
             assistantMessage = {
               text: customData.reply,
               sender: "assistant",
-              image: customData.image,
+              image: generatedImageUrl, // Display the generated image
               showQuickActions: true,
               quickActions: [
                 "I'm happy with this design",
@@ -386,6 +505,7 @@ export default function BrandBuilderFlow() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               message: userInput,
+              conversationHistory,
               context: {
                 step: "storefront-preview",
                 instagramUsername,
@@ -419,15 +539,21 @@ export default function BrandBuilderFlow() {
               sender: "assistant",
             };
 
-            // Simulate factory approval process
-            setTimeout(async () => {
+            // Add typing message first
+            setIsLoading(false);
+            addTypingMessage(assistantMessage);
+            setCurrentStep(nextStep);
+
+            // Simulate factory approval process with typing animation
+            setTimeout(() => {
               const factoryMessage = {
                 text: "Good news! Our partner factory has approved your product. They are already working on creating your sample. 🎉",
                 sender: "assistant",
               };
-              setMessages((prev) => [...prev, factoryMessage]);
+              addTypingMessage(factoryMessage);
               setCurrentStep("pricing");
             }, 3000);
+            return; // Exit early since we're handling the message addition manually
           } else {
             // Handle changes
             const changeResponse = await fetch("/api/chat", {
@@ -435,6 +561,7 @@ export default function BrandBuilderFlow() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: userInput,
+                conversationHistory,
                 context: {
                   step: "storefront-preview",
                   changes: userInput,
@@ -473,6 +600,7 @@ export default function BrandBuilderFlow() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: "Show pricing options",
+                conversationHistory,
                 context: {
                   step: "pricing",
                   instagramUsername,
@@ -500,6 +628,7 @@ export default function BrandBuilderFlow() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message: userInput,
+                conversationHistory,
                 context: {
                   step: "final-launch",
                   instagramUsername,
@@ -530,27 +659,24 @@ export default function BrandBuilderFlow() {
       }
 
       setCurrentStep(nextStep);
-      setMessages((prev) => [...prev, assistantMessage]);
+      setIsLoading(false);
+      addTypingMessage(assistantMessage);
     } catch (error) {
       console.error("Failed to get AI response:", error);
-      setMessages((prev) => [
-        ...prev,
-        {
-          text: "Sorry, I encountered an error. Please try again.",
-          sender: "system-error",
-        },
-      ]);
-    } finally {
       setIsLoading(false);
+      addTypingMessage({
+        text: "Sorry, I encountered an error. Please try again.",
+        sender: "system-error",
+      });
     }
   };
 
-  const sendMessage = async () => {
-    if (!input.trim()) return;
+  const sendMessage = async (uploadedImageBase64?: string) => {
+    if (!input.trim() && !uploadedImageBase64) return; // Allow sending just an image
 
     const messageText = input;
     setInput("");
-    await handleStepProgression(messageText);
+    await handleStepProgression(messageText, undefined, uploadedImageBase64); // Pass image data
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -568,8 +694,23 @@ export default function BrandBuilderFlow() {
     if (action.includes("Instagram")) return "instagram";
     if (action.includes("Upload")) return "upload";
     if (action.includes("suggest products"))
-      return "suggest-products-after-upload"; // New action type
+      return "suggest-products-after-upload";
     return "text";
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        // `reader.result` contains the Base64 string
+        const base64String = reader.result as string;
+        // You might want to strip the "data:image/png;base64," prefix if your API expects raw Base64
+        const strippedBase64 = base64String.split(",")[1];
+        sendMessage(strippedBase64); // Send the Base64 image
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const getStepIcon = (step: DesignStep) => {
@@ -637,9 +778,27 @@ export default function BrandBuilderFlow() {
   const renderMessageContent = (msg: Message) => {
     return (
       <div className="space-y-3">
-        {msg.text && <div>{msg.text}</div>}
+        {msg.text && (
+          <div>
+            {msg.isTyping && !msg.typingComplete ? (
+              <TypingText 
+                text={msg.text} 
+                speed={30}
+                onComplete={() => {
+                  setMessages(prev => 
+                    prev.map(m => 
+                      m === msg ? { ...m, typingComplete: true } : m
+                    )
+                  );
+                }}
+              />
+            ) : (
+              msg.text
+            )}
+          </div>
+        )}
 
-        {msg.image && (
+        {msg.image && msg.typingComplete && (
           <div className="mt-3">
             <img
               src={msg.image}
@@ -649,7 +808,7 @@ export default function BrandBuilderFlow() {
           </div>
         )}
 
-        {msg.products && (
+        {msg.products && msg.typingComplete && (
           <div className="mt-3 grid grid-cols-1 gap-3">
             {msg.products.map((product, idx) => (
               <button
@@ -669,7 +828,7 @@ export default function BrandBuilderFlow() {
           </div>
         )}
 
-        {msg.themes && (
+        {msg.themes && msg.typingComplete && (
           <div className="mt-3 grid grid-cols-2 gap-3">
             {msg.themes.map((theme, idx) => (
               <button
@@ -690,7 +849,7 @@ export default function BrandBuilderFlow() {
           </div>
         )}
 
-        {msg.pricing && (
+        {msg.pricing && msg.typingComplete && (
           <div className="mt-3 grid grid-cols-1 gap-3">
             {msg.pricing.map((option, idx) => (
               <button
@@ -721,7 +880,7 @@ export default function BrandBuilderFlow() {
           </div>
         )}
 
-        {msg.storePreview && (
+        {msg.storePreview && msg.typingComplete && (
           <div className="mt-3 p-4 bg-gray-50 rounded-lg border">
             <div className="font-medium text-black mb-2">
               Your Store Preview
@@ -740,15 +899,21 @@ export default function BrandBuilderFlow() {
           </div>
         )}
 
-        {msg.showUpload && (
+        {msg.showUpload && msg.typingComplete && (
           <div className="mt-3 p-4 border-2 border-dashed border-gray-300 rounded-lg text-center">
             <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
             <div className="text-sm text-gray-600">
               Upload photos, logos, or inspiration images
             </div>
-            <button className="mt-2 px-4 py-2 bg-black text-white rounded-lg text-sm">
+            <label className="mt-2 px-4 py-2 bg-black text-white rounded-lg text-sm cursor-pointer inline-block">
               Choose Files
-            </button>
+              <input
+                type="file"
+                className="hidden"
+                onChange={handleFileUpload}
+                accept="image/*"
+              />
+            </label>
           </div>
         )}
 
@@ -846,7 +1011,7 @@ export default function BrandBuilderFlow() {
               disabled={isLoading}
             />
             <button
-              onClick={sendMessage}
+              onClick={() => sendMessage()} // No image for direct text send
               disabled={isLoading || !input.trim()}
               className="bg-black text-white p-3 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-800 transition-all duration-200 transform hover:scale-105 active:scale-95"
             >
