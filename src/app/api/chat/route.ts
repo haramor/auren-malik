@@ -787,7 +787,7 @@ export async function POST(request: Request) {
       case 'product-suggestions':
         textPromptForGemini += `Example response format for the assistant:\n\`\`\`json
 {
-  "reply": "Based on your vibe & audience, here are winning product ideas! 🎉 Tailored for your niche, huge profit potential. Tap one or suggest others!",
+  "reply": "Based on your vibe & audience which edgy fitness content, here are winning product ideas! 🎉 Tailored for your niche, huge profit potential. Tap one or suggest others!",
   "products": [
     {
       "name": "Custom Phone Cases",
