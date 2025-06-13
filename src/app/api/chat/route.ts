@@ -537,7 +537,8 @@ const STEP_PROMPTS: Record<DesignStep, string> = {
   welcome: `You are a brand builder assistant helping users launch their personal brand.
 Be enthusiastic and encouraging. Guide them through the onboarding process with clear next steps.`,
 
-  'product-suggestions': `Based on the user's profile, vibe, and audience, suggest 3 specific product categories that would work well for their brand.
+  'product-suggestions': `Briefly summarize the user's profile, vibe, and audience. 
+Based on the user's profile, vibe, and audience, suggest 3 specific product categories that would work well for their brand.
 Each suggestion should be exciting and tailored to their niche.
 Consider trending products, their audience demographics, and profit potential.
 Be specific about why each product fits their brand.`,

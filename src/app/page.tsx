@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo, JSX } from "react";
 import {
   Send,
   Instagram,
@@ -18,9 +18,11 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type DesignStep =
-  | "welcome" // This step will now handle initial profile info
+  | "welcome"
   | "product-suggestions"
   | "product-selection"
   | "product-design"
@@ -31,7 +33,7 @@ type DesignStep =
   | "final-launch";
 
 const stepLabels = {
-  welcome: "Welcome & Profile Setup", // Updated label
+  welcome: "Welcome & Profile Setup",
   "product-suggestions": "Product Ideas",
   "product-selection": "Product Selection",
   "product-design": "Product Design",
@@ -57,32 +59,185 @@ type Message = {
   typingComplete?: boolean;
 };
 
-// Typing Animation Component
-const TypingText = ({ 
-  text, 
-  speed = 30, 
-  onComplete 
-}: { 
-  text: string; 
-  speed?: number; 
-  onComplete?: () => void; 
+/// NEW BLOCK
+const tokenize = (text: string): string[] => {
+  // This regex finds markdown delimiters, sequences of spaces, or words.
+  const regex = /(\*\*|\*|~~|`)|(\s+)|([^\s*~`]+)/g;
+  return text.match(regex) || [];
+};
+
+const TypingText = ({
+  text,
+  speed = 150, // This speed is now per-token
+  onComplete,
+}: {
+  text: string;
+  speed?: number;
+  onComplete?: () => void;
 }) => {
-  const [displayedText, setDisplayedText] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [displayedTokens, setDisplayedTokens] = useState<string[]>([]);
+  const allTokens = useMemo(() => tokenize(text), [text]);
 
   useEffect(() => {
-    if (currentIndex < text.length) {
+    // Reset animation if the text prop changes
+    setDisplayedTokens([]);
+  }, [text]);
+
+  useEffect(() => {
+    if (displayedTokens.length < allTokens.length) {
       const timer = setTimeout(() => {
-        setDisplayedText(prev => prev + text[currentIndex]);
-        setCurrentIndex(prev => prev + 1);
+        setDisplayedTokens(allTokens.slice(0, displayedTokens.length + 1));
       }, speed);
       return () => clearTimeout(timer);
     } else if (onComplete) {
       onComplete();
     }
-  }, [currentIndex, text, speed, onComplete]);
+  }, [displayedTokens, allTokens, speed, onComplete]);
 
-  return <span>{displayedText}</span>;
+  // We delegate the complex rendering logic to a new component
+  return <AnimatedMarkdownRenderer tokens={displayedTokens} />;
+};
+
+const AnimatedMarkdownRenderer = ({ tokens }: { tokens: string[] }) => {
+  const stack: string[] = [];
+  const elements: React.ReactNode[] = [];
+
+  const tagMap: Record<string, string> = {
+    "**": "strong",
+    "*": "em",
+    "~~": "s",
+    "`": "code",
+  };
+
+  tokens.forEach((token, index) => {
+    const mappedTag = tagMap[token];
+
+    if (mappedTag) {
+      // If the token is a delimiter, we update the stack
+      if (stack.length > 0 && stack[stack.length - 1] === mappedTag) {
+        stack.pop(); // It's a closing tag
+      } else {
+        stack.push(mappedTag); // It's an opening tag
+      }
+    } else {
+      // If it's a word or space, we render it
+      let content = <>{token}</>;
+
+      // Wrap the content in the currently active tags from the stack
+      for (let i = stack.length - 1; i >= 0; i--) {
+        const Tag = stack[i] as keyof JSX.IntrinsicElements;
+        content = <Tag>{content}</Tag>;
+      }
+
+      // Finally, wrap everything in an animated span
+      elements.push(
+        <span key={index} className="word-fade-in">
+          {content}
+        </span>
+      );
+    }
+  });
+
+  return <div>{elements}</div>;
+};
+
+/// END OF NEW BLOCK
+
+// Typing Animation Component
+// const TypingText = ({
+//   text,
+//   speed = 350, // Using the slower speed we set earlier
+//   onComplete,
+// }: {
+//   text: string;
+//   speed?: number;
+//   onComplete?: () => void;
+// }) => {
+//   // The list of words to display with the animation
+//   const [displayedWords, setDisplayedWords] = useState<string[]>([]);
+
+//   // Memoize the splitting of the text to avoid re-calculating on every render
+//   const words = useMemo(() => text.split(" "), [text]);
+
+//   // This effect handles the timing of adding each word
+//   useEffect(() => {
+//     // If there are still words left to display
+//     if (displayedWords.length < words.length) {
+//       const timer = setTimeout(() => {
+//         // Add the next word to our array of displayed words
+//         setDisplayedWords(words.slice(0, displayedWords.length + 1));
+//       }, speed);
+//       return () => clearTimeout(timer); // Cleanup the timer
+//     } else {
+//       // If all words are displayed, call the onComplete callback
+//       if (onComplete) {
+//         onComplete();
+//       }
+//     }
+//   }, [displayedWords, words, speed, onComplete]);
+
+//   // The component now renders a div.
+//   // It maps over the words we want to display and gives each one a <span> and the CSS class.
+//   return (
+//     <div>
+//       {displayedWords.map((word, index) => (
+//         <span key={index} className="word-fade-in">
+//           {word + " "}
+//         </span>
+//       ))}
+//     </div>
+//   );
+// };
+
+// Build comprehensive image prompt with full context
+const buildComprehensiveImagePrompt = (
+  productCategory: string,
+  userCustomization: string,
+  conversationHistory: Array<{ role: string; content: string }>,
+  userProfile: any,
+  instagramUsername?: string
+) => {
+  let prompt = `${productCategory} with ${userCustomization}`;
+
+  // Add user profile context
+  if (userProfile) {
+    if (userProfile.vibe) {
+      prompt += ` in a ${userProfile.vibe} style`;
+    }
+    if (userProfile.audience) {
+      prompt += ` designed for ${userProfile.audience}`;
+    }
+  }
+
+  // Add Instagram context if available
+  if (instagramUsername) {
+    prompt += ` for @${instagramUsername}'s brand`;
+  }
+
+  // Extract relevant design preferences from conversation history
+  const relevantHistory = conversationHistory
+    .filter((msg) => msg.role === "user")
+    .slice(-5) // Last 5 user messages
+    .map((msg) => msg.content)
+    .join(" ");
+
+  // Look for color, style, or aesthetic keywords in conversation
+  const colorMatches = relevantHistory.match(
+    /\b(black|white|red|blue|green|yellow|purple|pink|gold|silver|rose gold|rainbow|neon|pastel|vibrant|muted|dark|light)\b/gi
+  );
+  const styleMatches = relevantHistory.match(
+    /\b(minimalist|bold|elegant|cute|edgy|vintage|modern|trendy|sophisticated|playful|professional|casual|luxury|boho|aesthetic)\b/gi
+  );
+
+  if (colorMatches && colorMatches.length > 0) {
+    prompt += ` featuring ${colorMatches.slice(0, 3).join(", ")} colors`;
+  }
+
+  if (styleMatches && styleMatches.length > 0) {
+    prompt += ` with a ${styleMatches.slice(0, 2).join(" and ")} aesthetic`;
+  }
+
+  return prompt;
 };
 
 export default function BrandBuilderFlow() {
@@ -91,13 +246,18 @@ export default function BrandBuilderFlow() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState<DesignStep>("welcome");
 
+  // Add a new state to track the history of steps for rewinding
+  const [stepHistory, setStepHistory] = useState<
+    { step: DesignStep; messageIndex: number; userInput?: string }[]
+  >([]);
+
   // User data state
   const [instagramUsername, setInstagramUsername] = useState("");
   const [userProfile, setUserProfile] = useState({
     vibe: "",
     audience: "",
     interests: "",
-    uploadedPhotos: [],
+    uploadedPhotos: [] as string[],
   });
   const [selectedProductCategory, setSelectedProductCategory] = useState("");
   const [productDesign, setProductDesign] = useState({
@@ -110,6 +270,9 @@ export default function BrandBuilderFlow() {
   const [selectedPricing, setSelectedPricing] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const allSteps = Object.keys(stepLabels) as DesignStep[];
+  const currentStepIndex = allSteps.indexOf(currentStep);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -133,23 +296,33 @@ export default function BrandBuilderFlow() {
 
     // Add second message after first one completes typing
     setTimeout(() => {
-      setMessages(prev => [
-        ...prev.map(msg => ({ ...msg, typingComplete: true })),
-        {
-          text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos/reels, or just tell us about yourself.",
-          sender: "assistant",
-          showQuickActions: true,
-          quickActions: [
-            "Login with Instagram",
-            "Upload Photos/Reels",
-            "Tell us about yourself",
-          ],
-          isTyping: true,
-          typingComplete: false,
-        }
-      ]);
-    }, 3000); // Delay for first message typing
+      setMessages((prev) => {
+        const updatedMessages = [
+          ...prev.map((msg) => ({ ...msg, typingComplete: true })),
+          {
+            text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos/reels, or just tell us about yourself.",
+            sender: "assistant",
+            showQuickActions: true,
+            quickActions: ["Login with Instagram", "Upload Photos/Reels"],
+            isTyping: true,
+            typingComplete: false,
+          },
+        ];
+        // Initialize the history after the initial messages are set
+        setStepHistory([
+          { step: "welcome", messageIndex: updatedMessages.length },
+        ]);
+        return updatedMessages;
+      });
+    }, 5000); // Delay for first message typing
   }, []);
+
+  // NEW: useEffect to log the history state whenever it changes
+  useEffect(() => {
+    if (stepHistory.length > 0) {
+      console.log("Step history updated:", stepHistory);
+    }
+  }, [stepHistory]);
 
   const addTypingMessage = (messageData: Partial<Message>) => {
     const typingMessage: Message = {
@@ -160,15 +333,13 @@ export default function BrandBuilderFlow() {
       ...messageData,
     };
 
-    setMessages(prev => [...prev, typingMessage]);
+    setMessages((prev) => [...prev, typingMessage]);
 
     // Mark typing as complete after animation
     setTimeout(() => {
-      setMessages(prev => 
-        prev.map((msg, index) => 
-          index === prev.length - 1 
-            ? { ...msg, typingComplete: true }
-            : msg
+      setMessages((prev) =>
+        prev.map((msg, index) =>
+          index === prev.length - 1 ? { ...msg, typingComplete: true } : msg
         )
       );
     }, (messageData.text?.length || 0) * 30 + 500); // Typing speed + buffer
@@ -180,23 +351,36 @@ export default function BrandBuilderFlow() {
     uploadedImageBase64?: string // Added for image upload
   ) => {
     const userMessage = { text: userInput, sender: "user" };
-    setMessages((prev) => [...prev, userMessage]);
+
+    // --- START OF CHANGE ---
+
+    // Create a new array of messages with all previous quick actions hidden
+    const updatedOldMessages = messages.map((msg) => ({
+      ...msg,
+      showQuickActions: false,
+    }));
+
+    // This is the state of messages *before* the new assistant message
+    const conversationForHistory = [...updatedOldMessages, userMessage];
+    setMessages(conversationForHistory);
     setIsLoading(true);
+
+    // --- END OF CHANGE ---
 
     try {
       let assistantMessage: Message;
       let nextStep: DesignStep = currentStep;
 
       // Create conversation history for context
-      const conversationHistory = messages.map(msg => ({
+      const conversationHistory = messages.map((msg) => ({
         role: msg.sender === "user" ? "user" : "assistant",
-        content: msg.text
+        content: msg.text,
       }));
 
       // Add the current user message to history
       conversationHistory.push({
         role: "user",
-        content: userInput
+        content: userInput,
       });
 
       switch (currentStep) {
@@ -237,17 +421,43 @@ export default function BrandBuilderFlow() {
             };
           } else if (
             actionType === "upload" ||
-            userInput.toLowerCase().includes("upload")
+            userInput.toLowerCase().includes("upload") ||
+            userInput === "I've uploaded my content"
           ) {
+            // User has uploaded content, move directly to product suggestions
+            setUserProfile((prev) => ({
+              ...prev,
+              uploadedPhotos: ["uploaded_content"],
+            }));
             nextStep = "product-suggestions";
+
+            const response = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message:
+                  "User uploaded photos, analyze the visual content and suggest products based on their style, aesthetic, and brand vibe.",
+                conversationHistory,
+                context: {
+                  step: "product-suggestions",
+                  userProfile: { uploadedPhotos: ["uploaded_content"] },
+                  setupType: "upload",
+                  currentDesignImageUrl: uploadedImageBase64
+                    ? `data:image/jpeg;base64,${uploadedImageBase64}`
+                    : undefined,
+                },
+              }),
+            });
+
+            const data = await response.json();
             assistantMessage = {
-              text: "Great! Please upload a few photos or reels that represent your style and content. Once uploaded, I'll suggest product ideas based on your visuals.",
+              text: data.reply,
               sender: "assistant",
-              showUpload: true,
+              products: data.products,
               showQuickActions: true,
               quickActions: [
-                "I've uploaded my content, suggest products",
-                "Tell us about yourself instead",
+                "Generate New Ideas",
+                "I have other products in mind",
               ],
             };
           } else {
@@ -391,7 +601,7 @@ export default function BrandBuilderFlow() {
           assistantMessage = {
             text: designData.reply,
             sender: "assistant",
-            showUpload: true,
+            // showUpload: true,
             showQuickActions: false,
           };
           break;
@@ -424,7 +634,14 @@ export default function BrandBuilderFlow() {
             };
           } else {
             // User is providing input for design or uploading an image
-            let imageGenPrompt = userInput;
+
+            // --- START OF CHANGES ---
+
+            // 1. Combine the previous design text with the new user input.
+            const newCustomText = productDesign.customText
+              ? `${productDesign.customText}, and ${userInput}`
+              : userInput;
+
             let generatedImageUrl = productDesign.imageUrl; // Keep existing image if no new one is generated
 
             // If an image was uploaded, prioritize it for image-to-image or context
@@ -445,7 +662,13 @@ export default function BrandBuilderFlow() {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                prompt: `${selectedProductCategory} with ${imageGenPrompt}`,
+                prompt: buildComprehensiveImagePrompt(
+                  selectedProductCategory,
+                  newCustomText, // 2. Use the new combined text for the image prompt
+                  conversationHistory,
+                  userProfile,
+                  instagramUsername
+                ),
                 image: uploadedImageBase64, // Send uploaded image if available for image-to-image
               }),
             });
@@ -456,7 +679,7 @@ export default function BrandBuilderFlow() {
                 generatedImageUrl = imageData.imageUrl;
                 setProductDesign((prev) => ({
                   ...prev,
-                  customText: userInput,
+                  customText: newCustomText, // 3. Update the state with the new combined text
                   imageUrl: generatedImageUrl,
                 }));
               }
@@ -467,6 +690,9 @@ export default function BrandBuilderFlow() {
               );
               // Handle error, perhaps set a default image or show an error message
             }
+            console.log("history", conversationHistory);
+
+            // --- END OF CHANGES ---
 
             // Continue with chat API for text response
             const customResponse = await fetch("/api/chat", {
@@ -662,6 +888,19 @@ export default function BrandBuilderFlow() {
           };
       }
 
+      if (nextStep !== currentStep) {
+        setStepHistory((prev) => {
+          // Remove any future history if we've gone back and are now moving forward again
+          const newHistory = prev.slice(0, allSteps.indexOf(currentStep) + 1);
+          newHistory.push({
+            step: nextStep,
+            messageIndex: conversationForHistory.length,
+            userInput: userInput, // Add the user input here
+          });
+          return newHistory;
+        });
+      }
+
       setCurrentStep(nextStep);
       setIsLoading(false);
       addTypingMessage(assistantMessage);
@@ -691,7 +930,101 @@ export default function BrandBuilderFlow() {
   };
 
   const handleQuickAction = async (action: string) => {
+    // Handle direct file upload for "Upload Photos/Reels"
+    if (action === "Upload Photos/Reels") {
+      // Trigger file input click
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/*";
+      fileInput.multiple = true; // Allow multiple files
+      fileInput.onchange = (event) => {
+        const files = (event.target as HTMLInputElement).files;
+        if (files && files.length > 0) {
+          // Process the first file for now (you can extend this to handle multiple)
+          const file = files[0];
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64String = reader.result as string;
+            const strippedBase64 = base64String.split(",")[1];
+
+            // Process the upload and move to product suggestions
+            // Don't add a user message here since handleStepProgression will add it
+            handleStepProgression(
+              "I've uploaded my content",
+              "upload",
+              strippedBase64
+            );
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+      fileInput.click();
+      return;
+    }
+
     await handleStepProgression(action, getActionType(action));
+  };
+
+  // New function to handle going back to a previous step
+  const handleGoBack = (targetStep: DesignStep) => {
+    // Prevent going back to the current step or a future step
+    if (allSteps.indexOf(targetStep) >= currentStepIndex) return;
+
+    const historyForTarget = stepHistory.find((h) => h.step === targetStep);
+    if (!historyForTarget) {
+      console.error("Could not find step in history:", targetStep);
+      return;
+    }
+
+    const targetStepIndex = allSteps.indexOf(targetStep);
+
+    // 1. Prune messages and history to the selected point
+    setMessages((prev) => prev.slice(0, historyForTarget.messageIndex));
+    setStepHistory((prev) => prev.slice(0, targetStepIndex + 1));
+
+    // 2. Reset all state that was defined *after* the target step
+    if (targetStepIndex < allSteps.indexOf("final-launch")) {
+      setSelectedPricing("");
+    }
+    if (targetStepIndex < allSteps.indexOf("store-theme")) {
+      setSelectedTheme("");
+    }
+    if (targetStepIndex < allSteps.indexOf("product-design")) {
+      setProductDesign({
+        customText: "",
+        logoUrl: "",
+        designPreferences: "",
+        imageUrl: "",
+      });
+    }
+    if (targetStepIndex < allSteps.indexOf("product-selection")) {
+      setSelectedProductCategory("");
+    }
+    if (targetStepIndex < allSteps.indexOf("product-suggestions")) {
+      setInstagramUsername("");
+      setUserProfile({
+        vibe: "",
+        audience: "",
+        interests: "",
+        uploadedPhotos: [],
+      });
+    }
+
+    // 3. Set the current step
+    setCurrentStep(targetStep);
+
+    // 4. Add a message to confirm the action
+    if (targetStep !== "welcome") {
+      if (targetStep === "product-selection") {
+        addTypingMessage({
+          text: `Okay, we're back at **${stepLabels[targetStep]}**. How would you like to customize your product?`,
+        });
+      } else {
+        addTypingMessage({
+          text: `Okay, we're back at **${stepLabels[targetStep]}**. What would you like to change?`,
+        });
+      }
+    }
   };
 
   const getActionType = (action: string) => {
@@ -785,23 +1118,28 @@ export default function BrandBuilderFlow() {
         {msg.text && (
           <div>
             {msg.isTyping && !msg.typingComplete ? (
-              <TypingText 
-                text={msg.text} 
-                speed={30}
+              // TypingText now handles its own Markdown rendering
+              <TypingText
+                text={msg.text}
+                speed={100}
                 onComplete={() => {
-                  setMessages(prev => 
-                    prev.map(m => 
+                  setMessages((prev) =>
+                    prev.map((m) =>
                       m === msg ? { ...m, typingComplete: true } : m
                     )
                   );
                 }}
               />
             ) : (
-              msg.text
+              // Once typing is complete, ensure full text is rendered with Markdown
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {msg.text}
+              </ReactMarkdown>
             )}
           </div>
         )}
 
+        {/* Rest of your msg.image, msg.products, msg.themes, etc. blocks remain unchanged */}
         {msg.image && msg.typingComplete && (
           <div className="mt-3">
             <img
@@ -965,24 +1303,43 @@ export default function BrandBuilderFlow() {
               <span>{stepLabels[currentStep]}</span>
             </div>
           </div>
-          {/* Progress Steps */}
-          <div className="mt-4 flex items-center space-x-2 overflow-x-auto">
-            {Object.entries(stepLabels).map(([step, label], index) => (
-              <div key={step} className="flex items-center flex-shrink-0">
+          {/* Progress Steps - Now clickable */}
+          <div className="mt-4 flex items-center justify-center space-x-2 overflow-x-auto pb-2">
+            {allSteps.map((step, index) => {
+              const isCompleted = index < currentStepIndex;
+              const isCurrent = index === currentStepIndex;
+
+              // Only show completed steps, the current step, and the next one
+              if (index > currentStepIndex + 1) return null;
+
+              const stepElement = (
                 <div
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ${
-                    currentStep === step
+                    isCurrent
                       ? "bg-black text-white"
-                      : "bg-gray-100 text-gray-500"
+                      : isCompleted
+                      ? "bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer"
+                      : "bg-gray-100 text-gray-400"
                   }`}
                 >
-                  {label}
+                  {stepLabels[step]}
                 </div>
-                {index < Object.keys(stepLabels).length - 1 && (
-                  <ArrowRight className="w-3 h-3 mx-2 text-gray-300" />
-                )}
-              </div>
-            ))}
+              );
+
+              return (
+                <div
+                  key={step}
+                  className="flex items-center flex-shrink-0"
+                  onClick={() => isCompleted && handleGoBack(step)}
+                >
+                  {stepElement}
+                  {index < currentStepIndex + 1 &&
+                    index < allSteps.length - 1 && (
+                      <ArrowRight className="w-3 h-3 mx-2 text-gray-300" />
+                    )}
+                </div>
+              );
+            })}
           </div>
         </div>
 

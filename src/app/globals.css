@@ -158,3 +158,19 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    /* transform: translateY(8px); Optional: Adds a subtle upward movement */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.word-fade-in {
+  /* display: inline-block; Required for the transform to work */
+  animation: fadeIn 0.5s ease-out forwards;
+}
