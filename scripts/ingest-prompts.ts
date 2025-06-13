@@ -1,13 +1,13 @@
 // scripts/ingest-prompts.ts
-import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
+import { upsertData } from '../src/lib/vector-store.js';
 
-// Get the directory of the current module
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load environment variables from the project root
+// Get the directory of the current module
 // const envPath = path.resolve(__dirname, '..', '.env.local');
 // console.log('Attempting to load env from:', envPath);
 
@@ -27,7 +27,6 @@ const __dirname = path.dirname(__filename);
 // console.log('PINECONE_API_KEY exists:', !!process.env.PINECONE_API_KEY);
 // console.log('--- End Dotenv Debug ---');
 
-import { upsertData } from '../src/lib/vector-store.js';
 import { Pinecone } from '@pinecone-database/pinecone';
 
 const productSpecificPrompts = {

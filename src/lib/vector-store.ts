@@ -68,8 +68,10 @@ export async function getVectorStoreIndex(indexName: string) {
   return pineconeClient.Index(indexName);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function upsertData(indexName: string, data: Array<{ id: string; text: string; metadata?: Record<string, any> }>) {
   const index = await getVectorStoreIndex(indexName);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const vectors: Array<{ id: string; values: number[]; metadata: Record<string, any> }> = [];
 
   for (const item of data) {
@@ -77,7 +79,7 @@ export async function upsertData(indexName: string, data: Array<{ id: string; te
     vectors.push({
       id: item.id,
       values: embedding,
-      metadata: { 
+      metadata: {
         text: item.text, // Store the original text in metadata
         keyword: item.metadata?.keyword || item.id, // Store the keyword
         ...item.metadata // Include any other metadata
@@ -101,3 +103,4 @@ export async function queryVectorStore(indexName: string, queryText: string, top
 
   return queryResponse.matches;
 }
+

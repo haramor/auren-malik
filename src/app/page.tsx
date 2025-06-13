@@ -20,6 +20,7 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import Image from "next/image";
 
 type DesignStep =
   | "welcome"
@@ -48,16 +49,56 @@ type Message = {
   text: string;
   sender: string;
   image?: string;
-  products?: any[];
-  themes?: any[];
-  pricing?: any[];
-  storePreview?: any;
+  products?: Product[];
+  themes?: Theme[];
+  pricing?: PricingOption[];
+  storePreview?: StorePreview;
   showUpload?: boolean;
   showQuickActions?: boolean;
   quickActions?: string[];
   isTyping?: boolean;
   typingComplete?: boolean;
 };
+
+interface Product {
+  name: string;
+  description: string;
+  category: string;
+  audience: string;
+}
+
+interface Theme {
+  name: string;
+  description: string;
+  primaryColor: string;
+  accent: string;
+  vibe: string;
+}
+
+interface PricingOption {
+  name: string;
+  description: string;
+  price: number;
+  cost: number;
+  profit: number;
+  margin: string;
+  strategy: string;
+}
+
+interface StorePreview {
+  name: string;
+  url: string;
+  theme: string;
+  featuredProduct: string;
+  description: string;
+}
+
+interface UserProfile {
+  vibe: string;
+  audience: string;
+  interests: string;
+  uploadedPhotos: string[];
+}
 
 /// NEW BLOCK
 const tokenize = (text: string): string[] => {
@@ -194,7 +235,7 @@ const buildComprehensiveImagePrompt = (
   productCategory: string,
   userCustomization: string,
   conversationHistory: Array<{ role: string; content: string }>,
-  userProfile: any,
+  userProfile: UserProfile,
   instagramUsername?: string
 ) => {
   let prompt = `${productCategory} with ${userCustomization}`;
@@ -237,6 +278,9 @@ const buildComprehensiveImagePrompt = (
     prompt += ` with a ${styleMatches.slice(0, 2).join(" and ")} aesthetic`;
   }
 
+  // eslint-disable-next-line no-console
+  console.log(`Preprocessed prompt: "${prompt}" -> "${prompt}"`);
+
   return prompt;
 };
 
@@ -253,11 +297,11 @@ export default function BrandBuilderFlow() {
 
   // User data state
   const [instagramUsername, setInstagramUsername] = useState("");
-  const [userProfile, setUserProfile] = useState({
+  const [userProfile, setUserProfile] = useState<UserProfile>({
     vibe: "",
     audience: "",
     interests: "",
-    uploadedPhotos: [] as string[],
+    uploadedPhotos: [],
   });
   const [selectedProductCategory, setSelectedProductCategory] = useState("");
   const [productDesign, setProductDesign] = useState({
@@ -267,7 +311,7 @@ export default function BrandBuilderFlow() {
     imageUrl: "", // To store the generated image URL
   });
   const [selectedTheme, setSelectedTheme] = useState("");
-  const [selectedPricing, setSelectedPricing] = useState("");
+  const [_selectedPricing, setSelectedPricing] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -320,6 +364,7 @@ export default function BrandBuilderFlow() {
   // NEW: useEffect to log the history state whenever it changes
   useEffect(() => {
     if (stepHistory.length > 0) {
+      // eslint-disable-next-line no-console
       console.log("Step history updated:", stepHistory);
     }
   }, [stepHistory]);
@@ -1121,7 +1166,7 @@ export default function BrandBuilderFlow() {
               // TypingText now handles its own Markdown rendering
               <TypingText
                 text={msg.text}
-                speed={100}
+                speed={75}
                 onComplete={() => {
                   setMessages((prev) =>
                     prev.map((m) =>
@@ -1142,9 +1187,11 @@ export default function BrandBuilderFlow() {
         {/* Rest of your msg.image, msg.products, msg.themes, etc. blocks remain unchanged */}
         {msg.image && msg.typingComplete && (
           <div className="mt-3">
-            <img
+            <Image
               src={msg.image}
               alt="Generated product"
+              width={400}
+              height={400}
               className="rounded-lg w-full max-w-sm"
             />
           </div>

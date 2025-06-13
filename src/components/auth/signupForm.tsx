@@ -11,7 +11,6 @@ import { Button } from "../ui/button";
 import Social from "./social";
 import { Separator } from "../ui/separator";
 import { useState, useTransition } from "react";
-import login from "@/actions/auth/login";
 import FormError from "../form/formError";
 import FormSuccess from "../form/formSuccess";
 import signup from "@/actions/auth/signup";
@@ -31,7 +30,7 @@ export default function SignupForm() {
 
   const onSubmit = async (data: z.infer<typeof LoginSchema>) => {
     startTransition(async () => {
-      signup(data).then((result) => {
+      signup(data).then((result: { error?: string; success?: string }) => {
         if (result.error) {
           setFormError(result.error);
         } else {

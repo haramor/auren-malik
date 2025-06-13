@@ -1,8 +1,9 @@
 // src/app/testpage/page.tsx
 "use client";
 
-import React, { useState, useRef } from "react";
-import { Send, Image as ImageIcon, Upload } from "lucide-react"; // Removed Sparkles as it's related to chat response
+import React, { useState } from "react";
+import { Image as ImageIcon } from "lucide-react";
+import Image from "next/image";
 
 export default function TestPage() {
   const [prompt, setPrompt] = useState("");
@@ -10,7 +11,8 @@ export default function TestPage() {
   // Removed responseText and responseLoading as they are for chat API responses
 
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
-  const [imageLoading, setImageLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [_error, setError] = useState<string | null>(null);
 
   // Removed fileInputRef as image upload is not directly for image generation in this context
   // const fileInputRef = useRef<HTMLInputElement>(null);
@@ -18,32 +20,39 @@ export default function TestPage() {
   // Removed handleImageSelect as it's for image input to chat API
   // const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => { /* ... */ };
 
-  const handleGenerateImage = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!prompt.trim()) return;
 
-    setImageLoading(true);
-    setGeneratedImage(null); // Clear previous image
+    setIsLoading(true);
+    setError(null);
+    setGeneratedImage(null);
 
     try {
-      // Calls the dedicated image generation API
       const response = await fetch("/api/image-gen", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ prompt }),
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error("Failed to generate image");
       }
 
       const data = await response.json();
-      setGeneratedImage(data.imageUrl); // Assuming your new API returns { imageUrl: '...' }
-    } catch (error) {
-      console.error("Error generating image:", error);
-      setGeneratedImage(null);
-      alert("Failed to generate image.");
+      if (data.imageUrl) {
+        setGeneratedImage(data.imageUrl);
+      } else {
+        throw new Error("No image URL received");
+      }
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error("Error generating image:", err);
+      setError(err instanceof Error ? err.message : "An error occurred");
     } finally {
-      setImageLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -53,12 +62,12 @@ export default function TestPage() {
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleGenerateImage(); // Make Enter key trigger image generation
+      handleSubmit(e); // Make Enter key trigger image generation
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 flex items-center justify-center p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <div className="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-8 space-y-8">
         <h1 className="text-3xl font-bold text-gray-900 text-center">
           ⚡ Image Generation Test Playground 🧪
@@ -80,15 +89,15 @@ export default function TestPage() {
               onKeyPress={handleKeyPress}
               placeholder="Describe the image you want to generate (e.g., 'A cat riding a skateboard in space')..."
               className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base resize-y min-h-[60px] max-h-[150px] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 text-gray-800"
-              disabled={imageLoading} // Only disable for image loading
+              disabled={isLoading} // Only disable for image loading
             />
             <button
-              onClick={handleGenerateImage}
-              disabled={!prompt.trim() || imageLoading}
+              onClick={handleSubmit}
+              disabled={!prompt.trim() || isLoading}
               className="bg-purple-600 text-white p-3 rounded-xl shadow-md hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
               title="Generate Image from Text Prompt"
             >
-              {imageLoading ? (
+              {isLoading ? (
                 <div className="flex space-x-1">
                   <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
                   <div className="w-2 h-2 bg-white rounded-full animate-bounce delay-100"></div>
@@ -110,15 +119,17 @@ export default function TestPage() {
             Generated Image:
           </h2>
           <div className="min-h-[300px] bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
-            {imageLoading ? (
+            {isLoading ? (
               <div className="text-gray-500 flex flex-col items-center">
                 <ImageIcon className="w-10 h-10 animate-pulse text-gray-400" />
                 <p className="mt-2">Generating image...</p>
               </div>
             ) : generatedImage ? (
-              <img
+              <Image
                 src={generatedImage}
                 alt="Generated from prompt"
+                width={400}
+                height={400}
                 className="max-w-full h-auto rounded-lg shadow-lg"
               />
             ) : (

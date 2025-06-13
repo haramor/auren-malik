@@ -507,7 +507,7 @@ interface ChatContext {
     vibe?: string;
     audience?: string;
     interests?: string;
-    uploadedPhotos?: any[];
+    uploadedPhotos?: string[];
   };
   selectedProduct?: string;
   productDesign?: {
@@ -537,11 +537,16 @@ const STEP_PROMPTS: Record<DesignStep, string> = {
   welcome: `You are a brand builder assistant helping users launch their personal brand.
 Be enthusiastic and encouraging. Guide them through the onboarding process with clear next steps.`,
 
-  'product-suggestions': `Briefly summarize the user's profile, vibe, and audience. 
-Based on the user's profile, vibe, and audience, suggest 3 specific product categories that would work well for their brand.
-Each suggestion should be exciting and tailored to their niche.
-Consider trending products, their audience demographics, and profit potential.
-Be specific about why each product fits their brand.`,
+//   'product-suggestions': `Briefly summarize the user's profile, vibe, and audience. 
+// Based on the user's profile, vibe, and audience, suggest 3 specific product categories that would work well for their brand.
+// Each suggestion should be exciting and tailored to their niche.
+// Consider trending products, their audience demographics, and profit potential.
+// Be specific about why each product fits their brand.`,
+'product-suggestions': `Summarize the user's profile, vibe, and audience briefly.
+Then, generate an enthusiastic and encouraging reply that *introduces* ultra-specific product suggestions based on their profile, vibe, and audience.
+but *do not list the specific product details in the 'reply' field*.
+The specific product details will be provided separately in the 'products' array.
+Encourage the user to select one or ask for more ideas.`,
 
   'product-selection': `The user has selected a product category. Confirm their choice and get them excited about the possibilities.
 Explain how this product aligns with their brand and audience.
@@ -578,7 +583,7 @@ Provide clear next steps for going live with their store.`
 };
 
 // Sample data generators (these will still be used to populate structured data like products, themes, pricing, etc.)
-const generateProductSuggestions = (userProfile: any, instagramUsername?: string) => {
+const generateProductSuggestions = (userProfile: ChatContext['userProfile'], _instagramUsername?: string) => {
   const suggestions = [
     {
       name: "Custom Phone Cases",
@@ -622,7 +627,7 @@ const generateProductSuggestions = (userProfile: any, instagramUsername?: string
   return suggestions.slice(0, 3);
 };
 
-const generateStoreThemes = (userProfile: any, productCategory: string) => {
+const generateStoreThemes = (_userProfile: ChatContext['userProfile'], _productCategory: string) => {
   return [
     {
       name: "Minimalist Chic",
@@ -722,11 +727,10 @@ export async function POST(request: Request) {
     } = await request.json();
 
     // Destructure selectedPricing from context and also pull out the image URL
-    const { step, instagramUsername, userProfile, selectedProduct, productDesign, selectedTheme, selectedPricing } = context;
-    let currentDesignImageUrl: string | undefined = context.currentDesignImageUrl; // Get the image URL
+    const { step, instagramUsername, userProfile, selectedProduct, selectedTheme, selectedPricing } = context;
+    const currentDesignImageUrl: string | undefined = context.currentDesignImageUrl; // Get the image URL
 
-    let response = '';
-    let additionalData: any = {};
+    const additionalData: Record<string, unknown> = {};
 
     // Get the appropriate prompt for the current step
     const systemPrompt = STEP_PROMPTS[step];
@@ -740,7 +744,7 @@ export async function POST(request: Request) {
       textPromptForGemini += `Conversation History:\n`;
       // Limit conversation history to last 10 exchanges to avoid token limits
       const recentHistory = conversationHistory.slice(-20); // Last 20 messages (10 exchanges)
-      recentHistory.forEach((msg, index) => {
+      recentHistory.forEach((msg, _index) => {
         textPromptForGemini += `${msg.role}: ${msg.content}\n`;
       });
       textPromptForGemini += `\n`;
@@ -896,6 +900,7 @@ export async function POST(request: Request) {
     }
 
     // Construct the parts array for multimodal input
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const parts: any[] = [{ text: textPromptForGemini }]; // Add the text prompt as the first part
 
     if (currentDesignImageUrl) {
@@ -997,26 +1002,28 @@ export async function POST(request: Request) {
       ...(currentDesignImageUrl && { image: currentDesignImageUrl }),
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('API Error:', error);
 
     // Provide more specific error messages for common Gemini issues
     let errorMessage = 'An unexpected error occurred.';
     let statusCode = 500;
 
-    if (error.message.includes("400 Bad Request") && error.message.includes("token count")) {
+    const errorString = error instanceof Error ? error.message : String(error);
+
+    if (errorString.includes("400 Bad Request") && errorString.includes("token count")) {
       errorMessage = "The conversation context became too long. Let's try to be more concise!";
       statusCode = 413; // 413 Payload Too Large
-    } else if (error.message.includes("400 Bad Request")) {
+    } else if (errorString.includes("400 Bad Request")) {
       errorMessage = "Bad request to the AI model. Check your prompt or input data.";
       statusCode = 400;
-    } else if (error.message.includes("403 Forbidden")) {
+    } else if (errorString.includes("403 Forbidden")) {
       errorMessage = "Access denied to the AI model. Check your API key or permissions.";
       statusCode = 403;
-    } else if (error.message.includes("429 Too Many Requests")) {
+    } else if (errorString.includes("429 Too Many Requests")) {
       errorMessage = "Too many requests to the AI model. Please try again shortly.";
       statusCode = 429;
-    } else if (error.message.includes("500 Internal Server Error")) {
+    } else if (errorString.includes("500 Internal Server Error")) {
       errorMessage = "The AI model encountered an internal error. Please try again.";
       statusCode = 500;
     }
@@ -1025,7 +1032,7 @@ export async function POST(request: Request) {
       {
         reply: `API Error: ${errorMessage}`,
         error: true,
-        details: error.message
+        details: errorString
       },
       { status: statusCode }
     );

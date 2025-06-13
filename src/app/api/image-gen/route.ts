@@ -169,10 +169,10 @@ export async function POST(request: Request) {
       );
     }
 
-  } catch (error) {
-    console.error('Server Error during image generation:', error);
+  } catch (error: unknown) {
+    console.error('Image generation error:', error);
     return NextResponse.json(
-      { error: 'An unexpected error occurred during image generation. Please try again!' },
+      { error: 'Failed to generate image' },
       { status: 500 }
     );
   }

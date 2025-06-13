@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 export async function POST(req: Request) {
     try {
-        const { username } = await req.json();
+        const { username }: { username: string } = await req.json();
 
         if (!username) {
             return NextResponse.json({ message: 'Instagram username is required' }, { status: 400 });
@@ -18,10 +18,10 @@ export async function POST(req: Request) {
             }
         }, { status: 200 });
 
-    } catch (error: any) {
-        console.error("Instagram API error:", error);
+    } catch (error: unknown) {
+        console.error('Instagram API error:', error);
         return NextResponse.json(
-            { message: "Error communicating with Instagram API", error: error.message || "Unknown error" },
+            { error: 'Failed to fetch Instagram data' },
             { status: 500 }
         );
     }
