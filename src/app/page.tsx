@@ -16,6 +16,13 @@ import {
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -289,6 +296,7 @@ export default function BrandBuilderFlow() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState<DesignStep>("welcome");
+  const [showAuthDialog, setShowAuthDialog] = useState(false);
 
   // Add a new state to track the history of steps for rewinding
   const [stepHistory, setStepHistory] = useState<
@@ -314,6 +322,7 @@ export default function BrandBuilderFlow() {
   const [_selectedPricing, setSelectedPricing] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const user = useCurrentUser();
 
   const allSteps = Object.keys(stepLabels) as DesignStep[];
   const currentStepIndex = allSteps.indexOf(currentStep);
@@ -960,6 +969,11 @@ export default function BrandBuilderFlow() {
   };
 
   const sendMessage = async (uploadedImageBase64?: string) => {
+    if (!user) {
+      setShowAuthDialog(true);
+      return;
+    }
+
     if (!input.trim() && !uploadedImageBase64) return; // Allow sending just an image
 
     const messageText = input;
@@ -975,6 +989,11 @@ export default function BrandBuilderFlow() {
   };
 
   const handleQuickAction = async (action: string) => {
+    if (!user) {
+      setShowAuthDialog(true);
+      return;
+    }
+
     // Handle direct file upload for "Upload Photos/Reels"
     if (action === "Upload Photos/Reels") {
       // Trigger file input click
@@ -1311,12 +1330,54 @@ export default function BrandBuilderFlow() {
     );
   };
 
-  const user = useCurrentUser();
+  // Authentication Dialog Component
+  const AuthDialog = () => (
+    <Dialog open={showAuthDialog} onOpenChange={setShowAuthDialog}>
+      <DialogContent className="sm:max-w-[400px] space-y-2">
+        <DialogHeader>
+          <div className="flex justify-center items-center pr-1.5">
+            <Sparkles
+              className="w-12 h-12 text-secondary mb-3 rotate-[-10deg]"
+              strokeWidth={1.5}
+            />
+            <Sparkles
+              className="size-8 text-primary"
+              strokeWidth={2}
+            />
+          </div>
+          <DialogTitle className="text-2xl font-bold text-gray-900 text-center">
+            Ready to build your brand?
+          </DialogTitle>
+          <DialogDescription className="text-center text-gray-600">
+            Sign up or log in to start your brand journey with our AI-powered
+            assistant.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-2">
+          <Button asChild className="w-full">
+            <Link href="/auth/login">Log in</Link>
+          </Button>
+          <Button
+            asChild
+            variant="secondary"
+            className="bg-gradient-to-r from-secondary to-secondary/80 w-full"
+          >
+            <Link href="/auth/signup">Sign up</Link>
+          </Button>
+        </div>
+
+        <p className="text-xs text-muted-foreground text-center">
+          Join thousands of creators building their brands with Ave
+        </p>
+      </DialogContent>
+    </Dialog>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <div className="h-[90vh] flex mr-8">
-        <div className="bg-white rounded-2xl shadow-xl h-fit p-4 min-w-40">
+        <div className="bg-white rounded-2xl shadow-xl h-fit p-4 min-w-56">
           {user ? (
             <div className="flex flex-col gap-2">
               <p>{user.email}</p>
@@ -1453,6 +1514,7 @@ export default function BrandBuilderFlow() {
           </div>
         </div>
       </div>
+      <AuthDialog />
     </div>
   );
 }
