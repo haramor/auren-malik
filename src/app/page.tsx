@@ -1,6 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo, JSX } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  JSX,
+  useCallback,
+  memo,
+} from "react";
 import {
   Send,
   Instagram,
@@ -107,7 +115,6 @@ interface UserProfile {
   uploadedPhotos: string[];
 }
 
-/// NEW BLOCK
 const tokenize = (text: string): string[] => {
   // This regex finds markdown delimiters, sequences of spaces, or words.
   const regex = /(\*\*|\*|~~|`)|(\s+)|([^\s*~`]+)/g;
@@ -189,54 +196,6 @@ const AnimatedMarkdownRenderer = ({ tokens }: { tokens: string[] }) => {
   return <div>{elements}</div>;
 };
 
-/// END OF NEW BLOCK
-
-// Typing Animation Component
-// const TypingText = ({
-//   text,
-//   speed = 350, // Using the slower speed we set earlier
-//   onComplete,
-// }: {
-//   text: string;
-//   speed?: number;
-//   onComplete?: () => void;
-// }) => {
-//   // The list of words to display with the animation
-//   const [displayedWords, setDisplayedWords] = useState<string[]>([]);
-
-//   // Memoize the splitting of the text to avoid re-calculating on every render
-//   const words = useMemo(() => text.split(" "), [text]);
-
-//   // This effect handles the timing of adding each word
-//   useEffect(() => {
-//     // If there are still words left to display
-//     if (displayedWords.length < words.length) {
-//       const timer = setTimeout(() => {
-//         // Add the next word to our array of displayed words
-//         setDisplayedWords(words.slice(0, displayedWords.length + 1));
-//       }, speed);
-//       return () => clearTimeout(timer); // Cleanup the timer
-//     } else {
-//       // If all words are displayed, call the onComplete callback
-//       if (onComplete) {
-//         onComplete();
-//       }
-//     }
-//   }, [displayedWords, words, speed, onComplete]);
-
-//   // The component now renders a div.
-//   // It maps over the words we want to display and gives each one a <span> and the CSS class.
-//   return (
-//     <div>
-//       {displayedWords.map((word, index) => (
-//         <span key={index} className="word-fade-in">
-//           {word + " "}
-//         </span>
-//       ))}
-//     </div>
-//   );
-// };
-
 // Build comprehensive image prompt with full context
 const buildComprehensiveImagePrompt = (
   productCategory: string,
@@ -285,11 +244,129 @@ const buildComprehensiveImagePrompt = (
     prompt += ` with a ${styleMatches.slice(0, 2).join(" and ")} aesthetic`;
   }
 
-  // eslint-disable-next-line no-console
-  console.log(`Preprocessed prompt: "${prompt}" -> "${prompt}"`);
-
   return prompt;
 };
+
+// Separate Instagram Modal Component to prevent re-renders
+const InstagramModalComponent = memo(
+  ({
+    isOpen,
+    onClose,
+    onSubmit,
+  }: {
+    isOpen: boolean;
+    onClose: () => void;
+    onSubmit: (username: string) => void;
+  }) => {
+    const [localInput, setLocalInput] = useState("");
+    const [isLoading, setIsLoading] = useState(false); // Local loading state for UX
+
+    const handleSubmit = useCallback(() => {
+      if (localInput.trim()) {
+        setIsLoading(true);
+        onSubmit(localInput.trim());
+        // No need to set loading to false here, as the modal will close
+      }
+    }, [localInput, onSubmit]);
+
+    const handleKeyDown = useCallback(
+      (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter" && localInput.trim()) {
+          e.preventDefault();
+          handleSubmit();
+        }
+      },
+      [localInput, handleSubmit]
+    );
+
+    const handleClose = useCallback(
+      (open: boolean) => {
+        if (!open) {
+          setLocalInput("");
+          onClose();
+        }
+      },
+      [onClose]
+    );
+
+    // Reset local input when modal closes
+    useEffect(() => {
+      if (!isOpen) {
+        setLocalInput("");
+        setIsLoading(false);
+      }
+    }, [isOpen]);
+
+    return (
+      <Dialog open={isOpen} onOpenChange={handleClose}>
+        <DialogContent className="sm:max-w-[400px] space-y-4">
+          <DialogHeader>
+            <div className="flex justify-center items-center mb-2">
+              <Instagram className="w-8 h-8 text-pink-500" />
+            </div>
+            <DialogTitle className="text-xl font-bold text-gray-900 text-center">
+              Connect Your Instagram
+            </DialogTitle>
+            <DialogDescription className="text-center text-gray-600">
+              Enter your Instagram username or profile link to analyze your
+              brand vibe
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Instagram Username or Link
+              </label>
+              <input
+                type="text"
+                value={localInput}
+                onChange={(e) => setLocalInput(e.target.value)}
+                placeholder="@username or instagram.com/username"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                disabled={isLoading}
+                onKeyDown={handleKeyDown}
+                autoComplete="off"
+                autoFocus
+              />
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => handleClose(false)}
+                className="flex-1"
+                disabled={isLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSubmit}
+                className="flex-1 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700"
+                disabled={!localInput.trim() || isLoading}
+              >
+                {isLoading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Analyzing...
+                  </div>
+                ) : (
+                  "Analyze Profile"
+                )}
+              </Button>
+            </div>
+          </div>
+
+          <p className="text-xs text-gray-500 text-center">
+            We'll analyze your public content to understand your brand vibe
+          </p>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+);
+
+InstagramModalComponent.displayName = "InstagramModalComponent";
 
 export default function BrandBuilderFlow() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -297,6 +374,8 @@ export default function BrandBuilderFlow() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState<DesignStep>("welcome");
   const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const [showInstagramModal, setShowInstagramModal] = useState(false);
+  const [welcomeInitialized, setWelcomeInitialized] = useState(false);
 
   // Add a new state to track the history of steps for rewinding
   const [stepHistory, setStepHistory] = useState<
@@ -336,44 +415,42 @@ export default function BrandBuilderFlow() {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    // Initial welcome messages with typing animation
-    const welcomeMessages = [
-      {
-        text: "Let's launch your new brand. I'll guide you step by step - no design, business, or tech skills needed. Just tell me what you like, and I'll do the heavy lifting 🚀",
-        sender: "assistant",
-        isTyping: true,
-        typingComplete: false,
-      },
-    ];
-    setMessages(welcomeMessages);
+    if (!welcomeInitialized) {
+      setWelcomeInitialized(true);
+      const welcomeMessages = [
+        {
+          text: "Let's launch your new brand. I'll guide you step by step - no design, business, or tech skills needed. Just tell me what you like, and I'll do the heavy lifting 🚀",
+          sender: "assistant",
+          isTyping: true,
+          typingComplete: false,
+        },
+      ];
+      setMessages(welcomeMessages);
 
-    // Add second message after first one completes typing
-    setTimeout(() => {
-      setMessages((prev) => {
-        const updatedMessages = [
-          ...prev.map((msg) => ({ ...msg, typingComplete: true })),
-          {
-            text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos/reels, or just tell us about yourself.",
-            sender: "assistant",
-            showQuickActions: true,
-            quickActions: ["Login with Instagram", "Upload Photos/Reels"],
-            isTyping: true,
-            typingComplete: false,
-          },
-        ];
-        // Initialize the history after the initial messages are set
-        setStepHistory([
-          { step: "welcome", messageIndex: updatedMessages.length },
-        ]);
-        return updatedMessages;
-      });
-    }, 5000); // Delay for first message typing
-  }, []);
+      setTimeout(() => {
+        setMessages((prev) => {
+          const updatedMessages = [
+            ...prev.map((msg) => ({ ...msg, typingComplete: true })),
+            {
+              text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos/reels, or just tell us about yourself.",
+              sender: "assistant",
+              showQuickActions: true,
+              quickActions: ["Login with Instagram", "Upload Photos/Reels"],
+              isTyping: true,
+              typingComplete: false,
+            },
+          ];
+          setStepHistory([
+            { step: "welcome", messageIndex: updatedMessages.length },
+          ]);
+          return updatedMessages;
+        });
+      }, 5000);
+    }
+  }, [welcomeInitialized]);
 
-  // NEW: useEffect to log the history state whenever it changes
   useEffect(() => {
     if (stepHistory.length > 0) {
-      // eslint-disable-next-line no-console
       console.log("Step history updated:", stepHistory);
     }
   }, [stepHistory]);
@@ -389,62 +466,48 @@ export default function BrandBuilderFlow() {
 
     setMessages((prev) => [...prev, typingMessage]);
 
-    // Mark typing as complete after animation
     setTimeout(() => {
       setMessages((prev) =>
         prev.map((msg, index) =>
           index === prev.length - 1 ? { ...msg, typingComplete: true } : msg
         )
       );
-    }, (messageData.text?.length || 0) * 30 + 500); // Typing speed + buffer
+    }, (messageData.text?.length || 0) * 30 + 500);
   };
 
   const handleStepProgression = async (
     userInput: string,
     actionType?: string,
-    uploadedImageBase64?: string // Added for image upload
+    dataPayload?: string // Generic payload for images or usernames
   ) => {
     const userMessage = { text: userInput, sender: "user" };
 
-    // --- START OF CHANGE ---
-
-    // Create a new array of messages with all previous quick actions hidden
     const updatedOldMessages = messages.map((msg) => ({
       ...msg,
       showQuickActions: false,
     }));
 
-    // This is the state of messages *before* the new assistant message
     const conversationForHistory = [...updatedOldMessages, userMessage];
     setMessages(conversationForHistory);
     setIsLoading(true);
-
-    // --- END OF CHANGE ---
 
     try {
       let assistantMessage: Message;
       let nextStep: DesignStep = currentStep;
 
-      // Create conversation history for context
       const conversationHistory = messages.map((msg) => ({
         role: msg.sender === "user" ? "user" : "assistant",
         content: msg.text,
       }));
-
-      // Add the current user message to history
-      conversationHistory.push({
-        role: "user",
-        content: userInput,
-      });
+      conversationHistory.push({ role: "user", content: userInput });
 
       switch (currentStep) {
         case "welcome":
-          if (
-            actionType === "instagram" ||
-            userInput.includes("@") ||
-            userInput.toLowerCase().includes("instagram")
-          ) {
-            const username = userInput.replace("@", "").split(" ")[0];
+          if (actionType === "instagram") {
+            const username = dataPayload;
+            if (!username) {
+              throw new Error("Instagram username not provided.");
+            }
             setInstagramUsername(username);
             nextStep = "product-suggestions";
 
@@ -473,12 +536,8 @@ export default function BrandBuilderFlow() {
                 "I have other products in mind",
               ],
             };
-          } else if (
-            actionType === "upload" ||
-            userInput.toLowerCase().includes("upload") ||
-            userInput === "I've uploaded my content"
-          ) {
-            // User has uploaded content, move directly to product suggestions
+          } else if (actionType === "upload") {
+            const uploadedImageBase64 = dataPayload;
             setUserProfile((prev) => ({
               ...prev,
               uploadedPhotos: ["uploaded_content"],
@@ -490,7 +549,7 @@ export default function BrandBuilderFlow() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 message:
-                  "User uploaded photos, analyze the visual content and suggest products based on their style, aesthetic, and brand vibe.",
+                  "User uploaded photos, analyze visual content and suggest products.",
                 conversationHistory,
                 context: {
                   step: "product-suggestions",
@@ -549,6 +608,7 @@ export default function BrandBuilderFlow() {
           }
           break;
 
+        // ... other cases remain unchanged ...
         case "product-suggestions":
           if (userInput === "Generate New Ideas") {
             const regenResponse = await fetch("/api/chat", {
@@ -655,7 +715,6 @@ export default function BrandBuilderFlow() {
           assistantMessage = {
             text: designData.reply,
             sender: "assistant",
-            // showUpload: true,
             showQuickActions: false,
           };
           break;
@@ -687,43 +746,24 @@ export default function BrandBuilderFlow() {
               themes: themeData.themes,
             };
           } else {
-            // User is providing input for design or uploading an image
-
-            // --- START OF CHANGES ---
-
-            // 1. Combine the previous design text with the new user input.
+            const uploadedImageBase64 = dataPayload;
             const newCustomText = productDesign.customText
               ? `${productDesign.customText}, and ${userInput}`
               : userInput;
+            let generatedImageUrl = productDesign.imageUrl;
 
-            let generatedImageUrl = productDesign.imageUrl; // Keep existing image if no new one is generated
-
-            // If an image was uploaded, prioritize it for image-to-image or context
-            if (uploadedImageBase64) {
-              // You might send the image to /api/image-gen directly or use it as context
-              // For now, let's assume it's part of the prompt context or used for image-to-image
-              console.log(
-                "Uploaded image will be used for design:",
-                uploadedImageBase64.substring(0, 50) + "..."
-              );
-              // If you want to use the uploaded image as the base for image generation:
-              // You'd ideally send uploadedImageBase64 to your /api/image-gen with the prompt
-              // For this example, let's just use the prompt
-            }
-
-            // Call your image generation API
             const imageGenResponse = await fetch("/api/image-gen", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 prompt: buildComprehensiveImagePrompt(
                   selectedProductCategory,
-                  newCustomText, // 2. Use the new combined text for the image prompt
+                  newCustomText,
                   conversationHistory,
                   userProfile,
                   instagramUsername
                 ),
-                image: uploadedImageBase64, // Send uploaded image if available for image-to-image
+                image: uploadedImageBase64,
               }),
             });
 
@@ -733,7 +773,7 @@ export default function BrandBuilderFlow() {
                 generatedImageUrl = imageData.imageUrl;
                 setProductDesign((prev) => ({
                   ...prev,
-                  customText: newCustomText, // 3. Update the state with the new combined text
+                  customText: newCustomText,
                   imageUrl: generatedImageUrl,
                 }));
               }
@@ -742,13 +782,8 @@ export default function BrandBuilderFlow() {
                 "Image generation failed:",
                 await imageGenResponse.text()
               );
-              // Handle error, perhaps set a default image or show an error message
             }
-            console.log("history", conversationHistory);
 
-            // --- END OF CHANGES ---
-
-            // Continue with chat API for text response
             const customResponse = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -761,7 +796,7 @@ export default function BrandBuilderFlow() {
                   userProfile,
                   selectedProductCategory,
                   customization: userInput,
-                  currentDesignImageUrl: generatedImageUrl, // Send the generated image URL as context
+                  currentDesignImageUrl: generatedImageUrl,
                 },
               }),
             });
@@ -770,7 +805,7 @@ export default function BrandBuilderFlow() {
             assistantMessage = {
               text: customData.reply,
               sender: "assistant",
-              image: generatedImageUrl, // Display the generated image
+              image: generatedImageUrl,
               showQuickActions: true,
               quickActions: [
                 "I'm happy with this design",
@@ -823,12 +858,10 @@ export default function BrandBuilderFlow() {
               sender: "assistant",
             };
 
-            // Add typing message first
             setIsLoading(false);
             addTypingMessage(assistantMessage);
             setCurrentStep(nextStep);
 
-            // Simulate factory approval process with typing animation
             setTimeout(() => {
               const factoryMessage = {
                 text: "Good news! Our partner factory has approved your product. They are already working on creating your sample. 🎉",
@@ -837,9 +870,8 @@ export default function BrandBuilderFlow() {
               addTypingMessage(factoryMessage);
               setCurrentStep("pricing");
             }, 3000);
-            return; // Exit early since we're handling the message addition manually
+            return;
           } else {
-            // Handle changes
             const changeResponse = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -868,7 +900,6 @@ export default function BrandBuilderFlow() {
           break;
 
         case "factory-approval":
-          // This step is handled automatically above
           nextStep = "pricing";
           assistantMessage = {
             text: "Processing factory approval...",
@@ -878,7 +909,6 @@ export default function BrandBuilderFlow() {
 
         case "pricing":
           if (!userInput.includes("Last step")) {
-            // Show pricing options
             const pricingResponse = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -903,7 +933,6 @@ export default function BrandBuilderFlow() {
               pricing: pricingData.pricing,
             };
           } else {
-            // Final pricing selection
             setSelectedPricing(userInput);
             nextStep = "final-launch";
 
@@ -944,12 +973,11 @@ export default function BrandBuilderFlow() {
 
       if (nextStep !== currentStep) {
         setStepHistory((prev) => {
-          // Remove any future history if we've gone back and are now moving forward again
           const newHistory = prev.slice(0, allSteps.indexOf(currentStep) + 1);
           newHistory.push({
             step: nextStep,
             messageIndex: conversationForHistory.length,
-            userInput: userInput, // Add the user input here
+            userInput: userInput,
           });
           return newHistory;
         });
@@ -968,17 +996,16 @@ export default function BrandBuilderFlow() {
     }
   };
 
-  const sendMessage = async (uploadedImageBase64?: string) => {
+  const sendMessage = async (dataPayload?: string) => {
     if (!user) {
       setShowAuthDialog(true);
       return;
     }
-
-    if (!input.trim() && !uploadedImageBase64) return; // Allow sending just an image
+    if (!input.trim() && !dataPayload) return;
 
     const messageText = input;
     setInput("");
-    await handleStepProgression(messageText, undefined, uploadedImageBase64); // Pass image data
+    await handleStepProgression(messageText, undefined, dataPayload);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -993,26 +1020,23 @@ export default function BrandBuilderFlow() {
       setShowAuthDialog(true);
       return;
     }
-
-    // Handle direct file upload for "Upload Photos/Reels"
+    if (action === "Login with Instagram" || action.includes("Instagram")) {
+      setShowInstagramModal(true);
+      return;
+    }
     if (action === "Upload Photos/Reels") {
-      // Trigger file input click
       const fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = "image/*";
-      fileInput.multiple = true; // Allow multiple files
+      fileInput.multiple = true;
       fileInput.onchange = (event) => {
         const files = (event.target as HTMLInputElement).files;
         if (files && files.length > 0) {
-          // Process the first file for now (you can extend this to handle multiple)
           const file = files[0];
           const reader = new FileReader();
           reader.onloadend = () => {
             const base64String = reader.result as string;
             const strippedBase64 = base64String.split(",")[1];
-
-            // Process the upload and move to product suggestions
-            // Don't add a user message here since handleStepProgression will add it
             handleStepProgression(
               "I've uploaded my content",
               "upload",
@@ -1025,9 +1049,33 @@ export default function BrandBuilderFlow() {
       fileInput.click();
       return;
     }
-
     await handleStepProgression(action, getActionType(action));
   };
+
+  const handleInstagramSubmit = useCallback(async (inputValue: string) => {
+    // Extract username from URL or use as-is
+    let username = inputValue.trim();
+    if (username.includes("instagram.com/")) {
+      const match = username.match(/instagram\.com\/([^/?]+)/);
+      username = match ? match[1] : username;
+    }
+    username = username.replace("@", "");
+
+    // Close modal
+    setShowInstagramModal(false);
+
+    // Call handleStepProgression directly, aligning with the upload flow.
+    // The main `isLoading` state will be set inside `handleStepProgression`.
+    await handleStepProgression(
+      `Analyzing my Instagram: @${username}`, // User-facing message
+      "instagram", // Action type for routing
+      username // Payload with the actual username data
+    );
+  }, []);
+
+  const handleInstagramModalClose = useCallback(() => {
+    setShowInstagramModal(false);
+  }, []);
 
   // New function to handle going back to a previous step
   const handleGoBack = (targetStep: DesignStep) => {
@@ -1104,11 +1152,9 @@ export default function BrandBuilderFlow() {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        // `reader.result` contains the Base64 string
         const base64String = reader.result as string;
-        // You might want to strip the "data:image/png;base64," prefix if your API expects raw Base64
         const strippedBase64 = base64String.split(",")[1];
-        sendMessage(strippedBase64); // Send the Base64 image
+        sendMessage(strippedBase64);
       };
       reader.readAsDataURL(file);
     }
@@ -1131,6 +1177,8 @@ export default function BrandBuilderFlow() {
       case "factory-approval":
       case "final-launch":
         return <ExternalLink className="w-4 h-4" />;
+      default:
+        return <></>; // Should not happen
     }
   };
 
@@ -1182,7 +1230,6 @@ export default function BrandBuilderFlow() {
         {msg.text && (
           <div>
             {msg.isTyping && !msg.typingComplete ? (
-              // TypingText now handles its own Markdown rendering
               <TypingText
                 text={msg.text}
                 speed={75}
@@ -1195,7 +1242,6 @@ export default function BrandBuilderFlow() {
                 }}
               />
             ) : (
-              // Once typing is complete, ensure full text is rendered with Markdown
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {msg.text}
               </ReactMarkdown>
@@ -1203,7 +1249,6 @@ export default function BrandBuilderFlow() {
           </div>
         )}
 
-        {/* Rest of your msg.image, msg.products, msg.themes, etc. blocks remain unchanged */}
         {msg.image && msg.typingComplete && (
           <div className="mt-3">
             <Image
@@ -1330,7 +1375,6 @@ export default function BrandBuilderFlow() {
     );
   };
 
-  // Authentication Dialog Component
   const AuthDialog = () => (
     <Dialog open={showAuthDialog} onOpenChange={setShowAuthDialog}>
       <DialogContent className="sm:max-w-[400px] space-y-2">
@@ -1340,10 +1384,7 @@ export default function BrandBuilderFlow() {
               className="w-12 h-12 text-secondary mb-3 rotate-[-10deg]"
               strokeWidth={1.5}
             />
-            <Sparkles
-              className="size-8 text-primary"
-              strokeWidth={2}
-            />
+            <Sparkles className="size-8 text-primary" strokeWidth={2} />
           </div>
           <DialogTitle className="text-2xl font-bold text-gray-900 text-center">
             Ready to build your brand?
@@ -1411,13 +1452,12 @@ export default function BrandBuilderFlow() {
               <span>{stepLabels[currentStep]}</span>
             </div>
           </div>
-          {/* Progress Steps - Now clickable */}
+          {/* Progress Steps */}
           <div className="mt-4 flex items-center justify-center space-x-2 overflow-x-auto pb-2">
             {allSteps.map((step, index) => {
               const isCompleted = index < currentStepIndex;
               const isCurrent = index === currentStepIndex;
 
-              // Only show completed steps, the current step, and the next one
               if (index > currentStepIndex + 1) return null;
 
               const stepElement = (
@@ -1463,14 +1503,14 @@ export default function BrandBuilderFlow() {
                 <div
                   className={`
                     max-w-[85%] px-4 py-3 rounded-2xl text-sm shadow-sm
-                    ${
-                      msg.sender === "user"
-                        ? "bg-black text-white"
-                        : msg.sender === "system-error"
-                        ? "bg-red-50 text-red-600 border border-red-200"
-                        : "bg-gray-50 text-gray-900"
-                    }
-                  `}
+                  ${
+                    msg.sender === "user"
+                      ? "bg-black text-white"
+                      : msg.sender === "system-error"
+                      ? "bg-red-50 text-red-600 border border-red-200"
+                      : "bg-gray-50 text-gray-900"
+                  }
+                `}
                 >
                   {renderMessageContent(msg)}
                 </div>
@@ -1505,7 +1545,7 @@ export default function BrandBuilderFlow() {
               disabled={isLoading}
             />
             <button
-              onClick={() => sendMessage()} // No image for direct text send
+              onClick={() => sendMessage()}
               disabled={isLoading || !input.trim()}
               className="bg-black text-white p-3 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed hover:bg-gray-800 transition-all duration-200 transform hover:scale-105 active:scale-95"
             >
@@ -1515,6 +1555,11 @@ export default function BrandBuilderFlow() {
         </div>
       </div>
       <AuthDialog />
+      <InstagramModalComponent
+        isOpen={showInstagramModal}
+        onClose={handleInstagramModalClose}
+        onSubmit={handleInstagramSubmit}
+      />
     </div>
   );
 }
