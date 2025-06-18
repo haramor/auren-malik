@@ -1,0 +1,223 @@
+// Site Types
+export interface Site {
+    _id: string
+    userId: string
+    subdomain: string
+    template: 'portfolio' | 'blog' | 'business'
+    title: string
+    description?: string
+    logo?: {
+        asset: {
+            url: string
+        }
+    }
+    primaryColor: string
+    secondaryColor: string
+    pages: Page[]
+    pageCount?: number // Optional field for dashboard display
+    isPublished: boolean
+    customDomain?: string
+    _createdAt: string
+    _updatedAt: string
+}
+
+// Page Types
+export interface Page {
+    _id: string
+    title: string
+    slug: {
+        current: string
+    }
+    description?: string
+    sections: Section[]
+    seoTitle?: string
+    seoDescription?: string
+    isHomePage: boolean
+    _createdAt: string
+    _updatedAt: string
+}
+
+// Section Types
+export type SectionType = 'hero' | 'about' | 'services' | 'portfolio' | 'testimonials' | 'contact' | 'blog' | 'custom'
+
+export interface BaseSection {
+    _type: SectionType
+    _key: string
+}
+
+export interface HeroSection extends BaseSection {
+    _type: 'hero'
+    headline: string
+    subheadline?: string
+    backgroundImage?: {
+        asset: {
+            url: string
+        }
+    }
+    ctaText?: string
+    ctaLink?: string
+    layout: 'center' | 'left' | 'right'
+}
+
+export interface AboutSection extends BaseSection {
+    _type: 'about'
+    title: string
+    content: any[] // Rich text blocks
+    image?: {
+        asset: {
+            url: string
+        }
+    }
+    layout: 'image-left' | 'image-right' | 'image-top'
+}
+
+export interface Service {
+    title: string
+    description: string
+    icon?: string
+    price?: string
+}
+
+export interface ServicesSection extends BaseSection {
+    _type: 'services'
+    title: string
+    description?: string
+    services: Service[]
+}
+
+export interface Project {
+    title: string
+    description: string
+    image?: {
+        asset: {
+            url: string
+        }
+    }
+    link?: string
+    tags: string[]
+}
+
+export interface PortfolioSection extends BaseSection {
+    _type: 'portfolio'
+    title: string
+    description?: string
+    projects: Project[]
+}
+
+export interface Testimonial {
+    name: string
+    role: string
+    company: string
+    testimonial: string
+    avatar?: {
+        asset: {
+            url: string
+        }
+    }
+    rating: number
+}
+
+export interface TestimonialsSection extends BaseSection {
+    _type: 'testimonials'
+    title: string
+    testimonials: Testimonial[]
+}
+
+export interface ContactSection extends BaseSection {
+    _type: 'contact'
+    title: string
+    description?: string
+    email?: string
+    phone?: string
+    address?: string
+    showForm: boolean
+}
+
+export interface BlogPost {
+    title: string
+    excerpt: string
+    image?: {
+        asset: {
+            url: string
+        }
+    }
+    date: string
+    slug: string
+}
+
+export interface BlogSection extends BaseSection {
+    _type: 'blog'
+    title: string
+    description?: string
+    posts: BlogPost[]
+}
+
+export interface CustomSection extends BaseSection {
+    _type: 'custom'
+    title?: string
+    content: any[] // Rich text blocks
+    backgroundColor?: string
+    textColor?: string
+}
+
+export type Section =
+    | HeroSection
+    | AboutSection
+    | ServicesSection
+    | PortfolioSection
+    | TestimonialsSection
+    | ContactSection
+    | BlogSection
+    | CustomSection
+
+// Template Types
+export interface Template {
+    id: string
+    name: string
+    description: string
+    preview: string
+    sections: SectionType[]
+    defaultSections: Section[]
+}
+
+// AI Builder Types
+export interface AICommand {
+    intent: 'create_section' | 'update_section' | 'delete_section' | 'update_content' | 'change_theme'
+    target?: string // section ID or type
+    data?: any
+}
+
+export interface BuilderState {
+    site: Site | null
+    currentPage: Page | null
+    selectedSection: string | null
+    isPreviewMode: boolean
+    isDragging: boolean
+}
+
+// API Response Types
+export interface APIResponse<T = any> {
+    success: boolean
+    data?: T
+    error?: string
+}
+
+export interface SiteCreateRequest {
+    template: string
+    title: string
+    subdomain: string
+}
+
+export interface PageCreateRequest {
+    siteId: string
+    title: string
+    slug: string
+    isHomePage?: boolean
+}
+
+export interface SectionUpdateRequest {
+    siteId: string
+    pageId: string
+    sectionId: string
+    data: Partial<Section>
+} 
