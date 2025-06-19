@@ -1,0 +1,252 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { serverSanityClient } from '@/lib/sanity'
+import { auth } from '@/lib/auth'
+
+// GET - Fetch sites for the authenticated user
+export async function GET(request: NextRequest) {
+    try {
+        const session = await auth()
+        if (!session?.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        const { searchParams } = new URL(request.url)
+        const siteId = searchParams.get('siteId')
+        const pageId = searchParams.get('pageId')
+
+        if (siteId && pageId) {
+            // Fetch specific page
+            const page = await serverSanityClient.fetch(
+                `*[_type == "page" && _id == $pageId][0]{
+          _id,
+          title,
+          slug,
+          description,
+          sections,
+          seoTitle,
+          seoDescription,
+          isHomePage
+        }`,
+                { pageId }
+            )
+            return NextResponse.json(page)
+        } else if (siteId) {
+            // Fetch specific site with pages
+            const site = await serverSanityClient.fetch(
+                `*[_type == "site" && _id == $siteId && userId == $userId][0]{
+          _id,
+          userId,
+          subdomain,
+          template,
+          title,
+          description,
+          logo,
+          primaryColor,
+          secondaryColor,
+          isPublished,
+          customDomain,
+          _createdAt,
+          _updatedAt,
+          "pages": *[_type == "page" && references(^._id)]{
+            _id,
+            title,
+            slug,
+            description,
+            sections,
+            seoTitle,
+            seoDescription,
+            isHomePage
+          }
+        }`,
+                { siteId, userId: session.user.id }
+            )
+            return NextResponse.json(site)
+        } else {
+            // Fetch all sites for user
+            const sites = await serverSanityClient.fetch(
+                `*[_type == "site" && userId == $userId] | order(_createdAt desc) {
+          _id,
+          userId,
+          subdomain,
+          template,
+          title,
+          description,
+          logo,
+          primaryColor,
+          secondaryColor,
+          isPublished,
+          customDomain,
+          _createdAt,
+          _updatedAt,
+          "pageCount": count(*[_type == "page" && references(^._id)])
+        }`,
+                { userId: session.user.id }
+            )
+            return NextResponse.json(sites)
+        }
+    } catch (error) {
+        console.error('GET /api/builder error:', error)
+        return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 })
+    }
+}
+
+// POST - Create a new site or page
+export async function POST(request: NextRequest) {
+    try {
+        // Debug: Check if token is loaded
+        // console.log('Sanity token exists:', !!process.env.SANITY_API_TOKEN)
+        // console.log('Sanity token preview:', process.env.SANITY_API_TOKEN?.substring(0, 8) + '...')
+
+        const session = await auth()
+        if (!session?.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+        // console.log('dotenv stuff', process.env.NEXT_PUBLIC_SANITY_PROJECT_ID)
+        // console.log('dotenv stuff', process.env.SANITY_API_KEY)
+
+        const body = await request.json()
+        const { type, siteId, ...data } = body
+
+        if (type === 'site') {
+            // Create new site
+            const site = await serverSanityClient.create({
+                _type: 'site',
+                userId: session.user.id,
+                subdomain: data.subdomain,
+                template: data.template || 'portfolio',
+                title: data.title,
+                description: data.description || '',
+                primaryColor: data.primaryColor || '#000000',
+                secondaryColor: data.secondaryColor || '#ffffff',
+                isPublished: false,
+                ...data
+            })
+            return NextResponse.json(site)
+        } else if (type === 'page') {
+            // Create new page
+            const page = await serverSanityClient.create({
+                _type: 'page',
+                title: data.title,
+                slug: data.slug,
+                description: data.description || '',
+                sections: data.sections || [],
+                seoTitle: data.seoTitle || data.title,
+                seoDescription: data.seoDescription || data.description,
+                isHomePage: data.isHomePage || false,
+                ...data
+            })
+
+            // Add page reference to site
+            if (siteId) {
+                await serverSanityClient
+                    .patch(siteId)
+                    .setIfMissing({ pages: [] })
+                    .append('pages', [{ _type: 'reference', _ref: page._id }])
+                    .commit()
+            }
+
+            return NextResponse.json(page)
+        }
+
+        return NextResponse.json({ error: 'Invalid type' }, { status: 400 })
+    } catch (error) {
+        console.error('POST /api/builder error:', error)
+        return NextResponse.json({ error: 'Failed to create data' }, { status: 500 })
+    }
+}
+
+// PUT - Update site or page
+export async function PUT(request: NextRequest) {
+    try {
+        const session = await auth()
+        if (!session?.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        const body = await request.json()
+        const { type, id, ...data } = body
+
+        if (type === 'site') {
+            // Verify ownership
+            const existingSite = await serverSanityClient.fetch(
+                `*[_type == "site" && _id == $id && userId == $userId][0]`,
+                { id, userId: session.user.id }
+            )
+
+            if (!existingSite) {
+                return NextResponse.json({ error: 'Site not found or unauthorized' }, { status: 404 })
+            }
+
+            const updatedSite = await serverSanityClient
+                .patch(id)
+                .set(data)
+                .commit()
+
+            return NextResponse.json(updatedSite)
+        } else if (type === 'page') {
+            const updatedPage = await serverSanityClient
+                .patch(id)
+                .set(data)
+                .commit()
+
+            return NextResponse.json(updatedPage)
+        }
+
+        return NextResponse.json({ error: 'Invalid type' }, { status: 400 })
+    } catch (error) {
+        console.error('PUT /api/builder error:', error)
+        return NextResponse.json({ error: 'Failed to update data' }, { status: 500 })
+    }
+}
+
+// DELETE - Delete site or page
+export async function DELETE(request: NextRequest) {
+    try {
+        const session = await auth()
+        if (!session?.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        const { searchParams } = new URL(request.url)
+        const id = searchParams.get('id')
+        const type = searchParams.get('type')
+
+        if (!id || !type) {
+            return NextResponse.json({ error: 'Missing id or type' }, { status: 400 })
+        }
+
+        if (type === 'site') {
+            // Verify ownership
+            const existingSite = await serverSanityClient.fetch(
+                `*[_type == "site" && _id == $id && userId == $userId][0]`,
+                { id, userId: session.user.id }
+            )
+
+            if (!existingSite) {
+                return NextResponse.json({ error: 'Site not found or unauthorized' }, { status: 404 })
+            }
+
+            // Delete all pages associated with the site
+            const pages = await serverSanityClient.fetch(
+                `*[_type == "page" && references($siteId)]._id`,
+                { siteId: id }
+            )
+
+            if (pages.length > 0) {
+                await serverSanityClient.delete(pages)
+            }
+
+            // Delete the site
+            await serverSanityClient.delete(id)
+            return NextResponse.json({ success: true })
+        } else if (type === 'page') {
+            await serverSanityClient.delete(id)
+            return NextResponse.json({ success: true })
+        }
+
+        return NextResponse.json({ error: 'Invalid type' }, { status: 400 })
+    } catch (error) {
+        console.error('DELETE /api/builder error:', error)
+        return NextResponse.json({ error: 'Failed to delete data' }, { status: 500 })
+    }
+}
