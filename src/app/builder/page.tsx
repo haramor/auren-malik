@@ -259,6 +259,59 @@ export default function Builder() {
     }
   }
 
+  const handlePageSelect = (pageId: string) => {
+    if (!builderState.site) return
+    const page = builderState.site.pages?.find(p => p._id === pageId)
+    if (page) {
+      setBuilderState({
+        ...builderState,
+        currentPage: page,
+        selectedSection: null
+      })
+    }
+  }
+
+  const handleCreatePage = async () => {
+    if (!builderState.site) return
+
+    const title = prompt('Enter page title')?.trim()
+    if (!title) return
+
+    // Derive slug from title
+    const slug = title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+
+    const newPageData = {
+      title,
+      slug,
+      description: '',
+      sections: [],
+      isHomePage: false,
+      seoTitle: title,
+      seoDescription: ''
+    }
+
+    try {
+      setIsLoading(true)
+      const newPage = await builderAPI.createPage(builderState.site._id, newPageData)
+      // Append to site pages and set as currentPage
+      setBuilderState(prev => ({
+        ...prev,
+        site: prev.site ? { ...prev.site, pages: [...(prev.site.pages || []), newPage] } : prev.site,
+        currentPage: newPage,
+        selectedSection: null
+      }))
+    } catch (err) {
+      console.error('Create page error:', err)
+      alert('Failed to create page')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   if (!user) return null
 
   if (isLoading && !builderState.site) {
@@ -362,6 +415,36 @@ export default function Builder() {
         {/* Sidebar */}
         {!builderState.isPreviewMode && (
           <aside className="w-80 bg-white border-r border-gray-200 flex flex-col overflow-hidden">
+            {/* Pages Panel */}
+            <div className="p-4 border-b border-gray-200">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-semibold text-gray-900">Pages</h2>
+                <Button size="sm" variant="outline" onClick={handleCreatePage}>
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {(builderState.site?.pages || [])
+                  .filter(p => !!p && !!p._id)
+                  .filter((p, idx, arr) => arr.findIndex(pg => pg._id === p._id) === idx)
+                  .map((page, i) => (
+                  <div
+                    key={page._id || i}
+                    className={`px-3 py-2 rounded-md cursor-pointer text-sm font-medium ${
+                      builderState.currentPage?._id === page._id
+                        ? 'bg-blue-50 text-blue-600'
+                        : 'hover:bg-gray-100 text-gray-700'
+                    }`}
+                    onClick={() => handlePageSelect(page._id)}
+                  >
+                    {page.title}
+                  </div>
+                ))}
+                {(!builderState.site?.pages || builderState.site.pages.length === 0) && (
+                  <p className="text-sm text-gray-500">No pages yet.</p>
+                )}
+              </div>
+            </div>
             {/* Edit Section Panel */}
             {builderState.selectedSection ? (
               <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
@@ -377,6 +460,7 @@ export default function Builder() {
                 </div>
                 <SectionEditor 
                   section={builderState.currentPage?.sections.find(s => s._key === builderState.selectedSection)}
+                  pages={builderState.site?.pages || []}
                   onUpdate={(updatedSection) => {
                     if (builderState.currentPage) {
                       const updatedSections = builderState.currentPage.sections.map(s => 
