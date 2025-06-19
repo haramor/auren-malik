@@ -5,8 +5,13 @@ import { auth } from '@/lib/auth'
 // GET - Fetch sites for the authenticated user
 export async function GET(request: NextRequest) {
     try {
+        console.log('🔍 API GET: Request received')
+
         const session = await auth()
+        console.log('🔍 API GET: Session check:', !!session, session?.user?.id)
+
         if (!session?.user?.id) {
+            console.error('🔍 API GET: Unauthorized - no session or user ID')
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
@@ -14,8 +19,11 @@ export async function GET(request: NextRequest) {
         const siteId = searchParams.get('siteId')
         const pageId = searchParams.get('pageId')
 
+        console.log('🔍 API GET: siteId:', siteId, 'pageId:', pageId)
+
         if (siteId && pageId) {
             // Fetch specific page
+            console.log('🔍 API GET: Fetching specific page')
             const page = await serverSanityClient.fetch(
                 `*[_type == "page" && _id == $pageId][0]{
           _id,
@@ -32,6 +40,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json(page)
         } else if (siteId) {
             // Fetch specific site with pages
+            console.log('🔍 API GET: Fetching specific site with pages (dereference)')
             const site = await serverSanityClient.fetch(
                 `*[_type == "site" && _id == $siteId && userId == $userId][0]{
           _id,
@@ -47,7 +56,7 @@ export async function GET(request: NextRequest) {
           customDomain,
           _createdAt,
           _updatedAt,
-          "pages": *[_type == "page" && references(^._id)]{
+          "pages": pages[]->{
             _id,
             title,
             slug,
@@ -60,6 +69,7 @@ export async function GET(request: NextRequest) {
         }`,
                 { siteId, userId: session.user.id }
             )
+            console.log('🔍 API GET: Site fetched with dereferenced pages:', !!site, 'pages length:', site?.pages?.length)
             return NextResponse.json(site)
         } else {
             // Fetch all sites for user
@@ -184,10 +194,31 @@ export async function PUT(request: NextRequest) {
 
             return NextResponse.json(updatedSite)
         } else if (type === 'page') {
+            // Verify ownership - check if page belongs to a site owned by the user
+            const pageWithSite = await serverSanityClient.fetch(
+                `*[_type == "page" && _id == $pageId][0]{
+                    _id,
+                    "site": *[_type == "site" && references(^._id) && userId == $userId][0]._id
+                }`,
+                { pageId: id, userId: session.user.id }
+            )
+
+            if (!pageWithSite || !pageWithSite.site) {
+                return NextResponse.json({ error: 'Page not found or unauthorized' }, { status: 404 })
+            }
+
+            console.log('🚀 API PUT /api/builder - Updating page:', id)
+            console.log('🚀 API PUT data received:', data)
+            console.log('🚀 API PUT sections data:', data.sections)
+            console.log('🚀 API PUT sections count:', data.sections?.length)
+
             const updatedPage = await serverSanityClient
                 .patch(id)
                 .set(data)
                 .commit()
+
+            console.log('✅ API PUT page updated successfully:', updatedPage._id)
+            console.log('✅ API PUT updated page sections:', updatedPage.sections?.length)
 
             return NextResponse.json(updatedPage)
         }

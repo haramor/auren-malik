@@ -56,11 +56,28 @@ class BuilderAPI {
     }
 
     async getSite(siteId: string): Promise<Site> {
-        const response = await fetch(`${this.baseUrl}?siteId=${siteId}`)
-        if (!response.ok) {
-            throw new Error('Failed to fetch site')
+        try {
+            console.log('🔍 API: Fetching site with ID:', siteId)
+            const url = `${this.baseUrl}?siteId=${siteId}`
+            console.log('🔍 API: Request URL:', url)
+
+            const response = await fetch(url)
+            console.log('🔍 API: Response status:', response.status)
+            console.log('🔍 API: Response ok:', response.ok)
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                console.error('🔍 API: Error response body:', errorText)
+                throw new Error(`Failed to fetch site: ${response.status} ${response.statusText}`)
+            }
+
+            const data = await response.json()
+            console.log('🔍 API: Site data received:', data)
+            return data
+        } catch (error) {
+            console.error('🔍 API: getSite error:', error)
+            throw error
         }
-        return response.json()
     }
 
     async getPage(siteId: string, pageId: string): Promise<Page> {

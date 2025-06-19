@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Site, Page, Section, BuilderState, Template } from '@/types/builder'
 import { Section as SectionComponent } from '@/builder/components/section'
 import { SectionEditor } from '@/builder/components/section-editor'
@@ -41,6 +41,66 @@ export default function Builder() {
   const [error, setError] = useState<string | null>(null)
   const [devicePreview, setDevicePreview] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
 
+  const loadSiteData = useCallback(async () => {
+    if (!siteId) return
+
+    try {
+      setIsLoading(true)
+      setError(null)
+      
+      const site = await builderAPI.getSite(siteId)
+      console.log('🔍 LOAD: Site fetched:', site._id)
+      console.log('🔍 LOAD: Site pages count:', site.pages?.length)
+      console.log('🔍 LOAD: Site pages:', site.pages?.map(p => ({ id: p._id, title: p.title, isHome: p.isHomePage })))
+      
+      // Set current page to home page or first page
+      let currentPage = site.pages?.find(p => p.isHomePage) || site.pages?.[0]
+      console.log('🔍 LOAD: Current page selected:', currentPage?._id, currentPage?.title)
+      console.log('🔍 LOAD: Current page sections count:', currentPage?.sections?.length)
+      
+      // If no pages, create a default home page
+      if (!currentPage && site.pages?.length === 0) {
+        console.log('🔍 LOAD: No pages found, creating default home page')
+        console.log('🔍 LOAD: Site object pages refs:', site.pages)
+        
+        // Double check - don't create if there are already page references in the site
+        // This prevents duplicate page creation when the query fails to load existing pages
+        if (site.pages && Array.isArray(site.pages) && site.pages.length > 0) {
+          console.log('🔍 LOAD: Site has page references but query returned empty - skipping page creation')
+          setError('Unable to load existing pages. Please refresh the page.')
+          return
+        }
+        
+        const portfolioTemplate = getTemplate(site.template)
+        if (portfolioTemplate) {
+          const homePageData = {
+            title: 'Home',
+            slug: 'home',
+            sections: portfolioTemplate.defaultSections,
+            isHomePage: true,
+            seoTitle: site.title,
+            seoDescription: site.description || `Welcome to ${site.title}`
+          }
+          
+          currentPage = await builderAPI.createPage(siteId, homePageData)
+          console.log('🔍 LOAD: Created new home page:', currentPage._id)
+          site.pages = [currentPage]
+        }
+      }
+
+      setBuilderState(prevState => ({
+        ...prevState,
+        site,
+        currentPage: currentPage || null
+      }))
+    } catch (err) {
+      setError('Failed to load site data')
+      console.error('Error loading site:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [siteId])
+
   // Load site data from Sanity
   useEffect(() => {
     if (!user) {
@@ -54,50 +114,7 @@ export default function Builder() {
     }
 
     loadSiteData()
-  }, [user, siteId])
-
-  const loadSiteData = async () => {
-    if (!siteId) return
-
-    try {
-      setIsLoading(true)
-      setError(null)
-      
-      const site = await builderAPI.getSite(siteId)
-      
-      // Set current page to home page or first page
-      let currentPage = site.pages?.find(p => p.isHomePage) || site.pages?.[0]
-      
-      // If no pages, create a default home page
-      if (!currentPage && site.pages?.length === 0) {
-        const portfolioTemplate = getTemplate(site.template)
-        if (portfolioTemplate) {
-          const homePageData = {
-            title: 'Home',
-            slug: 'home',
-            sections: portfolioTemplate.defaultSections,
-            isHomePage: true,
-            seoTitle: site.title,
-            seoDescription: site.description || `Welcome to ${site.title}`
-          }
-          
-          currentPage = await builderAPI.createPage(siteId, homePageData)
-          site.pages = [currentPage]
-        }
-      }
-
-      setBuilderState({
-        ...builderState,
-        site,
-        currentPage: currentPage || null
-      })
-    } catch (err) {
-      setError('Failed to load site data')
-      console.error('Error loading site:', err)
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  }, [user, siteId, loadSiteData])
 
   const handleSectionSelect = (sectionId: string) => {
     setBuilderState({
@@ -110,7 +127,12 @@ export default function Builder() {
     if (!builderState.currentPage) return
 
     const newSection = createSection(sectionType)
+    console.log('🆕 Creating new section:', sectionType)
+    console.log('🆕 New section data:', newSection)
+    
     const updatedSections = [...builderState.currentPage.sections, newSection]
+    console.log('🆕 Updated sections array:', updatedSections)
+    console.log('🆕 Updated sections count:', updatedSections.length)
     
     const updatedPage = {
       ...builderState.currentPage,
@@ -140,24 +162,87 @@ export default function Builder() {
     try {
       setError(null)
       
-      // Update the current page
-      await builderAPI.updatePage(builderState.currentPage._id, {
-        sections: builderState.currentPage.sections
+      console.log('=== SAVE DEBUG INFO ===')
+      console.log('Saving page ID:', builderState.currentPage._id)
+      console.log('Page sections count:', builderState.currentPage.sections.length)
+      console.log('Page title:', builderState.currentPage.title)
+      console.log('Page slug:', builderState.currentPage.slug)
+      console.log('🔍 SAVE: Current page object:', {
+        id: builderState.currentPage._id,
+        title: builderState.currentPage.title,
+        isHomePage: builderState.currentPage.isHomePage,
+        sectionsCount: builderState.currentPage.sections.length
       })
+      console.log('📋 All sections being saved:')
+      builderState.currentPage.sections.forEach((section, index) => {
+        console.log(`  Section ${index + 1}:`, {
+          _key: section._key,
+          _type: section._type,
+          title: (section as any).title || (section as any).headline || 'No title',
+          hasContent: !!(section as any).content || !!(section as any).subheadline
+        })
+      })
+      
+      // Update the current page
+      let updatedPage
+      try {
+        const pageUpdateData = {
+          sections: builderState.currentPage.sections,
+          title: builderState.currentPage.title,
+          slug: typeof builderState.currentPage.slug === 'string' 
+            ? builderState.currentPage.slug 
+            : builderState.currentPage.slug.current,
+          description: builderState.currentPage.description,
+          seoTitle: builderState.currentPage.seoTitle,
+          seoDescription: builderState.currentPage.seoDescription,
+          isHomePage: builderState.currentPage.isHomePage
+        }
+        
+        console.log('Page update data:', pageUpdateData)
+        
+        const pageResponse = await builderAPI.updatePage(builderState.currentPage._id, pageUpdateData)
+        console.log('✅ Page update successful:', pageResponse)
+        console.log('📄 Returned page sections:', pageResponse.sections)
+        console.log('📄 Returned page sections length:', pageResponse.sections?.length)
+        updatedPage = pageResponse
+      } catch (pageError) {
+        console.error('❌ Page update failed:', pageError)
+        throw new Error(`Page update failed: ${pageError instanceof Error ? pageError.message : 'Unknown error'}`)
+      }
 
       // Update site settings if they've changed
-      await builderAPI.updateSite(builderState.site._id, {
-        title: builderState.site.title,
-        primaryColor: builderState.site.primaryColor,
-        secondaryColor: builderState.site.secondaryColor
-      })
+      let updatedSite
+      try {
+        const siteUpdateData = {
+          title: builderState.site.title,
+          primaryColor: builderState.site.primaryColor,
+          secondaryColor: builderState.site.secondaryColor
+        }
+        
+        console.log('Site update data:', siteUpdateData)
+        
+        const siteResponse = await builderAPI.updateSite(builderState.site._id, siteUpdateData)
+        console.log('✅ Site update successful:', siteResponse)
+        updatedSite = siteResponse
+      } catch (siteError) {
+        console.error('❌ Site update failed:', siteError)
+        throw new Error(`Site update failed: ${siteError instanceof Error ? siteError.message : 'Unknown error'}`)
+      }
+      
+      // Update the local state with the API response data
+      setBuilderState(prevState => ({
+        ...prevState,
+        site: updatedSite ? { ...prevState.site, ...updatedSite } : prevState.site,
+        currentPage: updatedPage || prevState.currentPage
+      }))
       
       // Show success feedback
       alert('Site saved successfully!')
-    } catch (err) {
-      setError('Failed to save site')
+    } catch (err: any) {
+      const errorMessage = err.message || 'Unknown error occurred'
+      setError(`Failed to save site: ${errorMessage}`)
       console.error('Save failed:', err)
-      alert('Failed to save. Please try again.')
+      alert(`Failed to save: ${errorMessage}`)
     } finally {
       setIsLoading(false)
     }
