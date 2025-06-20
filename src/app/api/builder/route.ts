@@ -7,21 +7,63 @@ export async function GET(request: NextRequest) {
     try {
         console.log('🔍 API GET: Request received')
 
-        const session = await auth()
-        console.log('🔍 API GET: Session check:', !!session, session?.user?.id)
-
-        if (!session?.user?.id) {
-            console.error('🔍 API GET: Unauthorized - no session or user ID')
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
         const { searchParams } = new URL(request.url)
         const siteId = searchParams.get('siteId')
         const pageId = searchParams.get('pageId')
+        const subdomain = searchParams.get('subdomain')
 
-        console.log('🔍 API GET: siteId:', siteId, 'pageId:', pageId)
+        console.log('🔍 API GET: siteId:', siteId, 'pageId:', pageId, 'subdomain:', subdomain)
 
-        if (siteId && pageId) {
+        // Get session for authenticated requests
+        let session = null
+        if (!subdomain) {
+            session = await auth()
+            console.log('🔍 API GET: Session check:', !!session, session?.user?.id)
+
+            if (!session?.user?.id) {
+                console.error('🔍 API GET: Unauthorized - no session or user ID')
+                return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            }
+        }
+
+        if (subdomain) {
+            // Fetch site by subdomain (for public access - no auth required)
+            console.log('🔍 API GET: Fetching site by subdomain for public access')
+            const site = await serverSanityClient.fetch(
+                `*[_type == "site" && subdomain == $subdomain && isPublished == true][0]{
+          _id,
+          subdomain,
+          template,
+          title,
+          description,
+          logo,
+          primaryColor,
+          secondaryColor,
+          isPublished,
+          customDomain,
+          _createdAt,
+          _updatedAt,
+          "pages": pages[]->{
+            _id,
+            title,
+            slug,
+            description,
+            sections,
+            seoTitle,
+            seoDescription,
+            isHomePage
+          }
+        }`,
+                { subdomain }
+            )
+
+            if (!site) {
+                return NextResponse.json({ error: 'Site not found or not published' }, { status: 404 })
+            }
+
+            console.log('🔍 API GET: Public site fetched:', !!site, 'pages length:', site?.pages?.length)
+            return NextResponse.json(site)
+        } else if (siteId && pageId) {
             // Fetch specific page
             console.log('🔍 API GET: Fetching specific page')
             const page = await serverSanityClient.fetch(
@@ -40,6 +82,9 @@ export async function GET(request: NextRequest) {
             return NextResponse.json(page)
         } else if (siteId) {
             // Fetch specific site with pages
+            if (!session?.user?.id) {
+                return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            }
             console.log('🔍 API GET: Fetching specific site with pages (dereference)')
             const site = await serverSanityClient.fetch(
                 `*[_type == "site" && _id == $siteId && userId == $userId][0]{
@@ -73,6 +118,9 @@ export async function GET(request: NextRequest) {
             return NextResponse.json(site)
         } else {
             // Fetch all sites for user
+            if (!session?.user?.id) {
+                return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            }
             const sites = await serverSanityClient.fetch(
                 `*[_type == "site" && userId == $userId] | order(_createdAt desc) {
           _id,
@@ -118,6 +166,19 @@ export async function POST(request: NextRequest) {
         const { type, siteId, ...data } = body
 
         if (type === 'site') {
+            // Check if subdomain already exists
+            const existingSubdomain = await serverSanityClient.fetch(
+                `*[_type == "site" && subdomain == $subdomain][0]`,
+                { subdomain: data.subdomain }
+            )
+
+            if (existingSubdomain) {
+                return NextResponse.json({
+                    error: 'Subdomain already exists',
+                    field: 'subdomain'
+                }, { status: 400 })
+            }
+
             // Create new site
             const site = await serverSanityClient.create({
                 _type: 'site',
@@ -185,6 +246,21 @@ export async function PUT(request: NextRequest) {
 
             if (!existingSite) {
                 return NextResponse.json({ error: 'Site not found or unauthorized' }, { status: 404 })
+            }
+
+            // Check subdomain conflict if updating subdomain
+            if (data.subdomain && data.subdomain !== existingSite.subdomain) {
+                const subdomainConflict = await serverSanityClient.fetch(
+                    `*[_type == "site" && subdomain == $subdomain && _id != $id][0]`,
+                    { subdomain: data.subdomain, id }
+                )
+
+                if (subdomainConflict) {
+                    return NextResponse.json({
+                        error: 'Subdomain already exists',
+                        field: 'subdomain'
+                    }, { status: 400 })
+                }
             }
 
             const updatedSite = await serverSanityClient

@@ -360,7 +360,18 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             </h1>
             <div className="flex items-center space-x-2 text-sm text-gray-500">
               <Globe className="w-4 h-4" />
-              <span>{builderState.site?.subdomain}.ave.site</span>
+              {builderState.site?.isPublished ? (
+                <a
+                  href={`https://${builderState.site?.subdomain}.ave-main.vercel.app`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline text-blue-600"
+                >
+                  {builderState.site?.subdomain}.ave-main.vercel.app
+                </a>
+              ) : (
+                <span>{builderState.site?.subdomain}.ave-main.vercel.app</span>
+              )}
             </div>
           </div>
 

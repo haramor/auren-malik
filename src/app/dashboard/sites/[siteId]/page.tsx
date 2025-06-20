@@ -76,7 +76,20 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
               ← Back to Dashboard
             </Link>
             <h1 className="text-3xl font-bold text-gray-900">{site.title}</h1>
-            <p className="text-gray-600 mt-1">{site.subdomain}.ave.site</p>
+            <p className="text-gray-600 mt-1">
+              {site.isPublished ? (
+                <a 
+                  href={`https://${site.subdomain}.ave-main.vercel.app`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline text-blue-600"
+                >
+                  {site.subdomain}.ave-main.vercel.app
+                </a>
+              ) : (
+                <span className="text-gray-500">{site.subdomain}.ave-main.vercel.app</span>
+              )}
+            </p>
           </div>
           <div className="flex gap-3">
             <Link href={`/dashboard/sites/${siteId}/builder`}>
@@ -85,11 +98,15 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
               </Button>
             </Link>
             {site.isPublished && (
-              <Link href={`/sites/${site.subdomain}`}>
+              <a
+                href={`https://${site.subdomain}.ave-main.vercel.app`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Button variant="outline">
                   View Live Site
                 </Button>
-              </Link>
+              </a>
             )}
           </div>
         </div>
@@ -171,11 +188,16 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                   </Button>
                 </Link>
                 {site.isPublished && (
-                  <Link href={`/sites/${site.subdomain}`} className="block">
+                  <a
+                    href={`https://${site.subdomain}.ave-main.vercel.app`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
                     <Button variant="outline" className="w-full justify-start">
                       👀 View Site
                     </Button>
-                  </Link>
+                  </a>
                 )}
                 <Button variant="outline" className="w-full justify-start">
                   ⚙️ Site Settings
