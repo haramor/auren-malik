@@ -1,12 +1,12 @@
 import { Section as SectionType } from '@/types/builder'
-import { Hero } from './hero'
-import { About } from './about'
-import { Services } from './services'
-import { Portfolio } from './portfolio'
-import { Testimonials } from './testimonials'
-import { Contact } from './contact'
-import { Blog } from './blog'
-import { Custom } from './custom'
+import { Hero } from '@/builder/components/hero'
+import { About } from '@/builder/components/about'
+import { Services } from '@/builder/components/services'
+import { Portfolio } from '@/builder/components/portfolio'
+import { Testimonials } from '@/builder/components/testimonials'
+import { Contact } from '@/builder/components/contact'
+import { Blog } from '@/builder/components/blog'
+import { Custom } from '@/builder/components/custom'
 
 interface SectionProps {
   section: SectionType
@@ -31,8 +31,7 @@ export function Section({
     }
   }
 
-  const sectionProps = {
-    ...section,
+  const baseProps = {
     isPreview,
     primaryColor,
     secondaryColor
@@ -41,25 +40,25 @@ export function Section({
   const renderSection = () => {
     switch (section._type) {
       case 'hero':
-        return <Hero {...sectionProps} />
+        return <Hero {...section} {...baseProps} />
       case 'about':
-        return <About {...sectionProps} />
+        return <About {...section} {...baseProps} />
       case 'services':
-        return <Services {...sectionProps} />
+        return <Services {...section} {...baseProps} />
       case 'portfolio':
-        return <Portfolio {...sectionProps} />
+        return <Portfolio {...section} {...baseProps} />
       case 'testimonials':
-        return <Testimonials {...sectionProps} />
+        return <Testimonials {...section} {...baseProps} />
       case 'contact':
-        return <Contact {...sectionProps} />
+        return <Contact {...section} {...baseProps} />
       case 'blog':
-        return <Blog {...sectionProps} />
+        return <Blog {...section} {...baseProps} />
       case 'custom':
-        return <Custom {...sectionProps} />
+        return <Custom {...section} {...baseProps} />
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">
-            <p className="text-gray-500">Unknown section type: {section._type}</p>
+            <p className="text-gray-500">Unknown section type: {(section as { _type?: string })?._type}</p>
           </div>
         )
     }

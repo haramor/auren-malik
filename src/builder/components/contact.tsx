@@ -16,7 +16,7 @@ export function Contact({
   showForm = true,
   isPreview = false,
   primaryColor = '#000000',
-  secondaryColor = '#ffffff'
+  secondaryColor: _secondaryColor = '#ffffff'
 }: ContactProps) {
   return (
     <section className="py-20 px-6">
@@ -101,7 +101,7 @@ export function Contact({
                   <input
                     type="text"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:border-transparent"
-                    style={{ '--tw-ring-color': primaryColor } as any}
+                    style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
                     disabled={!isPreview}
                   />
                 </div>
@@ -112,7 +112,7 @@ export function Contact({
                   <input
                     type="email"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:border-transparent"
-                    style={{ '--tw-ring-color': primaryColor } as any}
+                    style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
                     disabled={!isPreview}
                   />
                 </div>
@@ -123,7 +123,7 @@ export function Contact({
                   <textarea
                     rows={5}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:border-transparent"
-                    style={{ '--tw-ring-color': primaryColor } as any}
+                    style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
                     disabled={!isPreview}
                   />
                 </div>

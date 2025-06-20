@@ -10,12 +10,14 @@ interface SectionEditorProps {
 }
 
 export function SectionEditor({ section, onUpdate, pages = [] }: SectionEditorProps) {
+  const [localSection, setLocalSection] = useState(section)
+  
   if (!section) return null
 
-  const [localSection, setLocalSection] = useState(section)
-
   const handleSave = () => {
-    onUpdate(localSection)
+    if (localSection) {
+      onUpdate(localSection)
+    }
   }
 
   const renderEditor = () => {

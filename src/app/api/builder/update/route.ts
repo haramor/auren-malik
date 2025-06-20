@@ -3,7 +3,7 @@ import { serverSanityClient } from '@/lib/sanity'
 // Remove auth check for now - add back when auth setup is complete
 // import { getServerSession } from 'next-auth'
 // import { authOptions } from '@/lib/auth'
-import { SectionUpdateRequest, AICommand } from '@/types/builder'
+import { AICommand } from '@/types/builder'
 
 export async function POST(request: NextRequest) {
     try {
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     }
 }
 
-async function handleCreateSection(siteId: string, pageId: string, command: AICommand, userId: string) {
+async function handleCreateSection(siteId: string, pageId: string, command: AICommand, _userId: string) {
     try {
         // Generate a unique key for the new section
         const sectionKey = `section_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -61,7 +61,7 @@ async function handleCreateSection(siteId: string, pageId: string, command: AICo
         }
 
         // Add section to the page
-        const result = await serverSanityClient
+        await serverSanityClient
             .patch(pageId)
             .setIfMissing({ sections: [] })
             .append('sections', [newSection])
@@ -80,14 +80,14 @@ async function handleCreateSection(siteId: string, pageId: string, command: AICo
     }
 }
 
-async function handleUpdateSection(siteId: string, pageId: string, command: AICommand, userId: string) {
+async function handleUpdateSection(siteId: string, pageId: string, command: AICommand, _userId: string) {
     try {
         if (!command.target) {
             return NextResponse.json({ error: 'Section target required' }, { status: 400 })
         }
 
         // Update specific section by key
-        const result = await serverSanityClient
+        await serverSanityClient
             .patch(pageId)
             .set({
                 [`sections[_key=="${command.target}"]`]: {
@@ -109,14 +109,14 @@ async function handleUpdateSection(siteId: string, pageId: string, command: AICo
     }
 }
 
-async function handleDeleteSection(siteId: string, pageId: string, command: AICommand, userId: string) {
+async function handleDeleteSection(siteId: string, pageId: string, command: AICommand, _userId: string) {
     try {
         if (!command.target) {
             return NextResponse.json({ error: 'Section target required' }, { status: 400 })
         }
 
         // Remove section by key
-        const result = await serverSanityClient
+        await serverSanityClient
             .patch(pageId)
             .unset([`sections[_key=="${command.target}"]`])
             .commit()
@@ -133,9 +133,15 @@ async function handleDeleteSection(siteId: string, pageId: string, command: AICo
     }
 }
 
-async function handleUpdateContent(siteId: string, pageId: string, command: AICommand, userId: string) {
+interface ContentUpdates {
+    title?: string;
+    description?: string;
+    sections?: unknown[];
+}
+
+async function handleUpdateContent(siteId: string, pageId: string, command: AICommand, _userId: string) {
     try {
-        const updates: any = {}
+        const updates: ContentUpdates = {}
 
         // Handle different content updates
         if (command.data.title) {
@@ -150,7 +156,7 @@ async function handleUpdateContent(siteId: string, pageId: string, command: AICo
             updates.sections = command.data.sections
         }
 
-        const result = await serverSanityClient
+        await serverSanityClient
             .patch(pageId)
             .set(updates)
             .commit()
@@ -167,9 +173,15 @@ async function handleUpdateContent(siteId: string, pageId: string, command: AICo
     }
 }
 
-async function handleChangeTheme(siteId: string, command: AICommand, userId: string) {
+interface ThemeUpdates {
+    primaryColor?: string;
+    secondaryColor?: string;
+    template?: string;
+}
+
+async function handleChangeTheme(siteId: string, command: AICommand, _userId: string) {
     try {
-        const themeUpdates: any = {}
+        const themeUpdates: ThemeUpdates = {}
 
         if (command.data.primaryColor) {
             themeUpdates.primaryColor = command.data.primaryColor
@@ -183,7 +195,7 @@ async function handleChangeTheme(siteId: string, command: AICommand, userId: str
             themeUpdates.template = command.data.template
         }
 
-        const result = await serverSanityClient
+        await serverSanityClient
             .patch(siteId)
             .set(themeUpdates)
             .commit()

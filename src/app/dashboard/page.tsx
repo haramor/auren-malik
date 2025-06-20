@@ -3,14 +3,14 @@
 import { useState, useEffect } from 'react'
 import { Site, builderAPI } from '@/lib/api'
 import { Button } from '@/components/ui/button'
-import { Plus, Edit, Trash2, Eye, Globe, Settings } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Globe } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import useCurrentUser from '@/hooks/useCurrentUser'
 
 export default function DashboardPage() {
   const user = useCurrentUser()
-  const router = useRouter()
+  const _router = useRouter()
   const [sites, setSites] = useState<Site[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -20,7 +20,7 @@ export default function DashboardPage() {
   const [newSite, setNewSite] = useState({
     title: '',
     subdomain: '',
-    template: 'portfolio' as const,
+    template: 'portfolio' as 'portfolio' | 'blog' | 'business',
     description: '',
     primaryColor: '#000000',
     secondaryColor: '#ffffff'
@@ -190,7 +190,7 @@ export default function DashboardPage() {
                 </label>
                 <select
                   value={newSite.template}
-                  onChange={(e) => setNewSite({ ...newSite, template: e.target.value as any })}
+                  onChange={(e) => setNewSite({ ...newSite, template: e.target.value as 'portfolio' | 'blog' | 'business' })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md"
                 >
                   <option value="portfolio">Portfolio</option>
@@ -284,23 +284,19 @@ export default function DashboardPage() {
 
                 <div className="px-6 py-3 bg-gray-50 border-t flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Link href={`/builder?siteId=${site._id}`}>
+                    <Link href={`/dashboard/sites/${site._id}`}>
                       <Button size="sm" variant="outline">
                         <Edit className="w-4 h-4 mr-1" />
-                        Edit
+                        Manage
                       </Button>
                     </Link>
                     {site.isPublished && (
-                      <a
-                        href={`https://${site.subdomain}.ave.site`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                      <Link href={`/sites/${site.subdomain}`}>
                         <Button size="sm" variant="outline">
                           <Eye className="w-4 h-4 mr-1" />
                           View
                         </Button>
-                      </a>
+                      </Link>
                     )}
                   </div>
                   

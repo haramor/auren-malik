@@ -7,6 +7,11 @@ interface AboutProps extends AboutSection {
   secondaryColor?: string
 }
 
+interface BlockContent {
+  _type: string;
+  children?: Array<{ text: string }>;
+}
+
 export function About({ 
   title, 
   content, 
@@ -14,9 +19,9 @@ export function About({
   layout = 'image-left',
   isPreview = false,
   primaryColor = '#000000',
-  secondaryColor = '#ffffff'
+  secondaryColor: _secondaryColor = '#ffffff'
 }: AboutProps) {
-  const isImageLeft = layout === 'image-left'
+  const _isImageLeft = layout === 'image-left'
   const isImageRight = layout === 'image-right'
   const isImageTop = layout === 'image-top'
 
@@ -47,11 +52,11 @@ export function About({
               </h2>
               {content && (
                 <div className="prose prose-lg max-w-none">
-                  {content.map((block: any, index: number) => {
+                  {content.map((block: BlockContent, index: number) => {
                     if (block._type === 'block') {
                       return (
                         <p key={index} className="mb-4 text-lg leading-relaxed">
-                          {block.children?.map((child: any) => child.text).join('')}
+                          {block.children?.map((child) => child.text).join('')}
                         </p>
                       )
                     }
@@ -76,11 +81,11 @@ export function About({
               </h2>
               {content && (
                 <div className="prose prose-lg max-w-none">
-                  {content.map((block: any, index: number) => {
+                  {content.map((block: BlockContent, index: number) => {
                     if (block._type === 'block') {
                       return (
                         <p key={index} className="mb-4 text-lg leading-relaxed">
-                          {block.children?.map((child: any) => child.text).join('')}
+                          {block.children?.map((child) => child.text).join('')}
                         </p>
                       )
                     }
