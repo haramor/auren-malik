@@ -245,7 +245,7 @@ export default function DashboardPage() {
                     </div>
                     
                     {/* Validation indicators */}
-                    <div className="absolute right-20 top-1/2 transform -translate-y-1/2">
+                    {/* <div className="absolute right-20 top-1/2 transform -translate-y-1/2">
                       {subdomainValidation.checking && (
                         <div className="animate-spin rounded-full h-4 w-4 border-2 border-gray-300 border-t-blue-600"></div>
                       )}
@@ -259,7 +259,7 @@ export default function DashboardPage() {
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       )}
-                    </div>
+                    </div> */}
                   </div>
                   
                   {/* Validation messages */}
