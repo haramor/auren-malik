@@ -3,14 +3,14 @@
 import { useState, useEffect } from 'react'
 import { Site, builderAPI } from '@/lib/api'
 import { Button } from '@/components/ui/button'
-import { Plus, Edit, Trash2, Eye, Globe, Settings } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Globe } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import useCurrentUser from '@/hooks/useCurrentUser'
 
 export default function DashboardPage() {
   const user = useCurrentUser()
-  const router = useRouter()
+  const _router = useRouter()
   const [sites, setSites] = useState<Site[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -20,10 +20,17 @@ export default function DashboardPage() {
   const [newSite, setNewSite] = useState({
     title: '',
     subdomain: '',
-    template: 'portfolio' as const,
+    template: 'portfolio' as 'portfolio' | 'blog' | 'business',
     description: '',
     primaryColor: '#000000',
     secondaryColor: '#ffffff'
+  })
+
+  // Subdomain validation state
+  const [subdomainValidation, setSubdomainValidation] = useState({
+    checking: false,
+    available: null as boolean | null,
+    error: null as string | null
   })
 
   useEffect(() => {
@@ -31,6 +38,35 @@ export default function DashboardPage() {
       loadSites()
     }
   }, [user])
+
+  // Debounced subdomain checking
+  useEffect(() => {
+    if (!newSite.subdomain || newSite.subdomain.length < 2) {
+      setSubdomainValidation({ checking: false, available: null, error: null })
+      return
+    }
+
+    const timeoutId = setTimeout(async () => {
+      setSubdomainValidation({ checking: true, available: null, error: null })
+      
+      try {
+        const result = await builderAPI.checkSubdomainAvailability(newSite.subdomain)
+        setSubdomainValidation({
+          checking: false,
+          available: result.available,
+          error: result.error || null
+        })
+             } catch (_error) {
+         setSubdomainValidation({
+           checking: false,
+           available: false,
+           error: 'Failed to check availability'
+         })
+       }
+    }, 500) // 500ms debounce
+
+    return () => clearTimeout(timeoutId)
+  }, [newSite.subdomain])
 
   const loadSites = async () => {
     try {
@@ -48,8 +84,16 @@ export default function DashboardPage() {
 
   const handleCreateSite = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Check subdomain availability before submitting
+    if (subdomainValidation.available === false) {
+      setError('Please choose an available subdomain')
+      return
+    }
+
     try {
       setLoading(true)
+      setError(null)
       await builderAPI.createSite(newSite)
       setShowCreateForm(false)
       setNewSite({
@@ -60,9 +104,20 @@ export default function DashboardPage() {
         primaryColor: '#000000',
         secondaryColor: '#ffffff'
       })
+      setSubdomainValidation({ checking: false, available: null, error: null })
       await loadSites()
-    } catch (err) {
-      setError('Failed to create site')
+    } catch (err: any) {
+      // Handle specific subdomain conflict error
+      if (err.message?.includes('Subdomain already exists') || err.message?.includes('400')) {
+        setError('This subdomain is already taken. Please choose a different one.')
+        setSubdomainValidation({
+          checking: false,
+          available: false,
+          error: 'Subdomain already taken'
+        })
+      } else {
+        setError('Failed to create site')
+      }
       console.error('Error creating site:', err)
     } finally {
       setLoading(false)
@@ -167,20 +222,60 @@ export default function DashboardPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Subdomain
                   </label>
-                  <div className="flex">
-                    <input
-                      type="text"
-                      value={newSite.subdomain}
-                      onChange={(e) => setNewSite({ ...newSite, subdomain: e.target.value.toLowerCase() })}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md"
-                      placeholder="mysite"
-                      pattern="[a-z0-9-]+"
-                      required
-                    />
-                    <span className="px-3 py-2 bg-gray-100 border border-l-0 border-gray-300 rounded-r-md text-gray-600">
-                      .ave.site
-                    </span>
+                  <div className="relative">
+                    <div className="flex">
+                      <input
+                        type="text"
+                        value={newSite.subdomain}
+                        onChange={(e) => setNewSite({ ...newSite, subdomain: e.target.value.toLowerCase() })}
+                        className={`flex-1 px-3 py-2 border rounded-l-md pr-10 ${
+                          subdomainValidation.available === false 
+                            ? 'border-red-300 focus:border-red-500' 
+                            : subdomainValidation.available === true
+                            ? 'border-green-300 focus:border-green-500'
+                            : 'border-gray-300 focus:border-blue-500'
+                        }`}
+                        placeholder="mysite"
+                        pattern="[a-z0-9-]+"
+                        required
+                      />
+                      <span className="px-3 py-2 bg-gray-100 border border-l-0 border-gray-300 rounded-r-md text-gray-600">
+                        .ave-main.vercel.app
+                      </span>
+                    </div>
+                    
+                    {/* Validation indicators */}
+                    {/* <div className="absolute right-20 top-1/2 transform -translate-y-1/2">
+                      {subdomainValidation.checking && (
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-gray-300 border-t-blue-600"></div>
+                      )}
+                      {!subdomainValidation.checking && subdomainValidation.available === true && (
+                        <svg className="h-4 w-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                      {!subdomainValidation.checking && subdomainValidation.available === false && (
+                        <svg className="h-4 w-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      )}
+                    </div> */}
                   </div>
+                  
+                  {/* Validation messages */}
+                  {newSite.subdomain.length >= 2 && (
+                    <div className="mt-1 text-sm">
+                      {subdomainValidation.checking && (
+                        <span className="text-gray-500">Checking availability...</span>
+                      )}
+                      {!subdomainValidation.checking && subdomainValidation.available === true && (
+                        <span className="text-green-600">✓ Available</span>
+                      )}
+                      {!subdomainValidation.checking && subdomainValidation.available === false && (
+                        <span className="text-red-600">✗ {subdomainValidation.error || 'Not available'}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -190,7 +285,7 @@ export default function DashboardPage() {
                 </label>
                 <select
                   value={newSite.template}
-                  onChange={(e) => setNewSite({ ...newSite, template: e.target.value as any })}
+                  onChange={(e) => setNewSite({ ...newSite, template: e.target.value as 'portfolio' | 'blog' | 'business' })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md"
                 >
                   <option value="portfolio">Portfolio</option>
@@ -220,7 +315,16 @@ export default function DashboardPage() {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={loading}>
+                <Button 
+                  type="submit" 
+                  disabled={
+                    loading || 
+                    subdomainValidation.checking || 
+                    subdomainValidation.available === false ||
+                    !newSite.subdomain ||
+                    newSite.subdomain.length < 2
+                  }
+                >
                   {loading ? 'Creating...' : 'Create Site'}
                 </Button>
               </div>
@@ -256,7 +360,18 @@ export default function DashboardPage() {
                       </h3>
                       <p className="text-sm text-gray-600 flex items-center">
                         <Globe className="w-4 h-4 mr-1" />
-                        {site.subdomain}.ave.site
+                        {site.isPublished ? (
+                          <a 
+                            href={`https://${site.subdomain}.ave-main.vercel.app`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline text-blue-600"
+                          >
+                            {site.subdomain}.ave-main.vercel.app
+                          </a>
+                        ) : (
+                          <span className="text-gray-500">{site.subdomain}.ave-main.vercel.app</span>
+                        )}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
@@ -284,15 +399,15 @@ export default function DashboardPage() {
 
                 <div className="px-6 py-3 bg-gray-50 border-t flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Link href={`/builder?siteId=${site._id}`}>
+                    <Link href={`/dashboard/sites/${site._id}`}>
                       <Button size="sm" variant="outline">
                         <Edit className="w-4 h-4 mr-1" />
-                        Edit
+                        Manage
                       </Button>
                     </Link>
                     {site.isPublished && (
                       <a
-                        href={`https://${site.subdomain}.ave.site`}
+                        href={`https://${site.subdomain}.ave-main.vercel.app`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

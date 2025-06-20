@@ -97,7 +97,11 @@ class BuilderAPI {
             body: JSON.stringify({ type: 'site', ...data }),
         })
         if (!response.ok) {
-            throw new Error('Failed to create site')
+            const errorData = await response.json().catch(() => ({}))
+            if (response.status === 400 && errorData.error?.includes('Subdomain already exists')) {
+                throw new Error('Subdomain already exists')
+            }
+            throw new Error(errorData.error || 'Failed to create site')
         }
         return response.json()
     }
@@ -159,6 +163,44 @@ class BuilderAPI {
         })
         if (!response.ok) {
             throw new Error('Failed to delete page')
+        }
+    }
+
+    async getSiteBySubdomain(subdomain: string): Promise<Site> {
+        try {
+            console.log('🔍 API: Fetching site with subdomain:', subdomain)
+            const url = `${this.baseUrl}?subdomain=${subdomain}`
+            console.log('🔍 API: Request URL:', url)
+
+            const response = await fetch(url)
+            console.log('🔍 API: Response status:', response.status)
+            console.log('🔍 API: Response ok:', response.ok)
+
+            if (!response.ok) {
+                const errorText = await response.text()
+                console.error('🔍 API: Error response body:', errorText)
+                throw new Error(`Failed to fetch site by subdomain: ${response.status} ${response.statusText}`)
+            }
+
+            const data = await response.json()
+            console.log('🔍 API: Site data received:', data)
+            return data
+        } catch (error) {
+            console.error('🔍 API: getSiteBySubdomain error:', error)
+            throw error
+        }
+    }
+
+    async checkSubdomainAvailability(subdomain: string): Promise<{ available: boolean; error?: string }> {
+        try {
+            const response = await fetch(`/api/check-subdomain?subdomain=${encodeURIComponent(subdomain)}`)
+            if (!response.ok) {
+                throw new Error('Failed to check subdomain availability')
+            }
+            return await response.json()
+        } catch (error) {
+            console.error('🔍 API: checkSubdomainAvailability error:', error)
+            return { available: false, error: 'Failed to check availability' }
         }
     }
 }

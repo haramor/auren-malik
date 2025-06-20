@@ -14,7 +14,7 @@ export function Blog({
   posts = [],
   isPreview = false,
   primaryColor = '#000000',
-  secondaryColor = '#ffffff'
+  secondaryColor: _secondaryColor = '#ffffff'
 }: BlogProps) {
   return (
     <section className="py-20 px-6">

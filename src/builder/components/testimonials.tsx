@@ -13,7 +13,7 @@ export function Testimonials({
   testimonials = [],
   isPreview = false,
   primaryColor = '#000000',
-  secondaryColor = '#ffffff'
+  secondaryColor: _secondaryColor = '#ffffff'
 }: TestimonialsProps) {
   return (
     <section className="py-20 px-6 bg-gray-50">

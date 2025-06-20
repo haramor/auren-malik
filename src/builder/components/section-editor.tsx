@@ -1,19 +1,23 @@
-import { Section, HeroSection, AboutSection } from '@/types/builder'
+import { Section, HeroSection, AboutSection, Page } from '@/types/builder'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
+import LinkPicker from './link-picker'
 
 interface SectionEditorProps {
   section?: Section
   onUpdate: (section: Section) => void
+  pages?: Page[]
 }
 
-export function SectionEditor({ section, onUpdate }: SectionEditorProps) {
+export function SectionEditor({ section, onUpdate, pages = [] }: SectionEditorProps) {
+  const [localSection, setLocalSection] = useState(section)
+  
   if (!section) return null
 
-  const [localSection, setLocalSection] = useState(section)
-
   const handleSave = () => {
-    onUpdate(localSection)
+    if (localSection) {
+      onUpdate(localSection)
+    }
   }
 
   const renderEditor = () => {
@@ -68,15 +72,13 @@ export function SectionEditor({ section, onUpdate }: SectionEditorProps) {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 CTA Link
               </label>
-              <input
-                type="url"
+              <LinkPicker
+                pages={pages}
                 value={heroSection.ctaLink || ''}
-                onChange={(e) => setLocalSection({
+                onChange={(val) => setLocalSection({
                   ...heroSection,
-                  ctaLink: e.target.value
+                  ctaLink: val
                 })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="https://..."
               />
             </div>
             <div>
