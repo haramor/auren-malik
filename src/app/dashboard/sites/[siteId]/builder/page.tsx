@@ -7,6 +7,7 @@ import { SectionEditor } from '@/builder/components/section-editor'
 import { createSection, getTemplate } from '@/builder/utils'
 import { builderAPI } from '@/lib/api'
 import { Button } from '@/components/ui/button'
+// Using native select for now
 import { 
   Eye, 
   Edit3, 
@@ -24,6 +25,7 @@ import {
 import useCurrentUser from '@/hooks/useCurrentUser'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import {
   DndContext,
   closestCenter,
@@ -456,19 +458,29 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       }
       
       // Update the local state with the API response data
+      console.log('🔄 Updating state with API responses...')
+      console.log('Updated site from API:', updatedSite)
+      console.log('Updated page from API:', updatedPage)
+      
       setBuilderState(prevState => ({
         ...prevState,
-        site: updatedSite ? { ...prevState.site, ...updatedSite } : prevState.site,
+        site: updatedSite || prevState.site,
         currentPage: updatedPage || prevState.currentPage
       }))
       
       // Show success feedback
-      alert('Site saved successfully!')
+      toast.success('Site saved successfully!', {
+        description: 'All changes have been saved to the cloud.',
+        duration: 3000,
+      })
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred'
       setError(`Failed to save site: ${errorMessage}`)
       console.error('Save failed:', err)
-      alert(`Failed to save: ${errorMessage}`)
+      toast.error('Failed to save site', {
+        description: errorMessage,
+        duration: 5000,
+      })
     } finally {
       setIsLoading(false)
     }
@@ -532,7 +544,10 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       }))
     } catch (err) {
       console.error('Create page error:', err)
-      alert('Failed to create page')
+      toast.error('Failed to create page', {
+        description: 'Please try again or check your connection.',
+        duration: 4000,
+      })
     } finally {
       setIsLoading(false)
     }
@@ -660,27 +675,28 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   <Plus className="w-4 h-4" />
                 </Button>
               </div>
-              <div className="space-y-2 max-h-40 overflow-y-auto">
+              <select
+                value={builderState.currentPage?._id || ""}
+                onChange={(e) => handlePageSelect(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="" disabled>
+                  Select a page
+                </option>
                 {(builderState.site?.pages || [])
                   .filter(p => !!p && !!p._id)
                   .filter((p, idx, arr) => arr.findIndex(pg => pg._id === p._id) === idx)
-                  .map((page, i) => (
-                  <div
-                    key={page._id || i}
-                    className={`px-3 py-2 rounded-md cursor-pointer text-sm font-medium ${
-                      builderState.currentPage?._id === page._id
-                        ? 'bg-blue-50 text-blue-600'
-                        : 'hover:bg-gray-100 text-gray-700'
-                    }`}
-                    onClick={() => handlePageSelect(page._id)}
-                  >
-                    {page.title}
-                  </div>
-                ))}
+                  .map((page) => (
+                    <option key={page._id} value={page._id}>
+                      {page.title}
+                    </option>
+                  ))}
                 {(!builderState.site?.pages || builderState.site.pages.length === 0) && (
-                  <p className="text-sm text-gray-500">No pages yet.</p>
+                  <option value="" disabled>
+                    No pages yet
+                  </option>
                 )}
-              </div>
+              </select>
             </div>
             {/* Edit Section Panel */}
             {builderState.selectedSection ? (

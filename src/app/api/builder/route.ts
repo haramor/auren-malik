@@ -268,7 +268,37 @@ export async function PUT(request: NextRequest) {
                 .set(data)
                 .commit()
 
-            return NextResponse.json(updatedSite)
+            // Fetch the complete site with pages after update
+            const siteWithPages = await serverSanityClient.fetch(
+                `*[_type == "site" && _id == $id && userId == $userId][0]{
+                    _id,
+                    userId,
+                    subdomain,
+                    template,
+                    title,
+                    description,
+                    logo,
+                    primaryColor,
+                    secondaryColor,
+                    isPublished,
+                    customDomain,
+                    _createdAt,
+                    _updatedAt,
+                    "pages": pages[]->{
+                        _id,
+                        title,
+                        slug,
+                        description,
+                        sections,
+                        seoTitle,
+                        seoDescription,
+                        isHomePage
+                    }
+                }`,
+                { id, userId: session.user.id }
+            )
+
+            return NextResponse.json(siteWithPages)
         } else if (type === 'page') {
             // Verify ownership - check if page belongs to a site owned by the user
             const pageWithSite = await serverSanityClient.fetch(
