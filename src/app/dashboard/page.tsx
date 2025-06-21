@@ -3,7 +3,14 @@
 import { useState, useEffect } from 'react'
 import { Site, builderAPI } from '@/lib/api'
 import { Button } from '@/components/ui/button'
-import { Plus, Edit, Trash2, Eye, Globe } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Globe, AlertTriangle } from 'lucide-react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import useCurrentUser from '@/hooks/useCurrentUser'
@@ -15,6 +22,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showCreateForm, setShowCreateForm] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [siteToDelete, setSiteToDelete] = useState<{ id: string; name: string } | null>(null)
 
   // Create site form state
   const [newSite, setNewSite] = useState({
@@ -124,18 +133,25 @@ export default function DashboardPage() {
     }
   }
 
-  const handleDeleteSite = async (siteId: string, siteName: string) => {
-    if (window.confirm(`Are you sure you want to delete "${siteName}"? This action cannot be undone.`)) {
-      try {
-        setLoading(true)
-        await builderAPI.deleteSite(siteId)
-        await loadSites()
-      } catch (err) {
-        setError('Failed to delete site')
-        console.error('Error deleting site:', err)
-      } finally {
-        setLoading(false)
-      }
+  const handleDeleteSite = (siteId: string, siteName: string) => {
+    setSiteToDelete({ id: siteId, name: siteName })
+    setShowDeleteModal(true)
+  }
+
+  const confirmDeleteSite = async () => {
+    if (!siteToDelete) return
+    
+    try {
+      setLoading(true)
+      await builderAPI.deleteSite(siteToDelete.id)
+      await loadSites()
+      setShowDeleteModal(false)
+      setSiteToDelete(null)
+    } catch (err) {
+      setError('Failed to delete site')
+      console.error('Error deleting site:', err)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -444,6 +460,45 @@ export default function DashboardPage() {
           </div>
         )}
       </main>
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="flex-shrink-0 w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <DialogTitle className="text-lg font-semibold text-gray-900">
+                  Delete Site
+                </DialogTitle>
+              </div>
+            </div>
+            <DialogDescription className="text-gray-600">
+              Are you sure you want to delete "{siteToDelete?.name}"? This action cannot be undone and will permanently remove your site and all its data.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex justify-end gap-3 mt-6">
+            <Button
+              variant="outline"
+              onClick={() => setShowDeleteModal(false)}
+              disabled={loading}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDeleteSite}
+              disabled={loading}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {loading ? 'Deleting...' : 'Delete Site'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

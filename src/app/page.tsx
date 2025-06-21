@@ -21,6 +21,7 @@ import {
   Upload,
   RefreshCw,
   ExternalLink,
+  AlertTriangle,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
@@ -375,6 +376,7 @@ export default function BrandBuilderFlow() {
   const [currentStep, setCurrentStep] = useState<DesignStep>("welcome");
   const [showAuthDialog, setShowAuthDialog] = useState(false);
   const [showInstagramModal, setShowInstagramModal] = useState(false);
+  const [showNewConversationModal, setShowNewConversationModal] = useState(false);
   const [welcomeInitialized, setWelcomeInitialized] = useState(false);
 
   // Add a new state to track the history of steps for rewinding
@@ -1169,6 +1171,11 @@ export default function BrandBuilderFlow() {
     setShowInstagramModal(false);
   }, []);
 
+  const handleStartNewConversation = useCallback(() => {
+    clearConversation();
+    window.location.reload();
+  }, [clearConversation]);
+
   // New function to handle going back to a previous step
   const handleGoBack = (targetStep: DesignStep) => {
     // Prevent going back to the current step or a future step
@@ -1549,12 +1556,7 @@ export default function BrandBuilderFlow() {
                   💾 Auto-saved
                 </span> */}
                 <button
-                  onClick={() => {
-                    if (confirm('Start a new conversation? This will clear your current progress.')) {
-                      clearConversation();
-                      window.location.reload();
-                    }
-                  }}
+                  onClick={() => setShowNewConversationModal(true)}
                   className="text-gray-400 hover:text-gray-600 underline"
                 >
                   Start New
@@ -1670,6 +1672,45 @@ export default function BrandBuilderFlow() {
         onClose={handleInstagramModalClose}
         onSubmit={handleInstagramSubmit}
       />
+      
+      {/* New Conversation Confirmation Modal */}
+      <Dialog open={showNewConversationModal} onOpenChange={setShowNewConversationModal}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="flex-shrink-0 w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-amber-600" />
+              </div>
+              <div>
+                <DialogTitle className="text-lg font-semibold text-gray-900">
+                  Start New Conversation
+                </DialogTitle>
+              </div>
+            </div>
+            <DialogDescription className="text-gray-600">
+              Are you sure you want to start a new conversation? This will clear your current progress and cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex justify-end gap-3 mt-6">
+            <Button
+              variant="outline"
+              onClick={() => setShowNewConversationModal(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                setShowNewConversationModal(false);
+                handleStartNewConversation();
+              }}
+              className="bg-amber-600 hover:bg-amber-700 text-white"
+            >
+              Start New
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
