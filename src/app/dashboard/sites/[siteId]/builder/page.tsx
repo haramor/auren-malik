@@ -7,6 +7,7 @@ import { SectionEditor } from '@/builder/components/section-editor'
 import { createSection, getTemplate } from '@/builder/utils'
 import { builderAPI } from '@/lib/api'
 import { Button } from '@/components/ui/button'
+// Using native select for now
 import { 
   Eye, 
   Edit3, 
@@ -16,16 +17,134 @@ import {
   Globe,
   Smartphone,
   Monitor,
-  ArrowLeft
+  ArrowLeft,
+  Trash2,
+  Copy,
+  GripVertical,
 } from 'lucide-react'
 import useCurrentUser from '@/hooks/useCurrentUser'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { toast } from 'sonner'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import {
+  useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 interface BuilderPageProps {
   params: Promise<{
     siteId: string
   }>
+}
+
+// Sortable Section Item Component
+function SortableSectionItem({ 
+  section, 
+  isSelected, 
+  onSelect, 
+  onDuplicate, 
+  onDelete 
+}: {
+  section: any
+  isSelected: boolean
+  onSelect: (key: string) => void
+  onDuplicate: (key: string) => void
+  onDelete: (key: string) => void
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: section._key })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`group p-3 rounded-md border ${
+        isSelected
+          ? 'border-blue-500 bg-blue-50'
+          : 'border-gray-200 hover:border-gray-300'
+      } ${isDragging ? 'shadow-lg' : ''}`}
+    >
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 flex-1">
+          <div
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+            title="Drag to reorder"
+          >
+            <GripVertical className="w-4 h-4" />
+          </div>
+          <div 
+            className="flex-1 cursor-pointer"
+            onClick={() => onSelect(section._key)}
+          >
+            <span className="font-medium text-sm capitalize">
+              {section._type}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onSelect(section._key)
+            }}
+            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+            title="Edit section"
+          >
+            <Settings className="w-3 h-3" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onDuplicate(section._key)
+            }}
+            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+            title="Duplicate section"
+          >
+            <Copy className="w-3 h-3" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onDelete(section._key)
+            }}
+            className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
+            title="Delete section"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export default function BuilderPage({ params }: BuilderPageProps) {
@@ -44,6 +163,14 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [devicePreview, setDevicePreview] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
 
   const loadSiteData = useCallback(async () => {
     if (!siteId) return
@@ -149,6 +276,102 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     })
   }
 
+  const handleDeleteSection = (sectionKey: string) => {
+    if (!builderState.currentPage) return
+
+    // Confirm deletion
+    // const section = builderState.currentPage.sections.find(s => s._key === sectionKey)
+    // const sectionName = section?._type || 'section'
+    
+    // if (!confirm(`Are you sure you want to delete this ${sectionName} section? This action cannot be undone.`)) {
+    //   return
+    // }
+
+    console.log('🗑️ Deleting section:', sectionKey)
+    
+    const updatedSections = builderState.currentPage.sections.filter(s => s._key !== sectionKey)
+    console.log('🗑️ Updated sections after deletion:', updatedSections.length)
+    
+    const updatedPage = {
+      ...builderState.currentPage,
+      sections: updatedSections
+    }
+
+    // Clear selection if deleted section was selected
+    const newSelectedSection = builderState.selectedSection === sectionKey ? null : builderState.selectedSection
+
+    setBuilderState({
+      ...builderState,
+      currentPage: updatedPage,
+      selectedSection: newSelectedSection
+    })
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (!builderState.currentPage || !over || active.id === over.id) {
+      return
+    }
+
+    const sections = builderState.currentPage.sections
+    const oldIndex = sections.findIndex(section => section._key === active.id)
+    const newIndex = sections.findIndex(section => section._key === over.id)
+
+    if (oldIndex !== -1 && newIndex !== -1) {
+      const reorderedSections = arrayMove(sections, oldIndex, newIndex)
+      
+      console.log('🔄 Reordering sections:', {
+        from: oldIndex,
+        to: newIndex,
+        activeId: active.id,
+        overId: over.id
+      })
+
+      setBuilderState({
+        ...builderState,
+        currentPage: {
+          ...builderState.currentPage,
+          sections: reorderedSections
+        }
+      })
+    }
+  }
+
+  const handleDuplicateSection = (sectionKey: string) => {
+    if (!builderState.currentPage) return
+
+    const sectionToDuplicate = builderState.currentPage.sections.find(s => s._key === sectionKey)
+    if (!sectionToDuplicate) return
+
+    console.log('📋 Duplicating section:', sectionKey)
+    
+    // Create a deep copy with a new key
+    const duplicatedSection = {
+      ...JSON.parse(JSON.stringify(sectionToDuplicate)),
+      _key: `section_${Math.random().toString(36).substr(2, 9)}`
+    }
+
+    // Find the index of the original section and insert the duplicate after it
+    const originalIndex = builderState.currentPage.sections.findIndex(s => s._key === sectionKey)
+    const updatedSections = [
+      ...builderState.currentPage.sections.slice(0, originalIndex + 1),
+      duplicatedSection,
+      ...builderState.currentPage.sections.slice(originalIndex + 1)
+    ]
+    
+    const updatedPage = {
+      ...builderState.currentPage,
+      sections: updatedSections
+    }
+
+    setBuilderState({
+      ...builderState,
+      currentPage: updatedPage,
+      selectedSection: duplicatedSection._key
+    })
+  }
+
   const handlePreviewToggle = () => {
     setBuilderState({
       ...builderState,
@@ -235,19 +458,29 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       }
       
       // Update the local state with the API response data
+      console.log('🔄 Updating state with API responses...')
+      console.log('Updated site from API:', updatedSite)
+      console.log('Updated page from API:', updatedPage)
+      
       setBuilderState(prevState => ({
         ...prevState,
-        site: updatedSite ? { ...prevState.site, ...updatedSite } : prevState.site,
+        site: updatedSite || prevState.site,
         currentPage: updatedPage || prevState.currentPage
       }))
       
       // Show success feedback
-      alert('Site saved successfully!')
+      toast.success('Site saved successfully!', {
+        description: 'All changes have been saved to the cloud.',
+        duration: 3000,
+      })
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred'
       setError(`Failed to save site: ${errorMessage}`)
       console.error('Save failed:', err)
-      alert(`Failed to save: ${errorMessage}`)
+      toast.error('Failed to save site', {
+        description: errorMessage,
+        duration: 5000,
+      })
     } finally {
       setIsLoading(false)
     }
@@ -311,7 +544,10 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       }))
     } catch (err) {
       console.error('Create page error:', err)
-      alert('Failed to create page')
+      toast.error('Failed to create page', {
+        description: 'Please try again or check your connection.',
+        duration: 4000,
+      })
     } finally {
       setIsLoading(false)
     }
@@ -439,27 +675,28 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   <Plus className="w-4 h-4" />
                 </Button>
               </div>
-              <div className="space-y-2 max-h-40 overflow-y-auto">
+              <select
+                value={builderState.currentPage?._id || ""}
+                onChange={(e) => handlePageSelect(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="" disabled>
+                  Select a page
+                </option>
                 {(builderState.site?.pages || [])
                   .filter(p => !!p && !!p._id)
                   .filter((p, idx, arr) => arr.findIndex(pg => pg._id === p._id) === idx)
-                  .map((page, i) => (
-                  <div
-                    key={page._id || i}
-                    className={`px-3 py-2 rounded-md cursor-pointer text-sm font-medium ${
-                      builderState.currentPage?._id === page._id
-                        ? 'bg-blue-50 text-blue-600'
-                        : 'hover:bg-gray-100 text-gray-700'
-                    }`}
-                    onClick={() => handlePageSelect(page._id)}
-                  >
-                    {page.title}
-                  </div>
-                ))}
+                  .map((page) => (
+                    <option key={page._id} value={page._id}>
+                      {page.title}
+                    </option>
+                  ))}
                 {(!builderState.site?.pages || builderState.site.pages.length === 0) && (
-                  <p className="text-sm text-gray-500">No pages yet.</p>
+                  <option value="" disabled>
+                    No pages yet
+                  </option>
                 )}
-              </div>
+              </select>
             </div>
             {/* Edit Section Panel */}
             {builderState.selectedSection ? (
@@ -491,13 +728,16 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                       })
                     }
                   }}
+                  onDelete={handleDeleteSection}
+                  onDuplicate={handleDuplicateSection}
                 />
               </div>
             ) : (
               <div className="p-4 border-b border-gray-200">
                 <h2 className="font-semibold text-gray-900 mb-3">Add Sections</h2>
                 <div className="space-y-2">
-                  <Button
+                  {/* Regular sections hidden for e-commerce focus */}
+                  {/* <Button
                     variant="outline"
                     onClick={() => handleAddSection('hero')}
                     className="w-full justify-start"
@@ -536,7 +776,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   >
                     <Plus className="w-4 h-4 mr-2" />
                     Testimonials
-                  </Button>
+                  </Button> */}
+                  
+                  {/* Keep Contact as it's useful for e-commerce */}
                   <Button
                     variant="outline"
                     onClick={() => handleAddSection('contact')}
@@ -545,11 +787,65 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                     <Plus className="w-4 h-4 mr-2" />
                     Contact
                   </Button>
+                  
+                  <div className="pt-2 border-t border-gray-200">
+                    <h3 className="text-sm font-medium text-gray-700 mb-2">E-commerce</h3>
+                    <div className="space-y-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('ecommerceHero')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        E-commerce Hero
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('productGrid')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Product Grid
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('categoryGrid')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Category Grid
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('productDetails')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Product Details
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('header')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Header
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('footer')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Footer
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
 
-            <div className="p-4 border-b border-gray-200">
+            {/* <div className="p-4 border-b border-gray-200">
               <h2 className="font-semibold text-gray-900 mb-3">Site Settings</h2>
               <div className="space-y-3">
                 <div>
@@ -595,30 +891,33 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             <div className="flex-1 p-4 overflow-y-auto">
               <h2 className="font-semibold text-gray-900 mb-3">Page Sections</h2>
-              <div className="space-y-2">
-                {builderState.currentPage?.sections.map((section) => (
-                  <div
-                    key={section._key}
-                    className={`p-3 rounded-md border cursor-pointer ${
-                      builderState.selectedSection === section._key
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                    onClick={() => handleSectionSelect(section._key)}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-sm capitalize">
-                        {section._type}
-                      </span>
-                      <Settings className="w-4 h-4 text-gray-400" />
-                    </div>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={builderState.currentPage?.sections.map(s => s._key) || []}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="space-y-2">
+                    {builderState.currentPage?.sections.map((section) => (
+                      <SortableSectionItem
+                        key={section._key}
+                        section={section}
+                        isSelected={builderState.selectedSection === section._key}
+                        onSelect={handleSectionSelect}
+                        onDuplicate={handleDuplicateSection}
+                        onDelete={handleDeleteSection}
+                      />
+                    ))}
                   </div>
-                ))}
-              </div>
+                </SortableContext>
+              </DndContext>
             </div>
           </aside>
         )}

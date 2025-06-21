@@ -1,0 +1,316 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { formatPrice } from "@/lib/utils";
+import { Heart, Plus, Minus, ShoppingCart } from "lucide-react";
+import { useSearchParams, useRouter } from "next/navigation";
+
+export interface ProductDetailsProps {
+  product: {
+    id: string;
+    name: string;
+    description?: string | null;
+    priceInCents?: number | null;
+    sku?: string | null;
+    images?: any[];
+    category?: string | null;
+    hasVariants?: boolean;
+    variants?: Array<{
+      id: string;
+      option: string;
+      priceInCents?: number | null;
+      sku?: string | null;
+      imageSrc?: string | null;
+      imageIndex?: number | null;
+    }>;
+    variantName?: string | null;
+    variantOptions?: string[];
+  };
+  onAddToCart?: (item: {
+    productId: string;
+    productName: string;
+    variantId?: string;
+    variantOption?: string;
+    priceInCents: number;
+    quantity: number;
+    imageSrc: string;
+    sku?: string;
+  }) => void;
+  showQuantitySelector?: boolean;
+  showWishlistButton?: boolean;
+  showToastNotifications?: boolean;
+  enableCartRedirect?: boolean;
+  className?: string;
+}
+
+export default function ProductDetails({
+  product,
+  onAddToCart,
+  showQuantitySelector = true,
+  showWishlistButton = true,
+  showToastNotifications = true,
+  enableCartRedirect = false,
+  className = "",
+}: ProductDetailsProps) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [selectedVariant, setSelectedVariant] = useState(
+    product.hasVariants && product.variants && product.variants.length > 0
+      ? product.variants[0]
+      : null
+  );
+  const [quantity, setQuantity] = useState(1);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+
+  // Check for toast parameters on component mount
+  useEffect(() => {
+    if (!showToastNotifications) return;
+    
+    const addedToCart = searchParams.get("added");
+    const productName = searchParams.get("productName");
+    const variantOption = searchParams.get("variantOption");
+    const addedQuantity = searchParams.get("quantity");
+    // const totalItems = searchParams.get("totalItems");
+
+    if (addedToCart === "true" && productName) {
+      const message = `Added ${addedQuantity || 1} ${productName}${
+        variantOption ? ` (${variantOption})` : ""
+      } to cart!`;
+
+      // Toast notification would go here if sonner is available
+      console.log("Added to cart:", message);
+    }
+  }, [searchParams, router, showToastNotifications]);
+
+  // Get the current price based on selected variant or base product price
+  const currentPrice = selectedVariant?.priceInCents || product.priceInCents;
+
+  // Get the current image - either from variant or product images
+  const getCurrentImage = () => {
+    if (selectedVariant?.imageSrc) {
+      return selectedVariant.imageSrc;
+    }
+    if (
+      selectedVariant &&
+      selectedVariant.imageIndex !== null &&
+      selectedVariant.imageIndex !== undefined &&
+      product.images
+    ) {
+      const variantImage = product.images[selectedVariant.imageIndex];
+      if (variantImage) {
+        return variantImage.src || "/api/placeholder/400/400";
+      }
+    }
+    if (product.images && product.images.length > selectedImageIndex) {
+      return (
+        product.images[selectedImageIndex]?.src || "/api/placeholder/400/400"
+      );
+    }
+    return "/api/placeholder/400/400";
+  };
+
+  const handleVariantChange = (variant: typeof selectedVariant) => {
+    setSelectedVariant(variant);
+    // If variant has a specific image, switch to it
+    if (
+      variant &&
+      variant.imageIndex !== null &&
+      variant.imageIndex !== undefined
+    ) {
+      setSelectedImageIndex(variant.imageIndex);
+    }
+  };
+
+  const handleAddToCart = async () => {
+    if (!currentPrice) return;
+
+    setIsAddingToCart(true);
+
+    try {
+      const cartItem = {
+        productId: product.id,
+        productName: product.name,
+        variantId: selectedVariant?.id,
+        variantOption: selectedVariant?.option,
+        priceInCents: currentPrice,
+        quantity,
+        imageSrc: getCurrentImage(),
+        sku: selectedVariant?.sku || product.sku || undefined,
+      };
+
+      if (onAddToCart) {
+        onAddToCart(cartItem);
+      }
+
+      if (showToastNotifications) {
+        console.log(`Added ${quantity} ${product.name} to cart!`);
+      }
+
+      if (enableCartRedirect) {
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      if (showToastNotifications) {
+        console.error("Failed to add item to cart. Please try again.");
+      }
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
+
+  return (
+    <div className={`min-h-screen bg-background ${className}`}>
+      <div className="mt-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+          {/* Product Images */}
+          <div className="flex gap-4">
+            {/* Thumbnail Images */}
+            {product.images && product.images.length > 1 && (
+              <div className="flex flex-col gap-2 w-20">
+                {product.images.map((image, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImageIndex(index)}
+                    className={`cursor-pointer hover:opacity-90 aspect-square bg-gradient-to-br from-slate-100 to-slate-200 rounded-lg overflow-hidden border transition-colors ${
+                      selectedImageIndex === index
+                        ? "border-primary"
+                        : "border-transparent"
+                    }`}
+                  >
+                    <Image
+                      src={image?.src || "/api/placeholder/80/80"}
+                      alt={`${product.name} view ${index + 1}`}
+                      width={80}
+                      height={80}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* Main Image */}
+            <div className="flex-1 aspect-square bg-gradient-to-br from-slate-100 to-slate-200 rounded-lg overflow-hidden">
+              <Image
+                src={getCurrentImage()}
+                alt={product.name}
+                width={600}
+                height={600}
+                className="w-full h-full object-cover"
+                priority
+              />
+            </div>
+          </div>
+
+          {/* Product Details */}
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground">
+                {product.name}
+              </h1>
+              {product.category && (
+                <p className="text-sm text-muted-foreground capitalize mt-1">
+                  {product.category}
+                </p>
+              )}
+            </div>
+
+            {/* Price */}
+            <div className="text-3xl font-bold text-foreground tracking-tighter">
+              {currentPrice ? formatPrice(currentPrice) : "Price unavailable"}
+            </div>
+
+            {/* Description */}
+            {product.description && (
+              <div className="prose prose-sm max-w-none">
+                <p className="text-muted-foreground leading-relaxed">
+                  {product.description}
+                </p>
+              </div>
+            )}
+
+            {/* Variant Selection */}
+            {product.hasVariants && product.variants && product.variants.length > 0 && (
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-foreground">
+                  {product.variantName || "Options"}
+                </label>
+                <div className="grid grid-cols-4 gap-2 mt-3">
+                  {product.variants.map((variant) => (
+                    <button
+                      key={variant.id}
+                      onClick={() => handleVariantChange(variant)}
+                      className={`p-3 text-sm border rounded-lg transition-colors cursor-pointer ${
+                        selectedVariant?.id === variant.id
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                      }`}
+                    >
+                      {variant.option}
+                      {variant.priceInCents &&
+                        variant.priceInCents !== product.priceInCents && (
+                          <div className="text-xs mt-1">
+                            {formatPrice(variant.priceInCents)}
+                          </div>
+                        )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Quantity Selector */}
+            {showQuantitySelector && (
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-foreground">
+                  Quantity
+                </label>
+                <div className="flex items-center space-x-3 mt-3">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    disabled={quantity <= 1}
+                  >
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <span className="w-12 text-center font-medium">{quantity}</span>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setQuantity(quantity + 1)}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="space-y-3">
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={handleAddToCart}
+                disabled={!currentPrice || isAddingToCart}
+              >
+                <ShoppingCart className="h-5 w-5 mr-2" />
+                {isAddingToCart ? "Adding..." : "Add to Cart"}
+              </Button>
+
+              {showWishlistButton && (
+                <Button variant="outline" size="lg" className="w-full">
+                  <Heart className="h-5 w-5 mr-2" />
+                  Add to Wishlist
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+} 

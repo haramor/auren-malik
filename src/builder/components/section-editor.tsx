@@ -1,15 +1,29 @@
-import { Section, HeroSection, AboutSection, Page } from '@/types/builder'
+import { 
+  Section, 
+  HeroSection, 
+  AboutSection, 
+  EcommerceHeroSection,
+  ProductGridSection,
+  CategoryGridSection,
+  ProductDetailsSection,
+  HeaderSection,
+  FooterSection,
+  Page 
+} from '@/types/builder'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
+import { Trash2, Copy } from 'lucide-react'
 import LinkPicker from './link-picker'
 
 interface SectionEditorProps {
   section?: Section
   onUpdate: (section: Section) => void
+  onDelete?: (sectionKey: string) => void
+  onDuplicate?: (sectionKey: string) => void
   pages?: Page[]
 }
 
-export function SectionEditor({ section, onUpdate, pages = [] }: SectionEditorProps) {
+export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages = [] }: SectionEditorProps) {
   const [localSection, setLocalSection] = useState(section)
   
   if (!section) return null
@@ -156,6 +170,567 @@ export function SectionEditor({ section, onUpdate, pages = [] }: SectionEditorPr
           </div>
         )
 
+      case 'ecommerceHero':
+        const ecommerceHeroSection = localSection as EcommerceHeroSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={ecommerceHeroSection.title || ''}
+                onChange={(e) => setLocalSection({
+                  ...ecommerceHeroSection,
+                  title: e.target.value
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={ecommerceHeroSection.subtitle || ''}
+                onChange={(e) => setLocalSection({
+                  ...ecommerceHeroSection,
+                  subtitle: e.target.value
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={ecommerceHeroSection.description || ''}
+                onChange={(e) => setLocalSection({
+                  ...ecommerceHeroSection,
+                  description: e.target.value
+                })}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={ecommerceHeroSection.badge?.text || ''}
+                onChange={(e) => setLocalSection({
+                  ...ecommerceHeroSection,
+                  badge: {
+                    ...ecommerceHeroSection.badge,
+                    text: e.target.value
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Primary Button Text
+              </label>
+              <input
+                type="text"
+                value={ecommerceHeroSection.primaryButton?.text || ''}
+                onChange={(e) => setLocalSection({
+                  ...ecommerceHeroSection,
+                  primaryButton: {
+                    ...ecommerceHeroSection.primaryButton,
+                    text: e.target.value,
+                    href: ecommerceHeroSection.primaryButton?.href || '/products'
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Primary Button Link
+              </label>
+              <LinkPicker
+                pages={pages}
+                value={ecommerceHeroSection.primaryButton?.href || ''}
+                onChange={(val) => setLocalSection({
+                  ...ecommerceHeroSection,
+                  primaryButton: {
+                    ...ecommerceHeroSection.primaryButton,
+                    text: ecommerceHeroSection.primaryButton?.text || 'Shop Now',
+                    href: val
+                  }
+                })}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layout
+              </label>
+              <select
+                value={ecommerceHeroSection.layout}
+                onChange={(e) => setLocalSection({
+                  ...ecommerceHeroSection,
+                  layout: e.target.value as 'centered' | 'split'
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="split">Split</option>
+                <option value="centered">Centered</option>
+              </select>
+            </div>
+          </div>
+        )
+
+      case 'productGrid':
+        const productGridSection = localSection as ProductGridSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={productGridSection.title || ''}
+                onChange={(e) => setLocalSection({
+                  ...productGridSection,
+                  title: e.target.value
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={productGridSection.description || ''}
+                onChange={(e) => setLocalSection({
+                  ...productGridSection,
+                  description: e.target.value
+                })}
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={productGridSection.gridCols}
+                onChange={(e) => setLocalSection({
+                  ...productGridSection,
+                  gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={1}>1 Column</option>
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns</option>
+                <option value={5}>5 Columns</option>
+                <option value={6}>6 Columns</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Max Products (0 for all)
+              </label>
+              <input
+                type="number"
+                value={productGridSection.maxProducts || 0}
+                onChange={(e) => setLocalSection({
+                  ...productGridSection,
+                  maxProducts: parseInt(e.target.value) || undefined
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                min="0"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                View All Link
+              </label>
+              <LinkPicker
+                pages={pages}
+                value={productGridSection.viewAllLink || ''}
+                onChange={(val) => setLocalSection({
+                  ...productGridSection,
+                  viewAllLink: val
+                })}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productGridSection.showTitle}
+                  onChange={(e) => setLocalSection({
+                    ...productGridSection,
+                    showTitle: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Title
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productGridSection.showViewAllButton}
+                  onChange={(e) => setLocalSection({
+                    ...productGridSection,
+                    showViewAllButton: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show View All Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productGridSection.showWishlistButton}
+                  onChange={(e) => setLocalSection({
+                    ...productGridSection,
+                    showWishlistButton: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Wishlist Button
+              </label>
+            </div>
+          </div>
+        )
+
+      case 'categoryGrid':
+        const categoryGridSection = localSection as CategoryGridSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Category Name
+              </label>
+              <input
+                type="text"
+                value={categoryGridSection.categoryName || ''}
+                onChange={(e) => setLocalSection({
+                  ...categoryGridSection,
+                  categoryName: e.target.value
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Category Slug
+              </label>
+              <input
+                type="text"
+                value={categoryGridSection.categorySlug || ''}
+                onChange={(e) => setLocalSection({
+                  ...categoryGridSection,
+                  categorySlug: e.target.value
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="e.g., apparel, accessories"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Category Description
+              </label>
+              <textarea
+                value={categoryGridSection.categoryDescription || ''}
+                onChange={(e) => setLocalSection({
+                  ...categoryGridSection,
+                  categoryDescription: e.target.value
+                })}
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={categoryGridSection.gridCols}
+                onChange={(e) => setLocalSection({
+                  ...categoryGridSection,
+                  gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={1}>1 Column</option>
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns</option>
+                <option value={5}>5 Columns</option>
+                <option value={6}>6 Columns</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={categoryGridSection.showBreadcrumb}
+                  onChange={(e) => setLocalSection({
+                    ...categoryGridSection,
+                    showBreadcrumb: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Breadcrumb
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={categoryGridSection.showCategoryNavigation}
+                  onChange={(e) => setLocalSection({
+                    ...categoryGridSection,
+                    showCategoryNavigation: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Category Navigation
+              </label>
+            </div>
+          </div>
+        )
+
+      case 'productDetails':
+        const productDetailsSection = localSection as ProductDetailsSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Product ID (leave empty for demo)
+              </label>
+              <input
+                type="text"
+                value={productDetailsSection.productId || ''}
+                onChange={(e) => setLocalSection({
+                  ...productDetailsSection,
+                  productId: e.target.value
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Enter product ID or leave empty for demo"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productDetailsSection.showQuantitySelector}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    showQuantitySelector: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Quantity Selector
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productDetailsSection.showWishlistButton}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    showWishlistButton: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Wishlist Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productDetailsSection.showToastNotifications}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    showToastNotifications: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Toast Notifications
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productDetailsSection.enableCartRedirect}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    enableCartRedirect: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Enable Cart Redirect
+              </label>
+            </div>
+          </div>
+        )
+
+      case 'header':
+        const headerSection = localSection as HeaderSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Source
+              </label>
+              <input
+                type="text"
+                value={headerSection.logo?.src || ''}
+                onChange={(e) => setLocalSection({
+                  ...headerSection,
+                  logo: {
+                    ...headerSection.logo,
+                    src: e.target.value,
+                    alt: headerSection.logo?.alt || 'Logo'
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Alt Text
+              </label>
+              <input
+                type="text"
+                value={headerSection.logo?.alt || ''}
+                onChange={(e) => setLocalSection({
+                  ...headerSection,
+                  logo: {
+                    ...headerSection.logo,
+                    src: headerSection.logo?.src || '',
+                    alt: e.target.value
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Logo"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.showSearch}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    showSearch: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Search Bar
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.showWishlist}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    showWishlist: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Wishlist Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.showCart}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    showCart: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Cart Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.isSticky}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    isSticky: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Sticky Header
+              </label>
+            </div>
+          </div>
+        )
+
+      case 'footer':
+        const footerSection = localSection as FooterSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Source
+              </label>
+              <input
+                type="text"
+                value={footerSection.logo?.src || ''}
+                onChange={(e) => setLocalSection({
+                  ...footerSection,
+                  logo: {
+                    ...footerSection.logo,
+                    src: e.target.value,
+                    alt: footerSection.logo?.alt || 'Logo'
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Alt Text
+              </label>
+              <input
+                type="text"
+                value={footerSection.logo?.alt || ''}
+                onChange={(e) => setLocalSection({
+                  ...footerSection,
+                  logo: {
+                    ...footerSection.logo,
+                    src: footerSection.logo?.src || '',
+                    alt: e.target.value
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Logo"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={footerSection.description || ''}
+                onChange={(e) => setLocalSection({
+                  ...footerSection,
+                  description: e.target.value
+                })}
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Store powered by Elevyn."
+              />
+            </div>
+          </div>
+        )
+
       default:
         return (
           <div className="text-center py-8 text-gray-500">
@@ -175,10 +750,33 @@ export function SectionEditor({ section, onUpdate, pages = [] }: SectionEditorPr
       
       {renderEditor()}
       
-      <div className="pt-4 border-t border-gray-200">
+      <div className="pt-4 border-t border-gray-200 space-y-3">
         <Button onClick={handleSave} className="w-full">
           Update Section
         </Button>
+        
+        <div className="flex gap-2">
+          {onDuplicate && (
+            <Button
+              variant="outline"
+              onClick={() => onDuplicate(section._key)}
+              className="flex-1 flex items-center gap-2"
+            >
+              <Copy className="w-4 h-4" />
+              Duplicate
+            </Button>
+          )}
+          {onDelete && (
+            <Button
+              variant="outline"
+              onClick={() => onDelete(section._key)}
+              className="flex-1 flex items-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   )

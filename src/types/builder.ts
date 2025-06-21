@@ -38,7 +38,7 @@ export interface Page {
 }
 
 // Section Types
-export type SectionType = 'hero' | 'about' | 'services' | 'portfolio' | 'testimonials' | 'contact' | 'blog' | 'custom'
+export type SectionType = 'hero' | 'about' | 'services' | 'portfolio' | 'testimonials' | 'contact' | 'blog' | 'custom' | 'ecommerceHero' | 'productGrid' | 'categoryGrid' | 'productDetails' | 'header' | 'footer'
 
 export interface BaseSection {
     _type: SectionType
@@ -160,6 +160,126 @@ export interface CustomSection extends BaseSection {
     textColor?: string
 }
 
+// E-commerce Section Types
+export interface EcommerceHeroSection extends BaseSection {
+    _type: 'ecommerceHero'
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split"
+    showGlowEffects?: boolean
+}
+
+export interface ProductGridSection extends BaseSection {
+    _type: 'productGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    showWishlistButton?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+}
+
+export interface CategoryGridSection extends BaseSection {
+    _type: 'categoryGrid'
+    categoryName: string
+    categorySlug: string
+    categoryDescription?: string
+    showBreadcrumb?: boolean
+    showCategoryNavigation?: boolean
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+}
+
+export interface ProductDetailsSection extends BaseSection {
+    _type: 'productDetails'
+    productId?: string
+    showQuantitySelector?: boolean
+    showWishlistButton?: boolean
+    showToastNotifications?: boolean
+    enableCartRedirect?: boolean
+}
+
+export interface HeaderSection extends BaseSection {
+    _type: 'header'
+    logo?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    categories?: Array<{
+        name: string
+        slug: string
+        count?: number
+    }>
+    showSearch?: boolean
+    showWishlist?: boolean
+    showCart?: boolean
+    externalLinks?: Array<{
+        name: string
+        href: string
+        external?: boolean
+    }>
+    isSticky?: boolean
+}
+
+export interface FooterSection extends BaseSection {
+    _type: 'footer'
+    logo?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
 export type Section =
     | HeroSection
     | AboutSection
@@ -169,6 +289,12 @@ export type Section =
     | ContactSection
     | BlogSection
     | CustomSection
+    | EcommerceHeroSection
+    | ProductGridSection
+    | CategoryGridSection
+    | ProductDetailsSection
+    | HeaderSection
+    | FooterSection
 
 // Template Types
 export interface Template {
