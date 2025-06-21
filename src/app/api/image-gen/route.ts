@@ -1,5 +1,5 @@
 // src/app/api/image-gen/route.ts
-import { queryVectorStore } from '../../../lib/vector-store';
+// import { queryVectorStore } from '../../../lib/vector-store';
 import { NextResponse } from 'next/server';
 
 const API_KEY = process.env.GEMINI_API_KEY || '';
@@ -81,8 +81,9 @@ export async function POST(request: Request) {
     // Preprocess the user's prompt using the AI helper function
     const cleanPrompt = prompt ? await preprocessUserPrompt(prompt) : "";
 
+    // let productSpecificPrePrompt = "A young, attractive person displaying the product. Neutral, soft-focus background."; // Default fallback
 
-    let productSpecificPrePrompt = "A young, attractive person displaying the product. Neutral, soft-focus background."; // Default fallback
+    const productSpecificPrePrompt = "A young, attractive person displaying the product. Neutral, soft-focus background."; // Default fallback
 
     // Query RAG for product-specific prompt if we have a text prompt
     // if (cleanPrompt) {
