@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+// import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,17 +58,17 @@ export default function Header({
   ],
   isSticky = true,
   isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // primaryColor,
+  // secondaryColor,
 }: HeaderProps) {
-  const [cartOpen, setCartOpen] = useState(false);
+  // const [cartOpen, setCartOpen] = useState(false);
   
   const handleOpenCart = () => {
     if (isPreview) {
       console.log('Cart clicked in preview mode');
       return;
     }
-    setCartOpen(true);
+    // setCartOpen(true);
   };
 
   return (

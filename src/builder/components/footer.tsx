@@ -46,8 +46,8 @@ export default function Footer({
   supportLinks = [],
   legalLinks = [],
   isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // primaryColor,
+  // secondaryColor,
 }: FooterProps) {
   return (
     <footer className="bg-background border-t py-12">

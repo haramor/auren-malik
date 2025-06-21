@@ -263,10 +263,10 @@ export async function PUT(request: NextRequest) {
                 }
             }
 
-            const updatedSite = await serverSanityClient
-                .patch(id)
-                .set(data)
-                .commit()
+            // const updatedSite = await serverSanityClient
+            //     .patch(id)
+            //     .set(data)
+            //     .commit()
 
             // Fetch the complete site with pages after update
             const siteWithPages = await serverSanityClient.fetch(
