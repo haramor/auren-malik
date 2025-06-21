@@ -19,7 +19,6 @@ import {
   ArrowLeft,
   Trash2,
   Copy,
-  MoreVertical
 } from 'lucide-react'
 import useCurrentUser from '@/hooks/useCurrentUser'
 import { useRouter } from 'next/navigation'
@@ -156,12 +155,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     if (!builderState.currentPage) return
 
     // Confirm deletion
-    const section = builderState.currentPage.sections.find(s => s._key === sectionKey)
-    const sectionName = section?._type || 'section'
+    // const section = builderState.currentPage.sections.find(s => s._key === sectionKey)
+    // const sectionName = section?._type || 'section'
     
-    if (!confirm(`Are you sure you want to delete this ${sectionName} section? This action cannot be undone.`)) {
-      return
-    }
+    // if (!confirm(`Are you sure you want to delete this ${sectionName} section? This action cannot be undone.`)) {
+    //   return
+    // }
 
     console.log('🗑️ Deleting section:', sectionKey)
     
@@ -567,7 +566,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
               <div className="p-4 border-b border-gray-200">
                 <h2 className="font-semibold text-gray-900 mb-3">Add Sections</h2>
                 <div className="space-y-2">
-                  <Button
+                  {/* Regular sections hidden for e-commerce focus */}
+                  {/* <Button
                     variant="outline"
                     onClick={() => handleAddSection('hero')}
                     className="w-full justify-start"
@@ -606,7 +606,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   >
                     <Plus className="w-4 h-4 mr-2" />
                     Testimonials
-                  </Button>
+                  </Button> */}
+                  
+                  {/* Keep Contact as it's useful for e-commerce */}
                   <Button
                     variant="outline"
                     onClick={() => handleAddSection('contact')}
@@ -657,7 +659,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
               </div>
             )}
 
-            <div className="p-4 border-b border-gray-200">
+            {/* <div className="p-4 border-b border-gray-200">
               <h2 className="font-semibold text-gray-900 mb-3">Site Settings</h2>
               <div className="space-y-3">
                 <div>
@@ -703,7 +705,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             <div className="flex-1 p-4 overflow-y-auto">
               <h2 className="font-semibold text-gray-900 mb-3">Page Sections</h2>

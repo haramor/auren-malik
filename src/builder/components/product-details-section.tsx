@@ -63,8 +63,8 @@ const mockProduct = {
 
 export function ProductDetailsSectionComponent({ 
   isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // primaryColor,
+  // secondaryColor,
   ...section 
 }: ProductDetailsSectionProps) {
   const handleAddToCart = (item: any) => {

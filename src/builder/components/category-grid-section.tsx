@@ -46,9 +46,9 @@ const mockCategories = [
 ]
 
 export function CategoryGridSectionComponent({ 
-  isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // isPreview = false,
+  // primaryColor,
+  // secondaryColor,
   ...section 
 }: CategoryGridSectionProps) {
   const category = {

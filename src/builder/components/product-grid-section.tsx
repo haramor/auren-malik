@@ -61,9 +61,9 @@ const mockProducts = [
 ]
 
 export function ProductGridSectionComponent({ 
-  isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // isPreview = false,
+  // primaryColor,
+  // secondaryColor,
   ...section 
 }: ProductGridSectionProps) {
   return (

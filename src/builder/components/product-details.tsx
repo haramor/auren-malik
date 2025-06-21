@@ -73,7 +73,7 @@ export default function ProductDetails({
     const productName = searchParams.get("productName");
     const variantOption = searchParams.get("variantOption");
     const addedQuantity = searchParams.get("quantity");
-    const totalItems = searchParams.get("totalItems");
+    // const totalItems = searchParams.get("totalItems");
 
     if (addedToCart === "true" && productName) {
       const message = `Added ${addedQuantity || 1} ${productName}${

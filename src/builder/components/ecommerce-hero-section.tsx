@@ -10,9 +10,9 @@ interface EcommerceHeroSectionProps extends EcommerceHeroSection {
 }
 
 export function EcommerceHeroSectionComponent({ 
-  isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // isPreview = false,
+  // primaryColor,
+  // secondaryColor,
   ...section 
 }: EcommerceHeroSectionProps) {
   return (
