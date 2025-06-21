@@ -86,6 +86,60 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
                 ]
             }
         ]
+    },
+    ecommerceHero: {
+        _type: 'ecommerceHero',
+        title: 'Smart gear for developers',
+        subtitle: 'The 2025 Collection',
+        description: 'Premium products for tech enthusiasts who want to know everything.',
+        badge: {
+            text: 'New Collection 2024',
+            color: 'blue-500'
+        },
+        primaryButton: {
+            text: 'Shop Now',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'Learn More',
+            href: '/about'
+        },
+        layout: 'split',
+        showGlowEffects: true,
+        backgroundColor: 'bg-gray-950',
+        textColor: 'text-gray-50'
+    },
+    productGrid: {
+        _type: 'productGrid',
+        title: 'Featured Products',
+        description: 'Check out our latest collection',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'View all',
+        gridCols: 4,
+        showCategory: true,
+        showWishlistButton: true,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 8
+    },
+    categoryGrid: {
+        _type: 'categoryGrid',
+        categoryName: 'All Products',
+        categorySlug: 'all',
+        categoryDescription: 'Browse our complete collection',
+        showBreadcrumb: true,
+        showCategoryNavigation: true,
+        gridCols: 4
+    },
+    productDetails: {
+        _type: 'productDetails',
+        productId: '',
+        showQuantitySelector: true,
+        showWishlistButton: true,
+        showToastNotifications: true,
+        enableCartRedirect: false
     }
 }
 
@@ -141,6 +195,19 @@ export const templates: Template[] = [
             createSection('blog'),
             createSection('contact'),
         ]
+    },
+    {
+        id: 'ecommerce',
+        name: 'E-commerce',
+        description: 'Perfect for online stores and product catalogs',
+        preview: '/templates/ecommerce-preview.jpg',
+        sections: ['ecommerceHero', 'productGrid', 'categoryGrid', 'contact'],
+        defaultSections: [
+            createSection('ecommerceHero'),
+            createSection('productGrid'),
+            createSection('categoryGrid'),
+            createSection('contact'),
+        ]
     }
 ]
 
@@ -173,6 +240,14 @@ export function validateSection(section: Section): boolean {
             return !!(section as any).title
         case 'custom':
             return true // Custom sections are always valid
+        case 'ecommerceHero':
+            return !!(section as any).title
+        case 'productGrid':
+            return !!(section as any).title
+        case 'categoryGrid':
+            return !!(section as any).categoryName
+        case 'productDetails':
+            return true // Product details sections are always valid
         default:
             return false
     }

@@ -16,7 +16,10 @@ import {
   Globe,
   Smartphone,
   Monitor,
-  ArrowLeft
+  ArrowLeft,
+  Trash2,
+  Copy,
+  MoreVertical
 } from 'lucide-react'
 import useCurrentUser from '@/hooks/useCurrentUser'
 import { useRouter } from 'next/navigation'
@@ -146,6 +149,71 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     setBuilderState({
       ...builderState,
       currentPage: updatedPage
+    })
+  }
+
+  const handleDeleteSection = (sectionKey: string) => {
+    if (!builderState.currentPage) return
+
+    // Confirm deletion
+    const section = builderState.currentPage.sections.find(s => s._key === sectionKey)
+    const sectionName = section?._type || 'section'
+    
+    if (!confirm(`Are you sure you want to delete this ${sectionName} section? This action cannot be undone.`)) {
+      return
+    }
+
+    console.log('🗑️ Deleting section:', sectionKey)
+    
+    const updatedSections = builderState.currentPage.sections.filter(s => s._key !== sectionKey)
+    console.log('🗑️ Updated sections after deletion:', updatedSections.length)
+    
+    const updatedPage = {
+      ...builderState.currentPage,
+      sections: updatedSections
+    }
+
+    // Clear selection if deleted section was selected
+    const newSelectedSection = builderState.selectedSection === sectionKey ? null : builderState.selectedSection
+
+    setBuilderState({
+      ...builderState,
+      currentPage: updatedPage,
+      selectedSection: newSelectedSection
+    })
+  }
+
+  const handleDuplicateSection = (sectionKey: string) => {
+    if (!builderState.currentPage) return
+
+    const sectionToDuplicate = builderState.currentPage.sections.find(s => s._key === sectionKey)
+    if (!sectionToDuplicate) return
+
+    console.log('📋 Duplicating section:', sectionKey)
+    
+    // Create a deep copy with a new key
+    const duplicatedSection = {
+      ...JSON.parse(JSON.stringify(sectionToDuplicate)),
+      _key: `section_${Math.random().toString(36).substr(2, 9)}`
+    }
+
+    // Find the index of the original section and insert the duplicate after it
+    const originalIndex = builderState.currentPage.sections.findIndex(s => s._key === sectionKey)
+    const updatedSections = [
+      ...builderState.currentPage.sections.slice(0, originalIndex + 1),
+      duplicatedSection,
+      ...builderState.currentPage.sections.slice(originalIndex + 1)
+    ]
+    
+    const updatedPage = {
+      ...builderState.currentPage,
+      sections: updatedSections
+    }
+
+    setBuilderState({
+      ...builderState,
+      currentPage: updatedPage,
+      selectedSection: duplicatedSection._key
     })
   }
 
@@ -491,6 +559,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                       })
                     }
                   }}
+                  onDelete={handleDeleteSection}
+                  onDuplicate={handleDuplicateSection}
                 />
               </div>
             ) : (
@@ -545,6 +615,44 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                     <Plus className="w-4 h-4 mr-2" />
                     Contact
                   </Button>
+                  
+                  <div className="pt-2 border-t border-gray-200">
+                    <h3 className="text-sm font-medium text-gray-700 mb-2">E-commerce</h3>
+                    <div className="space-y-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('ecommerceHero')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        E-commerce Hero
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('productGrid')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Product Grid
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('categoryGrid')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Category Grid
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('productDetails')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Product Details
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
@@ -603,18 +711,53 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                 {builderState.currentPage?.sections.map((section) => (
                   <div
                     key={section._key}
-                    className={`p-3 rounded-md border cursor-pointer ${
+                    className={`group p-3 rounded-md border ${
                       builderState.selectedSection === section._key
                         ? 'border-blue-500 bg-blue-50'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
-                    onClick={() => handleSectionSelect(section._key)}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-sm capitalize">
-                        {section._type}
-                      </span>
-                      <Settings className="w-4 h-4 text-gray-400" />
+                      <div 
+                        className="flex-1 cursor-pointer"
+                        onClick={() => handleSectionSelect(section._key)}
+                      >
+                        <span className="font-medium text-sm capitalize">
+                          {section._type}
+                        </span>
+                      </div>
+                      <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleSectionSelect(section._key)
+                          }}
+                          className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+                          title="Edit section"
+                        >
+                          <Settings className="w-3 h-3" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleDuplicateSection(section._key)
+                          }}
+                          className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+                          title="Duplicate section"
+                        >
+                          <Copy className="w-3 h-3" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleDeleteSection(section._key)
+                          }}
+                          className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
+                          title="Delete section"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

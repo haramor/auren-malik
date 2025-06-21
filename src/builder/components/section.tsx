@@ -7,6 +7,10 @@ import { Testimonials } from '@/builder/components/testimonials'
 import { Contact } from '@/builder/components/contact'
 import { Blog } from '@/builder/components/blog'
 import { Custom } from '@/builder/components/custom'
+import { EcommerceHeroSectionComponent } from '@/builder/components/ecommerce-hero-section'
+import { ProductGridSectionComponent } from '@/builder/components/product-grid-section'
+import { CategoryGridSectionComponent } from '@/builder/components/category-grid-section'
+import { ProductDetailsSectionComponent } from '@/builder/components/product-details-section'
 
 interface SectionProps {
   section: SectionType
@@ -55,6 +59,14 @@ export function Section({
         return <Blog {...section} {...baseProps} />
       case 'custom':
         return <Custom {...section} {...baseProps} />
+      case 'ecommerceHero':
+        return <EcommerceHeroSectionComponent {...section} {...baseProps} />
+      case 'productGrid':
+        return <ProductGridSectionComponent {...section} {...baseProps} />
+      case 'categoryGrid':
+        return <CategoryGridSectionComponent {...section} {...baseProps} />
+      case 'productDetails':
+        return <ProductDetailsSectionComponent {...section} {...baseProps} />
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">
