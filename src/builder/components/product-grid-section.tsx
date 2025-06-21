@@ -64,20 +64,26 @@ const mockProducts = [
 ]
 
 // Convert API product to component product format
-const convertApiProduct = (apiProduct: Product) => ({
-  id: apiProduct._id,
-  name: apiProduct.title || 'Untitled Product',
-  description: apiProduct.description || '',
-  priceInCents: apiProduct.basePrice || 0,
-  images: apiProduct.images || [],
-  category: apiProduct.category || '',
-  hasVariants: apiProduct.hasVariants || false,
-  variants: (apiProduct.variants || []).map(v => ({
-    id: v._key,
-    option: v.name,
-    priceInCents: v.price || apiProduct.basePrice || 0
-  }))
-})
+const convertApiProduct = (apiProduct: any) => {
+  // Handle both basePrice (from type definition) and price (from API)
+  const productPrice = apiProduct.basePrice || apiProduct.price || 0
+  const priceInCents = Math.round(productPrice * 100) // Convert dollars to cents
+  
+  return {
+    id: apiProduct._id,
+    name: apiProduct.title || 'Untitled Product',
+    description: apiProduct.description || '',
+    priceInCents: priceInCents,
+    images: apiProduct.images || [],
+    category: apiProduct.category || '',
+    hasVariants: apiProduct.hasVariants || false,
+    variants: (apiProduct.variants || []).map((v: any) => ({
+      id: v._key,
+      option: v.name,
+      priceInCents: v.price ? Math.round(v.price * 100) : priceInCents
+    }))
+  }
+}
 
 export function ProductGridSectionComponent({ 
   isPreview = false,

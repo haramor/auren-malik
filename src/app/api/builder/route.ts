@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
             // Fetch site by subdomain (for public access - no auth required)
             console.log('🔍 API GET: Fetching site by subdomain for public access')
             const site = await serverSanityClient.fetch(
-                `*[_type == "site" && subdomain == $subdomain && isPublished == true][0]{
+                `*[_type == "site" && subdomain == $subdomain][0]{
           _id,
           subdomain,
           template,

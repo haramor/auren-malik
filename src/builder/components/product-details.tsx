@@ -220,7 +220,7 @@ export default function ProductDetails({
 
             {/* Price */}
             <div className="text-3xl font-bold text-foreground tracking-tighter">
-              {currentPrice ? formatPrice(currentPrice) : "Price unavailable"}
+                              {currentPrice && !isNaN(currentPrice) && currentPrice > 0 ? formatPrice(currentPrice) : "Price unavailable"}
             </div>
 
             {/* Description */}

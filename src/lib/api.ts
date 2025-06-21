@@ -297,7 +297,8 @@ export interface Product {
     slug: { current: string }
     shortDescription?: string
     description?: string
-    basePrice: number
+    price: number // This matches the API response field name
+    basePrice?: number // Keep this for backward compatibility
     images?: Array<{
         src: string
         alt?: string
