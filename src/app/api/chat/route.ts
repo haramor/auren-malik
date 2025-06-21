@@ -537,14 +537,14 @@ const STEP_PROMPTS: Record<DesignStep, string> = {
   welcome: `You are a brand builder assistant helping users launch their personal brand.
 Be enthusiastic and encouraging. Guide them through the onboarding process with clear next steps.`,
 
-//   'product-suggestions': `Briefly summarize the user's profile, vibe, and audience. 
-// Based on the user's profile, vibe, and audience, suggest 3 specific product categories that would work well for their brand.
-// Each suggestion should be exciting and tailored to their niche.
-// Consider trending products, their audience demographics, and profit potential.
-// Be specific about why each product fits their brand.`,
-'product-suggestions': `Summarize the user's profile, vibe, and audience briefly.
-Then, generate an enthusiastic and encouraging reply that *introduces* ultra-specific product suggestions based on their profile, vibe, and audience.
-but *do not list the specific product details in the 'reply' field*.
+  //   'product-suggestions': `Briefly summarize the user's profile, vibe, and audience. 
+  // Based on the user's profile, vibe, and audience, suggest 3 specific product categories that would work well for their brand.
+  // Each suggestion should be exciting and tailored to their niche.
+  // Consider trending products, their audience demographics, and profit potential.
+  // Be specific about why each product fits their brand.`,
+  'product-suggestions': `Summarize the user's profile, vibe, and audience briefly.
+Then, generate an enthusiastic and encouraging reply that introduces *ultra-specific* product suggestions based on their profile, vibe, and audience.
+but *do not list the specific product details in the 'reply' field*. Additionally, do not suggest any digital products such as courses, ebooks, or other digital products. Please always suggest 3 products.
 The specific product details will be provided separately in the 'products' array.
 Encourage the user to select one or ask for more ideas.`,
 
@@ -791,7 +791,7 @@ export async function POST(request: Request) {
       case 'product-suggestions':
         textPromptForGemini += `Example response format for the assistant:\n\`\`\`json
 {
-  "reply": "Based on your vibe & audience which edgy fitness content, here are winning product ideas! 🎉 Tailored for your niche, huge profit potential. Tap one or suggest others!",
+  "reply": "Based on your vibe & audience which are ..., here are winning product ideas! 🎉 Tailored for your niche, huge profit potential. Tap one or suggest others!",
   "products": [
     {
       "name": "Custom Phone Cases",
@@ -949,6 +949,7 @@ export async function POST(request: Request) {
         },
       ],
     });
+    console.log("entire prompt", textPromptForGemini);
     // --- End of changes for token limit ---
 
     const textResponse = result.response.text();
