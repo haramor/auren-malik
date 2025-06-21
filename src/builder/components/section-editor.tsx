@@ -6,6 +6,8 @@ import {
   ProductGridSection,
   CategoryGridSection,
   ProductDetailsSection,
+  HeaderSection,
+  FooterSection,
   Page 
 } from '@/types/builder'
 import { Button } from '@/components/ui/button'
@@ -570,6 +572,161 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 />
                 Enable Cart Redirect
               </label>
+            </div>
+          </div>
+        )
+
+      case 'header':
+        const headerSection = localSection as HeaderSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Source
+              </label>
+              <input
+                type="text"
+                value={headerSection.logo?.src || ''}
+                onChange={(e) => setLocalSection({
+                  ...headerSection,
+                  logo: {
+                    ...headerSection.logo,
+                    src: e.target.value,
+                    alt: headerSection.logo?.alt || 'Logo'
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Alt Text
+              </label>
+              <input
+                type="text"
+                value={headerSection.logo?.alt || ''}
+                onChange={(e) => setLocalSection({
+                  ...headerSection,
+                  logo: {
+                    ...headerSection.logo,
+                    src: headerSection.logo?.src || '',
+                    alt: e.target.value
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Logo"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.showSearch}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    showSearch: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Search Bar
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.showWishlist}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    showWishlist: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Wishlist Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.showCart}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    showCart: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Cart Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={headerSection.isSticky}
+                  onChange={(e) => setLocalSection({
+                    ...headerSection,
+                    isSticky: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Sticky Header
+              </label>
+            </div>
+          </div>
+        )
+
+      case 'footer':
+        const footerSection = localSection as FooterSection
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Source
+              </label>
+              <input
+                type="text"
+                value={footerSection.logo?.src || ''}
+                onChange={(e) => setLocalSection({
+                  ...footerSection,
+                  logo: {
+                    ...footerSection.logo,
+                    src: e.target.value,
+                    alt: footerSection.logo?.alt || 'Logo'
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Alt Text
+              </label>
+              <input
+                type="text"
+                value={footerSection.logo?.alt || ''}
+                onChange={(e) => setLocalSection({
+                  ...footerSection,
+                  logo: {
+                    ...footerSection.logo,
+                    src: footerSection.logo?.src || '',
+                    alt: e.target.value
+                  }
+                })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Logo"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={footerSection.description || ''}
+                onChange={(e) => setLocalSection({
+                  ...footerSection,
+                  description: e.target.value
+                })}
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Store powered by Elevyn."
+              />
             </div>
           </div>
         )

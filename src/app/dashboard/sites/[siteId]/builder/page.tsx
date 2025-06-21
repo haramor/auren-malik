@@ -19,15 +19,130 @@ import {
   ArrowLeft,
   Trash2,
   Copy,
+  GripVertical,
 } from 'lucide-react'
 import useCurrentUser from '@/hooks/useCurrentUser'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import {
+  useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 interface BuilderPageProps {
   params: Promise<{
     siteId: string
   }>
+}
+
+// Sortable Section Item Component
+function SortableSectionItem({ 
+  section, 
+  isSelected, 
+  onSelect, 
+  onDuplicate, 
+  onDelete 
+}: {
+  section: any
+  isSelected: boolean
+  onSelect: (key: string) => void
+  onDuplicate: (key: string) => void
+  onDelete: (key: string) => void
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: section._key })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`group p-3 rounded-md border ${
+        isSelected
+          ? 'border-blue-500 bg-blue-50'
+          : 'border-gray-200 hover:border-gray-300'
+      } ${isDragging ? 'shadow-lg' : ''}`}
+    >
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 flex-1">
+          <div
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+            title="Drag to reorder"
+          >
+            <GripVertical className="w-4 h-4" />
+          </div>
+          <div 
+            className="flex-1 cursor-pointer"
+            onClick={() => onSelect(section._key)}
+          >
+            <span className="font-medium text-sm capitalize">
+              {section._type}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onSelect(section._key)
+            }}
+            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+            title="Edit section"
+          >
+            <Settings className="w-3 h-3" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onDuplicate(section._key)
+            }}
+            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+            title="Duplicate section"
+          >
+            <Copy className="w-3 h-3" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onDelete(section._key)
+            }}
+            className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
+            title="Delete section"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export default function BuilderPage({ params }: BuilderPageProps) {
@@ -46,6 +161,14 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [devicePreview, setDevicePreview] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
 
   const loadSiteData = useCallback(async () => {
     if (!siteId) return
@@ -180,6 +303,37 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       currentPage: updatedPage,
       selectedSection: newSelectedSection
     })
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (!builderState.currentPage || !over || active.id === over.id) {
+      return
+    }
+
+    const sections = builderState.currentPage.sections
+    const oldIndex = sections.findIndex(section => section._key === active.id)
+    const newIndex = sections.findIndex(section => section._key === over.id)
+
+    if (oldIndex !== -1 && newIndex !== -1) {
+      const reorderedSections = arrayMove(sections, oldIndex, newIndex)
+      
+      console.log('🔄 Reordering sections:', {
+        from: oldIndex,
+        to: newIndex,
+        activeId: active.id,
+        overId: over.id
+      })
+
+      setBuilderState({
+        ...builderState,
+        currentPage: {
+          ...builderState.currentPage,
+          sections: reorderedSections
+        }
+      })
+    }
   }
 
   const handleDuplicateSection = (sectionKey: string) => {
@@ -653,6 +807,22 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                         <Plus className="w-4 h-4 mr-2" />
                         Product Details
                       </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('header')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Header
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddSection('footer')}
+                        className="w-full justify-start"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Footer
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -709,61 +879,29 @@ export default function BuilderPage({ params }: BuilderPageProps) {
 
             <div className="flex-1 p-4 overflow-y-auto">
               <h2 className="font-semibold text-gray-900 mb-3">Page Sections</h2>
-              <div className="space-y-2">
-                {builderState.currentPage?.sections.map((section) => (
-                  <div
-                    key={section._key}
-                    className={`group p-3 rounded-md border ${
-                      builderState.selectedSection === section._key
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div 
-                        className="flex-1 cursor-pointer"
-                        onClick={() => handleSectionSelect(section._key)}
-                      >
-                        <span className="font-medium text-sm capitalize">
-                          {section._type}
-                        </span>
-                      </div>
-                      <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleSectionSelect(section._key)
-                          }}
-                          className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-                          title="Edit section"
-                        >
-                          <Settings className="w-3 h-3" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleDuplicateSection(section._key)
-                          }}
-                          className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-                          title="Duplicate section"
-                        >
-                          <Copy className="w-3 h-3" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleDeleteSection(section._key)
-                          }}
-                          className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
-                          title="Delete section"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={builderState.currentPage?.sections.map(s => s._key) || []}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="space-y-2">
+                    {builderState.currentPage?.sections.map((section) => (
+                      <SortableSectionItem
+                        key={section._key}
+                        section={section}
+                        isSelected={builderState.selectedSection === section._key}
+                        onSelect={handleSectionSelect}
+                        onDuplicate={handleDuplicateSection}
+                        onDelete={handleDeleteSection}
+                      />
+                    ))}
                   </div>
-                ))}
-              </div>
+                </SortableContext>
+              </DndContext>
             </div>
           </aside>
         )}

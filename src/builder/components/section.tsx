@@ -11,6 +11,8 @@ import { EcommerceHeroSectionComponent } from '@/builder/components/ecommerce-he
 import { ProductGridSectionComponent } from '@/builder/components/product-grid-section'
 import { CategoryGridSectionComponent } from '@/builder/components/category-grid-section'
 import { ProductDetailsSectionComponent } from '@/builder/components/product-details-section'
+import HeaderSectionComponent from '@/builder/components/sections/header-section'
+import FooterSectionComponent from '@/builder/components/sections/footer-section'
 
 interface SectionProps {
   section: SectionType
@@ -67,6 +69,10 @@ export function Section({
         return <CategoryGridSectionComponent {...section} {...baseProps} />
       case 'productDetails':
         return <ProductDetailsSectionComponent {...section} {...baseProps} />
+      case 'header':
+        return <HeaderSectionComponent section={section} {...baseProps} />
+      case 'footer':
+        return <FooterSectionComponent section={section} {...baseProps} />
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">

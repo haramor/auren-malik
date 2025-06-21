@@ -38,7 +38,7 @@ export interface Page {
 }
 
 // Section Types
-export type SectionType = 'hero' | 'about' | 'services' | 'portfolio' | 'testimonials' | 'contact' | 'blog' | 'custom' | 'ecommerceHero' | 'productGrid' | 'categoryGrid' | 'productDetails'
+export type SectionType = 'hero' | 'about' | 'services' | 'portfolio' | 'testimonials' | 'contact' | 'blog' | 'custom' | 'ecommerceHero' | 'productGrid' | 'categoryGrid' | 'productDetails' | 'header' | 'footer'
 
 export interface BaseSection {
     _type: SectionType
@@ -228,6 +228,58 @@ export interface ProductDetailsSection extends BaseSection {
     enableCartRedirect?: boolean
 }
 
+export interface HeaderSection extends BaseSection {
+    _type: 'header'
+    logo?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    categories?: Array<{
+        name: string
+        slug: string
+        count?: number
+    }>
+    showSearch?: boolean
+    showWishlist?: boolean
+    showCart?: boolean
+    externalLinks?: Array<{
+        name: string
+        href: string
+        external?: boolean
+    }>
+    isSticky?: boolean
+}
+
+export interface FooterSection extends BaseSection {
+    _type: 'footer'
+    logo?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
 export type Section =
     | HeroSection
     | AboutSection
@@ -241,6 +293,8 @@ export type Section =
     | ProductGridSection
     | CategoryGridSection
     | ProductDetailsSection
+    | HeaderSection
+    | FooterSection
 
 // Template Types
 export interface Template {

@@ -140,6 +140,40 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         showWishlistButton: true,
         showToastNotifications: true,
         enableCartRedirect: false
+    },
+    header: {
+        _type: 'header',
+        logo: {
+            src: '/cluelyBlack.png',
+            alt: 'Logo',
+            width: 110,
+            height: 110
+        },
+        categories: [
+            { name: 'Apparel', slug: 'apparel', count: 24 },
+            { name: 'Accessories', slug: 'accessories', count: 18 }
+        ],
+        showSearch: true,
+        showWishlist: true,
+        showCart: true,
+        externalLinks: [
+            { name: 'What\'s Cluely?', href: 'https://cluely.com/', external: true }
+        ],
+        isSticky: true
+    },
+    footer: {
+        _type: 'footer',
+        logo: {
+            src: '/cluelyBlack.png',
+            alt: 'Logo',
+            width: 110,
+            height: 110
+        },
+        description: 'Store powered by Elevyn.',
+        socialLinks: [],
+        companyLinks: [],
+        supportLinks: [],
+        legalLinks: []
     }
 }
 
@@ -248,6 +282,10 @@ export function validateSection(section: Section): boolean {
             return !!(section as any).categoryName
         case 'productDetails':
             return true // Product details sections are always valid
+        case 'header':
+            return true // Header sections are always valid
+        case 'footer':
+            return true // Footer sections are always valid
         default:
             return false
     }
