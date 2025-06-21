@@ -122,7 +122,8 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         showCategory: true,
         showWishlistButton: true,
         emptyStateMessage: 'No products available yet.',
-        maxProducts: 8
+        maxProducts: 8,
+        selectedProducts: []
     },
     categoryGrid: {
         _type: 'categoryGrid',
@@ -131,7 +132,8 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         categoryDescription: 'Browse our complete collection',
         showBreadcrumb: true,
         showCategoryNavigation: true,
-        gridCols: 4
+        gridCols: 4,
+        selectedProducts: []
     },
     productDetails: {
         _type: 'productDetails',

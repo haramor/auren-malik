@@ -714,6 +714,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                 <SectionEditor 
                   section={builderState.currentPage?.sections.find(s => s._key === builderState.selectedSection)}
                   pages={builderState.site?.pages || []}
+                  siteId={builderState.site?._id}
                   onUpdate={(updatedSection) => {
                     if (builderState.currentPage) {
                       const updatedSections = builderState.currentPage.sections.map(s => 
@@ -935,6 +936,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   secondaryColor={builderState.site?.secondaryColor}
                   isSelected={builderState.selectedSection === section._key}
                   onSelect={handleSectionSelect}
+                  siteId={builderState.site?._id}
                 />
               ))}
               

@@ -1,6 +1,6 @@
 "use client";
 
-// import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
+import { builderAPI } from "@/lib/api";
 
 export interface HeaderProps {
   logo?: {
@@ -35,6 +36,7 @@ export interface HeaderProps {
   }>;
   isSticky?: boolean;
   isPreview?: boolean;
+  siteId?: string;
   primaryColor?: string;
   secondaryColor?: string;
 }
@@ -58,10 +60,34 @@ export default function Header({
   ],
   isSticky = true,
   isPreview = false,
+  siteId,
   // primaryColor,
   // secondaryColor,
 }: HeaderProps) {
   // const [cartOpen, setCartOpen] = useState(false);
+  const [dynamicCategories, setDynamicCategories] = useState<Array<{
+    name: string;
+    slug: string;
+    count?: number;
+  }>>([])
+  
+  useEffect(() => {
+    if (!isPreview && siteId) {
+      loadCategories()
+    }
+  }, [isPreview, siteId])
+
+  const loadCategories = async () => {
+    try {
+      if (!siteId) return
+      const apiCategories = await builderAPI.getProductCategories(siteId)
+      setDynamicCategories(apiCategories)
+    } catch (error) {
+      console.error('Error loading categories:', error)
+      // Fallback to default categories on error
+      setDynamicCategories([])
+    }
+  }
   
   const handleOpenCart = () => {
     if (isPreview) {
@@ -70,6 +96,9 @@ export default function Header({
     }
     // setCartOpen(true);
   };
+
+  // Use dynamic categories if available, otherwise use default categories
+  const displayCategories = !isPreview && dynamicCategories.length > 0 ? dynamicCategories : categories
 
   return (
     <header className={`${isSticky ? 'sticky top-0' : ''} z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/95`}>
@@ -89,7 +118,7 @@ export default function Header({
         </div>
 
         <nav className="hidden lg:flex items-center gap-6">
-          {categories.map((category, index) => (
+          {displayCategories.map((category, index) => (
             <Link
               key={index}
               href={isPreview ? "#" : `/categories/${category.slug}`}

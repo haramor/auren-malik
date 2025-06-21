@@ -187,6 +187,11 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                     🎨 Edit Design
                   </Button>
                 </Link>
+                <Link href={`/dashboard/sites/${siteId}/products`} className="block">
+                  <Button variant="outline" className="w-full justify-start">
+                    📦 Manage Products
+                  </Button>
+                </Link>
                 {site.isPublished && (
                   <a
                     href={`https://${site.subdomain}.ave-main.vercel.app`}

@@ -21,6 +21,7 @@ interface SectionProps {
   secondaryColor?: string
   isSelected?: boolean
   onSelect?: (sectionId: string) => void
+  siteId?: string
 }
 
 export function Section({ 
@@ -29,7 +30,8 @@ export function Section({
   primaryColor, 
   secondaryColor,
   isSelected = false,
-  onSelect
+  onSelect,
+  siteId
 }: SectionProps) {
   const handleClick = () => {
     if (!isPreview && onSelect) {
@@ -40,7 +42,8 @@ export function Section({
   const baseProps = {
     isPreview,
     primaryColor,
-    secondaryColor
+    secondaryColor,
+    siteId
   }
 
   const renderSection = () => {

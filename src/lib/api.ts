@@ -203,6 +203,229 @@ class BuilderAPI {
             return { available: false, error: 'Failed to check availability' }
         }
     }
+
+    // Product API methods
+    async getProducts(siteId?: string, options?: { category?: string, featured?: boolean }): Promise<Product[]> {
+        let url = '/api/products'
+        const params = new URLSearchParams()
+
+        if (siteId) params.append('siteId', siteId)
+        if (options?.category) params.append('category', options.category)
+        if (options?.featured) params.append('featured', 'true')
+
+        if (params.toString()) {
+            url += `?${params.toString()}`
+        }
+
+        const response = await fetch(url)
+        if (!response.ok) {
+            throw new Error('Failed to fetch products')
+        }
+        const result = await response.json()
+        // Ensure we always return an array, even if the API returns null
+        return Array.isArray(result) ? result : []
+    }
+
+    async getProduct(productId: string): Promise<Product> {
+        const response = await fetch(`/api/products?productId=${productId}`)
+        if (!response.ok) {
+            throw new Error('Failed to fetch product')
+        }
+        return response.json()
+    }
+
+    async createProduct(data: CreateProductData): Promise<Product> {
+        const response = await fetch('/api/products', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data),
+        })
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}))
+            throw new Error(errorData.error || 'Failed to create product')
+        }
+        return response.json()
+    }
+
+    async updateProduct(productId: string, data: UpdateProductData): Promise<Product> {
+        const response = await fetch('/api/products', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ productId, ...data }),
+        })
+        if (!response.ok) {
+            throw new Error('Failed to update product')
+        }
+        return response.json()
+    }
+
+    async deleteProduct(productId: string): Promise<void> {
+        const response = await fetch(`/api/products?productId=${productId}`, {
+            method: 'DELETE',
+        })
+        if (!response.ok) {
+            throw new Error('Failed to delete product')
+        }
+    }
+
+    async getProductCategories(siteId: string): Promise<CategoryInfo[]> {
+        const products = await this.getProducts(siteId)
+        const categoryMap = new Map<string, number>()
+
+        products.forEach(product => {
+            if (product.category) {
+                categoryMap.set(product.category, (categoryMap.get(product.category) || 0) + 1)
+            }
+        })
+
+        return Array.from(categoryMap.entries()).map(([category, count]) => ({
+            name: category.charAt(0).toUpperCase() + category.slice(1).replace('-', ' '),
+            slug: category,
+            count
+        }))
+    }
+}
+
+// Product types
+export interface Product {
+    _id: string
+    title: string
+    slug: { current: string }
+    shortDescription?: string
+    description?: string
+    basePrice: number
+    images?: Array<{
+        src: string
+        alt?: string
+        caption?: string
+    }>
+    category?: string
+    sku?: string
+    available: boolean
+    inventory?: {
+        trackQuantity: boolean
+        quantity?: number
+        lowStockAlert?: number
+    }
+    hasVariants: boolean
+    variantType?: 'size' | 'color' | 'material' | 'style' | 'custom'
+    variantName?: string
+    variants?: Array<{
+        _key: string
+        name: string
+        price?: number
+        sku?: string
+        available?: boolean
+        inventory?: {
+            quantity: number
+            lowStockAlert: number
+        }
+    }>
+    specifications?: Array<{
+        _key: string
+        name: string
+        value: string
+    }>
+    siteId: string
+    featured: boolean
+    tags?: string[]
+    seoTitle?: string
+    seoDescription?: string
+    _createdAt: string
+    _updatedAt: string
+}
+
+export interface CreateProductData {
+    siteId: string
+    title: string
+    shortDescription?: string
+    description?: string
+    basePrice: number
+    category: string
+    sku?: string
+    available?: boolean
+    inventory?: {
+        trackQuantity: boolean
+        quantity?: number
+        lowStockAlert?: number
+    }
+    hasVariants?: boolean
+    variantType?: 'size' | 'color' | 'material' | 'style' | 'custom'
+    variantName?: string
+    variants?: Array<{
+        name: string
+        price?: number
+        sku?: string
+        available?: boolean
+        inventory?: {
+            quantity: number
+            lowStockAlert: number
+        }
+    }>
+    specifications?: Array<{
+        name: string
+        value: string
+    }>
+    images?: Array<{
+        src: string
+        alt?: string
+        caption?: string
+    }>
+    featured?: boolean
+    tags?: string[]
+    seoTitle?: string
+    seoDescription?: string
+}
+
+export interface UpdateProductData {
+    title?: string
+    shortDescription?: string
+    description?: string
+    basePrice?: number
+    category?: string
+    sku?: string
+    available?: boolean
+    inventory?: {
+        trackQuantity: boolean
+        quantity?: number
+        lowStockAlert?: number
+    }
+    hasVariants?: boolean
+    variantType?: 'size' | 'color' | 'material' | 'style' | 'custom'
+    variantName?: string
+    variants?: Array<{
+        name: string
+        price?: number
+        sku?: string
+        available?: boolean
+        inventory?: {
+            quantity: number
+            lowStockAlert: number
+        }
+    }>
+    specifications?: Array<{
+        name: string
+        value: string
+    }>
+    images?: Array<{
+        src: string
+        alt?: string
+        caption?: string
+    }>
+    featured?: boolean
+    tags?: string[]
+    seoTitle?: string
+    seoDescription?: string
+}
+
+export interface CategoryInfo {
+    name: string
+    slug: string
+    count: number
 }
 
 export const builderAPI = new BuilderAPI() 

@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect, useState } from 'react'
 import { ProductGridSection } from '@/types/builder'
 import ProductGrid from './product-grid'
+import { builderAPI, Product } from '@/lib/api'
 
 interface ProductGridSectionProps extends ProductGridSection {
   isPreview?: boolean
+  siteId?: string
   primaryColor?: string
   secondaryColor?: string
 }
@@ -60,17 +63,78 @@ const mockProducts = [
   }
 ]
 
+// Convert API product to component product format
+const convertApiProduct = (apiProduct: Product) => ({
+  id: apiProduct._id,
+  name: apiProduct.title || 'Untitled Product',
+  description: apiProduct.description || '',
+  priceInCents: apiProduct.basePrice || 0,
+  images: apiProduct.images || [],
+  category: apiProduct.category || '',
+  hasVariants: apiProduct.hasVariants || false,
+  variants: (apiProduct.variants || []).map(v => ({
+    id: v._key,
+    option: v.name,
+    priceInCents: v.price || apiProduct.basePrice || 0
+  }))
+})
+
 export function ProductGridSectionComponent({ 
-  // isPreview = false,
+  isPreview = false,
+  siteId,
   // primaryColor,
   // secondaryColor,
   ...section 
 }: ProductGridSectionProps) {
+  const [products, setProducts] = useState<any[]>([])
+
+  useEffect(() => {
+    if (!isPreview && siteId) {
+      loadProducts()
+    }
+  }, [isPreview, siteId, section.maxProducts])
+
+  const loadProducts = async () => {
+    try {
+      // Always use manual product selection
+      if (section.selectedProducts?.length) {
+        // Load all products and filter by selected IDs
+        const allApiProducts = await builderAPI.getProducts(siteId)
+        if (!Array.isArray(allApiProducts)) {
+          console.error('Expected array from getProducts, got:', allApiProducts)
+          setProducts([])
+          return
+        }
+        
+        const filteredProducts = allApiProducts.filter(product => 
+          section.selectedProducts!.includes(product._id)
+        )
+        // Maintain the order from selectedProducts array
+        const orderedProducts = (section.selectedProducts || []).map(id => 
+          filteredProducts.find(p => p._id === id)
+        ).filter(Boolean) as Product[]
+        
+        const convertedProducts = orderedProducts.map(convertApiProduct)
+        setProducts(convertedProducts)
+      } else {
+        // No products selected, show empty state
+        setProducts([])
+      }
+    } catch (error) {
+      console.error('Error loading products:', error)
+      // Fallback to empty array on error
+      setProducts([])
+    }
+  }
+
+  // Use mock data for preview mode or when no real products are available
+  const displayProducts = isPreview || products.length === 0 ? mockProducts : products
+
   return (
     <ProductGrid
       title={section.title}
       description={section.description}
-      products={mockProducts}
+      products={displayProducts}
       showTitle={section.showTitle}
       showDescription={section.showDescription}
       showViewAllButton={section.showViewAllButton}
