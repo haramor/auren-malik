@@ -207,6 +207,8 @@ export interface ProductGridSection extends BaseSection {
     showWishlistButton?: boolean
     emptyStateMessage?: string
     maxProducts?: number
+    // Manual product selection only
+    selectedProducts?: string[] // Array of product IDs
 }
 
 export interface CategoryGridSection extends BaseSection {
@@ -217,6 +219,8 @@ export interface CategoryGridSection extends BaseSection {
     showBreadcrumb?: boolean
     showCategoryNavigation?: boolean
     gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    // Manual product selection only
+    selectedProducts?: string[] // Array of product IDs
 }
 
 export interface ProductDetailsSection extends BaseSection {

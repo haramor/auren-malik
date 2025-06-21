@@ -152,15 +152,15 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         // Debug: Check if token is loaded
-        // console.log('Sanity token exists:', !!process.env.SANITY_API_TOKEN)
-        // console.log('Sanity token preview:', process.env.SANITY_API_TOKEN?.substring(0, 8) + '...')
+        console.log('Sanity token exists:', !!process.env.SANITY_API_TOKEN)
+        console.log('Sanity token preview:', process.env.SANITY_API_TOKEN?.substring(0, 8) + '...')
 
         const session = await auth()
         if (!session?.user?.id) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
-        // console.log('dotenv stuff', process.env.NEXT_PUBLIC_SANITY_PROJECT_ID)
-        // console.log('dotenv stuff', process.env.SANITY_API_KEY)
+        console.log('dotenv stuff', process.env.NEXT_PUBLIC_SANITY_PROJECT_ID)
+        console.log('dotenv stuff', process.env.SANITY_API_KEY)
 
         const body = await request.json()
         const { type, siteId, ...data } = body

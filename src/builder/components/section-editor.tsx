@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Trash2, Copy } from 'lucide-react'
 import LinkPicker from './link-picker'
+import { ProductSelector } from './product-selector'
 
 interface SectionEditorProps {
   section?: Section
@@ -21,9 +22,10 @@ interface SectionEditorProps {
   onDelete?: (sectionKey: string) => void
   onDuplicate?: (sectionKey: string) => void
   pages?: Page[]
+  siteId?: string // Add siteId for product loading
 }
 
-export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages = [] }: SectionEditorProps) {
+export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages = [], siteId }: SectionEditorProps) {
   const [localSection, setLocalSection] = useState(section)
   
   if (!section) return null
@@ -319,6 +321,21 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
+
+            {/* Manual Product Selection */}
+            {siteId && (
+              <ProductSelector
+                siteId={siteId}
+                selectedProductIds={productGridSection.selectedProducts || []}
+                onProductsChange={(productIds) => setLocalSection({
+                  ...productGridSection,
+                  selectedProducts: productIds
+                })}
+                maxProducts={productGridSection.maxProducts}
+                label="Select Products for Grid"
+              />
+            )}
+            
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Grid Columns
@@ -455,6 +472,20 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
+
+            {/* Manual Product Selection */}
+            {siteId && (
+              <ProductSelector
+                siteId={siteId}
+                selectedProductIds={categoryGridSection.selectedProducts || []}
+                onProductsChange={(productIds) => setLocalSection({
+                  ...categoryGridSection,
+                  selectedProducts: productIds
+                })}
+                label="Select Products for Category"
+              />
+            )}
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Grid Columns
