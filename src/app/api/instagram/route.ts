@@ -1,68 +1,49 @@
 // New API route to analyze Instagram profiles at onboarding
 import { NextResponse } from 'next/server';
 import axios from 'axios';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
-const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY;
 
-const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
-const GOOGLE_CX = process.env.GOOGLE_CSE_ID;
-
-async function searchWeb(query: string): Promise<string[]> {
+async function analyzeInstagramProfile(username: string): Promise<string> {
   try {
-    const response = await axios.get('https://www.googleapis.com/customsearch/v1', {
-      params: {
-        key: GOOGLE_API_KEY,
-        cx: GOOGLE_CX,
-        q: query,
-        num: 5
-      }
-    });
-    return response.data.items?.map((item: any) => item.link) || [];
-  } catch (error) {
-    console.warn('Web search failed:', error);
-    return [];
-  }
-}
-
-async function scrapePageContent(url: string): Promise<string> {
-  try {
-    const { data } = await axios.get(url, {
-      timeout: 5000,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; BrandBuilder/1.0)'
-      }
-    });
-    const textOnly = data.replace(/<[^>]+>/g, '');
-    return textOnly.replace(/\s+/g, ' ').slice(0, 3000);
-  } catch (_err) {
-    console.warn(`Failed to scrape ${url}`);
-    return '';
-  }
-}
-
-async function generateVibeSummary(textDump: string, profileName: string): Promise<string> {
-  try {
-    let prompt;
-
-    if (textDump.trim().length > 100) {
-      prompt = `Analyze the vibe and brand personality of social media user '${profileName}' based on this public content. 
-      Focus on their tone, themes, style, interests, and target audience. Be specific and actionable for brand building:
-
-      ${textDump}`;
-    } else {
-      // Fallback when no content is found
-      prompt = `Generate a brand vibe analysis for Instagram user '${profileName}'. 
-      Since no specific content was found, provide a general framework for analyzing their potential brand based on the username and suggest what to look for in their content.
-      Keep it encouraging and actionable.`;
+    if (!PERPLEXITY_API_KEY) {
+      throw new Error('Perplexity API key not configured');
     }
 
-    const result = await model.generateContent(prompt);
-    return result.response.text();
+    const prompt = `Search for and analyze the brand personality and content style of Instagram user @${username}. Look for their public content across social media platforms, websites, or any public mentions. Focus on and be ultra specific:
+
+1. Their content themes and style
+2. Target audience and engagement patterns  
+3. Brand voice and personality
+4. Visual aesthetics and content strategy
+5. What makes them unique in their niche`;
+
+    const response = await axios.post(
+      'https://api.perplexity.ai/chat/completions',
+      {
+        model: 'llama-3.1-sonar-small-128k-online',
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        max_tokens: 1000,
+        temperature: 0.7
+      },
+      {
+        headers: {
+          'Authorization': `Bearer ${PERPLEXITY_API_KEY}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
+    console.log(response.data.choices[0].message.content);
+    return response.data.choices[0].message.content;
   } catch (error) {
-    console.error('Gemini analysis failed:', error);
-    return `I couldn't analyze the specific content for @${profileName}, but I can help you build a brand based on your Instagram presence. Let's start by understanding your audience and the type of content you create!`;
+    console.error('Perplexity analysis failed:', error);
+    return `I couldn't analyze specific content for @${username} right now, but I can help you build a brand based on your Instagram presence. Let's start by understanding your audience and the type of content you create!`;
   }
 }
 
@@ -77,19 +58,14 @@ export async function POST(request: Request) {
     // Clean the username
     const cleanUsername = instagramUsername.replace('@', '').trim();
 
-    if (!GOOGLE_API_KEY || !GOOGLE_CX) {
-      // Fallback when Google API is not configured
+    if (!PERPLEXITY_API_KEY) {
+      // Fallback when Perplexity API is not configured
       const fallbackSummary = `I see you want to connect your Instagram @${cleanUsername}! While I can't analyze your specific content right now, I can help you build a brand that resonates with your audience. Let's start by understanding your content style, target audience, and what makes your Instagram unique.`;
 
       return NextResponse.json({ vibeSummary: fallbackSummary });
     }
 
-    const query = `"${cleanUsername}" site:substack.com OR site:tiktok.com OR site:youtube.com OR site:medium.com OR site:linkedin.com OR site:twitter.com`;
-    const urls = await searchWeb(query);
-    const contents = await Promise.all(urls.map(scrapePageContent));
-    const combinedContent = contents.filter(Boolean).join('\n\n');
-
-    const vibeSummary = await generateVibeSummary(combinedContent, cleanUsername);
+    const vibeSummary = await analyzeInstagramProfile(cleanUsername);
 
     return NextResponse.json({ vibeSummary });
   } catch (error) {

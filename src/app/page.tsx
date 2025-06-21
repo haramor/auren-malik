@@ -406,16 +406,87 @@ export default function BrandBuilderFlow() {
   const allSteps = Object.keys(stepLabels) as DesignStep[];
   const currentStepIndex = allSteps.indexOf(currentStep);
 
+  // Storage key for persisting conversation
+  const STORAGE_KEY = 'brand-builder-conversation';
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Save conversation state to localStorage
+  const saveConversation = useCallback(() => {
+    try {
+      const conversationState = {
+        messages,
+        currentStep,
+        stepHistory,
+        instagramUsername,
+        userProfile,
+        selectedProductCategory,
+        productDesign,
+        selectedTheme,
+        _selectedPricing,
+        welcomeInitialized,
+        timestamp: Date.now(),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(conversationState));
+    } catch (error) {
+      console.warn('Failed to save conversation:', error);
+    }
+  }, [messages, currentStep, stepHistory, instagramUsername, userProfile, selectedProductCategory, productDesign, selectedTheme, _selectedPricing, welcomeInitialized]);
+
+  // Load conversation state from localStorage
+  const loadConversation = useCallback(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return false;
+
+      const conversationState = JSON.parse(saved);
+      const isRecent = Date.now() - conversationState.timestamp < 24 * 60 * 60 * 1000; // 24 hours
+
+      if (!isRecent) {
+        localStorage.removeItem(STORAGE_KEY);
+        return false;
+      }
+
+      // Restore state
+      setMessages(conversationState.messages || []);
+      setCurrentStep(conversationState.currentStep || "welcome");
+      setStepHistory(conversationState.stepHistory || []);
+      setInstagramUsername(conversationState.instagramUsername || "");
+      setUserProfile(conversationState.userProfile || { vibe: "", audience: "", interests: "", uploadedPhotos: [] });
+      setSelectedProductCategory(conversationState.selectedProductCategory || "");
+      setProductDesign(conversationState.productDesign || { customText: "", logoUrl: "", designPreferences: "", imageUrl: "" });
+      setSelectedTheme(conversationState.selectedTheme || "");
+      setSelectedPricing(conversationState._selectedPricing || "");
+      setWelcomeInitialized(conversationState.welcomeInitialized || false);
+
+      return true;
+    } catch (error) {
+      console.warn('Failed to load conversation:', error);
+      localStorage.removeItem(STORAGE_KEY);
+      return false;
+    }
+  }, []);
+
+  // Clear saved conversation
+  const clearConversation = useCallback(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      console.warn('Failed to clear conversation:', error);
+    }
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
 
+  // Load conversation on mount
   useEffect(() => {
-    if (!welcomeInitialized) {
+    const conversationLoaded = loadConversation();
+    
+    if (!conversationLoaded && !welcomeInitialized) {
       setWelcomeInitialized(true);
       const welcomeMessages = [
         {
@@ -447,13 +518,20 @@ export default function BrandBuilderFlow() {
         });
       }, 5000);
     }
-  }, [welcomeInitialized]);
+  }, [loadConversation, welcomeInitialized]);
 
   useEffect(() => {
     if (stepHistory.length > 0) {
       console.log("Step history updated:", stepHistory);
     }
   }, [stepHistory]);
+
+  // Save conversation whenever important state changes
+  useEffect(() => {
+    if (welcomeInitialized) {
+      saveConversation();
+    }
+  }, [saveConversation, messages, currentStep, stepHistory, instagramUsername, userProfile, selectedProductCategory, productDesign, selectedTheme, _selectedPricing, welcomeInitialized]);
 
   const addTypingMessage = (messageData: Partial<Message>) => {
     const typingMessage: Message = {
@@ -511,6 +589,19 @@ export default function BrandBuilderFlow() {
             setInstagramUsername(username);
             nextStep = "product-suggestions";
 
+            // First, analyze Instagram profile with Perplexity
+            const instagramResponse = await fetch("/api/instagram", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                instagramUsername: username,
+              }),
+            });
+
+            const instagramData = await instagramResponse.json();
+            const vibeSummary = instagramData.vibeSummary || "";
+
+            // Then, generate product suggestions based on Instagram analysis
             const response = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -521,6 +612,7 @@ export default function BrandBuilderFlow() {
                   step: "product-suggestions",
                   instagramUsername: username,
                   setupType: "instagram",
+                  vibeSummary: vibeSummary, // Pass the Instagram analysis
                 },
               }),
             });
@@ -1447,9 +1539,27 @@ export default function BrandBuilderFlow() {
             <h1 className="text-xl font-semibold text-gray-900">
               Brand Builder
             </h1>
-            <div className="flex items-center space-x-2 text-sm text-gray-500">
-              {getStepIcon(currentStep)}
-              <span>{stepLabels[currentStep]}</span>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 text-sm text-gray-500">
+                {getStepIcon(currentStep)}
+                <span>{stepLabels[currentStep]}</span>
+              </div>
+              <div className="flex items-center space-x-3 text-xs">
+                {/* <span className="text-green-600 flex items-center gap-1">
+                  💾 Auto-saved
+                </span> */}
+                <button
+                  onClick={() => {
+                    if (confirm('Start a new conversation? This will clear your current progress.')) {
+                      clearConversation();
+                      window.location.reload();
+                    }
+                  }}
+                  className="text-gray-400 hover:text-gray-600 underline"
+                >
+                  Start New
+                </button>
+              </div>
             </div>
           </div>
           {/* Progress Steps */}

@@ -26,15 +26,15 @@ async function preprocessUserPrompt(prompt: string): Promise<string> {
 
 Example 1:
 User: "can we try a t-shirt, maybe with a retro-futuristic robot cat on it?"
-Output: "A t-shirt with a retro-futuristic robot cat on it"
+Output: "The product is a t-shirt with a retro-futuristic robot cat on it"
 
 Example 2:
 User: "how about we try a coffee mug, dark blue, with the phrase 'Code & Coffee' in a pixelated font"
-Output: "A dark blue coffee mug with the phrase 'Code & Coffee' in a pixelated font"
+Output: "The product is a dark blue coffee mug with the phrase 'Code & Coffee' in a pixelated font"
 
 Example 3:
 User: "Miniature Jewelry Sets with Let's do freshwater pearls, with some delicate script on the glam, a gold finish featuring gold colors"
-Output: "Miniature Jewelry Sets with freshwater pearls, delicate script on the glam, a gold finish, and gold colors"`;
+Output: "The product is a miniature Jewelry Set with freshwater pearls, delicate script on the glam, a gold finish, and gold colors"`;
 
   try {
     const response = await fetch(PREPROCESSOR_API_URL, {
@@ -85,32 +85,32 @@ export async function POST(request: Request) {
     let productSpecificPrePrompt = "A young, attractive person displaying the product. Neutral, soft-focus background."; // Default fallback
 
     // Query RAG for product-specific prompt if we have a text prompt
-    if (cleanPrompt) {
-      try {
-        const queryResults = await queryVectorStore('product-prompts-index', cleanPrompt, 1);
-        if (queryResults && queryResults.length > 0 && queryResults[0].metadata) {
-          // Check similarity score threshold (0.6)
-          const similarity = queryResults[0].score || 0;
-          console.log(`RAG: Similarity score for "${cleanPrompt}": ${similarity}`);
+    // if (cleanPrompt) {
+    //   try {
+    //     const queryResults = await queryVectorStore('product-prompts-index', cleanPrompt, 1);
+    //     if (queryResults && queryResults.length > 0 && queryResults[0].metadata) {
+    //       // Check similarity score threshold (0.6)
+    //       const similarity = queryResults[0].score || 0;
+    //       console.log(`RAG: Similarity score for "${cleanPrompt}": ${similarity}`);
 
-          if (similarity >= 0.6) {
-            const retrievedText = queryResults[0].metadata.text;
-            if (retrievedText && retrievedText !== 'undefined') {
-              productSpecificPrePrompt = String(retrievedText);
-              console.log(`RAG: Found relevant pre-prompt for "${cleanPrompt}" (score: ${similarity}): "${productSpecificPrePrompt}"`);
-            } else {
-              console.log(`RAG: Retrieved text was undefined for "${cleanPrompt}", using default.`);
-            }
-          } else {
-            console.log(`RAG: Similarity score ${similarity} below threshold 0.6 for "${cleanPrompt}", using default.`);
-          }
-        } else {
-          console.log(`RAG: No specific pre-prompt found for "${cleanPrompt}", using default.`);
-        }
-      } catch (dbError) {
-        console.error("Error querying vector database, falling back to default:", dbError);
-      }
-    }
+    //       if (similarity >= 0.6) {
+    //         const retrievedText = queryResults[0].metadata.text;
+    //         if (retrievedText && retrievedText !== 'undefined') {
+    //           productSpecificPrePrompt = String(retrievedText);
+    //           console.log(`RAG: Found relevant pre-prompt for "${cleanPrompt}" (score: ${similarity}): "${productSpecificPrePrompt}"`);
+    //         } else {
+    //           console.log(`RAG: Retrieved text was undefined for "${cleanPrompt}", using default.`);
+    //         }
+    //       } else {
+    //         console.log(`RAG: Similarity score ${similarity} below threshold 0.6 for "${cleanPrompt}", using default.`);
+    //       }
+    //     } else {
+    //       console.log(`RAG: No specific pre-prompt found for "${cleanPrompt}", using default.`);
+    //     }
+    //   } catch (dbError) {
+    //     console.error("Error querying vector database, falling back to default:", dbError);
+    //   }
+    // }
 
     // Build the final prompt
     let effectivePrompt: string;
