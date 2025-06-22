@@ -11,22 +11,42 @@ interface PublicSiteProps {
 }
 
 export default function PublicSite({ params }: PublicSiteProps) {
-  const { subdomain } = use(params)
+  const { subdomain: paramSubdomain } = use(params)
   const [site, setSite] = useState<any>(null)
   const [homePage, setHomePage] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [debugInfo, setDebugInfo] = useState({
-    subdomain: '',
+    paramSubdomain: '',
+    extractedSubdomain: '',
+    finalSubdomain: '',
     timestamp: '',
     hostname: '',
     pathname: ''
   })
 
+  // Extract subdomain from hostname as fallback
+  const extractSubdomainFromHostname = () => {
+    if (typeof window === 'undefined') return null
+    const hostname = window.location.hostname
+    if (hostname.includes('.getelevyn.com')) {
+      const parts = hostname.split('.')
+      if (parts.length >= 3 && parts[0] !== 'www') {
+        return parts[0]
+      }
+    }
+    return null
+  }
+
   useEffect(() => {
+    const extractedSubdomain = extractSubdomainFromHostname()
+    const finalSubdomain = paramSubdomain || extractedSubdomain || 'unknown'
+    
     // Capture debug info
     setDebugInfo({
-      subdomain,
+      paramSubdomain,
+      extractedSubdomain: extractedSubdomain || 'none',
+      finalSubdomain,
       timestamp: new Date().toISOString(),
       hostname: typeof window !== 'undefined' ? window.location.hostname : 'server',
       pathname: typeof window !== 'undefined' ? window.location.pathname : 'server'
@@ -37,9 +57,16 @@ export default function PublicSite({ params }: PublicSiteProps) {
         setLoading(true)
         setError(null)
         
-        console.log('🔍 Loading site for subdomain:', subdomain)
+        console.log('🔍 Loading site for subdomain:', finalSubdomain)
+        console.log('🔍 Param subdomain:', paramSubdomain)
+        console.log('🔍 Extracted subdomain:', extractedSubdomain)
         
-        const siteData = await builderAPI.getSiteBySubdomain(subdomain)
+        if (!finalSubdomain || finalSubdomain === 'unknown') {
+          setError('No subdomain found')
+          return
+        }
+        
+        const siteData = await builderAPI.getSiteBySubdomain(finalSubdomain)
         console.log('🔍 Site data received:', siteData)
         
         if (!siteData.isPublished) {
@@ -62,7 +89,7 @@ export default function PublicSite({ params }: PublicSiteProps) {
     }
 
     loadSite()
-  }, [subdomain])
+  }, [paramSubdomain])
 
   if (loading) {
     return (
@@ -72,7 +99,9 @@ export default function PublicSite({ params }: PublicSiteProps) {
           <p>Loading site...</p>
           <div className="mt-4 text-xs text-gray-500 bg-gray-100 p-4 rounded">
             <p><strong>Debug Info:</strong></p>
-            <p>Subdomain: {debugInfo.subdomain}</p>
+            <p>Param Subdomain: {debugInfo.paramSubdomain}</p>
+            <p>Extracted Subdomain: {debugInfo.extractedSubdomain}</p>
+            <p>Final Subdomain: {debugInfo.finalSubdomain}</p>
             <p>Hostname: {debugInfo.hostname}</p>
             <p>Pathname: {debugInfo.pathname}</p>
             <p>Timestamp: {debugInfo.timestamp}</p>
@@ -91,7 +120,9 @@ export default function PublicSite({ params }: PublicSiteProps) {
           
           <div className="mt-4 text-xs text-gray-500 bg-gray-100 p-4 rounded max-w-md">
             <p><strong>Debug Info:</strong></p>
-            <p>Subdomain: {debugInfo.subdomain}</p>
+            <p>Param Subdomain: {debugInfo.paramSubdomain}</p>
+            <p>Extracted Subdomain: {debugInfo.extractedSubdomain}</p>
+            <p>Final Subdomain: {debugInfo.finalSubdomain}</p>
             <p>Hostname: {debugInfo.hostname}</p>
             <p>Pathname: {debugInfo.pathname}</p>
             <p>Error: {error}</p>
