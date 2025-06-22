@@ -205,8 +205,19 @@ class BuilderAPI {
     async getSiteBySubdomain(subdomain: string): Promise<Site> {
         try {
             console.log('🔍 API: Fetching site with subdomain:', subdomain)
-            const url = `${this.baseUrl}?subdomain=${subdomain}`
+
+            // Detect if we're on server or client side
+            const isServer = typeof window === 'undefined'
+            let baseUrl = this.baseUrl
+
+            if (isServer) {
+                // On server side, we need the full URL
+                baseUrl = `https://getelevyn.com${this.baseUrl}`
+            }
+
+            const url = `${baseUrl}?subdomain=${subdomain}`
             console.log('🔍 API: Request URL:', url)
+            console.log('🔍 API: Environment:', isServer ? 'server' : 'client')
 
             const response = await fetch(url)
             console.log('🔍 API: Response status:', response.status)
