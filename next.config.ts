@@ -1,33 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  async rewrites() {
-    return {
-      beforeFiles: [
-        // Handle subdomain routing (exclude www)
-        {
-          source: '/:path*',
-          has: [
-            {
-              type: 'host',
-              value: '(?<subdomain>(?!www)[^.]+)\\.getelevyn\\.com',
-            },
-          ],
-          destination: '/sites/:subdomain/:path*',
-        },
-        {
-          source: '/',
-          has: [
-            {
-              type: 'host',
-              value: '(?<subdomain>(?!www)[^.]+)\\.getelevyn\\.com',
-            },
-          ],
-          destination: '/sites/:subdomain',
-        },
-      ],
-    };
-  },
+  // Subdomain routing is now handled in middleware.ts for better control
+  // and to avoid conflicts with NextAuth
 };
 
 export default nextConfig;
