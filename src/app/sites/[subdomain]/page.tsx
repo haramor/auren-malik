@@ -65,12 +65,12 @@ export default function PublicSite({ params }: PublicSiteProps) {
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Site not found</h1>
           <p className="text-gray-600 mb-4">{error || 'This site is not available.'}</p>
-          <button 
-            onClick={() => router.push('/')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          <a 
+            href="https://getelevyn.com"
+            className="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
           >
             Go to Ave
-          </button>
+          </a>
         </div>
       </div>
     )

@@ -89,6 +89,8 @@ class BuilderAPI {
     }
 
     async createSite(data: CreateSiteData): Promise<Site> {
+        console.log('Creating site with data:', data)
+
         const response = await fetch(this.baseUrl, {
             method: 'POST',
             headers: {
@@ -96,14 +98,48 @@ class BuilderAPI {
             },
             body: JSON.stringify({ type: 'site', ...data }),
         })
+
+        console.log('Create site response status:', response.status)
+        console.log('Create site response ok:', response.ok)
+
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}))
+            let errorData: any = {}
+            try {
+                errorData = await response.json()
+                console.error('Create site error response:', errorData)
+            } catch (parseError) {
+                console.error('Failed to parse error response:', parseError)
+                errorData = { error: `HTTP ${response.status}: ${response.statusText}` }
+            }
+
             if (response.status === 400 && errorData.error?.includes('Subdomain already exists')) {
                 throw new Error('Subdomain already exists')
             }
-            throw new Error(errorData.error || 'Failed to create site')
+
+            if (response.status === 500) {
+                const errorMessage = errorData.details
+                    ? `Server error: ${errorData.details}`
+                    : 'Internal server error occurred'
+                console.error('500 error details:', errorData)
+                throw new Error(errorMessage)
+            }
+
+            if (response.status === 401) {
+                throw new Error('Authentication required. Please log in again.')
+            }
+
+            const errorMessage = errorData.error || errorData.details || `HTTP ${response.status}: Failed to create site`
+            throw new Error(errorMessage)
         }
-        return response.json()
+
+        try {
+            const result = await response.json()
+            console.log('Site created successfully:', result._id)
+            return result
+        } catch (parseError) {
+            console.error('Failed to parse success response:', parseError)
+            throw new Error('Site may have been created but response was invalid')
+        }
     }
 
     async createPage(siteId: string, data: CreatePageData): Promise<Page> {

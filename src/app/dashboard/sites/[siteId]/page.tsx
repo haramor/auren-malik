@@ -6,6 +6,7 @@ import useCurrentUser from '@/hooks/useCurrentUser'
 import { builderAPI } from '@/lib/api'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { Plus } from 'lucide-react'
 
 interface SiteDetailsPageProps {
   params: Promise<{
@@ -20,21 +21,43 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
   const [site, setSite] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    const loadSite = async () => {
-      if (!user || !siteId) return
-      
-      try {
-        const siteData = await builderAPI.getSite(siteId)
-        setSite(siteData)
-      } catch (error) {
-        console.error('Failed to load site:', error)
-        router.push('/dashboard')
-      } finally {
-        setLoading(false)
-      }
+  const loadSite = async () => {
+    if (!user || !siteId) return
+    
+    try {
+      const siteData = await builderAPI.getSite(siteId)
+      setSite(siteData)
+    } catch (error) {
+      console.error('Failed to load site:', error)
+      router.push('/dashboard')
+    } finally {
+      setLoading(false)
     }
+  }
 
+  const handleSetHomePage = async (pageId: string) => {
+    try {
+      setLoading(true)
+      // First, unset any existing home page
+      if (site?.pages) {
+        for (const page of site.pages) {
+          if (page.isHomePage && page._id !== pageId) {
+            await builderAPI.updatePage(page._id, { isHomePage: false })
+          }
+        }
+      }
+      // Set the new home page
+      await builderAPI.updatePage(pageId, { isHomePage: true })
+      // Reload the site data
+      await loadSite()
+    } catch (err) {
+      console.error('Error setting home page:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
     loadSite()
   }, [user, siteId, router])
 
@@ -148,33 +171,65 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
             </div>
             
             <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-semibold mb-4">Pages</h2>
-              <div className="space-y-3">
-                {site.pages?.length > 0 ? (
-                  site.pages.map((page: any) => (
-                    <div key={page._id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <h3 className="font-medium">{page.title || 'Untitled Page'}</h3>
-                        <p className="text-sm text-gray-600">
-                          {page.isHomePage ? 'Homepage' : `/${page.slug}`}
-                        </p>
-                      </div>
-                      <Link href={`/dashboard/sites/${siteId}/builder`}>
-                        <Button variant="outline" size="sm">
-                          Edit
-                        </Button>
-                      </Link>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-8">
-                    <p className="text-gray-500 mb-4">No pages yet</p>
-                    <Link href={`/dashboard/sites/${siteId}/builder`}>
-                      <Button>Create First Page</Button>
-                    </Link>
-                  </div>
-                )}
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-semibold">Pages</h2>
+                <Link href={`/dashboard/sites/${siteId}/builder`}>
+                  <Button size="sm">
+                    <Plus className="w-4 h-4 mr-1" />
+                    Add Page
+                  </Button>
+                </Link>
               </div>
+              
+              {site.pages && site.pages.length > 0 ? (
+                <div className="space-y-3">
+                  {site.pages.map((page: any) => (
+                    <div key={page._id} className="border rounded-lg p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-medium">{page.title}</h3>
+                            {page.isHomePage && (
+                              <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">
+                                Home Page
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600">/{page.slug?.current || page.slug}</p>
+                          {page.description && (
+                            <p className="text-sm text-gray-500 mt-1">{page.description}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {!page.isHomePage && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleSetHomePage(page._id)}
+                              className="text-xs"
+                            >
+                              Set as Home
+                            </Button>
+                          )}
+                          <Button size="sm" variant="outline">
+                            Edit
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-500 mb-4">No pages yet</p>
+                  <Link href={`/dashboard/sites/${siteId}/builder`}>
+                    <Button>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Create Your First Page
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
           

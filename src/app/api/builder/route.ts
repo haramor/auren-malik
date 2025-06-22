@@ -151,78 +151,153 @@ export async function GET(request: NextRequest) {
 // POST - Create a new site or page
 export async function POST(request: NextRequest) {
     try {
+        // Check critical environment variables first
+        if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) {
+            console.error('Missing NEXT_PUBLIC_SANITY_PROJECT_ID')
+            return NextResponse.json({ error: 'Missing Sanity project configuration' }, { status: 500 })
+        }
+
+        if (!process.env.SANITY_API_TOKEN) {
+            console.error('Missing SANITY_API_TOKEN')
+            return NextResponse.json({ error: 'Missing Sanity API token' }, { status: 500 })
+        }
+
         // Debug: Check if token is loaded
         console.log('Sanity token exists:', !!process.env.SANITY_API_TOKEN)
         console.log('Sanity token preview:', process.env.SANITY_API_TOKEN?.substring(0, 8) + '...')
 
         const session = await auth()
         if (!session?.user?.id) {
+            console.error('No authenticated session found')
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
+        console.log('User authenticated:', session.user.id)
         console.log('dotenv stuff', process.env.NEXT_PUBLIC_SANITY_PROJECT_ID)
         console.log('dotenv stuff', process.env.SANITY_API_KEY)
 
         const body = await request.json()
         const { type, siteId, ...data } = body
 
-        if (type === 'site') {
-            // Check if subdomain already exists
-            const existingSubdomain = await serverSanityClient.fetch(
-                `*[_type == "site" && subdomain == $subdomain][0]`,
-                { subdomain: data.subdomain }
-            )
+        console.log('POST request body:', { type, siteId, dataKeys: Object.keys(data) })
 
-            if (existingSubdomain) {
-                return NextResponse.json({
-                    error: 'Subdomain already exists',
-                    field: 'subdomain'
-                }, { status: 400 })
+        if (type === 'site') {
+            // Validate required fields
+            if (!data.subdomain || !data.title) {
+                console.error('Missing required fields for site creation:', { subdomain: data.subdomain, title: data.title })
+                return NextResponse.json({ error: 'Missing required fields: subdomain and title are required' }, { status: 400 })
+            }
+
+            // Check if subdomain already exists
+            try {
+                const existingSubdomain = await serverSanityClient.fetch(
+                    `*[_type == "site" && subdomain == $subdomain][0]`,
+                    { subdomain: data.subdomain }
+                )
+
+                if (existingSubdomain) {
+                    return NextResponse.json({
+                        error: 'Subdomain already exists',
+                        field: 'subdomain'
+                    }, { status: 400 })
+                }
+            } catch (sanityError) {
+                console.error('Error checking existing subdomain:', sanityError)
+                return NextResponse.json({ error: 'Database connection error while checking subdomain' }, { status: 500 })
             }
 
             // Create new site
-            const site = await serverSanityClient.create({
-                _type: 'site',
-                userId: session.user.id,
-                subdomain: data.subdomain,
-                template: data.template || 'portfolio',
-                title: data.title,
-                description: data.description || '',
-                primaryColor: data.primaryColor || '#000000',
-                secondaryColor: data.secondaryColor || '#ffffff',
-                isPublished: false,
-                ...data
-            })
-            return NextResponse.json(site)
-        } else if (type === 'page') {
-            // Create new page
-            const page = await serverSanityClient.create({
-                _type: 'page',
-                title: data.title,
-                slug: data.slug,
-                description: data.description || '',
-                sections: data.sections || [],
-                seoTitle: data.seoTitle || data.title,
-                seoDescription: data.seoDescription || data.description,
-                isHomePage: data.isHomePage || false,
-                ...data
-            })
+            try {
+                const siteData = {
+                    _type: 'site',
+                    userId: session.user.id,
+                    subdomain: data.subdomain,
+                    template: data.template || 'portfolio',
+                    title: data.title,
+                    description: data.description || '',
+                    primaryColor: data.primaryColor || '#000000',
+                    secondaryColor: data.secondaryColor || '#ffffff',
+                    isPublished: false,
+                    ...data
+                }
 
-            // Add page reference to site
-            if (siteId) {
-                await serverSanityClient
-                    .patch(siteId)
-                    .setIfMissing({ pages: [] })
-                    .append('pages', [{ _type: 'reference', _ref: page._id }])
-                    .commit()
+                console.log('Creating site with data:', siteData)
+                const site = await serverSanityClient.create(siteData)
+                console.log('Site created successfully:', site._id)
+                return NextResponse.json(site)
+            } catch (sanityError) {
+                console.error('Error creating site in Sanity:', sanityError)
+                return NextResponse.json({
+                    error: 'Failed to create site',
+                    details: sanityError instanceof Error ? sanityError.message : 'Unknown database error'
+                }, { status: 500 })
+            }
+        } else if (type === 'page') {
+            // Validate required fields for page
+            if (!data.title || !data.slug) {
+                console.error('Missing required fields for page creation:', { title: data.title, slug: data.slug })
+                return NextResponse.json({ error: 'Missing required fields: title and slug are required' }, { status: 400 })
             }
 
-            return NextResponse.json(page)
+            try {
+                // Create new page
+                const pageData = {
+                    _type: 'page',
+                    title: data.title,
+                    slug: data.slug,
+                    description: data.description || '',
+                    sections: data.sections || [],
+                    seoTitle: data.seoTitle || data.title,
+                    seoDescription: data.seoDescription || data.description,
+                    isHomePage: data.isHomePage || false,
+                    ...data
+                }
+
+                console.log('Creating page with data:', pageData)
+                const page = await serverSanityClient.create(pageData)
+                console.log('Page created successfully:', page._id)
+
+                // Add page reference to site
+                if (siteId) {
+                    try {
+                        await serverSanityClient
+                            .patch(siteId)
+                            .setIfMissing({ pages: [] })
+                            .append('pages', [{ _type: 'reference', _ref: page._id }])
+                            .commit()
+                        console.log('Page added to site successfully')
+                    } catch (patchError) {
+                        console.error('Error adding page to site:', patchError)
+                        // Page was created but couldn't be added to site - return warning
+                        return NextResponse.json({
+                            ...page,
+                            warning: 'Page created but could not be linked to site'
+                        })
+                    }
+                }
+
+                return NextResponse.json(page)
+            } catch (sanityError) {
+                console.error('Error creating page in Sanity:', sanityError)
+                return NextResponse.json({
+                    error: 'Failed to create page',
+                    details: sanityError instanceof Error ? sanityError.message : 'Unknown database error'
+                }, { status: 500 })
+            }
         }
 
         return NextResponse.json({ error: 'Invalid type' }, { status: 400 })
     } catch (error) {
         console.error('POST /api/builder error:', error)
-        return NextResponse.json({ error: 'Failed to create data' }, { status: 500 })
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        const errorStack = error instanceof Error ? error.stack : 'No stack trace'
+
+        console.error('Error details:', { message: errorMessage, stack: errorStack })
+
+        return NextResponse.json({
+            error: 'Failed to create data',
+            details: errorMessage,
+            timestamp: new Date().toISOString()
+        }, { status: 500 })
     }
 }
 
