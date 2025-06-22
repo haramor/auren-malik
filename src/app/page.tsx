@@ -370,7 +370,7 @@ const InstagramModalComponent = memo(
 
 InstagramModalComponent.displayName = "InstagramModalComponent";
 
-export default function BrandBuilderFlow() {
+export function BrandBuilderFlow() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -1731,5 +1731,33 @@ export default function BrandBuilderFlow() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Placeholder Landing Page (shown at "/")
+// ---------------------------------------------------------------------------
+
+export default function LandingPage() {
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-6 text-center">
+      <div className="space-y-6 max-w-xl">
+        <h1 className="text-4xl font-bold tracking-tight text-gray-900">
+          Welcome to <span className="text-primary">Ave</span>
+        </h1>
+        <p className="text-lg text-gray-600">
+          Turn your vibe into a brand in minutes. Let our AI handle products,
+          design, store setup, and pricing – you focus on the fun part.
+        </p>
+        <div className="flex justify-center">
+          <a
+            href="/chat"
+            className="px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors"
+          >
+            Launch the Brand Builder
+          </a>
+        </div>
+      </div>
+    </main>
   );
 }
