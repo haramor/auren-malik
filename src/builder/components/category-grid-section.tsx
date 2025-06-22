@@ -12,42 +12,6 @@ interface CategoryGridSectionProps extends CategoryGridSection {
   secondaryColor?: string
 }
 
-// Mock data for the builder preview
-const mockProducts = [
-  {
-    id: '1',
-    name: 'Developer T-Shirt',
-    description: 'Comfortable cotton t-shirt for developers',
-    priceInCents: 2999,
-    images: [{ src: '/api/placeholder/400/400', altText: 'Developer T-Shirt' }],
-    category: 'apparel',
-    hasVariants: true,
-    variants: [
-      { id: '1a', option: 'Small', priceInCents: 2999 },
-      { id: '1b', option: 'Medium', priceInCents: 2999 }
-    ]
-  },
-  {
-    id: '2',
-    name: 'Code Hoodie',
-    description: 'Warm hoodie for cold coding sessions',
-    priceInCents: 4999,
-    images: [{ src: '/api/placeholder/400/400', altText: 'Code Hoodie' }],
-    category: 'apparel',
-    hasVariants: true,
-    variants: [
-      { id: '2a', option: 'Medium', priceInCents: 4999 },
-      { id: '2b', option: 'Large', priceInCents: 5299 }
-    ]
-  }
-]
-
-const mockCategories = [
-  { name: 'Apparel', slug: 'apparel', count: 5 },
-  { name: 'Accessories', slug: 'accessories', count: 8 },
-  { name: 'Stickers', slug: 'stickers', count: 12 }
-]
-
 // Convert API product to component product format
 const convertApiProduct = (apiProduct: Product) => ({
   id: apiProduct._id,
@@ -78,7 +42,7 @@ export function CategoryGridSectionComponent({
     if (!isPreview && siteId) {
       loadData()
     }
-  }, [isPreview, siteId, section.categorySlug])
+  }, [isPreview, siteId, section.categorySlug, section.selectedProducts])
 
   const loadData = async () => {
     if (!siteId) return
@@ -132,9 +96,9 @@ export function CategoryGridSectionComponent({
     description: section.categoryDescription
   }
 
-  // Use mock data for preview mode or when no real data is available
-  const displayProducts = isPreview || products.length === 0 ? mockProducts : products
-  const displayCategories = isPreview || categories.length === 0 ? mockCategories : categories
+  // Always use fetched data; if none, component will render its empty state.
+  const displayProducts = products
+  const displayCategories = categories
 
   return (
     <CategoryGrid

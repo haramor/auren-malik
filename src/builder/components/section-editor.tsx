@@ -32,7 +32,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
 
   const handleSave = () => {
     if (localSection) {
-      onUpdate(localSection)
+      onUpdate({ ...(localSection as Section), _type: section._type } as Section)
     }
   }
 

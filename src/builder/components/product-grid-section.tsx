@@ -12,57 +12,6 @@ interface ProductGridSectionProps extends ProductGridSection {
   secondaryColor?: string
 }
 
-// Mock product data for the builder preview
-const mockProducts = [
-  {
-    id: '1',
-    name: 'Developer T-Shirt',
-    description: 'Comfortable cotton t-shirt for developers',
-    priceInCents: 2999,
-    images: [{ src: '/api/placeholder/400/400', altText: 'Developer T-Shirt' }],
-    category: 'apparel',
-    hasVariants: true,
-    variants: [
-      { id: '1a', option: 'Small', priceInCents: 2999 },
-      { id: '1b', option: 'Medium', priceInCents: 2999 },
-      { id: '1c', option: 'Large', priceInCents: 3299 }
-    ]
-  },
-  {
-    id: '2',
-    name: 'Code Mug',
-    description: 'Perfect mug for your morning coffee',
-    priceInCents: 1599,
-    images: [{ src: '/api/placeholder/400/400', altText: 'Code Mug' }],
-    category: 'accessories',
-    hasVariants: false,
-    variants: []
-  },
-  {
-    id: '3',
-    name: 'Tech Stickers Pack',
-    description: 'Collection of programming stickers',
-    priceInCents: 999,
-    images: [{ src: '/api/placeholder/400/400', altText: 'Tech Stickers' }],
-    category: 'accessories',
-    hasVariants: false,
-    variants: []
-  },
-  {
-    id: '4',
-    name: 'Laptop Sleeve',
-    description: 'Protective sleeve for your laptop',
-    priceInCents: 4999,
-    images: [{ src: '/api/placeholder/400/400', altText: 'Laptop Sleeve' }],
-    category: 'accessories',
-    hasVariants: true,
-    variants: [
-      { id: '4a', option: '13"', priceInCents: 4999 },
-      { id: '4b', option: '15"', priceInCents: 5499 }
-    ]
-  }
-]
-
 // Convert API product to component product format
 const convertApiProduct = (apiProduct: any) => {
   // Handle both basePrice (from type definition) and price (from API)
@@ -98,7 +47,7 @@ export function ProductGridSectionComponent({
     if (!isPreview && siteId) {
       loadProducts()
     }
-  }, [isPreview, siteId, section.maxProducts])
+  }, [isPreview, siteId, section.maxProducts, section.selectedProducts])
 
   const loadProducts = async () => {
     try {
@@ -133,8 +82,8 @@ export function ProductGridSectionComponent({
     }
   }
 
-  // Use mock data for preview mode or when no real products are available
-  const displayProducts = isPreview || products.length === 0 ? mockProducts : products
+  // Always use the fetched/selected products; if none, component will render its empty state.
+  const displayProducts = products
 
   return (
     <ProductGrid
