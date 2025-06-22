@@ -223,6 +223,51 @@ export async function POST(request: NextRequest) {
                 console.log('Creating site with data:', siteData)
                 const site = await serverSanityClient.create(siteData)
                 console.log('Site created successfully:', site._id)
+
+                if (site && siteData.template === 'ecomm') {
+                    // Define the sections for the pages
+                    const mainPageSections = [
+                        { _type: 'header', _key: 'main-header' },
+                        { _type: 'ecommerceHero', _key: 'main-hero' },
+                        { _type: 'productGrid', _key: 'main-grid' },
+                        { _type: 'footer', _key: 'main-footer' }
+                    ];
+
+                    const productsPageSections = [
+                        { _type: 'header', _key: 'products-header' },
+                        { _type: 'productGrid', _key: 'products-grid' },
+                        { _type: 'footer', _key: 'products-footer' }
+                    ];
+
+                    // Create the main page
+                    const mainPage = await serverSanityClient.create({
+                        _type: 'page',
+                        title: 'Home',
+                        slug: { _type: 'slug', current: 'home' },
+                        sections: mainPageSections,
+                        isHomePage: true
+                    });
+
+                    // Create the products page
+                    const productsPage = await serverSanityClient.create({
+                        _type: 'page',
+                        title: 'Products',
+                        slug: { _type: 'slug', current: 'products' },
+                        sections: productsPageSections,
+                        isHomePage: false
+                    });
+
+                    // Link pages to the site
+                    await serverSanityClient
+                        .patch(site._id)
+                        .setIfMissing({ pages: [] })
+                        .append('pages', [
+                            { _type: 'reference', _ref: mainPage._id },
+                            { _type: 'reference', _ref: productsPage._id }
+                        ])
+                        .commit();
+                }
+
                 return NextResponse.json(site)
             } catch (sanityError) {
                 console.error('Error creating site in Sanity:', sanityError)
