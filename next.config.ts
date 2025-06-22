@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
           has: [
             {
               type: 'host',
-              value: '(?<subdomain>.*)\\.ave-main\\.vercel\\.app',
+              value: '(?<subdomain>.*)\\.getelevyn\\.com',
             },
           ],
           destination: '/sites/:subdomain/:path*',
@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
           has: [
             {
               type: 'host',
-              value: '(?<subdomain>.*)\\.ave-main\\.vercel\\.app',
+              value: '(?<subdomain>.*)\\.getelevyn\\.com',
             },
           ],
           destination: '/sites/:subdomain',

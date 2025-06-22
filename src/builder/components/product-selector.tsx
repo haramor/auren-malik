@@ -196,7 +196,7 @@ export function ProductSelector({
                         {product.category}
                       </Badge>
                       <span className="text-xs text-gray-500">
-                        ${(product.basePrice / 100).toFixed(2)}
+                        ${((product.basePrice || product.price || 0) / 100).toFixed(2)}
                       </span>
                       {product.featured && (
                         <Badge variant="default" className="text-xs">

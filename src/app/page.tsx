@@ -22,6 +22,7 @@ import {
   RefreshCw,
   ExternalLink,
   AlertTriangle,
+  BarChart3,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
@@ -1519,9 +1520,27 @@ export default function BrandBuilderFlow() {
       <div className="h-[90vh] flex mr-8">
         <div className="bg-white rounded-2xl shadow-xl h-fit p-4 min-w-56">
           {user ? (
-            <div className="flex flex-col gap-2">
-              <p>{user.email}</p>
-              <Button onClick={() => signOut()}>Log out</Button>
+            <div className="flex flex-col gap-3">
+              <div className="text-sm text-gray-600 mb-2">
+                <p className="font-medium text-gray-900">{user.email}</p>
+              </div>
+              <Button 
+                asChild 
+                variant="default"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white flex items-center gap-2"
+              >
+                <Link href="/dashboard">
+                  <BarChart3 className="w-4 h-4" />
+                  Dashboard
+                </Link>
+              </Button>
+              <Button 
+                onClick={() => signOut()}
+                variant="outline"
+                className="hover:bg-gray-50"
+              >
+                Log out
+              </Button>
             </div>
           ) : (
             <div className="flex flex-col gap-2">

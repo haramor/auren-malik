@@ -72,7 +72,7 @@ export default function PublicPage({ params }: PublicPageProps) {
           <h1 className="text-2xl font-bold mb-4">Page not found</h1>
           <p className="text-gray-600 mb-4">{error || 'This page is not available.'}</p>
           <button 
-            onClick={() => router.push(`https://${subdomain}.ave-main.vercel.app`)}
+            onClick={() => router.push(`https://${subdomain}.getelevyn.com`)}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
           >
             Back to Site
@@ -107,7 +107,7 @@ export default function PublicPage({ params }: PublicPageProps) {
          <footer className="bg-gray-900 text-white py-8 mt-16">
            <div className="max-w-6xl mx-auto px-4 text-center">
              <p className="text-sm opacity-75">
-               Powered by <a href="https://ave-main.vercel.app" className="hover:underline">Ave</a>
+               Powered by <a href="https://getelevyn.com" className="hover:underline">Elevyn</a>
              </p>
            </div>
          </footer>

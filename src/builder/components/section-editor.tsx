@@ -649,6 +649,72 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 placeholder="Logo"
               />
             </div>
+            {/* Navigation Links */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Navigation Links
+              </label>
+              <div className="space-y-2">
+                {(headerSection.externalLinks || []).map((link: any, index: number) => (
+                  <div key={index} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={link.name || ''}
+                      onChange={(e) => {
+                        const newLinks = [...(headerSection.externalLinks || [])]
+                        newLinks[index] = { ...link, name: e.target.value }
+                        setLocalSection({
+                          ...headerSection,
+                          externalLinks: newLinks
+                        })
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Link name (e.g., About)"
+                    />
+                    <input
+                      type="text"
+                      value={link.href || ''}
+                      onChange={(e) => {
+                        const newLinks = [...(headerSection.externalLinks || [])]
+                        newLinks[index] = { ...link, href: e.target.value }
+                        setLocalSection({
+                          ...headerSection,
+                          externalLinks: newLinks
+                        })
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="/about or https://..."
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newLinks = (headerSection.externalLinks || []).filter((_: any, i: number) => i !== index)
+                        setLocalSection({
+                          ...headerSection,
+                          externalLinks: newLinks
+                        })
+                      }}
+                      className="px-2 py-2 text-red-600 hover:text-red-700"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...headerSection,
+                      externalLinks: [...(headerSection.externalLinks || []), { name: '', href: '', external: false }]
+                    })
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Navigation Link
+                </button>
+              </div>
+            </div>
+
             <div className="space-y-2">
               <label className="flex items-center">
                 <input
@@ -758,6 +824,138 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Store powered by Elevyn."
               />
+            </div>
+            
+            {/* Social Links Section */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Social Links
+              </label>
+              <div className="space-y-2">
+                {(footerSection.socialLinks || []).map((link: any, index: number) => (
+                  <div key={index} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={link.name || ''}
+                      onChange={(e) => {
+                        const newLinks = [...(footerSection.socialLinks || [])]
+                        newLinks[index] = { ...link, name: e.target.value }
+                        setLocalSection({
+                          ...footerSection,
+                          socialLinks: newLinks
+                        })
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Platform name (e.g., Twitter)"
+                    />
+                    <input
+                      type="text"
+                      value={link.href || ''}
+                      onChange={(e) => {
+                        const newLinks = [...(footerSection.socialLinks || [])]
+                        newLinks[index] = { ...link, href: e.target.value }
+                        setLocalSection({
+                          ...footerSection,
+                          socialLinks: newLinks
+                        })
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="https://twitter.com/..."
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newLinks = (footerSection.socialLinks || []).filter((_: any, i: number) => i !== index)
+                        setLocalSection({
+                          ...footerSection,
+                          socialLinks: newLinks
+                        })
+                      }}
+                      className="px-2 py-2 text-red-600 hover:text-red-700"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...footerSection,
+                      socialLinks: [...(footerSection.socialLinks || []), { name: '', href: '', icon: '' }]
+                    })
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Social Link
+                </button>
+              </div>
+            </div>
+
+            {/* Company Links Section */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Company Links
+              </label>
+              <div className="space-y-2">
+                {(footerSection.companyLinks || []).map((link: any, index: number) => (
+                  <div key={index} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={link.name || ''}
+                      onChange={(e) => {
+                        const newLinks = [...(footerSection.companyLinks || [])]
+                        newLinks[index] = { ...link, name: e.target.value }
+                        setLocalSection({
+                          ...footerSection,
+                          companyLinks: newLinks
+                        })
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Link name (e.g., About Us)"
+                    />
+                    <input
+                      type="text"
+                      value={link.href || ''}
+                      onChange={(e) => {
+                        const newLinks = [...(footerSection.companyLinks || [])]
+                        newLinks[index] = { ...link, href: e.target.value }
+                        setLocalSection({
+                          ...footerSection,
+                          companyLinks: newLinks
+                        })
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="/about"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newLinks = (footerSection.companyLinks || []).filter((_: any, i: number) => i !== index)
+                        setLocalSection({
+                          ...footerSection,
+                          companyLinks: newLinks
+                        })
+                      }}
+                      className="px-2 py-2 text-red-600 hover:text-red-700"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...footerSection,
+                      companyLinks: [...(footerSection.companyLinks || []), { name: '', href: '' }]
+                    })
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Company Link
+                </button>
+              </div>
             </div>
           </div>
         )

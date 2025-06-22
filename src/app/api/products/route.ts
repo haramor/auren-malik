@@ -133,7 +133,8 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json()
-        const { siteId, title, description, price, category, sku, available, hasVariants, variants, variantName, images, featured, seoTitle, seoDescription } = body
+        console.log('🔍 API: Product creation request body:', { price: body.price, basePrice: body.basePrice, title: body.title })
+        const { siteId, title, description, price, basePrice, category, sku, available, hasVariants, variants, variantName, images, featured, seoTitle, seoDescription } = body
 
         // Verify the user owns the site
         const site = await serverSanityClient.fetch(
@@ -160,7 +161,7 @@ export async function POST(request: NextRequest) {
                 _type: 'slug'
             },
             description: description || '',
-            price: price || 0,
+            price: price || basePrice || 0,
             category: category || 'other',
             sku: sku || '',
             available: available !== false,

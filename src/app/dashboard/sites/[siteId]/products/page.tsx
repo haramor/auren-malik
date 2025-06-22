@@ -28,7 +28,7 @@ import {
 //   Settings
 } from 'lucide-react'
 import Image from 'next/image'
-import { formatPrice } from '@/lib/utils'
+import { formatPriceRange } from '@/lib/utils'
 
 interface ProductsPageProps {
   params: Promise<{
@@ -421,14 +421,14 @@ export default function ProductsPage({ params }: ProductsPageProps) {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="basePrice">Base Price ($) *</Label>
+                        <Label htmlFor="basePrice">Base Price in cents *</Label>
                         <Input
                           id="basePrice"
                           type="number"
                           step="0.01"
                           value={newProduct.basePrice || ''}
                           onChange={(e) => setNewProduct({ ...newProduct, basePrice: parseFloat(e.target.value) || 0 })}
-                          placeholder="29.99"
+                          placeholder="2999 for $29.99"
                           required
                         />
                       </div>
@@ -852,7 +852,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                     </div>
                     
                     <p className="text-sm text-gray-600 capitalize mb-2">
-                      {product.category?.replace('-', ' ')} • {formatPrice(product.basePrice)}
+                      {product.category?.replace('-', ' ')} • {formatPriceRange(product)}
                     </p>
                     
                     {product.shortDescription && (

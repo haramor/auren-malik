@@ -35,7 +35,7 @@ export interface FooterProps {
 
 export default function Footer({
   logo = {
-    src: '/cluelyBlack.png',
+    src: '/next.svg',
     alt: 'Logo',
     width: 110,
     height: 110
