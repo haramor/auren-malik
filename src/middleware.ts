@@ -20,7 +20,7 @@ export default auth((req: NextAuthRequest) => {
     const subdomainMatch = host.match(/^([^.]+)\.getelevyn\.com$/)
 
     // Handle subdomain rewriting first
-    if (subdomainMatch && subdomainMatch[1] !== 'www' && !nextUrl.pathname.startsWith('/sites/')) {
+    if (subdomainMatch && subdomainMatch[1] !== 'www' && !nextUrl.pathname.startsWith('/sites/') && !nextUrl.pathname.startsWith('/api') && !nextUrl.pathname.startsWith('/trpc')) {
         const subdomain = subdomainMatch[1]
         let rewritePath = `/sites/${subdomain}${nextUrl.pathname}`
         if (nextUrl.pathname === '/') {
