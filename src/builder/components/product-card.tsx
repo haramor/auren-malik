@@ -23,33 +23,25 @@ export interface ProductCardProps {
       priceInCents?: number | null;
     }>;
   };
-  showWishlistButton?: boolean;
   showCategory?: boolean;
-  linkPath?: string;
-  onWishlistClick?: (productId: string) => void;
+  showWishlistButton?: boolean;
+  currentCategorySlug?: string;
   className?: string;
 }
 
 export default function ProductCard({
   product,
-  showWishlistButton = true,
   showCategory = true,
-  linkPath,
-  onWishlistClick,
+  showWishlistButton = false,
+  currentCategorySlug,
   className = "",
 }: ProductCardProps) {
-  const productLink = linkPath || `/products/${product.id}`;
-
-  const handleWishlistClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (onWishlistClick) {
-      onWishlistClick(product.id);
-    }
-  };
-
   return (
-    <Link href={productLink} className={className}>
+    <Link
+      key={product.id}
+      href={`/products/${product.id}`}
+      className={className}
+    >
       <Card className="p-0 group shadow-none transition-all duration-300 border-0 cursor-pointer hover:opacity-80">
         <CardContent className="p-0">
           <div className="relative overflow-hidden rounded-t-lg">
@@ -76,7 +68,6 @@ export default function ProductCard({
                 size="icon"
                 variant="outline"
                 className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity"
-                onClick={handleWishlistClick}
               >
                 <Heart className="h-4 w-4" />
               </Button>
@@ -92,14 +83,9 @@ export default function ProductCard({
                 {formatPriceRange(product)}
               </p>
             </div>
-            {showCategory && product.category && (
+            {showCategory && product.category && currentCategorySlug !== "all" && (
               <p className="text-sm text-muted-foreground capitalize">
                 {product.category}
-              </p>
-            )}
-            {product.description && (
-              <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                {product.description}
               </p>
             )}
           </div>

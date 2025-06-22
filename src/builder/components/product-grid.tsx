@@ -6,6 +6,7 @@ import { Heart, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatPriceRange } from "@/lib/utils";
+import ProductCard from "./product-card";
 
 export interface ProductGridProps {
   title?: string;
@@ -98,57 +99,12 @@ export default function ProductGrid({
         <div className={`grid ${getGridColsClass()} gap-6`}>
           {displayProducts.length > 0 ? (
             displayProducts.map((product) => (
-              <Link key={product.id} href={`/products/${product.id}`}>
-                <Card className="p-0 group shadow-none transition-all duration-300 border-0 cursor-pointer hover:opacity-80">
-                  <CardContent className="p-0">
-                    <div className="relative overflow-hidden rounded-t-lg">
-                      <div className="aspect-square bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center group-hover:scale-[101%] transition-transform duration-300">
-                        {product.images && product.images.length > 0 ? (
-                          <Image
-                            src={
-                              (product.images[0] as any)?.src ||
-                              "/api/placeholder/400/400"
-                            }
-                            alt={
-                              (product.images[0] as any)?.altText || product.name
-                            }
-                            width={400}
-                            height={400}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-4xl text-slate-400">📦</span>
-                        )}
-                      </div>
-                      {showWishlistButton && (
-                        <Button
-                          size="icon"
-                          variant="outline"
-                          className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Heart className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-
-                    <div className="p-4">
-                      <h3 className="font-semibold text-lg tracking-tight group-hover:text-primary transition-colors">
-                        {product.name}
-                      </h3>
-                      <div className="flex items-center gap-2">
-                        <p className="text-lg truncate">
-                          {formatPriceRange(product)}
-                        </p>
-                      </div>
-                      {showCategory && product.category && (
-                        <p className="text-sm text-muted-foreground capitalize">
-                          {product.category}
-                        </p>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
+              <ProductCard
+                key={product.id}
+                product={product}
+                showCategory={showCategory}
+                showWishlistButton={showWishlistButton}
+              />
             ))
           ) : (
             <div className="col-span-full text-center py-12">

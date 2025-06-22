@@ -28,6 +28,8 @@ interface SectionEditorProps {
 export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages = [], siteId }: SectionEditorProps) {
   const [localSection, setLocalSection] = useState(section)
   
+  // Removed auto-update effect to avoid infinite re-renders
+
   if (!section) return null
 
   const handleSave = () => {
