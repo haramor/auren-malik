@@ -1,11 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Heart, ArrowRight } from "lucide-react";
-import Image from "next/image";
+// import { Card, CardContent } from "@/components/ui/card";
+import { ArrowRight } from "lucide-react";
+// import { Heart, ArrowRight } from "lucide-react";
+// import Image from "next/image";
 import Link from "next/link";
-import { formatPriceRange } from "@/lib/utils";
+// import { formatPriceRange } from "@/lib/utils";
 import ProductCard from "./product-card";
 
 export interface ProductGridProps {
