@@ -256,7 +256,7 @@ export default function DashboardPage() {
                         required
                       />
                       <span className="px-3 py-2 bg-gray-100 border border-l-0 border-gray-300 rounded-r-md text-gray-600">
-                        .ave-main.vercel.app
+                        .getelevyn.com
                       </span>
                     </div>
                     
@@ -378,15 +378,15 @@ export default function DashboardPage() {
                         <Globe className="w-4 h-4 mr-1" />
                         {site.isPublished ? (
                           <a 
-                            href={`https://${site.subdomain}.ave-main.vercel.app`}
+                            href={`https://${site.subdomain}.getelevyn.com`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="hover:underline text-blue-600"
                           >
-                            {site.subdomain}.ave-main.vercel.app
+                            {site.subdomain}.getelevyn.com
                           </a>
                         ) : (
-                          <span className="text-gray-500">{site.subdomain}.ave-main.vercel.app</span>
+                          <span className="text-gray-500">{site.subdomain}.getelevyn.com</span>
                         )}
                       </p>
                     </div>
@@ -423,7 +423,7 @@ export default function DashboardPage() {
                     </Link>
                     {site.isPublished && (
                       <a
-                        href={`https://${site.subdomain}.ave-main.vercel.app`}
+                        href={`https://${site.subdomain}.getelevyn.com`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

@@ -94,7 +94,7 @@ This guide explains the complete product management system that has been integra
 ### Product URLs
 Products are automatically accessible at:
 ```
-https://{subdomain}.ave-main.vercel.app/products/{slug}
+https://{subdomain}.getelevyn.com/products/{slug}
 ```
 
 ## 🔧 Integration Points

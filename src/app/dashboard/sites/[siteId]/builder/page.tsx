@@ -598,15 +598,15 @@ export default function BuilderPage({ params }: BuilderPageProps) {
               <Globe className="w-4 h-4" />
               {builderState.site?.isPublished ? (
                 <a
-                  href={`https://${builderState.site?.subdomain}.ave-main.vercel.app`}
+                  href={`https://${builderState.site?.subdomain}.getelevyn.com`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline text-blue-600"
                 >
-                  {builderState.site?.subdomain}.ave-main.vercel.app
+                  {builderState.site?.subdomain}.getelevyn.com
                 </a>
               ) : (
-                <span>{builderState.site?.subdomain}.ave-main.vercel.app</span>
+                <span>{builderState.site?.subdomain}.getelevyn.com</span>
               )}
             </div>
           </div>
