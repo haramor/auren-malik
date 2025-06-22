@@ -1,6 +1,5 @@
 'use client'
 
-
 import { useEffect, use, useState } from 'react'
 import { builderAPI } from '@/lib/api'
 import { Section as SectionComponent } from '@/builder/components/section'
@@ -17,14 +16,31 @@ export default function PublicSite({ params }: PublicSiteProps) {
   const [homePage, setHomePage] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [debugInfo, setDebugInfo] = useState({
+    subdomain: '',
+    timestamp: '',
+    hostname: '',
+    pathname: ''
+  })
 
   useEffect(() => {
+    // Capture debug info
+    setDebugInfo({
+      subdomain,
+      timestamp: new Date().toISOString(),
+      hostname: typeof window !== 'undefined' ? window.location.hostname : 'server',
+      pathname: typeof window !== 'undefined' ? window.location.pathname : 'server'
+    })
+
     const loadSite = async () => {
       try {
         setLoading(true)
         setError(null)
         
+        console.log('🔍 Loading site for subdomain:', subdomain)
+        
         const siteData = await builderAPI.getSiteBySubdomain(subdomain)
+        console.log('🔍 Site data received:', siteData)
         
         if (!siteData.isPublished) {
           setError('Site not published')
@@ -35,9 +51,10 @@ export default function PublicSite({ params }: PublicSiteProps) {
         
         // Find home page
         const home = siteData.pages?.find((p: any) => p.isHomePage) || siteData.pages?.[0]
+        console.log('🔍 Home page found:', home)
         setHomePage(home)
       } catch (error) {
-        console.error('Failed to load site:', error)
+        console.error('🔍 Failed to load site:', error)
         setError('Site not found')
       } finally {
         setLoading(false)
@@ -53,6 +70,13 @@ export default function PublicSite({ params }: PublicSiteProps) {
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
           <p>Loading site...</p>
+          <div className="mt-4 text-xs text-gray-500 bg-gray-100 p-4 rounded">
+            <p><strong>Debug Info:</strong></p>
+            <p>Subdomain: {debugInfo.subdomain}</p>
+            <p>Hostname: {debugInfo.hostname}</p>
+            <p>Pathname: {debugInfo.pathname}</p>
+            <p>Timestamp: {debugInfo.timestamp}</p>
+          </div>
         </div>
       </div>
     )
@@ -64,9 +88,21 @@ export default function PublicSite({ params }: PublicSiteProps) {
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Site not found</h1>
           <p className="text-gray-600 mb-4">{error || 'This site is not available.'}</p>
+          
+          <div className="mt-4 text-xs text-gray-500 bg-gray-100 p-4 rounded max-w-md">
+            <p><strong>Debug Info:</strong></p>
+            <p>Subdomain: {debugInfo.subdomain}</p>
+            <p>Hostname: {debugInfo.hostname}</p>
+            <p>Pathname: {debugInfo.pathname}</p>
+            <p>Error: {error}</p>
+            <p>Site found: {site ? 'Yes' : 'No'}</p>
+            <p>Home page found: {homePage ? 'Yes' : 'No'}</p>
+            <p>Timestamp: {debugInfo.timestamp}</p>
+          </div>
+          
           <a 
             href="https://getelevyn.com"
-            className="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+            className="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 mt-4"
           >
             Go to Ave
           </a>
@@ -96,14 +132,14 @@ export default function PublicSite({ params }: PublicSiteProps) {
           />
         ))}
         
-                 {/* Footer */}
-         <footer className="bg-gray-900 text-white py-8 mt-16">
-           <div className="max-w-6xl mx-auto px-4 text-center">
-             <p className="text-sm opacity-75">
-               Powered by <a href="https://getelevyn.com" className="hover:underline">Elevyn</a>
-             </p>
-           </div>
-         </footer>
+        {/* Footer */}
+        <footer className="bg-gray-900 text-white py-8 mt-16">
+          <div className="max-w-6xl mx-auto px-4 text-center">
+            <p className="text-sm opacity-75">
+              Powered by <a href="https://getelevyn.com" className="hover:underline">Elevyn</a>
+            </p>
+          </div>
+        </footer>
       </div>
     </div>
   )
