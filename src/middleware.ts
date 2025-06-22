@@ -51,8 +51,9 @@ export default auth((req: NextAuthRequest) => {
         return;
     }
 
-    if (!isLoggedIn && !isPublicRoute) {
-        return Response.redirect(new URL("/auth/login", nextUrl));
+    const isTenantSite = nextUrl.pathname.startsWith("/sites/");
+    if (!isLoggedIn && !isPublicRoute && !isTenantSite) {
+        return NextResponse.redirect(new URL("/auth/login", nextUrl));
     }
 
     return;
