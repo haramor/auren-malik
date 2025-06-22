@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+
 import { useEffect, use, useState } from 'react'
 import { builderAPI } from '@/lib/api'
 import { Section as SectionComponent } from '@/builder/components/section'
@@ -13,7 +13,6 @@ interface PublicSiteProps {
 
 export default function PublicSite({ params }: PublicSiteProps) {
   const { subdomain } = use(params)
-  const router = useRouter()
   const [site, setSite] = useState<any>(null)
   const [homePage, setHomePage] = useState<any>(null)
   const [loading, setLoading] = useState(true)

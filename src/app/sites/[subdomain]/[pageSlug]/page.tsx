@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+
 import { useEffect, use, useState } from 'react'
 import { builderAPI } from '@/lib/api'
 import { Section as SectionComponent } from '@/builder/components/section'
@@ -14,7 +14,6 @@ interface PublicPageProps {
 
 export default function PublicPage({ params }: PublicPageProps) {
   const { subdomain, pageSlug } = use(params)
-  const router = useRouter()
   const [site, setSite] = useState<any>(null)
   const [page, setPage] = useState<any>(null)
   const [loading, setLoading] = useState(true)

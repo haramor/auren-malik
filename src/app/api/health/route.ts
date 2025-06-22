@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { serverSanityClient } from '@/lib/sanity'
 import { auth } from '@/lib/auth'
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
     try {
         const healthCheck = {
             timestamp: new Date().toISOString(),
