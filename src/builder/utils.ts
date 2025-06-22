@@ -182,8 +182,9 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
 // Create a new section with default data
 export function createSection(type: SectionType): Section {
     const defaultData = defaultSectionData[type]
+    // Deep clone to ensure arrays and objects are not shared between sections
     return {
-        ...defaultData,
+        ...JSON.parse(JSON.stringify(defaultData)),
         _key: generateSectionKey(),
         _type: type,
     } as Section

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { CategoryGridSection } from '@/types/builder'
 import CategoryGrid from './category-grid'
-import { builderAPI, Product } from '@/lib/api'
+import { builderAPI } from '@/lib/api'
+import { useProducts } from '@/hooks/useProducts'
 
 interface CategoryGridSectionProps extends CategoryGridSection {
   isPreview?: boolean
@@ -12,22 +13,6 @@ interface CategoryGridSectionProps extends CategoryGridSection {
   secondaryColor?: string
 }
 
-// Convert API product to component product format
-const convertApiProduct = (apiProduct: Product) => ({
-  id: apiProduct._id,
-  name: apiProduct.title || 'Untitled Product',
-  description: apiProduct.description || '',
-  priceInCents: apiProduct.basePrice || 0,
-  images: apiProduct.images || [],
-  category: apiProduct.category || '',
-  hasVariants: apiProduct.hasVariants || false,
-  variants: (apiProduct.variants || []).map(v => ({
-    id: v._key,
-    option: v.name,
-    priceInCents: v.price || apiProduct.basePrice || 0
-  }))
-})
-
 export function CategoryGridSectionComponent({ 
   isPreview = false,
   siteId,
@@ -35,44 +20,23 @@ export function CategoryGridSectionComponent({
   // secondaryColor,
   ...section 
 }: CategoryGridSectionProps) {
-  const [products, setProducts] = useState<any[]>([])
+  const { products } = useProducts(
+    siteId,
+    section.selectedProducts,
+    isPreview
+  )
   const [categories, setCategories] = useState<any[]>([])
 
   useEffect(() => {
     if (!isPreview && siteId) {
-      loadData()
+      loadCategories()
     }
-  }, [isPreview, siteId, section.categorySlug, section.selectedProducts])
+  }, [isPreview, siteId])
 
-  const loadData = async () => {
+  const loadCategories = async () => {
     if (!siteId) return
     
     try {
-      // Always use manual product selection
-      if (section.selectedProducts?.length) {
-        // Load all products and filter by selected IDs
-        const allApiProducts = await builderAPI.getProducts(siteId)
-        if (!Array.isArray(allApiProducts)) {
-          console.error('Expected array from getProducts, got:', allApiProducts)
-          setProducts([])
-          return
-        }
-        
-        const filteredProducts = allApiProducts.filter(product => 
-          section.selectedProducts!.includes(product._id)
-        )
-        // Maintain the order from selectedProducts array
-        const orderedProducts = (section.selectedProducts || []).map(id => 
-          filteredProducts.find(p => p._id === id)
-        ).filter(Boolean) as Product[]
-        
-        const convertedProducts = orderedProducts.map(convertApiProduct)
-        setProducts(convertedProducts)
-      } else {
-        // No products selected, show empty state
-        setProducts([])
-      }
-      
       // Load all categories for navigation
       const allCategories = await builderAPI.getProductCategories(siteId)
       if (Array.isArray(allCategories)) {
@@ -85,7 +49,6 @@ export function CategoryGridSectionComponent({
     } catch (error) {
       console.error('Error loading category data:', error)
       // Fallback to empty arrays on error
-      setProducts([])
       setCategories([])
     }
   }

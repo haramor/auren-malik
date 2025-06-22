@@ -180,6 +180,13 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       setError(null)
       
       const site = await builderAPI.getSite(siteId)
+      // Deep clone sections of each page to avoid shared references (e.g., selectedProducts arrays)
+      if (site.pages && Array.isArray(site.pages)) {
+        site.pages = site.pages.map((page: any) => ({
+          ...page,
+          sections: (page.sections || []).map((sec: any) => JSON.parse(JSON.stringify(sec)))
+        }))
+      }
       console.log('🔍 LOAD: Site fetched:', site._id)
       console.log('🔍 LOAD: Site pages count:', site.pages?.length)
       console.log('🔍 LOAD: Site pages:', site.pages?.map(p => ({ id: p._id, title: p.title, isHome: p.isHomePage })))
@@ -339,36 +346,36 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   }
 
   const handleDuplicateSection = (sectionKey: string) => {
-    if (!builderState.currentPage) return
+    setBuilderState(prevState => {
+      if (!prevState.currentPage || !prevState.currentPage.sections) return prevState
 
-    const sectionToDuplicate = builderState.currentPage.sections.find(s => s._key === sectionKey)
-    if (!sectionToDuplicate) return
+      const sections = prevState.currentPage.sections
+      const sectionIndex = sections.findIndex(s => s._key === sectionKey)
+      if (sectionIndex === -1) return prevState
 
-    console.log('📋 Duplicating section:', sectionKey)
-    
-    // Create a deep copy with a new key
-    const duplicatedSection = {
-      ...JSON.parse(JSON.stringify(sectionToDuplicate)),
-      _key: `section_${Math.random().toString(36).substr(2, 9)}`
-    }
+      const originalSection = sections[sectionIndex]
+      // Deep clone the section to avoid shared references (especially for arrays like selectedProducts)
+      const newSection = {
+        ...JSON.parse(JSON.stringify(originalSection)),
+        // Ensure a new unique key is generated for the duplicated section
+        _key: `section_${Math.random().toString(36).substr(2, 9)}`
+      }
 
-    // Find the index of the original section and insert the duplicate after it
-    const originalIndex = builderState.currentPage.sections.findIndex(s => s._key === sectionKey)
-    const updatedSections = [
-      ...builderState.currentPage.sections.slice(0, originalIndex + 1),
-      duplicatedSection,
-      ...builderState.currentPage.sections.slice(originalIndex + 1)
-    ]
-    
-    const updatedPage = {
-      ...builderState.currentPage,
-      sections: updatedSections
-    }
+      const newSections = [
+        ...sections.slice(0, sectionIndex + 1),
+        newSection,
+        ...sections.slice(sectionIndex + 1)
+      ]
 
-    setBuilderState({
-      ...builderState,
-      currentPage: updatedPage,
-      selectedSection: duplicatedSection._key
+      return {
+        ...prevState,
+        currentPage: {
+          ...prevState.currentPage,
+          sections: newSections
+        },
+        // Select the new section for immediate editing
+        selectedSection: newSection._key
+      }
     })
   }
 
@@ -808,14 +815,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                         <Plus className="w-4 h-4 mr-2" />
                         Product Grid
                       </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => handleAddSection('categoryGrid')}
-                        className="w-full justify-start"
-                      >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Category Grid
-                      </Button>
+                      {/* Category Grid option hidden per requirement */}
                       <Button
                         variant="outline"
                         onClick={() => handleAddSection('productDetails')}
