@@ -10,21 +10,22 @@ interface PublicSiteClientProps {
 
 export default function PublicSiteClient({ site, homePage, subdomain: _subdomain }: PublicSiteClientProps) {
   return (
-    <div className="min-h-screen">
-      <head>
-        <title>{homePage.seoTitle || site.title}</title>
-        <meta name="description" content={homePage.seoDescription || `Welcome to ${site.title}`} />
-      </head>
-      
+    <div className="min-h-screen bg-white">
       {/* Render the page sections */}
-      <div style={{ '--primary-color': site.primaryColor, '--secondary-color': site.secondaryColor } as any}>
+      <div 
+        className="w-full"
+        style={{ 
+          '--primary-color': site.primaryColor || '#000000', 
+          '--secondary-color': site.secondaryColor || '#ffffff' 
+        } as any}
+      >
         {homePage.sections?.map((section: any) => (
           <SectionComponent
             key={section._key}
             section={section}
             isPreview={true}
-            primaryColor={site.primaryColor}
-            secondaryColor={site.secondaryColor}
+            primaryColor={site.primaryColor || '#000000'}
+            secondaryColor={site.secondaryColor || '#ffffff'}
             isSelected={false}
             onSelect={() => {}}
           />
@@ -34,7 +35,7 @@ export default function PublicSiteClient({ site, homePage, subdomain: _subdomain
         <footer className="bg-gray-900 text-white py-8 mt-16">
           <div className="max-w-6xl mx-auto px-4 text-center">
             <p className="text-sm opacity-75">
-              Powered by <a href="https://getelevyn.com" className="hover:underline">Elevyn</a>
+              Powered by <a href="https://getelevyn.com" className="hover:underline text-blue-400">Elevyn</a>
             </p>
           </div>
         </footer>
