@@ -146,10 +146,10 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
     header: {
         _type: 'header',
         logo: {
-            src: '/cluelyBlack.png',
+            src: '/next.svg',
             alt: 'Logo',
             width: 110,
-            height: 110
+            height: 40
         },
         categories: [
             { name: 'Apparel', slug: 'apparel', count: 24 },
@@ -166,10 +166,10 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
     footer: {
         _type: 'footer',
         logo: {
-            src: '/cluelyBlack.png',
+            src: '/next.svg',
             alt: 'Logo',
             width: 110,
-            height: 110
+            height: 40
         },
         description: 'Store powered by Elevyn.',
         socialLinks: [],

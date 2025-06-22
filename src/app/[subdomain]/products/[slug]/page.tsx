@@ -4,7 +4,7 @@ import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { builderAPI, Product } from '@/lib/api'
 import { ProductDetailsSectionComponent } from '@/builder/components/product-details-section'
-import Header from '@/builder/components/header'
+import { Section as SectionComponent } from '@/builder/components/section'
 // import { formatPrice } from '@/lib/utils'
 
 interface ProductPageProps {
@@ -22,6 +22,8 @@ export default function ProductPage({ params }: ProductPageProps) {
   const [site, setSite] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [headerSection, setHeaderSection] = useState<any>(null)
+  const [footerSection, setFooterSection] = useState<any>(null)
 
   useEffect(() => {
     loadData()
@@ -35,6 +37,14 @@ export default function ProductPage({ params }: ProductPageProps) {
       // First, get the site data by subdomain
       const siteData = await builderAPI.getSiteBySubdomain(subdomain)
       setSite(siteData)
+      
+      // Extract header and footer sections from the site's pages
+      const allSections = siteData.pages?.flatMap((page: any) => page.sections || []) || []
+      const headerSec = allSections.find((section: any) => section._type === 'header')
+      const footerSec = allSections.find((section: any) => section._type === 'footer')
+      
+      setHeaderSection(headerSec)
+      setFooterSection(footerSec)
       
       // Then get all products for this site and find the one with matching slug
       const products = await builderAPI.getProducts(siteData._id)
@@ -114,25 +124,43 @@ export default function ProductPage({ params }: ProductPageProps) {
 //   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Header */}
-      <Header
-        logo={{
-          src: site.logo?.asset?.url || '/cluelyBlack.png',
-          alt: site.title,
-          width: 110,
-          height: 110
-        }}
-        showSearch={true}
-        showWishlist={true}
-        showCart={true}
-        isSticky={true}
-        isPreview={false}
-        siteId={site._id}
-        externalLinks={[]}
-        primaryColor={site.primaryColor}
-        secondaryColor={site.secondaryColor}
-      />
+    <div className="min-h-screen bg-white" style={{ '--primary-color': site.primaryColor, '--secondary-color': site.secondaryColor } as any}>
+      {/* Dynamic Header - Use site's configured header section if available */}
+      {headerSection ? (
+        <SectionComponent
+          section={headerSection}
+          isPreview={true}
+          primaryColor={site.primaryColor}
+          secondaryColor={site.secondaryColor}
+          siteId={site._id}
+        />
+      ) : (
+        /* Fallback header if no header section is configured */
+        <header className="bg-white shadow-sm border-b">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-16">
+              <div className="flex items-center">
+                <img
+                  src={site.logo?.asset?.url || '/next.svg'}
+                  alt={site.title}
+                  className="h-8 w-auto"
+                />
+                <span className="ml-2 text-xl font-semibold" style={{ color: site.primaryColor }}>
+                  {site.title}
+                </span>
+              </div>
+              <nav className="flex space-x-4">
+                <a href={`/${site.subdomain}`} className="text-gray-600 hover:text-gray-900">
+                  Home
+                </a>
+                <a href={`/${site.subdomain}/products`} className="text-gray-600 hover:text-gray-900">
+                  Products
+                </a>
+              </nav>
+            </div>
+          </div>
+        </header>
+      )}
 
       {/* Product Details */}
       <ProductDetailsSectionComponent
@@ -148,16 +176,27 @@ export default function ProductPage({ params }: ProductPageProps) {
         secondaryColor={site.secondaryColor}
       />
 
-      {/* Simple Footer */}
-      <footer className="bg-gray-50 border-t">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center">
-            <p className="text-sm text-gray-600">
-              © 2024 {site.title}. Powered by Ave.
-            </p>
+      {/* Dynamic Footer - Use site's configured footer section if available */}
+      {footerSection ? (
+        <SectionComponent
+          section={footerSection}
+          isPreview={true}
+          primaryColor={site.primaryColor}
+          secondaryColor={site.secondaryColor}
+          siteId={site._id}
+        />
+      ) : (
+        /* Fallback footer if no footer section is configured */
+        <footer className="bg-gray-50 border-t">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="text-center">
+              <p className="text-sm text-gray-600">
+                © 2024 {site.title}. Powered by Ave.
+              </p>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   )
 } 

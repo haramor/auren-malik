@@ -43,10 +43,10 @@ export interface HeaderProps {
 
 export default function Header({
   logo = {
-    src: '/cluelyBlack.png',
+    src: '/next.svg',
     alt: 'Logo',
     width: 110,
-    height: 110
+    height: 40
   },
   categories = [
     { name: "Apparel", slug: "apparel", count: 24 },
