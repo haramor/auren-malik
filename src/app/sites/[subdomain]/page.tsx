@@ -1,15 +1,41 @@
 import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import { builderAPI } from '@/lib/api'
-import PublicSiteClient from './client'
+import SubdomainClient from './client'
 import type { Metadata } from 'next'
 
-interface PublicSiteProps {
+interface SubdomainPageProps {
   params: Promise<{
     subdomain: string
   }>
 }
 
-export async function generateMetadata({ params }: PublicSiteProps): Promise<Metadata> {
+// Extract subdomain from host header
+function extractSubdomain(host: string): string | null {
+  console.log('🔍 Extracting subdomain from host:', host)
+  
+  // Remove port if present
+  const cleanHost = host.split(':')[0]
+  
+  // Handle localhost and IP addresses
+  if (cleanHost === 'localhost' || /^\d+\.\d+\.\d+\.\d+$/.test(cleanHost)) {
+    return null
+  }
+  
+  // Split by dots and check if we have a subdomain
+  const parts = cleanHost.split('.')
+  
+  // For domains like subdomain.example.com or subdomain.example.co.uk
+  if (parts.length >= 3) {
+    const subdomain = parts[0]
+    console.log('🔍 Extracted subdomain:', subdomain)
+    return subdomain
+  }
+  
+  return null
+}
+
+export async function generateMetadata({ params }: SubdomainPageProps): Promise<Metadata> {
   const { subdomain: paramSubdomain } = await params
   const headersList = await headers()
   const host = headersList.get('host') || ''
@@ -40,110 +66,81 @@ export async function generateMetadata({ params }: PublicSiteProps): Promise<Met
   }
 }
 
-export default async function PublicSite({ params }: PublicSiteProps) {
-  const { subdomain: paramSubdomain } = await params
-  const headersList = await headers()
-  const host = headersList.get('host') || ''
-  
-  // Extract subdomain from host header
-  let extractedSubdomain = ''
-  if (host.includes('.getelevyn.com')) {
-    const parts = host.split('.')
-    if (parts.length >= 3 && parts[0] !== 'www') {
-      extractedSubdomain = parts[0]
-    }
-  }
-  
-  const finalSubdomain = paramSubdomain || extractedSubdomain
-  
-  console.log('🔍 Server-side subdomain extraction:')
-  console.log('🔍 Param subdomain:', paramSubdomain)
-  console.log('🔍 Host header:', host)
-  console.log('🔍 Extracted subdomain:', extractedSubdomain)
-  console.log('🔍 Final subdomain:', finalSubdomain)
-  
-  if (!finalSubdomain) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center max-w-md mx-auto p-8">
-          <h1 className="text-2xl font-bold mb-4 text-gray-900">Site not found</h1>
-          <p className="text-gray-600 mb-4">No subdomain detected.</p>
-          <div className="mt-4 text-xs text-gray-500 bg-gray-100 p-4 rounded max-w-md">
-            <p><strong>Server Debug Info:</strong></p>
-            <p>Param Subdomain: {paramSubdomain || 'none'}</p>
-            <p>Host Header: {host}</p>
-            <p>Extracted Subdomain: {extractedSubdomain || 'none'}</p>
-            <p>Final Subdomain: {finalSubdomain || 'none'}</p>
-          </div>
-          <a 
-            href="https://getelevyn.com"
-            className="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 mt-4"
-          >
-            Go to Ave
-          </a>
-        </div>
-      </div>
-    )
-  }
-  
-  // Fetch site data on server side
-  let site = null
-  let error = null
-  
+export default async function SubdomainPage({ params }: SubdomainPageProps) {
   try {
-    site = await builderAPI.getSiteBySubdomain(finalSubdomain)
-    console.log('🔍 Server-side site data:', site ? 'Found' : 'Not found')
-  } catch (err) {
-    console.error('🔍 Server-side site fetch error:', err)
-    error = 'Site not found'
-  }
-  
-  if (!site || !site.isPublished) {
+    // Get the subdomain from the URL params
+    const { subdomain } = await params
+    console.log('🔍 Subdomain from params:', subdomain)
+    
+    // Also try to extract from headers as a fallback/validation
+    const headersList = await headers()
+    const host = headersList.get('host') || ''
+    const extractedSubdomain = extractSubdomain(host)
+    
+    console.log('🔍 Host header:', host)
+    console.log('🔍 Extracted subdomain from host:', extractedSubdomain)
+    
+    // Use the subdomain from params (more reliable in this context)
+    const finalSubdomain = subdomain
+    
+    if (!finalSubdomain) {
+      console.log('🔍 No subdomain found, showing 404')
+      notFound()
+    }
+    
+    // Try to load site data on the server side for better performance
+    let initialData = null
+    try {
+      console.log('🔍 Server: Attempting to load site data for subdomain:', finalSubdomain)
+      initialData = await builderAPI.getSiteBySubdomain(finalSubdomain)
+      console.log('🔍 Server: Site data loaded successfully')
+    } catch (error) {
+      console.log('🔍 Server: Failed to load site data, will load on client side:', error)
+      // Don't throw here - let the client handle the loading and error states
+    }
+    
+    // Generate metadata for the site
+    const title = initialData?.title ? `${initialData.title}` : 'Site'
+    const description = initialData?.description || 'A beautiful site powered by Elevyn'
+    
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center max-w-md mx-auto p-8">
-          <h1 className="text-2xl font-bold mb-4 text-gray-900">Site not found</h1>
-          <p className="text-gray-600 mb-4">{error || 'This site is not available.'}</p>
-          <div className="mt-4 text-xs text-gray-500 bg-gray-100 p-4 rounded">
-            <p><strong>Server Debug Info:</strong></p>
-            <p>Param Subdomain: {paramSubdomain || 'none'}</p>
-            <p>Host Header: {host}</p>
-            <p>Extracted Subdomain: {extractedSubdomain || 'none'}</p>
-            <p>Final Subdomain: {finalSubdomain || 'none'}</p>
-            <p>Site Found: {site ? 'Yes' : 'No'}</p>
-            <p>Site Published: {site?.isPublished ? 'Yes' : 'No'}</p>
+      <>
+        <head>
+          <title>{title}</title>
+          <meta name="description" content={description} />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <link rel="icon" href="/favicon.ico" />
+        </head>
+        <SubdomainClient 
+          subdomain={finalSubdomain} 
+          initialData={initialData}
+        />
+      </>
+    )
+  } catch (error) {
+    console.error('�� Page: Error in SubdomainPage:', error)
+    
+    // Return a fallback error page
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="text-center space-y-4 max-w-md p-8">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto">
+            <svg className="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
           </div>
-          <a 
-            href="https://getelevyn.com"
-            className="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 mt-4"
+          <h1 className="text-xl font-semibold text-gray-900">Something went wrong</h1>
+          <p className="text-gray-600">
+            We encountered an error while loading this site. Please try again later.
+          </p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="inline-flex items-center px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
           >
-            Go to Ave
-          </a>
+            Reload Page
+          </button>
         </div>
       </div>
     )
   }
-  
-  // Find home page
-  const homePage = site.pages?.find((p: any) => p.isHomePage) || site.pages?.[0]
-  
-  if (!homePage) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center max-w-md mx-auto p-8">
-          <h1 className="text-2xl font-bold mb-4 text-gray-900">No pages found</h1>
-          <p className="text-gray-600 mb-4">This site has no pages to display.</p>
-          <a 
-            href="https://getelevyn.com"
-            className="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 mt-4"
-          >
-            Go to Ave
-          </a>
-        </div>
-      </div>
-    )
-  }
-  
-  // Pass data to client component for rendering
-  return <PublicSiteClient site={site} homePage={homePage} subdomain={finalSubdomain} />
 } 
