@@ -21,7 +21,7 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
   const user = useCurrentUser()
   const [site, setSite] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [showCreatePageForm, setShowCreatePageForm] = useState(false)
+  const [_showCreatePageForm, setShowCreatePageForm] = useState(false)
   
   const handleDeletePage = async (pageId: string, pageTitle: string) => {
     if (!confirm(`Are you sure you want to delete "${pageTitle}"?`)) return
@@ -43,27 +43,27 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
     }
   }
 
-  const handleSetHomePage = async (pageId: string) => {
-    try {
-      setLoading(true)
-      // First, unset any existing home page
-      if (site?.pages) {
-        for (const page of site.pages) {
-          if (page.isHomePage && page._id !== pageId) {
-            await builderAPI.updatePage(page._id, { isHomePage: false })
-          }
-        }
-      }
-      // Set the new home page
-      await builderAPI.updatePage(pageId, { isHomePage: true })
-      // Reload the site data
-      await loadSite()
-    } catch (err) {
-      console.error('Error setting home page:', err)
-    } finally {
-      setLoading(false)
-    }
-  }
+  // const handleSetHomePage = async (pageId: string) => {
+  //   try {
+  //     setLoading(true)
+  //     // First, unset any existing home page
+  //     if (site?.pages) {
+  //       for (const page of site.pages) {
+  //         if (page.isHomePage && page._id !== pageId) {
+  //           await builderAPI.updatePage(page._id, { isHomePage: false })
+  //         }
+  //       }
+  //     }
+  //     // Set the new home page
+  //     await builderAPI.updatePage(pageId, { isHomePage: true })
+  //     // Reload the site data
+  //     await loadSite()
+  //   } catch (err) {
+  //     console.error('Error setting home page:', err)
+  //   } finally {
+  //     setLoading(false)
+  //   }
+  // }
 
   useEffect(() => {
     loadSite()

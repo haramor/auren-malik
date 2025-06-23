@@ -543,24 +543,26 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Product ID (leave empty for demo)
+                Layout
               </label>
-              <input
-                type="text"
-                value={productDetailsSection.productId || ''}
+              <select
+                value={productDetailsSection.layout || 'side-by-side'}
                 onChange={(e) => setLocalSection({
                   ...productDetailsSection,
-                  productId: e.target.value
+                  layout: e.target.value as 'side-by-side' | 'stacked' | 'full-width'
                 })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="Enter product ID or leave empty for demo"
-              />
+              >
+                <option value="side-by-side">Side by Side</option>
+                <option value="stacked">Stacked</option>
+                <option value="full-width">Full Width</option>
+              </select>
             </div>
             <div className="space-y-2">
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={productDetailsSection.showQuantitySelector}
+                  checked={productDetailsSection.showQuantitySelector !== false}
                   onChange={(e) => setLocalSection({
                     ...productDetailsSection,
                     showQuantitySelector: e.target.checked
@@ -572,7 +574,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={productDetailsSection.showWishlistButton}
+                  checked={productDetailsSection.showWishlistButton !== false}
                   onChange={(e) => setLocalSection({
                     ...productDetailsSection,
                     showWishlistButton: e.target.checked
@@ -584,27 +586,93 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={productDetailsSection.showToastNotifications}
+                  checked={productDetailsSection.showAddToCartButton !== false}
                   onChange={(e) => setLocalSection({
                     ...productDetailsSection,
-                    showToastNotifications: e.target.checked
+                    showAddToCartButton: e.target.checked
                   })}
                   className="mr-2"
                 />
-                Show Toast Notifications
+                Show Add to Cart Button
               </label>
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={productDetailsSection.enableCartRedirect}
+                  checked={productDetailsSection.showVariantSelector !== false}
                   onChange={(e) => setLocalSection({
                     ...productDetailsSection,
-                    enableCartRedirect: e.target.checked
+                    showVariantSelector: e.target.checked
                   })}
                   className="mr-2"
                 />
-                Enable Cart Redirect
+                Show Variant Selector
               </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productDetailsSection.showDescription !== false}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    showDescription: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Description
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productDetailsSection.showSpecifications !== false}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    showSpecifications: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Specifications
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={productDetailsSection.showBreadcrumbs !== false}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    showBreadcrumbs: e.target.checked
+                  })}
+                  className="mr-2"
+                />
+                Show Breadcrumbs
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Background Color
+                </label>
+                <input
+                  type="color"
+                  value={productDetailsSection.backgroundColor || '#ffffff'}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    backgroundColor: e.target.value
+                  })}
+                  className="w-full h-10 px-1 py-1 border border-gray-300 rounded-md"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Text Color
+                </label>
+                <input
+                  type="color"
+                  value={productDetailsSection.textColor || '#000000'}
+                  onChange={(e) => setLocalSection({
+                    ...productDetailsSection,
+                    textColor: e.target.value
+                  })}
+                  className="w-full h-10 px-1 py-1 border border-gray-300 rounded-md"
+                />
+              </div>
             </div>
           </div>
         )

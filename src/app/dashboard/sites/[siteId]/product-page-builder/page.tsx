@@ -1,14 +1,14 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+// import { useRouter } from 'next/navigation'
 import { builderAPI } from '@/lib/api'
 import { Section as SectionComponent } from '@/builder/components/section'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, Save, Eye } from 'lucide-react'
+import { ArrowLeft, Save } from 'lucide-react'
 import Link from 'next/link'
 import useCurrentUser from '@/hooks/useCurrentUser'
-import { SectionType } from '@/types/builder'
+// import { SectionType } from '@/types/builder'
 
 interface ProductPageBuilderProps {
   params: Promise<{
@@ -19,7 +19,7 @@ interface ProductPageBuilderProps {
 export default function ProductPageBuilder({ params }: ProductPageBuilderProps) {
   const { siteId } = React.use(params)
   const user = useCurrentUser()
-  const router = useRouter()
+  // const router = useRouter()
   const [site, setSite] = useState<any>(null)
   const [sections, setSections] = useState<any[]>([])
   const [selectedSectionKey, setSelectedSectionKey] = useState<string | null>(null)
@@ -116,20 +116,20 @@ export default function ProductPageBuilder({ params }: ProductPageBuilderProps) 
     }
   }
 
-  const moveSection = (fromIndex: number, toIndex: number) => {
-    const newSections = [...sections]
-    const [movedSection] = newSections.splice(fromIndex, 1)
-    newSections.splice(toIndex, 0, movedSection)
-    setSections(newSections)
-  }
+  // const moveSection = (fromIndex: number, toIndex: number) => {
+  //   const newSections = [...sections]
+  //   const [movedSection] = newSections.splice(fromIndex, 1)
+  //   newSections.splice(toIndex, 0, movedSection)
+  //   setSections(newSections)
+  // }
 
-  const updateSection = (sectionKey: string, updates: any) => {
-    setSections(sections.map(section => 
-      section._key === sectionKey 
-        ? { ...section, ...updates }
-        : section
-    ))
-  }
+  // const updateSection = (sectionKey: string, updates: any) => {
+  //   setSections(sections.map(section => 
+  //     section._key === sectionKey 
+  //       ? { ...section, ...updates }
+  //       : section
+  //   ))
+  // }
 
   if (!user) {
     return (
@@ -241,7 +241,7 @@ export default function ProductPageBuilder({ params }: ProductPageBuilderProps) 
             <div className="mt-8">
               <h3 className="text-md font-semibold mb-4">Current Sections</h3>
               <div className="space-y-2">
-                {sections.map((section, index) => (
+                {sections.map((section) => (
                   <div
                     key={section._key}
                     className={`p-3 border rounded-lg cursor-pointer transition-colors ${
@@ -282,7 +282,7 @@ export default function ProductPageBuilder({ params }: ProductPageBuilderProps) 
                   '--secondary-color': site.secondaryColor 
                 } as any}
               >
-                {sections.map((section, index) => (
+                {sections.map((section) => (
                   <SectionComponent
                     key={section._key}
                     section={section}

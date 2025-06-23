@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Heart, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { Heart, ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ProductDetailsSection } from '@/types/builder';
@@ -28,7 +28,7 @@ export function ProductDetailsSectionComponent({
   backgroundColor,
   textColor,
   primaryColor,
-  secondaryColor,
+  // secondaryColor,
   currentProduct,
   site,
   isPreview = false
