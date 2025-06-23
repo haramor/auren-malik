@@ -52,7 +52,8 @@ export async function GET(request: NextRequest) {
             seoTitle,
             seoDescription,
             isHomePage
-          }
+          },
+          "products": *[_type == "product" && site._ref == ^._id]
         }`,
                 { subdomain }
             )
@@ -136,7 +137,7 @@ export async function GET(request: NextRequest) {
           customDomain,
           _createdAt,
           _updatedAt,
-          "pageCount": count(*[_type == "page" && references(^._id)])
+          "pageCount": count(*[_type == "page" && site._ref == ^._id])
         }`,
                 { userId: session.user.id }
             )
@@ -245,7 +246,8 @@ export async function POST(request: NextRequest) {
                         title: 'Home',
                         slug: { _type: 'slug', current: 'home' },
                         sections: mainPageSections,
-                        isHomePage: true
+                        isHomePage: true,
+                        site: { _type: 'reference', _ref: site._id }
                     });
 
                     // Create the products page
@@ -254,7 +256,8 @@ export async function POST(request: NextRequest) {
                         title: 'Products',
                         slug: { _type: 'slug', current: 'products' },
                         sections: productsPageSections,
-                        isHomePage: false
+                        isHomePage: false,
+                        site: { _type: 'reference', _ref: site._id }
                     });
 
                     // Link pages to the site
@@ -288,13 +291,13 @@ export async function POST(request: NextRequest) {
                 const pageData = {
                     _type: 'page',
                     title: data.title,
-                    slug: data.slug,
+                    slug: { _type: 'slug', current: data.slug.current || data.slug },
                     description: data.description || '',
                     sections: data.sections || [],
                     seoTitle: data.seoTitle || data.title,
                     seoDescription: data.seoDescription || data.description,
                     isHomePage: data.isHomePage || false,
-                    ...data
+                    site: siteId ? { _type: 'reference', _ref: siteId } : undefined
                 }
 
                 console.log('Creating page with data:', pageData)

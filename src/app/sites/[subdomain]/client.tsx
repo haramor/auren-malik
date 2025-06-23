@@ -223,7 +223,7 @@ export default function SubdomainClient({ subdomain, initialData }: SubdomainCli
             >
               <Section
                 section={section}
-                isPreview={true}
+                isPreview={false}
                 primaryColor={site.primaryColor}
                 secondaryColor={site.secondaryColor}
                 siteId={site._id}

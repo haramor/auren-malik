@@ -211,9 +211,11 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                               Set as Home
                             </Button>
                           )}
-                          <Button size="sm" variant="outline">
-                            Edit
-                          </Button>
+                          <Link href={`/dashboard/sites/${siteId}/builder`}>
+                            <Button size="sm" variant="outline">
+                              Edit
+                            </Button>
+                          </Link>
                         </div>
                       </div>
                     </div>
