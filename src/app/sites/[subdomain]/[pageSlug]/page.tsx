@@ -1,6 +1,5 @@
 'use client'
 
-
 import { useEffect, use, useState } from 'react'
 import { builderAPI } from '@/lib/api'
 import { Section as SectionComponent } from '@/builder/components/section'
@@ -83,22 +82,16 @@ export default function PublicPage({ params }: PublicPageProps) {
 
   return (
     <div className="min-h-screen">
-      <head>
-        <title>{page.seoTitle || page.title || site.title}</title>
-        <meta name="description" content={page.seoDescription || `${page.title} - ${site.title}`} />
-      </head>
-      
       {/* Render the page sections */}
       <div style={{ '--primary-color': site.primaryColor, '--secondary-color': site.secondaryColor } as any}>
         {page.sections?.map((section: any) => (
           <SectionComponent
             key={section._key}
             section={section}
-            isPreview={true}
+            isPreview={false}
             primaryColor={site.primaryColor}
             secondaryColor={site.secondaryColor}
-            isSelected={false}
-            onSelect={() => {}}
+            siteId={site._id}
           />
         ))}
         

@@ -94,8 +94,8 @@ export function Section({
     >
       {renderSection()}
       
-      {/* Edit Overlay (shown when not in preview) */}
-      {!isPreview && (
+      {/* Edit Overlay (shown when not in preview AND onSelect is provided) */}
+      {!isPreview && onSelect && (
         <div className="absolute inset-0 bg-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
           <div className="bg-white px-3 py-1 rounded-md shadow-md text-sm font-medium text-gray-700">
             Click to edit {section._type}
