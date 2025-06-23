@@ -9,18 +9,25 @@ interface ProductGridSectionProps extends ProductGridSection {
   siteId?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  products?: any[]; // Products passed from parent
+  site?: { subdomain: string }; // Site data with subdomain
 }
 
 export function ProductGridSectionComponent({
   isPreview = false,
   siteId,
+  products: passedProducts,
+  site,
   ...section
 }: ProductGridSectionProps) {
-  const { products } = useProducts(
+  const { products: fetchedProducts } = useProducts(
     siteId,
     section.selectedProducts,
     isPreview
   );
+
+  // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
+  const products = passedProducts || fetchedProducts;
 
   return (
     <ProductGrid
@@ -37,6 +44,7 @@ export function ProductGridSectionComponent({
       showWishlistButton={section.showWishlistButton}
       emptyStateMessage={section.emptyStateMessage}
       maxProducts={section.maxProducts}
+      siteSubdomain={site?.subdomain}
     />
   );
 } 

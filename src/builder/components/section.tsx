@@ -22,6 +22,8 @@ interface SectionProps {
   isSelected?: boolean
   onSelect?: (sectionId: string) => void
   siteId?: string
+  products?: any[] // Products to pass to product-related sections
+  site?: { subdomain: string } // Site data for linking
 }
 
 export function Section({ 
@@ -31,7 +33,9 @@ export function Section({
   secondaryColor,
   isSelected = false,
   onSelect,
-  siteId
+  siteId,
+  products,
+  site
 }: SectionProps) {
   const handleClick = () => {
     if (!isPreview && onSelect) {
@@ -67,7 +71,7 @@ export function Section({
       case 'ecommerceHero':
         return <EcommerceHeroSectionComponent {...section} {...baseProps} />
       case 'productGrid':
-        return <ProductGridSectionComponent {...section} {...baseProps} />
+        return <ProductGridSectionComponent {...section} {...baseProps} products={products} site={site} />
       case 'categoryGrid':
         return <CategoryGridSectionComponent {...section} {...baseProps} />
       case 'productDetails':

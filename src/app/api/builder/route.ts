@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
             seoDescription,
             isHomePage
           },
-          "products": *[_type == "product" && site._ref == ^._id]
+          "products": *[_type == "product" && references(^._id)]
         }`,
                 { subdomain }
             )

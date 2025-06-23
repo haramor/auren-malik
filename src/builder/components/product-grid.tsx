@@ -14,6 +14,7 @@ export interface ProductGridProps {
   description?: string;
   products: Array<{
     id: string;
+    _id?: string; // Alternative ID field from Sanity
     name: string;
     description?: string | null;
     priceInCents?: number | null;
@@ -21,6 +22,7 @@ export interface ProductGridProps {
     images?: any[];
     category?: string | null;
     hasVariants?: boolean;
+    slug?: { current: string } | string; // Product slug for URL
     variants?: Array<{
       id: string;
       option: string;
@@ -38,6 +40,7 @@ export interface ProductGridProps {
   emptyStateMessage?: string;
   maxProducts?: number;
   className?: string;
+  siteSubdomain?: string; // Site subdomain for product links
 }
 
 export default function ProductGrid({
@@ -55,6 +58,7 @@ export default function ProductGrid({
   emptyStateMessage = "No products available yet.",
   maxProducts,
   className = "",
+  siteSubdomain,
 }: ProductGridProps) {
   const displayProducts = maxProducts 
     ? products.slice(0, maxProducts) 
@@ -101,10 +105,11 @@ export default function ProductGrid({
           {displayProducts.length > 0 ? (
             displayProducts.map((product) => (
               <ProductCard
-                key={product.id}
+                key={product.id || product._id}
                 product={product}
                 showCategory={showCategory}
                 showWishlistButton={showWishlistButton}
+                siteSubdomain={siteSubdomain}
               />
             ))
           ) : (

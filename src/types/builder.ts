@@ -17,6 +17,18 @@ export interface Site {
     pageCount?: number // Optional field for dashboard display
     isPublished: boolean
     customDomain?: string
+    products?: any[] // Products associated with this site
+    productPageSettings?: {
+        theme: 'minimal' | 'modern' | 'classic' | 'bold'
+        backgroundColor: string
+        headerStyle: 'simple' | 'with-logo' | 'branded'
+        buttonStyle: 'rounded' | 'square' | 'pill'
+        showRatings: boolean
+        showReviews: boolean
+        showSpecs: boolean
+        showRelatedProducts: boolean
+        layout: 'side-by-side' | 'stacked' | 'full-width'
+    }
     _createdAt: string
     _updatedAt: string
 }

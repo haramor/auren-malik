@@ -10,6 +10,7 @@ import { formatPriceRange } from "@/lib/utils";
 export interface ProductCardProps {
   product: {
     id: string;
+    _id?: string; // Alternative ID field from Sanity
     name: string;
     description?: string | null;
     priceInCents?: number | null;
@@ -17,6 +18,7 @@ export interface ProductCardProps {
     images?: any[];
     category?: string | null;
     hasVariants?: boolean;
+    slug?: { current: string } | string; // Product slug for URL
     variants?: Array<{
       id: string;
       option: string;
@@ -27,6 +29,7 @@ export interface ProductCardProps {
   showWishlistButton?: boolean;
   currentCategorySlug?: string;
   className?: string;
+  siteSubdomain?: string; // Site subdomain for linking
 }
 
 export default function ProductCard({
@@ -35,11 +38,20 @@ export default function ProductCard({
   showWishlistButton = false,
   currentCategorySlug,
   className = "",
+  siteSubdomain,
 }: ProductCardProps) {
+  const productId = product.id || product._id;
+  const productSlug = typeof product.slug === 'string' ? product.slug : product.slug?.current;
+  
+  // Determine the correct link based on whether we have a subdomain
+  const productLink = siteSubdomain 
+    ? `/sites/${siteSubdomain}/products/${productSlug || productId}`
+    : `/products/${productId}`;
+  
   return (
     <Link
-      key={product.id}
-      href={`/products/${product.id}`}
+      key={productId}
+      href={productLink}
       className={className}
     >
       <Card className="p-0 group shadow-none transition-all duration-300 border-0 cursor-pointer hover:opacity-80">
