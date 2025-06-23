@@ -137,11 +137,16 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
     },
     productDetails: {
         _type: 'productDetails',
-        productId: '',
+        layout: 'side-by-side',
         showQuantitySelector: true,
         showWishlistButton: true,
-        showToastNotifications: true,
-        enableCartRedirect: false
+        showAddToCartButton: true,
+        showVariantSelector: true,
+        showDescription: true,
+        showSpecifications: true,
+        showBreadcrumbs: true,
+        backgroundColor: '#ffffff',
+        textColor: '#000000'
     },
     header: {
         _type: 'header',

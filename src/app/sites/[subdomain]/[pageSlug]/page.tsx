@@ -92,6 +92,8 @@ export default function PublicPage({ params }: PublicPageProps) {
             primaryColor={site.primaryColor}
             secondaryColor={site.secondaryColor}
             siteId={site._id}
+            products={site.products}
+            site={{ subdomain: site.subdomain }}
           />
         ))}
         

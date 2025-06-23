@@ -9,18 +9,45 @@ interface ProductGridSectionProps extends ProductGridSection {
   siteId?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  products?: any[]; // Products passed from parent
+  site?: { subdomain: string }; // Site data with subdomain
+  currentProduct?: any; // Current product to exclude from grid (for related products)
 }
 
 export function ProductGridSectionComponent({
   isPreview = false,
   siteId,
+  products: passedProducts,
+  site,
+  currentProduct,
   ...section
 }: ProductGridSectionProps) {
-  const { products } = useProducts(
+  const { products: fetchedProducts } = useProducts(
     siteId,
     section.selectedProducts,
     isPreview
   );
+
+  // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
+  let products = passedProducts || fetchedProducts;
+  
+  // Debug logging
+  console.log('🔍 ProductGridSection Debug:', {
+    passedProductsCount: passedProducts?.length,
+    fetchedProductsCount: fetchedProducts?.length,
+    currentProduct: currentProduct?._id,
+    isPreview,
+    siteId
+  });
+  
+  // If we're on a product page, filter out the current product from related products
+  if (currentProduct && products) {
+    const originalCount = products.length;
+    products = products.filter((product: any) => 
+      product._id !== currentProduct._id && product.id !== currentProduct._id
+    );
+    console.log('🔍 Filtered products:', originalCount, '->', products.length);
+  }
 
   return (
     <ProductGrid
@@ -37,6 +64,7 @@ export function ProductGridSectionComponent({
       showWishlistButton={section.showWishlistButton}
       emptyStateMessage={section.emptyStateMessage}
       maxProducts={section.maxProducts}
+      siteSubdomain={site?.subdomain}
     />
   );
 } 

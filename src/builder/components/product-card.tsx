@@ -9,24 +9,33 @@ import { formatPriceRange } from "@/lib/utils";
 
 export interface ProductCardProps {
   product: {
-    id: string;
-    name: string;
+    id?: string;
+    _id?: string; // Alternative ID field from Sanity
+    name?: string;
+    title?: string; // Sanity uses 'title' instead of 'name'
     description?: string | null;
     priceInCents?: number | null;
+    price?: number; // Sanity stores price as dollars, not cents
+    basePrice?: number; // Alternative price field
     sku?: string | null;
     images?: any[];
     category?: string | null;
     hasVariants?: boolean;
+    slug?: { current: string } | string; // Product slug for URL
     variants?: Array<{
-      id: string;
-      option: string;
+      id?: string;
+      _key?: string; // Sanity uses _key
+      option?: string;
+      name?: string; // Alternative name field
       priceInCents?: number | null;
+      price?: number; // Price in dollars
     }>;
   };
   showCategory?: boolean;
   showWishlistButton?: boolean;
   currentCategorySlug?: string;
   className?: string;
+  siteSubdomain?: string; // Site subdomain for linking
 }
 
 export default function ProductCard({
@@ -35,11 +44,21 @@ export default function ProductCard({
   showWishlistButton = false,
   currentCategorySlug,
   className = "",
+  siteSubdomain,
 }: ProductCardProps) {
+  const productId = product.id || product._id;
+  const productSlug = typeof product.slug === 'string' ? product.slug : product.slug?.current;
+  const productName = product.name || product.title || 'Untitled Product';
+  
+  // Determine the correct link based on whether we have a subdomain
+  const productLink = siteSubdomain 
+    ? `/sites/${siteSubdomain}/products/${productSlug || productId}`
+    : `/products/${productId}`;
+  
   return (
     <Link
-      key={product.id}
-      href={`/products/${product.id}`}
+      key={productId}
+      href={productLink}
       className={className}
     >
       <Card className="p-0 group shadow-none transition-all duration-300 border-0 cursor-pointer hover:opacity-80">
@@ -53,7 +72,7 @@ export default function ProductCard({
                     "/api/placeholder/400/400"
                   }
                   alt={
-                    (product.images[0] as any)?.altText || product.name
+                    (product.images[0] as any)?.altText || productName
                   }
                   width={400}
                   height={400}
@@ -76,7 +95,7 @@ export default function ProductCard({
 
           <div className="p-4">
             <h3 className="font-semibold text-lg tracking-tight group-hover:text-primary transition-colors">
-              {product.name}
+              {productName}
             </h3>
             <div className="flex items-center gap-2">
               <p className="text-lg truncate">

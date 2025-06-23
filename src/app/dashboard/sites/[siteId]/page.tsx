@@ -6,7 +6,8 @@ import useCurrentUser from '@/hooks/useCurrentUser'
 import { builderAPI } from '@/lib/api'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+import { Plus, Edit, FileText, Trash2 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 
 interface SiteDetailsPageProps {
   params: Promise<{
@@ -20,6 +21,13 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
   const user = useCurrentUser()
   const [site, setSite] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [_showCreatePageForm, setShowCreatePageForm] = useState(false)
+  
+  const handleDeletePage = async (pageId: string, pageTitle: string) => {
+    if (!confirm(`Are you sure you want to delete "${pageTitle}"?`)) return
+    // TODO: Implement page deletion
+    console.log('Delete page:', pageId)
+  }
 
   const loadSite = async () => {
     if (!user || !siteId) return
@@ -35,27 +43,27 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
     }
   }
 
-  const handleSetHomePage = async (pageId: string) => {
-    try {
-      setLoading(true)
-      // First, unset any existing home page
-      if (site?.pages) {
-        for (const page of site.pages) {
-          if (page.isHomePage && page._id !== pageId) {
-            await builderAPI.updatePage(page._id, { isHomePage: false })
-          }
-        }
-      }
-      // Set the new home page
-      await builderAPI.updatePage(pageId, { isHomePage: true })
-      // Reload the site data
-      await loadSite()
-    } catch (err) {
-      console.error('Error setting home page:', err)
-    } finally {
-      setLoading(false)
-    }
-  }
+  // const handleSetHomePage = async (pageId: string) => {
+  //   try {
+  //     setLoading(true)
+  //     // First, unset any existing home page
+  //     if (site?.pages) {
+  //       for (const page of site.pages) {
+  //         if (page.isHomePage && page._id !== pageId) {
+  //           await builderAPI.updatePage(page._id, { isHomePage: false })
+  //         }
+  //       }
+  //     }
+  //     // Set the new home page
+  //     await builderAPI.updatePage(pageId, { isHomePage: true })
+  //     // Reload the site data
+  //     await loadSite()
+  //   } catch (err) {
+  //     console.error('Error setting home page:', err)
+  //   } finally {
+  //     setLoading(false)
+  //   }
+  // }
 
   useEffect(() => {
     loadSite()
@@ -170,68 +178,69 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
               )}
             </div>
             
-            <div className="bg-white rounded-lg shadow p-6">
+            <div className="bg-white rounded-lg shadow-sm border p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold">Pages</h2>
-                <Link href={`/dashboard/sites/${siteId}/builder`}>
-                  <Button size="sm">
-                    <Plus className="w-4 h-4 mr-1" />
-                    Add Page
-                  </Button>
-                </Link>
+                <h2 className="text-lg font-semibold">Pages</h2>
+                <Button onClick={() => setShowCreatePageForm(true)} size="sm">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Page
+                </Button>
               </div>
               
-              {site.pages && site.pages.length > 0 ? (
-                <div className="space-y-3">
-                  {site.pages.map((page: any) => (
-                    <div key={page._id} className="border rounded-lg p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-medium">{page.title}</h3>
-                            {page.isHomePage && (
-                              <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">
-                                Home Page
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-600">/{page.slug?.current || page.slug}</p>
-                          {page.description && (
-                            <p className="text-sm text-gray-500 mt-1">{page.description}</p>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {!page.isHomePage && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleSetHomePage(page._id)}
-                              className="text-xs"
-                            >
-                              Set as Home
-                            </Button>
-                          )}
-                          <Link href={`/dashboard/sites/${siteId}/builder`}>
-                            <Button size="sm" variant="outline">
-                              Edit
-                            </Button>
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <p className="text-gray-500 mb-4">No pages yet</p>
-                  <Link href={`/dashboard/sites/${siteId}/builder`}>
-                    <Button>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Create Your First Page
+              <div className="mb-6 p-4 border border-dashed border-gray-300 rounded-lg bg-gray-50">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-medium text-gray-900">Product Page Template</h3>
+                    <p className="text-sm text-gray-600">Customize how all product pages look</p>
+                  </div>
+                  <Link href={`/dashboard/sites/${siteId}/product-page-builder`}>
+                    <Button variant="outline" size="sm">
+                      <Edit className="w-4 h-4 mr-2" />
+                      Edit Template
                     </Button>
                   </Link>
                 </div>
-              )}
+              </div>
+
+                {site.pages && site.pages.length === 0 ? (
+                  <p className="text-gray-500 text-center py-8">No pages yet. Create your first page to get started.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {site.pages?.map((page: any) => (
+                      <div key={page._id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <FileText className="w-4 h-4 text-blue-600" />
+                          </div>
+                          <div>
+                            <h3 className="font-medium">{page.title}</h3>
+                            <p className="text-sm text-gray-500">/{page.slug?.current || page.slug}</p>
+                          </div>
+                          {page.isHomePage && (
+                            <Badge variant="secondary">Home</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Link href={`/dashboard/sites/${siteId}/builder?pageId=${page._id}`}>
+                            <Button variant="outline" size="sm">
+                              <Edit className="w-4 h-4 mr-1" />
+                              Edit
+                            </Button>
+                          </Link>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDeletePage(page._id, page.title)}
+                            disabled={loading}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
             </div>
           </div>
           

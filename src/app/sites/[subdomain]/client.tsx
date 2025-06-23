@@ -227,6 +227,8 @@ export default function SubdomainClient({ subdomain, initialData }: SubdomainCli
                 primaryColor={site.primaryColor}
                 secondaryColor={site.secondaryColor}
                 siteId={site._id}
+                products={site.products}
+                site={{ subdomain: site.subdomain }}
               />
             </ErrorBoundary>
           ))}
