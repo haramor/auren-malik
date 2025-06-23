@@ -100,8 +100,8 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
     }
     
     // Generate metadata for the site
-    const title = initialData?.title ? `${initialData.title}` : 'Site'
-    const description = initialData?.description || 'A beautiful site powered by Elevyn'
+    // const title = initialData?.title ? `${initialData.title}` : 'Site'
+    // const description = initialData?.description || 'A beautiful site powered by Elevyn'
     
     return (
       <>
