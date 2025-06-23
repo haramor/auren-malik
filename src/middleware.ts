@@ -1,64 +1,83 @@
-// import { NextRequest, NextResponse } from 'next/server'
-import { NextResponse } from 'next/server'
+import { NextResponse, NextRequest } from "next/server";
 import NextAuth from "next-auth";
 import authConfig from "../auth.config";
 import {
-    publicRoutes,
-    authRoutes,
-    apiAuthPrefix,
-    DEFAULT_LOGIN_REDIRECT
-} from '@/routes'
-import { NextAuthRequest } from 'next-auth/lib';
+  publicRoutes,
+  authRoutes,
+  apiAuthPrefix,
+  DEFAULT_LOGIN_REDIRECT,
+} from "@/routes";
+import { NextAuthRequest } from "next-auth/lib";
+import { AppRouteHandlerFnContext } from "next-auth/lib/types";
 
-const { auth } = NextAuth(authConfig);
+const { auth: nextAuthHandler } = NextAuth(authConfig);
 
-export default auth((req: NextAuthRequest) => {
-    const { nextUrl } = req;
-    const isLoggedIn = !!req.auth;
+const mainDomainAuth = nextAuthHandler((req: NextAuthRequest) => {
+  const { nextUrl } = req;
+  const isLoggedIn = !!req.auth;
 
-    const host = req.headers.get('host') || ''
-    const subdomainMatch = host.match(/^([^.]+)\.getelevyn\.com$/)
+  const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
+  const isPublicRoute = publicRoutes.some((route) =>
+    route.endsWith("/**")
+      ? nextUrl.pathname.startsWith(route.slice(0, -3))
+      : route === nextUrl.pathname
+  );
+  const isAuthRoute = authRoutes.includes(nextUrl.pathname);
 
-    // Handle subdomain rewriting first
-    if (subdomainMatch && subdomainMatch[1] !== 'www' && !nextUrl.pathname.startsWith('/sites/') && !nextUrl.pathname.startsWith('/api') && !nextUrl.pathname.startsWith('/trpc')) {
-        const subdomain = subdomainMatch[1]
-        let rewritePath = `/sites/${subdomain}${nextUrl.pathname}`
-        if (nextUrl.pathname === '/') {
-            rewritePath = `/sites/${subdomain}`
-        }
+  if (isApiAuthRoute) {
+    return; // let NextAuth handle its own auth endpoints
+  }
 
-        console.log(`🔍 Middleware: Rewriting ${host}${nextUrl.pathname} to ${rewritePath}`)
-        return NextResponse.rewrite(new URL(rewritePath, req.url))
+  if (isAuthRoute) {
+    if (isLoggedIn) {
+      return Response.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
     }
+    return; // show sign-in page
+  }
 
-    // Standard auth logic for the main domain
-    const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
-    const isPublicRoute = publicRoutes.some(route =>
-        route.endsWith('/**')
-            ? nextUrl.pathname.startsWith(route.slice(0, -3))
-            : route === nextUrl.pathname
-    );
-    const isAuthRoute = authRoutes.includes(nextUrl.pathname);
+  const isTenantSite = nextUrl.pathname.startsWith("/sites/");
+  if (!isLoggedIn && !isPublicRoute && !isTenantSite) {
+    // protect all non-public, non-tenant routes
+    return NextResponse.redirect(new URL("/auth/login", nextUrl));
+  }
 
-    if (isApiAuthRoute) {
-        return;
-    }
+  return; // allow the request through
+});
 
-    if (isAuthRoute) {
-        if (isLoggedIn) {
-            return Response.redirect(new URL(DEFAULT_LOGIN_REDIRECT, nextUrl));
-        }
-        return;
-    }
+// Main middleware function to handle subdomain routing
+export default function middleware(
+  req: NextRequest,
+  ctx: AppRouteHandlerFnContext
+) {
+  const host = req.headers.get("host") || "";
+  const subdomainMatch = host.match(/^([^.]+)\.getelevyn\.com$/);
 
-    const isTenantSite = nextUrl.pathname.startsWith("/sites/");
-    if (!isLoggedIn && !isPublicRoute && !isTenantSite) {
-        return NextResponse.redirect(new URL("/auth/login", nextUrl));
-    }
+  if (
+    subdomainMatch &&
+    subdomainMatch[1] !== "www" &&
+    !req.nextUrl.pathname.startsWith("/sites/") &&
+    !req.nextUrl.pathname.startsWith("/api") &&
+    !req.nextUrl.pathname.startsWith("/trpc")
+  ) {
+    const subdomain = subdomainMatch[1];
+    const { pathname } = req.nextUrl;
+    const rewritePath =
+      pathname === "/"
+        ? `/sites/${subdomain}`
+        : `/sites/${subdomain}${pathname}`;
 
-    return;
-})
+    console.log(`🔍 Middleware: Rewriting ${host}${pathname} → ${rewritePath}`);
+    return NextResponse.rewrite(new URL(rewritePath, req.url));
+  }
+
+  // otherwise—no subdomain—apply NextAuth
+  return mainDomainAuth(req, ctx);
+}
 
 export const config = {
-    matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api|trpc)(.*)'],
-}
+  matcher: [
+    "/((?!.+\\.[\\w]+$|_next).*)", // everything except assets/_next
+    "/",
+    "/(api|trpc)(.*)",
+  ],
+};
