@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
           secondaryColor,
           isPublished,
           customDomain,
+          productPageTemplate,
           _createdAt,
           _updatedAt,
           "pages": pages[]->{
@@ -100,6 +101,7 @@ export async function GET(request: NextRequest) {
           secondaryColor,
           isPublished,
           customDomain,
+          productPageTemplate,
           _createdAt,
           _updatedAt,
           "pages": pages[]->{
@@ -111,7 +113,8 @@ export async function GET(request: NextRequest) {
             seoTitle,
             seoDescription,
             isHomePage
-          }
+          },
+          "products": *[_type == "product" && references(^._id)]
         }`,
                 { siteId, userId: session.user.id }
             )
@@ -260,10 +263,19 @@ export async function POST(request: NextRequest) {
                         site: { _type: 'reference', _ref: site._id }
                     });
 
-                    // Link pages to the site
+                    // Set up default product page template and link pages to the site
                     await serverSanityClient
                         .patch(site._id)
-                        .setIfMissing({ pages: [] })
+                        .setIfMissing({
+                            pages: [],
+                            productPageTemplate: {
+                                sections: [
+                                    { _type: 'header', _key: 'product-header' },
+                                    { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                                    { _type: 'footer', _key: 'product-footer' }
+                                ]
+                            }
+                        })
                         .append('pages', [
                             { _type: 'reference', _ref: mainPage._id },
                             { _type: 'reference', _ref: productsPage._id }

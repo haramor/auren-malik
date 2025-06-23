@@ -10,7 +10,7 @@ import { Custom } from '@/builder/components/custom'
 import { EcommerceHeroSectionComponent } from '@/builder/components/ecommerce-hero-section'
 import { ProductGridSectionComponent } from '@/builder/components/product-grid-section'
 import { CategoryGridSectionComponent } from '@/builder/components/category-grid-section'
-import { ProductDetailsSectionComponent } from '@/builder/components/product-details-section'
+import { ProductDetailsSectionComponent } from './product-details-section'
 import HeaderSectionComponent from '@/builder/components/sections/header-section'
 import FooterSectionComponent from '@/builder/components/sections/footer-section'
 
@@ -24,6 +24,7 @@ interface SectionProps {
   siteId?: string
   products?: any[] // Products to pass to product-related sections
   site?: { subdomain: string } // Site data for linking
+  currentProduct?: any // Current product being viewed (for product pages)
 }
 
 export function Section({ 
@@ -35,7 +36,8 @@ export function Section({
   onSelect,
   siteId,
   products,
-  site
+  site,
+  currentProduct
 }: SectionProps) {
   const handleClick = () => {
     if (!isPreview && onSelect) {
@@ -71,11 +73,11 @@ export function Section({
       case 'ecommerceHero':
         return <EcommerceHeroSectionComponent {...section} {...baseProps} />
       case 'productGrid':
-        return <ProductGridSectionComponent {...section} {...baseProps} products={products} site={site} />
+        return <ProductGridSectionComponent {...section} {...baseProps} products={products} site={site} currentProduct={currentProduct} />
       case 'categoryGrid':
         return <CategoryGridSectionComponent {...section} {...baseProps} />
       case 'productDetails':
-        return <ProductDetailsSectionComponent {...section} {...baseProps} />
+        return <ProductDetailsSectionComponent {...section} {...baseProps} currentProduct={currentProduct} site={site} />
       case 'header':
         return <HeaderSectionComponent section={section} {...baseProps} />
       case 'footer':

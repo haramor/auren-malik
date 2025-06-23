@@ -29,6 +29,9 @@ export interface Site {
         showRelatedProducts: boolean
         layout: 'side-by-side' | 'stacked' | 'full-width'
     }
+    productPageTemplate?: {
+        sections: Section[]
+    }
     _createdAt: string
     _updatedAt: string
 }
@@ -237,11 +240,16 @@ export interface CategoryGridSection extends BaseSection {
 
 export interface ProductDetailsSection extends BaseSection {
     _type: 'productDetails'
-    productId?: string
+    layout: 'side-by-side' | 'stacked' | 'full-width'
     showQuantitySelector?: boolean
     showWishlistButton?: boolean
-    showToastNotifications?: boolean
-    enableCartRedirect?: boolean
+    showAddToCartButton?: boolean
+    showVariantSelector?: boolean
+    showDescription?: boolean
+    showSpecifications?: boolean
+    showBreadcrumbs?: boolean
+    backgroundColor?: string
+    textColor?: string
 }
 
 export interface HeaderSection extends BaseSection {

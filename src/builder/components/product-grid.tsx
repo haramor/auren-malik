@@ -13,20 +13,26 @@ export interface ProductGridProps {
   title?: string;
   description?: string;
   products: Array<{
-    id: string;
+    id?: string;
     _id?: string; // Alternative ID field from Sanity
-    name: string;
+    name?: string;
+    title?: string; // Sanity uses 'title' instead of 'name'
     description?: string | null;
     priceInCents?: number | null;
+    price?: number; // Sanity stores price as dollars, not cents
+    basePrice?: number; // Alternative price field
     sku?: string | null;
     images?: any[];
     category?: string | null;
     hasVariants?: boolean;
     slug?: { current: string } | string; // Product slug for URL
     variants?: Array<{
-      id: string;
-      option: string;
+      id?: string;
+      _key?: string; // Sanity uses _key
+      option?: string;
+      name?: string; // Alternative name field
       priceInCents?: number | null;
+      price?: number; // Price in dollars
     }>;
   }>;
   showTitle?: boolean;

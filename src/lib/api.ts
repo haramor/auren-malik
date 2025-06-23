@@ -32,6 +32,9 @@ export interface UpdateSiteData {
     secondaryColor?: string
     isPublished?: boolean
     customDomain?: string
+    productPageTemplate?: {
+        sections: any[]
+    }
 }
 
 export interface UpdatePageData {
