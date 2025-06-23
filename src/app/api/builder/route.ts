@@ -52,7 +52,8 @@ export async function GET(request: NextRequest) {
             seoTitle,
             seoDescription,
             isHomePage
-          }
+          },
+          "products": *[_type == "product" && site._ref == ^._id]
         }`,
                 { subdomain }
             )
@@ -136,7 +137,7 @@ export async function GET(request: NextRequest) {
           customDomain,
           _createdAt,
           _updatedAt,
-          "pageCount": count(*[_type == "page" && references(^._id)])
+          "pageCount": count(*[_type == "page" && site._ref == ^._id])
         }`,
                 { userId: session.user.id }
             )
@@ -223,6 +224,53 @@ export async function POST(request: NextRequest) {
                 console.log('Creating site with data:', siteData)
                 const site = await serverSanityClient.create(siteData)
                 console.log('Site created successfully:', site._id)
+
+                if (site && siteData.template === 'ecomm') {
+                    // Define the sections for the pages
+                    const mainPageSections = [
+                        { _type: 'header', _key: 'main-header' },
+                        { _type: 'ecommerceHero', _key: 'main-hero' },
+                        { _type: 'productGrid', _key: 'main-grid' },
+                        { _type: 'footer', _key: 'main-footer' }
+                    ];
+
+                    const productsPageSections = [
+                        { _type: 'header', _key: 'products-header' },
+                        { _type: 'productGrid', _key: 'products-grid' },
+                        { _type: 'footer', _key: 'products-footer' }
+                    ];
+
+                    // Create the main page
+                    const mainPage = await serverSanityClient.create({
+                        _type: 'page',
+                        title: 'Home',
+                        slug: { _type: 'slug', current: 'home' },
+                        sections: mainPageSections,
+                        isHomePage: true,
+                        site: { _type: 'reference', _ref: site._id }
+                    });
+
+                    // Create the products page
+                    const productsPage = await serverSanityClient.create({
+                        _type: 'page',
+                        title: 'Products',
+                        slug: { _type: 'slug', current: 'products' },
+                        sections: productsPageSections,
+                        isHomePage: false,
+                        site: { _type: 'reference', _ref: site._id }
+                    });
+
+                    // Link pages to the site
+                    await serverSanityClient
+                        .patch(site._id)
+                        .setIfMissing({ pages: [] })
+                        .append('pages', [
+                            { _type: 'reference', _ref: mainPage._id },
+                            { _type: 'reference', _ref: productsPage._id }
+                        ])
+                        .commit();
+                }
+
                 return NextResponse.json(site)
             } catch (sanityError) {
                 console.error('Error creating site in Sanity:', sanityError)
@@ -243,13 +291,13 @@ export async function POST(request: NextRequest) {
                 const pageData = {
                     _type: 'page',
                     title: data.title,
-                    slug: data.slug,
+                    slug: { _type: 'slug', current: data.slug.current || data.slug },
                     description: data.description || '',
                     sections: data.sections || [],
                     seoTitle: data.seoTitle || data.title,
                     seoDescription: data.seoDescription || data.description,
                     isHomePage: data.isHomePage || false,
-                    ...data
+                    site: siteId ? { _type: 'reference', _ref: siteId } : undefined
                 }
 
                 console.log('Creating page with data:', pageData)
