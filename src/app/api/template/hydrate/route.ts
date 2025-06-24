@@ -3,7 +3,7 @@ import { serverSanityClient } from '@/lib/sanity'
 // Remove auth check for now - add back when auth setup is complete
 // import { getServerSession } from 'next-auth/next'
 // import { authOptions } from '@/lib/auth'
-import { getTemplate, generateSubdomain } from '@/builder/utils'
+import { getTemplate, generateSubdomain, getTemplateSections } from '@/builder/utils'
 import { Site, Page } from '@/types/builder'
 
 export async function POST(request: NextRequest) {
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
         })
 
         // Create the home page with template sections
-        let sections = template.defaultSections
+        let sections = getTemplateSections(template.id)
 
         // If content is provided, hydrate the sections with it
         if (content) {

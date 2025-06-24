@@ -11,7 +11,7 @@ import {
   Page 
 } from '@/types/builder'
 import { Button } from '@/components/ui/button'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Trash2, Copy } from 'lucide-react'
 import LinkPicker from './link-picker'
 import { ProductSelector } from './product-selector'
@@ -28,7 +28,12 @@ interface SectionEditorProps {
 export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages = [], siteId }: SectionEditorProps) {
   const [localSection, setLocalSection] = useState(section)
   
-  // Removed auto-update effect to avoid infinite re-renders
+  // Update local section when section prop changes
+  useEffect(() => {
+    if (section) {
+      setLocalSection(section)
+    }
+  }, [section])
 
   if (!section) return null
 
@@ -390,7 +395,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={productGridSection.showTitle}
+                  checked={productGridSection.showTitle ?? false}
                   onChange={(e) => setLocalSection({
                     ...productGridSection,
                     showTitle: e.target.checked
@@ -402,7 +407,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={productGridSection.showViewAllButton}
+                  checked={productGridSection.showViewAllButton ?? false}
                   onChange={(e) => setLocalSection({
                     ...productGridSection,
                     showViewAllButton: e.target.checked
@@ -414,7 +419,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={productGridSection.showWishlistButton}
+                  checked={productGridSection.showWishlistButton ?? false}
                   onChange={(e) => setLocalSection({
                     ...productGridSection,
                     showWishlistButton: e.target.checked
@@ -512,7 +517,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={categoryGridSection.showBreadcrumb}
+                  checked={categoryGridSection.showBreadcrumb ?? false}
                   onChange={(e) => setLocalSection({
                     ...categoryGridSection,
                     showBreadcrumb: e.target.checked
@@ -524,7 +529,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={categoryGridSection.showCategoryNavigation}
+                  checked={categoryGridSection.showCategoryNavigation ?? false}
                   onChange={(e) => setLocalSection({
                     ...categoryGridSection,
                     showCategoryNavigation: e.target.checked
@@ -789,7 +794,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={headerSection.showSearch}
+                  checked={headerSection.showSearch ?? false}
                   onChange={(e) => setLocalSection({
                     ...headerSection,
                     showSearch: e.target.checked
@@ -801,7 +806,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={headerSection.showWishlist}
+                  checked={headerSection.showWishlist ?? false}
                   onChange={(e) => setLocalSection({
                     ...headerSection,
                     showWishlist: e.target.checked
@@ -813,7 +818,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={headerSection.showCart}
+                  checked={headerSection.showCart ?? false}
                   onChange={(e) => setLocalSection({
                     ...headerSection,
                     showCart: e.target.checked
@@ -825,7 +830,7 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={headerSection.isSticky}
+                  checked={headerSection.isSticky ?? false}
                   onChange={(e) => setLocalSection({
                     ...headerSection,
                     isSticky: e.target.checked

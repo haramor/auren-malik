@@ -265,55 +265,55 @@ function getDefaultProductDescription() {
 /**
  * Converts structured product description to image generation prompt
  */
-function convertToImagePrompt(productDescription: any): string {
-  const { scene, subjects, style, lighting, mood, background, composition, text_elements, decorative_elements } = productDescription;
+// function convertToImagePrompt(productDescription: any): string {
+//   const { scene, subjects, style, lighting, mood, background, composition, text_elements, decorative_elements } = productDescription;
 
-  let prompt = `${scene}, `;
+//   let prompt = `${scene}, `;
 
-  // Add detailed subject descriptions
-  if (subjects && subjects.length > 0) {
-    const subjectDescriptions = subjects.map((subject: any) => {
-      let desc = `${subject.type}`;
+//   // Add detailed subject descriptions
+//   if (subjects && subjects.length > 0) {
+//     const subjectDescriptions = subjects.map((subject: any) => {
+//       let desc = `${subject.type}`;
 
-      // Add material and colors
-      if (subject.material) desc += ` made of ${subject.material}`;
-      if (subject.primary_color) desc += ` in ${subject.primary_color}`;
-      if (subject.secondary_colors && subject.secondary_colors.length > 0) {
-        desc += ` with ${subject.secondary_colors.join(' and ')} accents`;
-      }
-      if (subject.finish) desc += ` with ${subject.finish}`;
+//       // Add material and colors
+//       if (subject.material) desc += ` made of ${subject.material}`;
+//       if (subject.primary_color) desc += ` in ${subject.primary_color}`;
+//       if (subject.secondary_colors && subject.secondary_colors.length > 0) {
+//         desc += ` with ${subject.secondary_colors.join(' and ')} accents`;
+//       }
+//       if (subject.finish) desc += ` with ${subject.finish}`;
 
-      // Add special features
-      if (subject.special_features) desc += `, featuring ${subject.special_features}`;
+//       // Add special features
+//       if (subject.special_features) desc += `, featuring ${subject.special_features}`;
 
-      // Add positioning
-      desc += ` positioned ${subject.position} ${subject.pose}`;
+//       // Add positioning
+//       desc += ` positioned ${subject.position} ${subject.pose}`;
 
-      return desc;
-    }).join(', ');
-    prompt += `${subjectDescriptions}, `;
-  }
+//       return desc;
+//     }).join(', ');
+//     prompt += `${subjectDescriptions}, `;
+//   }
 
-  // Add text elements if specified
-  if (text_elements && text_elements.text) {
-    prompt += `with text "${text_elements.text}"`;
-    if (text_elements.font_style) prompt += ` in ${text_elements.font_style}`;
-    if (text_elements.placement) prompt += ` ${text_elements.placement}`;
-    if (text_elements.color) prompt += ` in ${text_elements.color} color`;
-    prompt += `, `;
-  }
+//   // Add text elements if specified
+//   if (text_elements && text_elements.text) {
+//     prompt += `with text "${text_elements.text}"`;
+//     if (text_elements.font_style) prompt += ` in ${text_elements.font_style}`;
+//     if (text_elements.placement) prompt += ` ${text_elements.placement}`;
+//     if (text_elements.color) prompt += ` in ${text_elements.color} color`;
+//     prompt += `, `;
+//   }
 
-  // Add decorative elements
-  if (decorative_elements) {
-    prompt += `featuring ${decorative_elements}, `;
-  }
+//   // Add decorative elements
+//   if (decorative_elements) {
+//     prompt += `featuring ${decorative_elements}, `;
+//   }
 
-  // Add style and mood
-  prompt += `${style} photography, ${lighting}, ${mood} atmosphere, `;
-  prompt += `${background}, ${composition}`;
+//   // Add style and mood
+//   prompt += `${style} photography, ${lighting}, ${mood} atmosphere, `;
+//   prompt += `${background}, ${composition}`;
 
-  return prompt;
-}
+//   return prompt;
+// }
 
 export async function POST(request: Request) {
   try {
@@ -336,7 +336,7 @@ export async function POST(request: Request) {
     }
 
     let productDescription: any;
-    let effectivePrompt: string;
+    // let effectivePrompt: string;
 
     // If we have previous JSON and user feedback, modify the existing JSON
     if (previousImageJson && prompt) {
@@ -360,7 +360,7 @@ export async function POST(request: Request) {
     }
 
     // Send the JSON as plain text to the image generation API
-    effectivePrompt = `${MASTER_PROMPT}\n\nProduct Description JSON:\n${JSON.stringify(productDescription, null, 2)}`;
+    const effectivePrompt = `${MASTER_PROMPT}\n\nProduct Description JSON:\n${JSON.stringify(productDescription, null, 2)}`;
 
     console.log('Sending JSON as text prompt:', effectivePrompt);
 

@@ -639,7 +639,7 @@ const generateProductSuggestions = (userProfile: ChatContext['userProfile'], ins
     userProfile?.vibe?.toLowerCase().includes('beauty') ||
     userProfile?.vibe?.toLowerCase().includes('fashion');
 
-  let suggestions = isBeautyFashion ? fashionBeautyProducts : lifestyleProducts;
+  const suggestions = isBeautyFashion ? fashionBeautyProducts : lifestyleProducts;
 
   // Add fitness products if relevant
   if (vibeSummary?.toLowerCase().includes('fitness') || userProfile?.vibe?.toLowerCase().includes('fitness')) {
