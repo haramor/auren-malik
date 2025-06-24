@@ -15,26 +15,163 @@ const MASTER_PROMPT = `A highly detailed, cinematic photograph, 8K, extremely re
  complementing it. The image should be suitable for a professional e-commerce website, showcasing the product in the best possible light.`;
 
 /**
- * Uses a lightweight AI model to preprocess the user's text prompt,
- * removing conversational filler and refining it for image generation.
- * @param prompt The original prompt from the user.
- * @returns A promise that resolves to a cleaner prompt.
+ * Uses Gemini 1.5 Flash to analyze conversation history and parse product context
+ * into a structured JSON format for image generation.
  */
-async function preprocessUserPrompt(prompt: string): Promise<string> {
-  // System instruction for the AI preprocessor
-  const systemInstruction = `You are an expert at refining user input into a clean, direct prompt for an image generation AI. Your task is to remove all conversational filler, introductory phrases, and polite chatter (like "let's do", "I want", "can we try"). Focus only on the core descriptive elements of the desired image. Do not add any new concepts or embellishments. The output should be only the refined prompt text.
+async function analyzeConversationHistory(conversationHistory: Array<{ role: string; content: string }>): Promise<any> {
+  const systemInstruction = `You are an expert at analyzing conversation history to extract detailed product information for image generation. 
 
-Example 1:
-User: "can we try a t-shirt, maybe with a retro-futuristic robot cat on it?"
-Output: "The product is a t-shirt with a retro-futuristic robot cat on it"
+Analyze the conversation history and extract as much context as possible about the product being discussed. Format your response as a JSON object with the following structure:
 
-Example 2:
-User: "how about we try a coffee mug, dark blue, with the phrase 'Code & Coffee' in a pixelated font"
-Output: "The product is a dark blue coffee mug with the phrase 'Code & Coffee' in a pixelated font"
+{
+  "scene": "description of the setting/environment",
+  "subjects": [
+    {
+      "type": "product type (e.g., smartwatch, t-shirt, boxing gloves)",
+      "material": "material type (e.g., leather, cotton, metal, fabric)",
+      "primary_color": "main color of the product",
+      "secondary_colors": ["additional", "colors", "if any"],
+      "finish": "surface finish (e.g., matte, glossy, metallic, textured)",
+      "size_description": "relative size or dimensions",
+      "position": "positioning in the image",
+      "pose": "how the product should be positioned",
+      "special_features": "unique design elements, patterns, or details"
+    }
+  ],
+  "style": "photographic style (e.g., photorealistic, minimalist, artistic)",
+  "lighting": "lighting setup description",
+  "mood": "overall mood and feeling",
+  "background": "background description", 
+  "composition": "composition and framing details",
+  "resolution": "image quality (e.g., 4K, 8K)",
+  "text_elements": {
+    "text": "the actual text/words to display",
+    "font_style": "font style (e.g., bold block letters, script, sans-serif)",
+    "placement": "where the text should be positioned on the product",
+    "color": "text color",
+    "size": "text size relative to product"
+  },
+  "decorative_elements": "any logos, symbols, patterns, or decorative features (e.g., parrot design, brand logos)"
+}
 
-Example 3:
-User: "Miniature Jewelry Sets with Let's do freshwater pearls, with some delicate script on the glam, a gold finish featuring gold colors"
-Output: "The product is a miniature Jewelry Set with freshwater pearls, delicate script on the glam, a gold finish, and gold colors"`;
+Important guidelines:
+- If text/words/lettering are mentioned, include them in "text_elements"
+- Fill in missing information with appropriate defaults that would make a great product photo
+- Be specific about colors, materials, and style preferences mentioned
+- Consider the target audience and brand vibe if mentioned
+- Make reasonable assumptions for professional e-commerce photography
+
+Only respond with valid JSON - no additional text or explanation.`;
+
+  try {
+    const conversationText = conversationHistory
+      .map(msg => `${msg.role}: ${msg.content}`)
+      .join('\n');
+
+    const response = await fetch(PREPROCESSOR_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: systemInstruction },
+              { text: `Analyze this conversation and extract product information:\n\n${conversationText}\n\nJSON response:` }
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 1000,
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      console.error('Conversation analysis failed:', await response.text());
+      return getDefaultProductDescription();
+    }
+
+    const data = await response.json();
+    const analysisText = data.candidates[0]?.content?.parts[0]?.text.trim();
+
+    try {
+      // Clean the response by removing markdown code blocks if present
+      let cleanedText = analysisText;
+      if (cleanedText.startsWith('```json')) {
+        cleanedText = cleanedText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (cleanedText.startsWith('```')) {
+        cleanedText = cleanedText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+
+      // Try to parse the JSON response
+      const productDescription = JSON.parse(cleanedText);
+      console.log('Gemini analysis result:', productDescription);
+      return productDescription;
+    } catch (parseError) {
+      console.error('Failed to parse JSON from Gemini:', parseError);
+      console.log('Raw response:', analysisText);
+      return getDefaultProductDescription();
+    }
+  } catch (error) {
+    console.error('Error in analyzeConversationHistory:', error);
+    return getDefaultProductDescription();
+  }
+}
+
+/**
+ * Uses Gemini 1.5 Flash to modify existing product description JSON based on user feedback
+ */
+async function modifyProductDescription(
+  previousJson: any,
+  userFeedback: string
+): Promise<any> {
+  const systemInstruction = `You are an expert at modifying product image descriptions based on user feedback. 
+
+You will receive a JSON structure describing a product image and user feedback about what they want to change. Modify the JSON structure according to the user's feedback while keeping the same format.
+
+JSON Format:
+{
+  "scene": "description of the setting/environment",
+  "subjects": [
+    {
+      "type": "product type",
+      "material": "material type (e.g., leather, cotton, metal, fabric)",
+      "primary_color": "main color of the product",
+      "secondary_colors": ["additional", "colors", "if any"],
+      "finish": "surface finish (e.g., matte, glossy, metallic, textured)",
+      "size_description": "relative size or dimensions",
+      "position": "positioning in the image",
+      "pose": "how the product should be positioned",
+      "special_features": "unique design elements, patterns, or details"
+    }
+  ],
+  "style": "photographic style",
+  "lighting": "lighting setup description",
+  "mood": "overall mood and feeling",
+  "background": "background description", 
+  "composition": "composition and framing details",
+  "resolution": "image quality",
+  "text_elements": {
+    "text": "the actual text/words to display",
+    "font_style": "font style (e.g., bold block letters, script, sans-serif)",
+    "placement": "where the text should be positioned on the product",
+    "color": "text color",
+    "size": "text size relative to product"
+  },
+  "decorative_elements": "any logos, symbols, patterns, or decorative features"
+}
+
+Guidelines:
+- Only modify the parts that the user specifically mentions
+- Keep all other elements unchanged unless they conflict with the requested changes
+- If the user mentions text/words/lettering, update the "text_elements" field
+- Make the changes feel natural and professional for e-commerce photography
+- Maintain consistency across all fields
+
+Only respond with valid JSON - no additional text or explanation.`;
 
   try {
     const response = await fetch(PREPROCESSOR_API_URL, {
@@ -45,82 +182,187 @@ Output: "The product is a miniature Jewelry Set with freshwater pearls, delicate
       body: JSON.stringify({
         contents: [
           {
-            parts: [{ text: systemInstruction }, { text: `User: "${prompt}"\nOutput:` }],
+            parts: [
+              { text: systemInstruction },
+              { text: `Previous JSON:\n${JSON.stringify(previousJson, null, 2)}\n\nUser feedback: "${userFeedback}"\n\nModified JSON:` }
+            ],
           },
         ],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 100,
+          maxOutputTokens: 1000,
         },
       }),
     });
 
     if (!response.ok) {
-      console.error('Preprocessor AI call failed:', await response.text());
-      return prompt; // Fallback to original prompt
+      console.error('JSON modification failed:', await response.text());
+      return previousJson;
     }
 
     const data = await response.json();
-    const cleanPrompt = data.candidates[0]?.content?.parts[0]?.text.trim() || prompt;
-    console.log(`AI Preprocessor: Original: "${prompt}" -> Cleaned: "${cleanPrompt}"`);
-    return cleanPrompt;
+    const modifiedText = data.candidates[0]?.content?.parts[0]?.text.trim();
+
+    try {
+      // Clean the response by removing markdown code blocks if present
+      let cleanedText = modifiedText;
+      if (cleanedText.startsWith('```json')) {
+        cleanedText = cleanedText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (cleanedText.startsWith('```')) {
+        cleanedText = cleanedText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+
+      const modifiedJson = JSON.parse(cleanedText);
+      console.log('Modified JSON result:', modifiedJson);
+      return modifiedJson;
+    } catch (parseError) {
+      console.error('Failed to parse modified JSON:', parseError);
+      console.log('Raw response:', modifiedText);
+      return previousJson; // Fallback to original JSON
+    }
   } catch (error) {
-    console.error('Error in preprocessUserPrompt:', error);
-    return prompt; // Fallback to original prompt in case of network error
+    console.error('Error in modifyProductDescription:', error);
+    return previousJson;
   }
+}
+
+/**
+ * Fallback default product description structure
+ */
+function getDefaultProductDescription() {
+  return {
+    scene: "minimalist white studio",
+    subjects: [
+      {
+        type: "product",
+        material: "premium materials",
+        primary_color: "neutral",
+        secondary_colors: [],
+        finish: "clean finish",
+        size_description: "standard size",
+        position: "center",
+        pose: "prominently displayed",
+        special_features: "modern design with clean lines"
+      }
+    ],
+    style: "photorealistic",
+    lighting: "diffused light from above",
+    mood: "clean and professional",
+    background: "white gradient",
+    composition: "centered product shot",
+    resolution: "4K",
+    text_elements: {
+      text: "",
+      font_style: "",
+      placement: "",
+      color: "",
+      size: ""
+    },
+    decorative_elements: ""
+  };
+}
+
+/**
+ * Converts structured product description to image generation prompt
+ */
+function convertToImagePrompt(productDescription: any): string {
+  const { scene, subjects, style, lighting, mood, background, composition, text_elements, decorative_elements } = productDescription;
+
+  let prompt = `${scene}, `;
+
+  // Add detailed subject descriptions
+  if (subjects && subjects.length > 0) {
+    const subjectDescriptions = subjects.map((subject: any) => {
+      let desc = `${subject.type}`;
+
+      // Add material and colors
+      if (subject.material) desc += ` made of ${subject.material}`;
+      if (subject.primary_color) desc += ` in ${subject.primary_color}`;
+      if (subject.secondary_colors && subject.secondary_colors.length > 0) {
+        desc += ` with ${subject.secondary_colors.join(' and ')} accents`;
+      }
+      if (subject.finish) desc += ` with ${subject.finish}`;
+
+      // Add special features
+      if (subject.special_features) desc += `, featuring ${subject.special_features}`;
+
+      // Add positioning
+      desc += ` positioned ${subject.position} ${subject.pose}`;
+
+      return desc;
+    }).join(', ');
+    prompt += `${subjectDescriptions}, `;
+  }
+
+  // Add text elements if specified
+  if (text_elements && text_elements.text) {
+    prompt += `with text "${text_elements.text}"`;
+    if (text_elements.font_style) prompt += ` in ${text_elements.font_style}`;
+    if (text_elements.placement) prompt += ` ${text_elements.placement}`;
+    if (text_elements.color) prompt += ` in ${text_elements.color} color`;
+    prompt += `, `;
+  }
+
+  // Add decorative elements
+  if (decorative_elements) {
+    prompt += `featuring ${decorative_elements}, `;
+  }
+
+  // Add style and mood
+  prompt += `${style} photography, ${lighting}, ${mood} atmosphere, `;
+  prompt += `${background}, ${composition}`;
+
+  return prompt;
 }
 
 export async function POST(request: Request) {
   try {
-    const { prompt, image }: { prompt: string; image?: string } = await request.json();
+    const {
+      prompt,
+      image,
+      conversationHistory,
+      previousImageJson // New parameter for iterative modifications
+    }: {
+      prompt?: string;
+      image?: string;
+      conversationHistory?: Array<{ role: string; content: string }>;
+      previousImageJson?: any; // The JSON structure from a previous generation
+    } = await request.json();
 
-    if (!prompt && !image) {
-      return NextResponse.json({ error: 'Either a text prompt or an image (or both) is required for image generation.' }, { status: 400 });
+    if (!prompt && !image && !conversationHistory) {
+      return NextResponse.json({
+        error: 'Either a text prompt, image, or conversation history is required for image generation.'
+      }, { status: 400 });
     }
 
-    // Preprocess the user's prompt using the AI helper function
-    const cleanPrompt = prompt ? await preprocessUserPrompt(prompt) : "";
-
-    // let productSpecificPrePrompt = "A young, attractive person displaying the product. Neutral, soft-focus background."; // Default fallback
-
-    const productSpecificPrePrompt = "A young, attractive person displaying the product. Neutral, soft-focus background."; // Default fallback
-
-    // Query RAG for product-specific prompt if we have a text prompt
-    // if (cleanPrompt) {
-    //   try {
-    //     const queryResults = await queryVectorStore('product-prompts-index', cleanPrompt, 1);
-    //     if (queryResults && queryResults.length > 0 && queryResults[0].metadata) {
-    //       // Check similarity score threshold (0.6)
-    //       const similarity = queryResults[0].score || 0;
-    //       console.log(`RAG: Similarity score for "${cleanPrompt}": ${similarity}`);
-
-    //       if (similarity >= 0.6) {
-    //         const retrievedText = queryResults[0].metadata.text;
-    //         if (retrievedText && retrievedText !== 'undefined') {
-    //           productSpecificPrePrompt = String(retrievedText);
-    //           console.log(`RAG: Found relevant pre-prompt for "${cleanPrompt}" (score: ${similarity}): "${productSpecificPrePrompt}"`);
-    //         } else {
-    //           console.log(`RAG: Retrieved text was undefined for "${cleanPrompt}", using default.`);
-    //         }
-    //       } else {
-    //         console.log(`RAG: Similarity score ${similarity} below threshold 0.6 for "${cleanPrompt}", using default.`);
-    //       }
-    //     } else {
-    //       console.log(`RAG: No specific pre-prompt found for "${cleanPrompt}", using default.`);
-    //     }
-    //   } catch (dbError) {
-    //     console.error("Error querying vector database, falling back to default:", dbError);
-    //   }
-    // }
-
-    // Build the final prompt
+    let productDescription: any;
     let effectivePrompt: string;
-    if (cleanPrompt) {
-      effectivePrompt = `${MASTER_PROMPT} ${productSpecificPrePrompt} ${cleanPrompt}`;
+
+    // If we have previous JSON and user feedback, modify the existing JSON
+    if (previousImageJson && prompt) {
+      console.log('Modifying existing image description based on user feedback...');
+      console.log('Previous JSON:', JSON.stringify(previousImageJson, null, 2));
+      console.log('User feedback:', prompt);
+      productDescription = await modifyProductDescription(previousImageJson, prompt);
+      console.log('Modified JSON:', JSON.stringify(productDescription, null, 2));
+    }
+    // If we have conversation history, use Gemini to analyze it
+    else if (conversationHistory && conversationHistory.length > 0) {
+      console.log('Analyzing conversation history with Gemini...');
+      productDescription = await analyzeConversationHistory(conversationHistory);
+      console.log('Generated JSON:', JSON.stringify(productDescription, null, 2));
+    } else if (prompt) {
+      // Fallback to original prompt processing if no conversation history
+      productDescription = getDefaultProductDescription(); // Still create JSON for consistency
     } else {
       // Image-only case
-      effectivePrompt = `${MASTER_PROMPT} ${productSpecificPrePrompt}`;
+      productDescription = getDefaultProductDescription();
     }
+
+    // Send the JSON as plain text to the image generation API
+    effectivePrompt = `${MASTER_PROMPT}\n\nProduct Description JSON:\n${JSON.stringify(productDescription, null, 2)}`;
+
+    console.log('Sending JSON as text prompt:', effectivePrompt);
 
     // Build the payload - single instance only
     const payload: any = {
@@ -161,7 +403,12 @@ export async function POST(request: Request) {
     if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
       const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
       console.log("Image generated successfully!");
-      return NextResponse.json({ imageUrl });
+
+      // Return both the image and the JSON structure used to generate it
+      return NextResponse.json({
+        imageUrl,
+        imageJson: productDescription // Include the JSON for future modifications
+      });
     } else {
       console.error("No image data found in the API response:", result);
       return NextResponse.json(

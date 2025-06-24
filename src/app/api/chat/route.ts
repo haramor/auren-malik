@@ -503,6 +503,7 @@ type DesignStep =
 interface ChatContext {
   step: DesignStep;
   instagramUsername?: string;
+  vibeSummary?: string; // Instagram analysis from Perplexity
   userProfile?: {
     vibe?: string;
     audience?: string;
@@ -542,9 +543,12 @@ Be enthusiastic and encouraging. Guide them through the onboarding process with 
   // Each suggestion should be exciting and tailored to their niche.
   // Consider trending products, their audience demographics, and profit potential.
   // Be specific about why each product fits their brand.`,
-  'product-suggestions': `Summarize the user's profile, vibe, and audience briefly.
-Then, generate an enthusiastic and encouraging reply that introduces *ultra-specific* product suggestions based on their profile, vibe, and audience.
-but *do not list the specific product details in the 'reply' field*. Additionally, do not suggest any digital products such as courses, ebooks, or other digital products. Please always suggest 3 products.
+  'product-suggestions': `If Instagram Analysis is provided, use it as the PRIMARY source for understanding their brand, content style, and audience. Summarize their profile based on this analysis.
+If no Instagram Analysis is provided, use the user profile information instead.
+Then, generate an enthusiastic and encouraging reply that introduces *ultra-specific* product suggestions based on their actual content style, brand personality, and target audience.
+Focus on their specific niche (fashion, beauty, lifestyle, etc.) and what would genuinely resonate with their followers.
+Do NOT use generic terms like "unique finds" or "conscious choices" unless specifically mentioned in their analysis.
+Do not list the specific product details in the 'reply' field. Additionally, do not suggest any digital products such as courses, ebooks, or other digital products. Please always suggest 3 products. If apparel is appropriate, suggest at least one apparel product.
 The specific product details will be provided separately in the 'products' array.
 Encourage the user to select one or ask for more ideas.`,
 
@@ -583,8 +587,31 @@ Provide clear next steps for going live with their store.`
 };
 
 // Sample data generators (these will still be used to populate structured data like products, themes, pricing, etc.)
-const generateProductSuggestions = (userProfile: ChatContext['userProfile'], _instagramUsername?: string) => {
-  const suggestions = [
+const generateProductSuggestions = (userProfile: ChatContext['userProfile'], instagramUsername?: string, vibeSummary?: string) => {
+  // Fashion/Beauty influencer products (for profiles like Alix Earle)
+  const fashionBeautyProducts = [
+    {
+      name: "Custom Makeup Bags",
+      description: "Trendy cosmetic bags featuring your signature style and branding",
+      category: "Beauty & Fashion",
+      audience: "Beauty enthusiasts and fashion lovers",
+    },
+    {
+      name: "Signature Phone Cases",
+      description: "Aesthetic phone cases with your personal branding and style",
+      category: "Tech Accessories",
+      audience: "Fashion-forward Gen Z & Millennials",
+    },
+    {
+      name: "Custom Jewelry Collection",
+      description: "Trendy jewelry pieces that match your personal aesthetic",
+      category: "Fashion Accessories",
+      audience: "Style-conscious followers",
+    }
+  ];
+
+  // Lifestyle/General products
+  const lifestyleProducts = [
     {
       name: "Custom Phone Cases",
       description: "Trendy phone cases with your personal quotes and aesthetic",
@@ -605,22 +632,22 @@ const generateProductSuggestions = (userProfile: ChatContext['userProfile'], _in
     }
   ];
 
-  // Customize based on user profile
-  if (userProfile?.vibe?.toLowerCase().includes('fitness')) {
+  // Determine which product set to use based on vibe summary or profile
+  const isBeautyFashion = vibeSummary?.toLowerCase().includes('beauty') ||
+    vibeSummary?.toLowerCase().includes('fashion') ||
+    vibeSummary?.toLowerCase().includes('makeup') ||
+    userProfile?.vibe?.toLowerCase().includes('beauty') ||
+    userProfile?.vibe?.toLowerCase().includes('fashion');
+
+  let suggestions = isBeautyFashion ? fashionBeautyProducts : lifestyleProducts;
+
+  // Add fitness products if relevant
+  if (vibeSummary?.toLowerCase().includes('fitness') || userProfile?.vibe?.toLowerCase().includes('fitness')) {
     suggestions.push({
       name: "Eco-Friendly Water Bottles",
       description: "Sustainable bottles with motivational fitness quotes",
       category: "Fitness & Health",
       audience: "Health-conscious individuals",
-    });
-  }
-
-  if (userProfile?.vibe?.toLowerCase().includes('beauty') || userProfile?.vibe?.toLowerCase().includes('makeup')) {
-    suggestions.push({
-      name: "Custom Makeup Bags",
-      description: "Stylish cosmetic bags with your signature aesthetic",
-      category: "Beauty & Fashion",
-      audience: "Beauty enthusiasts",
     });
   }
 
@@ -727,7 +754,7 @@ export async function POST(request: Request) {
     } = await request.json();
 
     // Destructure selectedPricing from context and also pull out the image URL
-    const { step, instagramUsername, userProfile, selectedProduct, selectedTheme, selectedPricing } = context;
+    const { step, instagramUsername, vibeSummary, userProfile, selectedProduct, selectedTheme, selectedPricing } = context;
     const currentDesignImageUrl: string | undefined = context.currentDesignImageUrl; // Get the image URL
 
     const additionalData: Record<string, unknown> = {};
@@ -761,6 +788,9 @@ export async function POST(request: Request) {
     textPromptForGemini += `Current Step: ${cleanContextForPrompt.step}\n`;
     if (cleanContextForPrompt.instagramUsername) {
       textPromptForGemini += `Instagram Username: ${cleanContextForPrompt.instagramUsername}\n`;
+    }
+    if (vibeSummary) {
+      textPromptForGemini += `Instagram Analysis: ${vibeSummary}\n`;
     }
     if (cleanContextForPrompt.userProfile) {
       if (cleanContextForPrompt.userProfile.vibe) textPromptForGemini += `User Profile Vibe: ${cleanContextForPrompt.userProfile.vibe}\n`;
@@ -974,7 +1004,7 @@ export async function POST(request: Request) {
     // Populate additional data from your helper functions
     switch (step) {
       case 'product-suggestions':
-        additionalData.products = generateProductSuggestions(userProfile, instagramUsername);
+        additionalData.products = generateProductSuggestions(userProfile, instagramUsername, vibeSummary);
         break;
       case 'store-theme':
         additionalData.themes = generateStoreThemes(userProfile, selectedProduct || '');

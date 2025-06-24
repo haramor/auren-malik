@@ -183,8 +183,8 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                 <h2 className="text-lg font-semibold">Pages</h2>
                 <Button onClick={() => setShowCreatePageForm(true)} size="sm">
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Page
-                </Button>
+                    Add Page
+                  </Button>
               </div>
               
               <div className="mb-6 p-4 border border-dashed border-gray-300 rounded-lg bg-gray-50">
@@ -205,7 +205,7 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                 {site.pages && site.pages.length === 0 ? (
                   <p className="text-gray-500 text-center py-8">No pages yet. Create your first page to get started.</p>
                 ) : (
-                  <div className="space-y-3">
+                <div className="space-y-3">
                     {site.pages?.map((page: any) => (
                       <div key={page._id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex items-center gap-3">
@@ -236,11 +236,11 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
-                        </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           

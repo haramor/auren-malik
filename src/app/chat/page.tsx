@@ -198,56 +198,7 @@ const AnimatedMarkdownRenderer = ({ tokens }: { tokens: string[] }) => {
   return <div>{elements}</div>;
 };
 
-// Build comprehensive image prompt with full context
-const buildComprehensiveImagePrompt = (
-  productCategory: string,
-  userCustomization: string,
-  conversationHistory: Array<{ role: string; content: string }>,
-  userProfile: UserProfile,
-  instagramUsername?: string
-) => {
-  let prompt = `${productCategory} with ${userCustomization}`;
 
-  // Add user profile context
-  if (userProfile) {
-    if (userProfile.vibe) {
-      prompt += ` in a ${userProfile.vibe} style`;
-    }
-    if (userProfile.audience) {
-      prompt += ` designed for ${userProfile.audience}`;
-    }
-  }
-
-  // Add Instagram context if available
-  if (instagramUsername) {
-    prompt += ` for @${instagramUsername}'s brand`;
-  }
-
-  // Extract relevant design preferences from conversation history
-  const relevantHistory = conversationHistory
-    .filter((msg) => msg.role === "user")
-    .slice(-5) // Last 5 user messages
-    .map((msg) => msg.content)
-    .join(" ");
-
-  // Look for color, style, or aesthetic keywords in conversation
-  const colorMatches = relevantHistory.match(
-    /\b(black|white|red|blue|green|yellow|purple|pink|gold|silver|rose gold|rainbow|neon|pastel|vibrant|muted|dark|light)\b/gi
-  );
-  const styleMatches = relevantHistory.match(
-    /\b(minimalist|bold|elegant|cute|edgy|vintage|modern|trendy|sophisticated|playful|professional|casual|luxury|boho|aesthetic)\b/gi
-  );
-
-  if (colorMatches && colorMatches.length > 0) {
-    prompt += ` featuring ${colorMatches.slice(0, 3).join(", ")} colors`;
-  }
-
-  if (styleMatches && styleMatches.length > 0) {
-    prompt += ` with a ${styleMatches.slice(0, 2).join(" and ")} aesthetic`;
-  }
-
-  return prompt;
-};
 
 // Separate Instagram Modal Component to prevent re-renders
 const InstagramModalComponent = memo(
@@ -399,6 +350,7 @@ export default function BrandBuilderFlow() {
     logoUrl: "",
     designPreferences: "",
     imageUrl: "", // To store the generated image URL
+    imageJson: null as any, // To store the JSON structure used for image generation
   });
   const [selectedTheme, setSelectedTheme] = useState("");
   const [_selectedPricing, setSelectedPricing] = useState("");
@@ -459,7 +411,7 @@ export default function BrandBuilderFlow() {
       setInstagramUsername(conversationState.instagramUsername || "");
       setUserProfile(conversationState.userProfile || { vibe: "", audience: "", interests: "", uploadedPhotos: [] });
       setSelectedProductCategory(conversationState.selectedProductCategory || "");
-      setProductDesign(conversationState.productDesign || { customText: "", logoUrl: "", designPreferences: "", imageUrl: "" });
+      setProductDesign(conversationState.productDesign || { customText: "", logoUrl: "", designPreferences: "", imageUrl: "", imageJson: null });
       setSelectedTheme(conversationState.selectedTheme || "");
       setSelectedPricing(conversationState._selectedPricing || "");
       setWelcomeInitialized(conversationState.welcomeInitialized || false);
@@ -847,29 +799,38 @@ export default function BrandBuilderFlow() {
               : userInput;
             let generatedImageUrl = productDesign.imageUrl;
 
+            // Prepare image generation request - use previous JSON if available for modifications
+            const imageGenBody: any = {
+              image: uploadedImageBase64,
+            };
+
+            // If we have previous image JSON, use it for modifications
+            if (productDesign.imageJson) {
+              imageGenBody.previousImageJson = productDesign.imageJson;
+              imageGenBody.prompt = userInput; // User's modification request
+            } else {
+              // First time generation - use conversation history
+              imageGenBody.conversationHistory = conversationHistory;
+              imageGenBody.prompt = newCustomText;
+            }
+
             const imageGenResponse = await fetch("/api/image-gen", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                prompt: buildComprehensiveImagePrompt(
-                  selectedProductCategory,
-                  newCustomText,
-                  conversationHistory,
-                  userProfile,
-                  instagramUsername
-                ),
-                image: uploadedImageBase64,
-              }),
+              body: JSON.stringify(imageGenBody),
             });
 
+            let generatedImageJson = productDesign.imageJson;
             if (imageGenResponse.ok) {
               const imageData = await imageGenResponse.json();
               if (imageData.imageUrl) {
                 generatedImageUrl = imageData.imageUrl;
+                generatedImageJson = imageData.imageJson; // Store the JSON for future modifications
                 setProductDesign((prev) => ({
                   ...prev,
                   customText: newCustomText,
                   imageUrl: generatedImageUrl,
+                  imageJson: generatedImageJson,
                 }));
               }
             } else {
@@ -1207,6 +1168,7 @@ export default function BrandBuilderFlow() {
         logoUrl: "",
         designPreferences: "",
         imageUrl: "",
+        imageJson: null,
       });
     }
     if (targetStepIndex < allSteps.indexOf("product-selection")) {
@@ -1588,8 +1550,11 @@ export default function BrandBuilderFlow() {
             {allSteps.map((step, index) => {
               const isCompleted = index < currentStepIndex;
               const isCurrent = index === currentStepIndex;
+              const isPrevious = index === currentStepIndex - 1;
+              const isNext = index === currentStepIndex + 1;
 
-              if (index > currentStepIndex + 1) return null;
+              // Only show previous step, current step, and next step
+              if (!isPrevious && !isCurrent && !isNext) return null;
 
               const stepElement = (
                 <div
@@ -1605,6 +1570,9 @@ export default function BrandBuilderFlow() {
                 </div>
               );
 
+              // Show arrow after previous step (pointing to current) or after current step (pointing to next, if next exists)
+              const showArrow = isPrevious || (isCurrent && currentStepIndex < allSteps.length - 1);
+
               return (
                 <div
                   key={step}
@@ -1612,10 +1580,9 @@ export default function BrandBuilderFlow() {
                   onClick={() => isCompleted && handleGoBack(step)}
                 >
                   {stepElement}
-                  {index < currentStepIndex + 1 &&
-                    index < allSteps.length - 1 && (
-                      <ArrowRight className="w-3 h-3 mx-2 text-gray-300" />
-                    )}
+                  {showArrow && (
+                    <ArrowRight className="w-3 h-3 mx-2 text-gray-300" />
+                  )}
                 </div>
               );
             })}

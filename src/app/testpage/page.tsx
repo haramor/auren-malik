@@ -7,10 +7,17 @@ import Image from "next/image";
 
 export default function TestPage() {
   const [prompt, setPrompt] = useState("");
-  // Removed selectedImageFile and selectedImagePreview as image input is not for image generation with Imagen-3.0-generate-002 model
-  // Removed responseText and responseLoading as they are for chat API responses
+  const [conversationHistory, setConversationHistory] = useState<Array<{ role: string; content: string }>>([
+    { role: "assistant", content: "Welcome! I'm here to help you create amazing product images. What kind of product are you thinking about?" },
+    { role: "user", content: "I want to create a t-shirt with a retro robot design" },
+    { role: "assistant", content: "Great choice! A retro robot t-shirt sounds awesome. What colors are you thinking? Any specific style preferences?" },
+    { role: "user", content: "I like neon colors, maybe cyan and pink, with a vintage 80s aesthetic" },
+    { role: "assistant", content: "Perfect! Neon cyan and pink with an 80s vibe will look amazing. Any text or lettering you want on the shirt?" },
+    { role: "user", content: "Yes, I want 'FUTURE VIBES' in a pixelated font underneath the robot" }
+  ]);
 
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [currentImageJson, setCurrentImageJson] = useState<any>(null); // Store JSON for modifications
   const [isLoading, setIsLoading] = useState(false);
   const [_error, setError] = useState<string | null>(null);
 
@@ -29,12 +36,28 @@ export default function TestPage() {
     setGeneratedImage(null);
 
     try {
+      // Add current prompt to conversation history
+      const updatedHistory = [...conversationHistory, { role: "user", content: prompt }];
+      
+      // Prepare request body - use existing JSON for modifications if available
+      const requestBody: any = {};
+      
+      if (currentImageJson) {
+        // If we have existing JSON, modify it based on user feedback
+        requestBody.previousImageJson = currentImageJson;
+        requestBody.prompt = prompt; // User's modification request
+      } else {
+        // First generation - use conversation history
+        requestBody.conversationHistory = updatedHistory;
+        requestBody.prompt = prompt;
+      }
+      
       const response = await fetch("/api/image-gen", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -44,6 +67,10 @@ export default function TestPage() {
       const data = await response.json();
       if (data.imageUrl) {
         setGeneratedImage(data.imageUrl);
+        setCurrentImageJson(data.imageJson); // Store the JSON for future modifications
+        // Update conversation history with the successful prompt
+        setConversationHistory(updatedHistory);
+        setPrompt(""); // Clear the input
       } else {
         throw new Error("No image URL received");
       }
@@ -73,13 +100,57 @@ export default function TestPage() {
           ⚡ Image Generation Test Playground 🧪
         </h1>
 
+        {/* Conversation History */}
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold text-gray-900">Conversation History</h2>
+          <div className="bg-gray-50 rounded-lg p-4 max-h-40 overflow-y-auto">
+            {conversationHistory.map((msg, index) => (
+              <div key={index} className={`mb-2 ${msg.role === 'user' ? 'text-blue-600' : 'text-green-600'}`}>
+                <strong>{msg.role === 'user' ? 'User' : 'Assistant'}:</strong> {msg.content}
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-4">
+            <button
+              onClick={() => setConversationHistory([])}
+              className="text-sm text-gray-500 hover:text-gray-700"
+            >
+              Clear History
+            </button>
+            <button
+              onClick={() => {
+                setConversationHistory([]);
+                setCurrentImageJson(null);
+                setGeneratedImage(null);
+              }}
+              className="text-sm text-red-500 hover:text-red-700"
+            >
+              Reset All
+            </button>
+          </div>
+        </div>
+
         {/* Prompt Input Area - Now solely for image generation prompt */}
         <div className="space-y-4">
           <label
             htmlFor="prompt-input"
             className="block text-lg font-medium text-gray-700"
           >
-            Enter Prompt for Image Generation:
+            {currentImageJson ? (
+              <>
+                <span className="text-blue-600">Modify Current Image:</span>
+                <span className="ml-2 text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                  Modification Mode
+                </span>
+              </>
+            ) : (
+              <>
+                <span>Enter Additional Prompt for Image Generation:</span>
+                <span className="ml-2 text-sm bg-green-100 text-green-800 px-2 py-1 rounded">
+                  First Generation
+                </span>
+              </>
+            )}
           </label>
           <div className="flex items-end gap-3">
             <textarea
@@ -87,7 +158,10 @@ export default function TestPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Describe the image you want to generate (e.g., 'A cat riding a skateboard in space')..."
+              placeholder={currentImageJson 
+                ? "Describe how to modify the current image (e.g., 'make it more vibrant', 'change background to blue', 'add text saying Hello')..."
+                : "Add more details or refinements (e.g., 'make it more vibrant', 'add sparkles')..."
+              }
               className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base resize-y min-h-[60px] max-h-[150px] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 text-gray-800"
               disabled={isLoading} // Only disable for image loading
             />
@@ -112,6 +186,21 @@ export default function TestPage() {
         </div>
 
         {/* Removed AI Chat Response Area */}
+
+        {/* Current Image JSON Display */}
+        {currentImageJson && (
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-gray-900">Current Image JSON</h2>
+            <div className="bg-gray-50 rounded-lg p-4 text-left">
+              <pre className="text-sm text-gray-700 whitespace-pre-wrap overflow-x-auto">
+                {JSON.stringify(currentImageJson, null, 2)}
+              </pre>
+            </div>
+            <p className="text-sm text-gray-600">
+              This JSON structure will be used as the base for your next modification.
+            </p>
+          </div>
+        )}
 
         {/* Image Generation Area - Main focus */}
         <div className="space-y-4 text-center">
