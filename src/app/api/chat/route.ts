@@ -566,8 +566,8 @@ export async function POST(request: Request) {
         const currentSession = await auth();
 
         if (currentSession?.user?.id) {
-          // Import the site creation functions directly
-          const { generateSiteFromConversation, createSiteWithProduct } = await import('../chat-to-site/route');
+          // Import the site creation functions from the utility module
+          const { generateSiteFromConversation, createSiteWithProduct } = await import('@/lib/site-generator');
 
           // Generate site structure from conversation
           const siteStructure = await generateSiteFromConversation(
