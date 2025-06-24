@@ -52,7 +52,7 @@ export default function ProductCard({
   
   // Determine the correct link based on whether we have a subdomain
   const productLink = siteSubdomain 
-    ? `/sites/${siteSubdomain}/products/${productSlug || productId}`
+    ? `/products/${productSlug || productId}`
     : `/products/${productId}`;
   
   return (

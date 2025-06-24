@@ -90,11 +90,11 @@ export function ProductDetailsSectionComponent({
       {showBreadcrumbs && site && (
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <div className="flex items-center space-x-2 text-sm">
-            <Link href={`/sites/${site.subdomain}`} className="text-gray-500 hover:text-gray-700">
+            <Link href="/" className="text-gray-500 hover:text-gray-700">
               Home
             </Link>
             <span className="text-gray-300">/</span>
-            <Link href={`/sites/${site.subdomain}/products`} className="text-gray-500 hover:text-gray-700">
+            <Link href="/products" className="text-gray-500 hover:text-gray-700">
               Products
             </Link>
             <span className="text-gray-300">/</span>
