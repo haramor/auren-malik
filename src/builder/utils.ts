@@ -2,7 +2,10 @@ import { Section, Template, SectionType } from '@/types/builder'
 
 // Generate a unique key for sections
 export function generateSectionKey(): string {
-    return `section_${Math.random().toString(36).substr(2, 9)}`
+    // Use timestamp + random for better uniqueness
+    const timestamp = Date.now().toString(36)
+    const random = Math.random().toString(36).substr(2, 9)
+    return `section_${timestamp}_${random}`
 }
 
 // Default section data for different types
@@ -195,7 +198,7 @@ export function createSection(type: SectionType): Section {
     } as Section
 }
 
-// Template definitions
+// Template definitions with factory functions to ensure fresh instances
 export const templates: Template[] = [
     {
         id: 'portfolio',
@@ -203,13 +206,7 @@ export const templates: Template[] = [
         description: 'Perfect for creatives, designers, and freelancers',
         preview: '/templates/portfolio-preview.jpg',
         sections: ['hero', 'about', 'portfolio', 'testimonials', 'contact'],
-        defaultSections: [
-            createSection('hero'),
-            createSection('about'),
-            createSection('portfolio'),
-            createSection('testimonials'),
-            createSection('contact'),
-        ]
+        defaultSections: [] // Will be generated on demand
     },
     {
         id: 'business',
@@ -217,13 +214,7 @@ export const templates: Template[] = [
         description: 'Ideal for service-based businesses and consultants',
         preview: '/templates/business-preview.jpg',
         sections: ['hero', 'about', 'services', 'testimonials', 'contact'],
-        defaultSections: [
-            createSection('hero'),
-            createSection('about'),
-            createSection('services'),
-            createSection('testimonials'),
-            createSection('contact'),
-        ]
+        defaultSections: [] // Will be generated on demand
     },
     {
         id: 'blog',
@@ -231,12 +222,7 @@ export const templates: Template[] = [
         description: 'Great for bloggers, writers, and content creators',
         preview: '/templates/blog-preview.jpg',
         sections: ['hero', 'about', 'blog', 'contact'],
-        defaultSections: [
-            createSection('hero'),
-            createSection('about'),
-            createSection('blog'),
-            createSection('contact'),
-        ]
+        defaultSections: [] // Will be generated on demand
     },
     {
         id: 'ecommerce',
@@ -244,14 +230,17 @@ export const templates: Template[] = [
         description: 'Perfect for online stores and product catalogs',
         preview: '/templates/ecommerce-preview.jpg',
         sections: ['ecommerceHero', 'productGrid', 'categoryGrid', 'contact'],
-        defaultSections: [
-            createSection('ecommerceHero'),
-            createSection('productGrid'),
-            createSection('categoryGrid'),
-            createSection('contact'),
-        ]
+        defaultSections: [] // Will be generated on demand
     }
 ]
+
+// Create fresh template sections on demand
+export function getTemplateSections(templateId: string): Section[] {
+    const template = templates.find(t => t.id === templateId)
+    if (!template) return []
+
+    return template.sections.map(sectionType => createSection(sectionType))
+}
 
 // Get template by ID
 export function getTemplate(templateId: string): Template | undefined {

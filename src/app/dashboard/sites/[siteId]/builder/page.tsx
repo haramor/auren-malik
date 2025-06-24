@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, use } from 'react'
 import { BuilderState } from '@/types/builder'
 import { Section as SectionComponent } from '@/builder/components/section'
 import { SectionEditor } from '@/builder/components/section-editor'
-import { createSection, getTemplate } from '@/builder/utils'
+import { createSection, getTemplate, generateSectionKey, getTemplateSections } from '@/builder/utils'
 import { builderAPI } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 // Using native select for now
@@ -164,6 +164,21 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const [error, setError] = useState<string | null>(null)
   const [devicePreview, setDevicePreview] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
 
+  // Function to fix duplicate section keys
+  const fixDuplicateKeys = (sections: any[]) => {
+    const usedKeys = new Set<string>()
+    return sections.map(section => {
+      if (usedKeys.has(section._key)) {
+        console.warn(`🔧 Fixing duplicate key: ${section._key}`)
+        const newKey = generateSectionKey()
+        usedKeys.add(newKey)
+        return { ...section, _key: newKey }
+      }
+      usedKeys.add(section._key)
+      return section
+    })
+  }
+
   // Drag and drop sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -181,10 +196,11 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       
       const site = await builderAPI.getSite(siteId)
       // Deep clone sections of each page to avoid shared references (e.g., selectedProducts arrays)
+      // Also fix any duplicate section keys
       if (site.pages && Array.isArray(site.pages)) {
         site.pages = site.pages.map((page: any) => ({
           ...page,
-          sections: (page.sections || []).map((sec: any) => JSON.parse(JSON.stringify(sec)))
+          sections: fixDuplicateKeys((page.sections || []).map((sec: any) => JSON.parse(JSON.stringify(sec))))
         }))
       }
       console.log('🔍 LOAD: Site fetched:', site._id)
@@ -214,7 +230,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           const homePageData = {
             title: 'Home',
             slug: 'home',
-            sections: portfolioTemplate.defaultSections,
+            sections: getTemplateSections(site.template),
             isHomePage: true,
             seoTitle: site.title,
             seoDescription: site.description || `Welcome to ${site.title}`
@@ -358,7 +374,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       const newSection = {
         ...JSON.parse(JSON.stringify(originalSection)),
         // Ensure a new unique key is generated for the duplicated section
-        _key: `section_${Math.random().toString(36).substr(2, 9)}`
+        _key: generateSectionKey()
       }
 
       const newSections = [
@@ -906,16 +922,26 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   strategy={verticalListSortingStrategy}
                 >
                   <div className="space-y-2">
-                    {builderState.currentPage?.sections.map((section) => (
-                      <SortableSectionItem
-                        key={section._key}
-                        section={section}
-                        isSelected={builderState.selectedSection === section._key}
-                        onSelect={handleSectionSelect}
-                        onDuplicate={handleDuplicateSection}
-                        onDelete={handleDeleteSection}
-                      />
-                    ))}
+                    {builderState.currentPage?.sections.map((section, index) => {
+                      // Debug: Log potential duplicate keys
+                      const keys = builderState.currentPage?.sections.map(s => s._key) || []
+                      const duplicateKeys = keys.filter((key, i) => keys.indexOf(key) !== i)
+                      if (duplicateKeys.length > 0) {
+                        console.warn('🚨 Duplicate section keys detected:', duplicateKeys)
+                        console.warn('🚨 All section keys:', keys)
+                      }
+                      
+                      return (
+                        <SortableSectionItem
+                          key={`${section._key}_${index}`} // Use index as fallback for uniqueness
+                          section={section}
+                          isSelected={builderState.selectedSection === section._key}
+                          onSelect={handleSectionSelect}
+                          onDuplicate={handleDuplicateSection}
+                          onDelete={handleDeleteSection}
+                        />
+                      )
+                    })}
                   </div>
                 </SortableContext>
               </DndContext>
@@ -927,9 +953,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         <main className="flex-1 overflow-auto bg-gray-100">
           <div className={`${getDeviceClass()} h-full`}>
             <div className="bg-white min-h-full shadow-lg">
-              {builderState.currentPage?.sections.map((section) => (
+              {builderState.currentPage?.sections.map((section, index) => (
                 <SectionComponent
-                  key={section._key}
+                  key={`${section._key}_${index}`} // Use index as fallback for uniqueness
                   section={section}
                   isPreview={builderState.isPreviewMode}
                   primaryColor={builderState.site?.primaryColor}
