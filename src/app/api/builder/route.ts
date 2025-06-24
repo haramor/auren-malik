@@ -499,17 +499,35 @@ export async function DELETE(request: NextRequest) {
                 return NextResponse.json({ error: 'Site not found or unauthorized' }, { status: 404 })
             }
 
+            // First, clear all references from the site to prevent referential integrity issues
+            await serverSanityClient
+                .patch(id)
+                .unset(['pages', 'productPageTemplate'])
+                .commit()
+
             // Delete all pages associated with the site
             const pages = await serverSanityClient.fetch(
                 `*[_type == "page" && references($siteId)]._id`,
                 { siteId: id }
             )
 
+            // Delete all products associated with the site
+            const products = await serverSanityClient.fetch(
+                `*[_type == "product" && references($siteId)]._id`,
+                { siteId: id }
+            )
+
+            // Delete pages
             if (pages.length > 0) {
                 await serverSanityClient.delete(pages)
             }
 
-            // Delete the site
+            // Delete products
+            if (products.length > 0) {
+                await serverSanityClient.delete(products)
+            }
+
+            // Finally delete the site
             await serverSanityClient.delete(id)
             return NextResponse.json({ success: true })
         } else if (type === 'page') {
