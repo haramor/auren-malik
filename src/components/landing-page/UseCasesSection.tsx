@@ -2,7 +2,7 @@ import React from "react";
 
 export const UseCasesSection = () => {
   return (
-    <div className="flex flex-col w-full max-w-[1400px] items-center justify-center gap-[82px] pt-0 pb-[180px] px-4 relative mx-auto">
+    <div className="flex flex-col w-full max-w-[1100px] items-center justify-center gap-[82px] pt-0 pb-[180px] px-4 relative mx-auto">
       <div className="relative w-fit mt-[-1.00px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px] whitespace-nowrap">
         Use Cases
       </div>
@@ -10,7 +10,7 @@ export const UseCasesSection = () => {
       <div className="flex flex-col items-start gap-[17px] relative self-stretch w-full flex-[0_0_auto]">
         <div className="flex flex-col lg:flex-row items-start gap-[18px] relative self-stretch w-full flex-[0_0_auto]">
           {/* Beauty Brand Card - Smaller on left */}
-          <div className="relative w-full lg:w-[381px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
+          <div className="relative w-full lg:w-[420px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
             backgroundImage: "url('https://cdn.builder.io/api/v1/image/assets/TEMP/8c521e42e44279fa6c23f50cb9e979d61e1e067c')"
           }}>
             <div className="h-[596px] top-[22px] relative w-[832px] left-[-71px]">
@@ -111,10 +111,10 @@ export const UseCasesSection = () => {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row items-start gap-[18px] relative self-stretch w-full flex-[0_0_auto]">
+        <div className="flex flex-col lg:flex-row items-start gap-[24px] relative self-stretch w-full flex-[0_0_auto]">
           {/* Special Occasions Card - Larger on left */}
           <div className="relative w-full lg:flex-1 h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
-            backgroundImage: "url('https://cdn.builder.io/api/v1/image/assets/TEMP/c93a441b095a2599d5517c7067bd19934cd60105')"
+            backgroundColor: "#FFFFFF"
           }}>
             <div className="relative w-[832px] h-[374px] top-[25px] left-[-71px]">
               <div className="absolute w-[479px] h-[374px] top-0 left-[158px] bg-white rounded-[21.07px] overflow-hidden border-[2.7px] border-solid border-gray-100">
@@ -173,11 +173,11 @@ export const UseCasesSection = () => {
           </div>
 
           {/* For Businesses Card - Smaller on right */}
-          <div className="relative w-full lg:w-[381px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
+          <div className="relative w-full lg:w-[420px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
             backgroundImage: "url('https://cdn.builder.io/api/v1/image/assets/TEMP/01fa68d008df62542b2e720959288f3b8cdcd9d4')"
           }}>
             <div className="h-[360px] top-6 relative w-[832px] left-[-71px]">
-              <div className="absolute w-[395px] h-[360px] top-0 left-28">
+              {/* <div className="absolute w-[395px] h-[360px] top-0 left-28">
                 <div className="relative h-[360px]">
                   {[
                     { left: "0px", top: "70px" },
@@ -198,7 +198,7 @@ export const UseCasesSection = () => {
                     />
                   ))}
                 </div>
-              </div>
+              </div> */}
 
               <div className="absolute w-[832px] h-[172px] top-[161px] left-0 bg-[#f3f7fe] blur-lg" />
 

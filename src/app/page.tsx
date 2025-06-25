@@ -167,7 +167,7 @@ export default function LandingPage() {
         
         {/* Rest of Content - Seamlessly integrated */}
         <div className="container mx-auto px-4 py-16">
-          <div className="max-w-4xl mx-auto space-y-8">
+          <div className="max-w-7xl mx-auto space-y-8">
             {/* Process Section */}
             <div className="mt-32 mb-16">
               <div className="relative">
