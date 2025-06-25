@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search, Sparkles, Users, Package, ChevronDown } from "lucide-react";
+import { AnimatedTextSection } from "@/components/ui/AnimatedTextSection";
 
 export default function LandingPage() {
   return (
@@ -149,8 +150,8 @@ export default function LandingPage() {
                       <h3 className="relative w-fit font-semibold text-gray-800 text-lg tracking-[-0.36px] leading-6 whitespace-nowrap">
                         A One Time Custom Order
                       </h3>
-                      <p className="relative w-full font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
-                        For businesses, teams, &amp; individuals who want to create premium personalized products
+                      <p className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
+                        For businesses, teams, &amp; individuals who<br />want to create premium personalized products
                       </p>
                     </div>
                   </div>
@@ -158,19 +159,6 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-
-          {/* Logo icons */}
-          <img
-            src="https://cdn.builder.io/api/v1/image/assets/TEMP/50beb20379f78981f564c2dfc8886b1d30d351aa"
-            alt=""
-            style={{
-              width: "27px",
-              height: "24px",
-              position: "absolute",
-              left: "49px",
-              top: "5px",
-            }}
-          />
       </div>
         
         {/* Rest of Content - Seamlessly integrated */}
@@ -851,53 +839,7 @@ export default function LandingPage() {
             </div>
 
             {/* Value Proposition Section */}
-            <div className="mt-32 mb-16 max-w-4xl mx-auto px-4">
-              <div className="space-y-8 text-left">
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight">
-                  It's never been this easy to launch a brand.
-                </h2>
-                
-                <p className="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
-                  We're the first — and only — platform with trained AI agents that design, 
-                  produce, and ship your product, in minutes.
-                </p>
-                
-                <p className="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
-                  No factories to chase. No confusing software. No middlemen.
-                </p>
-                
-                <div className="space-y-2">
-                  <p className="text-2xl md:text-3xl font-bold text-gray-900 leading-tight">
-                    We've already done the hard work: built relationships with top factories, 
-                    negotiated the best rates,{" "}
-                    <span className="text-blue-300">
-                      and built a system that takes you from idea to 
-                      product to profit — fast, and for free.
-                    </span>
-                  </p>
-                </div>
-                
-                <p className="text-2xl md:text-3xl font-bold text-blue-300 leading-tight">
-                  Launching a brand or just want custom apparel? We Got You.
-                </p>
-              </div>
-              
-              {/* Vision Input */}
-              <div className="mt-16 max-w-2xl mx-auto">
-                <div className="relative">
-                  <Input
-                    placeholder="Tell us your vision — we'll bring it to life"
-                    className="pl-6 pr-16 py-6 text-lg rounded-full border-2 border-gray-200 focus:border-indigo-500 bg-white shadow-lg"
-                  />
-                  <Button 
-                    size="sm"
-                    className="absolute right-2 top-1/2 transform -translate-y-1/2 rounded-full w-12 h-12 bg-indigo-600 hover:bg-indigo-700"
-                  >
-                    <Search className="w-5 h-5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <AnimatedTextSection />
 
             {/* Testimonial Section */}
             <div className="relative mt-32 mb-16 h-[500px]">
@@ -1506,20 +1448,7 @@ export default function LandingPage() {
             </div>
 
             {/* Final CTA */}
-            <div className="mt-24 mb-16 max-w-2xl mx-auto px-4">
-              <div className="relative">
-                <Input
-                  placeholder="Tell us your vision — we'll bring it to life"
-                  className="pl-6 pr-16 py-6 text-lg rounded-full border-2 border-gray-200 focus:border-indigo-500 bg-white shadow-lg"
-                />
-                <Button 
-                  size="sm"
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 rounded-full w-12 h-12 bg-indigo-600 hover:bg-indigo-700"
-                >
-                  <Search className="w-5 h-5" />
-            </Button>
-              </div>
-            </div>
+            {/* VisionInput is now part of AnimatedTextSection */}
           </div>
         </div>
       </div>
