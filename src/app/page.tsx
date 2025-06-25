@@ -3,9 +3,9 @@ import Link from "next/link";
 // import { Input } from "@/components/ui/input";
 // import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 // import { Search, Sparkles, Users, Package, ChevronDown } from "lucide-react";
-import { ChevronDown } from "lucide-react";
 import { AnimatedTextSection } from "@/components/landing-page/AnimatedTextSection";
 import { PricingSection } from "@/components/landing-page/PricingSection";
+import { FAQSection } from "@/components/landing-page/FAQSection";
 // import { TestimonialSection } from "@/components/landing-page/TestimonialSection";
 
 export default function LandingPage() {
@@ -850,37 +850,14 @@ export default function LandingPage() {
             {/* Pricing Section */}
             <PricingSection />
 
-            {/* FAQ Section */}
-            <div className="mt-32 mb-16 max-w-4xl mx-auto px-4">
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 text-center mb-16">
-                Frequently Asked Questions
-              </h2>
-              
-              <div className="space-y-4">
-                {[
-                  { question: "When do I get Paid?", answer: "You get paid when customers purchase your products. For brand builders, payments are processed weekly. For one-off projects, payment is made upon order completion." },
-                  { question: "How long does production take?", answer: "Production times vary by product type. Typically, custom apparel takes 7-14 days, while beauty products may take 2-4 weeks for formulation and production." },
-                  { question: "What if I don't like my samples?", answer: "We offer unlimited revisions on your samples until you're completely satisfied. Your success is our priority." },
-                  { question: "Can I sell internationally?", answer: "Yes! We can ship to most countries worldwide. International shipping costs and delivery times vary by destination." },
-                  { question: "Do I need business experience?", answer: "Not at all! Our AI agents handle the complex parts while our expert team guides you through every step of building your brand." },
-                ].map((faq, index) => (
-                  <details key={index} className="group">
-                    <summary className="flex items-center justify-between p-6 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                      <span className="font-semibold text-gray-900">{faq.question}</span>
-                      <ChevronDown className="w-5 h-5 text-gray-600 group-open:rotate-180 transition-transform" />
-                    </summary>
-                    <div className="p-6 bg-white border-l-4 border-indigo-500">
-                      <p className="text-gray-700 leading-relaxed">{faq.answer}</p>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
+                        {/* FAQ Section */}
+            <FAQSection />
 
             {/* Final CTA */}
             {/* VisionInput is now part of AnimatedTextSection */}
           </div>
         </div>
+      </div>
       </div>
 
       {/* Footer */}
@@ -892,7 +869,7 @@ export default function LandingPage() {
             </Link>
             <Link href="/terms" className="text-gray-600 hover:text-gray-900 transition-colors">
               Terms of Service
-        </Link>
+            </Link>
             <a href="mailto:hello@elevyn.com" className="text-gray-600 hover:text-gray-900 transition-colors">
               hello@elevyn.com
             </a>
@@ -902,7 +879,6 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
-    </div>
     </>
   );
 }
