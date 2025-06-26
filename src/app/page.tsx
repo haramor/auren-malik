@@ -11,6 +11,7 @@ import { UseCasesSection } from "@/components/landing-page/UseCasesSection";
 // import { FrameOne, FrameTwo, FrameThree, FrameFour, FrameFive } from "@/components/landing-page/Frame";
 import HorizontalFrameScroller from "@/components/landing-page/HorizontalFrameScroller";
 import WhatDoYouWantToCreateSection from "@/components/landing-page/WhatDoYouWantToCreateSection";
+import TypedText from "@/components/landing-page/TypedText";
 // import { TestimonialSection } from "@/components/landing-page/TestimonialSection";
 
 export default function LandingPage() {
@@ -124,9 +125,7 @@ export default function LandingPage() {
               </p>
 
               {/* Main heading */}
-              <h1 className="relative w-full max-w-[800px] font-semibold text-gray-800 text-2xl sm:text-3xl md:text-4xl lg:text-[50px] text-center tracking-[-1px] sm:tracking-[-1.5px] md:tracking-[-2px] lg:tracking-[-2.50px] leading-8 sm:leading-10 md:leading-12 lg:leading-[67px]">
-                The First AI Team That Designs, Produces, &amp; Ships Your Product
-              </h1>
+              <TypedText />
             </div>
 
             {/* What do you want to create Section */}

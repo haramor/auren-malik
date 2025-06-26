@@ -21,7 +21,7 @@ export default function WhatDoYouWantToCreateSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<'brand' | 'custom' | null>(null);
 
-  const openModal = (option: 'brand' | 'custom') => {
+  const openModal = (option: 'brand' | 'custom' | null) => {
     setSelectedOption(option);
     setIsModalOpen(true);
   };
@@ -36,9 +36,14 @@ export default function WhatDoYouWantToCreateSection() {
       <Card className="w-full max-w-[780px] h-auto bg-white rounded-[18px] p-4 md:p-6 mt-8 md:mt-16 mb-48">
         <CardContent className="flex flex-col items-center gap-4 md:gap-6 p-0">
           <header className="text-center">
-            <h1 className="[font-family:'Inter-Bold',Helvetica] font-bold text-[#1f2937bf] text-xl md:text-2xl tracking-[-0.24px] leading-[23px] mb-4">
-              Join The Waitlist
-            </h1>
+            <button
+              onClick={() => openModal(null)}
+              className="appearance-none bg-transparent border-none p-0 m-0 cursor-pointer"
+            >
+              <h1 className="[font-family:'Inter-Bold',Helvetica] font-bold text-[#1f2937bf] text-xl md:text-2xl tracking-[-0.24px] leading-[23px] mb-4 hover:text-[#1f2937] transition-colors">
+                Join The Waitlist
+              </h1>
+            </button>
             <p className="[font-family:'Inter-Regular',Helvetica] font-normal text-[#1f2937bf] text-sm md:text-[15px] tracking-[-0.15px] leading-[23px]">
               We'll help you create
             </p>

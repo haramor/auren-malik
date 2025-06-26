@@ -68,14 +68,11 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
     });
 
     // Create scroll observer for wheel/touch control
-    let restoreScroll: (() => void) | null = null;
-    
     const scrollObserver = Observer.create({
       type: "wheel,touch",
       wheelSpeed: -1,
       debounce: false,
       dragMinimum: 2,
-      preventDefault: true,
       onDown: () => {
         if (masterTL.progress() > 0) {
           const currentProgress = masterTL.progress();
@@ -90,18 +87,6 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
           masterTL.progress(Math.min(1, currentProgress + increment));
         }
       },
-      onEnable(self) {
-        // Save scroll position and freeze it
-        const savedScroll = self.scrollY();
-        restoreScroll = () => self.scrollY(savedScroll);
-        document.addEventListener("scroll", restoreScroll, { passive: false });
-      },
-      onDisable() {
-        if (restoreScroll) {
-          document.removeEventListener("scroll", restoreScroll);
-          restoreScroll = null;
-        }
-      }
     });
 
     scrollObserver.disable();
@@ -110,9 +95,8 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
     const sectionST = ScrollTrigger.create({
       trigger: triggerRef.current,
       start: "top bottom", // Trigger when invisible element top reaches bottom of viewport
-      onEnter: (self) => {
+      onEnter: () => {
         if (curIndex === 0) {
-          self.scroll(self.start + 1);
           if (masterTL.progress() < 1) {
             scrollObserver.enable();
           }
