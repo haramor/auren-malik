@@ -41,10 +41,10 @@ export const PricingSection = () => {
       </div>
 
       <div className="flex flex-col items-center justify-center gap-[17px] relative w-full">
-        <div className="flex flex-col lg:flex-row items-start justify-center gap-[18px] relative w-full max-w-[900px] flex-wrap">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[18px] w-full max-w-[900px]">
           {/* For Brand Builders Card */}
           <div 
-            className="flex flex-col w-full lg:flex-1 lg:max-w-[419px] items-start justify-end gap-[22px] px-7 py-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a]"
+            className="flex flex-col w-full lg:flex-1 lg:max-w-[419px] h-full items-start justify-between gap-[22px] px-7 py-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a]"
             style={{
               background: 'linear-gradient(135deg, #EBF8FF 0%, #DBEAFE 100%)',
             }}
@@ -69,7 +69,7 @@ export const PricingSection = () => {
               </div>
             </div>
 
-            <div className="flex flex-col items-start gap-3.5 relative w-full">
+            <div className="flex flex-col items-start gap-3.5 relative w-full flex-1">
               <div className="flex items-start gap-[7px] relative">
                 <p className="relative font-normal text-[#1f2937bf] text-lg tracking-[-0.18px] leading-[23px]">
                   Flexible pricing: We cover your upfront costs for a higher
@@ -123,7 +123,7 @@ export const PricingSection = () => {
 
           {/* One-Off Projects Card */}
           <div 
-            className="flex flex-col w-full lg:flex-1 lg:max-w-[420px] h-[624px] items-start justify-between px-7 py-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a]"
+            className="flex flex-col w-full lg:flex-1 lg:max-w-[420px] h-full items-start justify-between px-7 py-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a]"
             style={{
               background: 'linear-gradient(135deg, #EBF8FF 0%, #DBEAFE 100%)',
             }}
@@ -151,13 +151,13 @@ export const PricingSection = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-[76px] relative">
+              <div className="flex flex-col gap-[76px] relative flex-1">
                 <p className="relative font-normal text-[#1f2937bf] text-lg tracking-[-0.18px] leading-[23px]">
                   No subscriptions. No setup fees. Only pay for products you
                   order.
                 </p>
 
-                <div className="flex flex-col items-start gap-3.5 relative">
+                <div className="flex flex-col items-start gap-3.5 relative flex-1 justify-center">
                   {[
                     "Custom merch, gift sets, event kits",
                     "End-to-end production & logistics",

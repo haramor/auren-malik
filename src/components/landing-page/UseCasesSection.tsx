@@ -1,6 +1,27 @@
 import React from "react";
 
 export const UseCasesSection = () => {
+  const getBeautyBackgroundImage = (index: number) => {
+    const beautyImages = [
+      "public/38e93204c4823fa6f37c9a701cf17de24ce6571b.png", // skincare
+      "public/b79835bfa6cd303227ced40429671d403831b39e.png", // serum
+      "public/c33268ff015fffcd8bcf344f514ec7dc7dc8ec89.png", // cleansing oil
+      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&h=200&fit=crop&crop=center", // beauty products
+      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=200&h=200&fit=crop&crop=center", // cosmetics
+      "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=200&h=200&fit=crop&crop=center", // skincare bottles
+    ];
+    return beautyImages[index % beautyImages.length];
+  };
+
+  const getApparelBackgroundImage = (index: number) => {
+    const apparelImages = [
+      "public/82a6522fbc081048495287acc7850543af6e9db4.jpg", // t-shirt
+      "public/2e0baaee6848e6d14d21b4b64a9e226fd6c863fb.jpg", // clothing pack
+      "public/eccba1eb4c04bd756a83479f95c910ff6c836dc7.jpg", // classic tee
+    ];
+    return apparelImages[index % apparelImages.length];
+  };
+
   return (
     <div className="flex flex-col w-full max-w-[1100px] items-center justify-center gap-[82px] pt-0 pb-[180px] px-4 relative mx-auto">
       <div className="relative w-fit mt-[-1.00px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px] whitespace-nowrap">
@@ -10,7 +31,7 @@ export const UseCasesSection = () => {
       <div className="flex flex-col items-start gap-[17px] relative self-stretch w-full flex-[0_0_auto]">
         <div className="flex flex-col lg:flex-row items-start gap-[18px] relative self-stretch w-full flex-[0_0_auto]">
           {/* Beauty Brand Card - Smaller on left */}
-          <div className="relative w-full lg:w-[420px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
+          <div className="relative w-full lg:w-[481px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
             backgroundImage: "url('https://cdn.builder.io/api/v1/image/assets/TEMP/8c521e42e44279fa6c23f50cb9e979d61e1e067c')"
           }}>
             <div className="h-[596px] top-[22px] relative w-[832px] left-[-71px]">
@@ -26,9 +47,11 @@ export const UseCasesSection = () => {
                 ].map((product, index) => (
                   <div
                     key={index}
-                    className="flex flex-col w-[187.1px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px]"
+                    className="flex flex-col w-[187.1px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden bg-cover bg-center"
                     style={{
-                      background: "linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%)",
+                      backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%), url('${getBeautyBackgroundImage(index)}')`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
                       opacity: product.opacity
                     }}
                   >
@@ -74,9 +97,11 @@ export const UseCasesSection = () => {
                   ].map((product, index) => (
                     <div
                       key={index}
-                      className="flex flex-col w-[187.1px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px]"
+                      className="flex flex-col w-[187.1px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden bg-cover bg-center"
                       style={{
-                        background: "linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%)",
+                        backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%), url('${getApparelBackgroundImage(index)}')`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
                         opacity: product.opacity
                       }}
                     >
@@ -117,7 +142,7 @@ export const UseCasesSection = () => {
             backgroundColor: "#FFFFFF"
           }}>
             <div className="relative w-[832px] h-[374px] top-[25px] left-[-71px]">
-              <div className="absolute w-[479px] h-[374px] top-0 left-[158px] bg-white rounded-[21.07px] overflow-hidden border-[2.7px] border-solid border-gray-100">
+              <div className="absolute w-[479px] h-[374px] top-0 left-[118px] bg-white rounded-[21.07px] overflow-hidden border-[2.7px] border-solid border-gray-100">
                 <div className="flex flex-col w-[255px] items-start gap-[10.53px] absolute top-4 left-[203px]">
                   <div className="flex items-start gap-[10.53px] relative self-stretch w-full flex-[0_0_auto]">
                     <div className="flex flex-col items-start gap-[2.63px] relative flex-1 grow">
@@ -173,7 +198,7 @@ export const UseCasesSection = () => {
           </div>
 
           {/* For Businesses Card - Smaller on right */}
-          <div className="relative w-full lg:w-[420px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
+          <div className="relative w-full lg:w-[481px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
             backgroundImage: "url('https://cdn.builder.io/api/v1/image/assets/TEMP/01fa68d008df62542b2e720959288f3b8cdcd9d4')"
           }}>
             <div className="h-[360px] top-6 relative w-[832px] left-[-71px]">
