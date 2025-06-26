@@ -23,6 +23,8 @@ import {
   ExternalLink,
   AlertTriangle,
   BarChart3,
+  Settings,
+  Edit,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
@@ -75,6 +77,22 @@ type Message = {
   quickActions?: string[];
   isTyping?: boolean;
   typingComplete?: boolean;
+  siteCreated?: boolean;
+  site?: {
+    _id: string;
+    title: string;
+    subdomain: string;
+    url: string;
+    builderUrl: string;
+    dashboardUrl: string;
+  };
+  product?: {
+    _id: string;
+    title: string;
+    price: number;
+    url: string;
+  };
+  siteMessage?: string;
 };
 
 interface Product {
@@ -907,26 +925,64 @@ export default function BrandBuilderFlow() {
 
         case "storefront-preview":
           if (userInput === "I love it! Let's proceed") {
-            nextStep = "factory-approval";
+            // First, try to create the site
+            const storefrontResponse = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: userInput,
+                conversationHistory,
+                context: {
+                  step: "storefront-preview",
+                  instagramUsername,
+                  userProfile,
+                  selectedProductCategory,
+                  productDesign,
+                  selectedTheme,
+                  currentDesignImageUrl: productDesign.imageUrl,
+                },
+              }),
+            });
 
-            assistantMessage = {
-              text: "🏭 Negotiating the best prices for you...",
-              sender: "assistant",
-            };
-
-            setIsLoading(false);
-            addTypingMessage(assistantMessage);
-            setCurrentStep(nextStep);
-
-            setTimeout(() => {
-              const factoryMessage = {
-                text: "Good news! Our partner factory has approved your product. They are already working on creating your sample. 🎉",
+            const storefrontData = await storefrontResponse.json();
+            
+            if (storefrontData.siteCreated) {
+              // Site was created successfully
+              assistantMessage = {
+                text: `🎉 Amazing! Your ${storefrontData.site.title} website is now live! 🚀\n\n${storefrontData.siteMessage}\n\nYour product "${storefrontData.product.title}" is ready for orders. Let's set up pricing and get you selling!`,
+                sender: "assistant",
+                siteCreated: true,
+                site: storefrontData.site,
+                product: storefrontData.product,
+                siteMessage: storefrontData.siteMessage,
+                showQuickActions: true,
+                quickActions: ["View My Website", "Continue to Pricing", "Customize Further"],
+              };
+              nextStep = "factory-approval";
+            } else {
+              // Site creation failed or didn't happen, proceed normally
+              nextStep = "factory-approval";
+              assistantMessage = {
+                text: "🏭 Negotiating the best prices for you...",
                 sender: "assistant",
               };
-              addTypingMessage(factoryMessage);
-              setCurrentStep("pricing");
-            }, 3000);
-            return;
+            }
+
+            if (!storefrontData.siteCreated) {
+              setIsLoading(false);
+              addTypingMessage(assistantMessage);
+              setCurrentStep(nextStep);
+
+              setTimeout(() => {
+                const factoryMessage = {
+                  text: "Good news! Our partner factory has approved your product. They are already working on creating your sample. 🎉",
+                  sender: "assistant",
+                };
+                addTypingMessage(factoryMessage);
+                setCurrentStep("pricing");
+              }, 3000);
+              return;
+            }
           } else {
             const changeResponse = await fetch("/api/chat", {
               method: "POST",
@@ -942,6 +998,7 @@ export default function BrandBuilderFlow() {
                   selectedProductCategory,
                   productDesign,
                   selectedTheme,
+                  currentDesignImageUrl: productDesign.imageUrl,
                 },
               }),
             });
@@ -952,6 +1009,14 @@ export default function BrandBuilderFlow() {
               sender: "assistant",
               storePreview: changeData.storePreview,
             };
+
+            // Check if site was created during changes
+            if (changeData.siteCreated) {
+              assistantMessage.siteCreated = true;
+              assistantMessage.site = changeData.site;
+              assistantMessage.product = changeData.product;
+              assistantMessage.siteMessage = changeData.siteMessage;
+            }
           }
           break;
 
@@ -1006,17 +1071,32 @@ export default function BrandBuilderFlow() {
                   productDesign,
                   selectedTheme,
                   selectedPricing: userInput,
+                  currentDesignImageUrl: productDesign.imageUrl,
                 },
               }),
             });
 
             const finalData = await finalResponse.json();
-            assistantMessage = {
-              text: finalData.reply,
-              sender: "assistant",
-              showQuickActions: true,
-              quickActions: ["View My Store", "Start Selling Now"],
-            };
+            
+            if (finalData.siteCreated) {
+              assistantMessage = {
+                text: `🎉🎊 CONGRATULATIONS! 🎊🎉\n\nYour ${finalData.site.title} business is officially LIVE! 🚀\n\n${finalData.siteMessage}\n\nYour "${finalData.product.title}" is ready for orders and the world is about to discover your amazing brand! Time to start selling! 💰`,
+                sender: "assistant",
+                siteCreated: true,
+                site: finalData.site,
+                product: finalData.product,
+                siteMessage: finalData.siteMessage,
+                showQuickActions: true,
+                quickActions: ["View My Live Store", "Start Marketing", "Customize Website"],
+              };
+            } else {
+              assistantMessage = {
+                text: finalData.reply,
+                sender: "assistant",
+                showQuickActions: true,
+                quickActions: ["View My Store", "Start Selling Now"],
+              };
+            }
           }
           break;
 
@@ -1105,6 +1185,25 @@ export default function BrandBuilderFlow() {
       fileInput.click();
       return;
     }
+    
+    // Handle website-related actions
+    if (action === "View My Website" || action === "View My Live Store") {
+      // These will be handled by the href in the UI, no action needed here
+      return;
+    }
+    if (action === "Continue to Pricing") {
+      await handleStepProgression("Last step", "pricing");
+      return;
+    }
+    if (action === "Customize Further" || action === "Customize Website") {
+      // Could open builder or show customization options
+      return;
+    }
+    if (action === "Start Marketing") {
+      // Could show marketing tips or redirect to marketing tools
+      return;
+    }
+    
     await handleStepProgression(action, getActionType(action));
   };
 
@@ -1410,6 +1509,74 @@ export default function BrandBuilderFlow() {
                   {msg.storePreview.url}
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {msg.siteCreated && msg.typingComplete && (
+          <div className="mt-4 p-6 bg-gradient-to-br from-green-50 to-blue-50 rounded-lg border border-green-200">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex-shrink-0 w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                <ExternalLink className="w-6 h-6 text-green-600" />
+              </div>
+              <div>
+                <div className="font-bold text-lg text-gray-900">🎉 Your Website is Live!</div>
+                <div className="text-sm text-gray-600">{msg.site?.title}</div>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div className="bg-white p-4 rounded-lg border">
+                <div className="flex items-center gap-2 mb-2">
+                  <Store className="w-4 h-4 text-blue-600" />
+                  <span className="font-medium text-gray-900">Website</span>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">{msg.site?.subdomain}.getelevyn.com</p>
+                <a
+                  href={msg.site?.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  View Live Site
+                </a>
+              </div>
+              
+              <div className="bg-white p-4 rounded-lg border">
+                <div className="flex items-center gap-2 mb-2">
+                  <Package className="w-4 h-4 text-green-600" />
+                  <span className="font-medium text-gray-900">Product</span>
+                </div>
+                <p className="text-sm text-gray-600 mb-1">{msg.product?.title}</p>
+                <p className="text-lg font-bold text-green-600 mb-3">${(msg.product?.price || 0) / 100}</p>
+                <a
+                  href={msg.product?.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition-colors"
+                >
+                  <Package className="w-4 h-4" />
+                  View Product
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={msg.site?.dashboardUrl}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors"
+              >
+                <Settings className="w-4 h-4" />
+                Manage Site
+              </a>
+              <a
+                href={msg.site?.builderUrl}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors"
+              >
+                <Edit className="w-4 h-4" />
+                Customize Design
+              </a>
             </div>
           </div>
         )}
