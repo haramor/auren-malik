@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 // import x02 from "./02.png";
 // import elevynLogoSweatshirtFrontAdjusted1 from "elevyn_logo_sweatshirt_front_adjusted.png";
 // import loadingAnimated from "./loading-animated.svg";
@@ -17,10 +18,13 @@ export const FrameOne = ({ className = "" }: { className?: string }) => (
       </div>
   
       {/* Image mockup */}
-      <img
-        src="/1.png"
+      <Image
+        src="/1-min.png"
         alt="Promote and Profit"
+        width={822}
+        height={387}
         className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+        priority
       />
     </div>
   );
@@ -40,7 +44,7 @@ export const FrameTwo = ({ className = "" }: { className?: string }) => (
 
     {/* Image mockup */}
     <img
-    src="/2.png"
+    src="/2-min.png"
     alt="Promote and Profit"
     className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
     />
@@ -62,7 +66,7 @@ export const FrameThree = ({ className = "" }: { className?: string }) => (
 
     {/* Image mockup */}
     <img
-    src="/3.png"
+    src="/3-min.png"
     alt="Promote and Profit"
     className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
     />
@@ -364,7 +368,7 @@ export const FrameFour = ({ className = "" }: { className?: string }) => (
 
     {/* Image mockup */}
     <img
-      src="/4.png"
+      src="/4-min.png"
       alt="Promote and Profit"
       className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
     />
@@ -386,7 +390,7 @@ export const FrameFive = ({ className = "" }: { className?: string }) => (
 
     {/* Image mockup */}
     <img
-      src="/5.png"
+      src="/5-min.png"
       alt="Promote and Profit"
       className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
     />

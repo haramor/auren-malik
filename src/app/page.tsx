@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 // import { Button } from "@/components/ui/button";
 // import { Input } from "@/components/ui/input";
 // import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,18 +24,17 @@ export default function LandingPage() {
       
       {/* Hero Section with Background */}
       <div className="relative overflow-hidden">
-        {/* Background image with opacity */}
-        <div 
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "url('/95d965c880ce29f7bfafb30ec774ec2cd92b3016.jpg')",
-            backgroundSize: "contain",
-            backgroundPosition: "center top",
-            backgroundRepeat: "no-repeat",
-            opacity: 0.3,
-            zIndex: 0,
-          }}
-        />
+        {/* Background image with Next.js Image component */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/95d965c880ce29f7bfafb30ec774ec2cd92b3016-min.jpg"
+            alt="Hero background"
+            fill
+            className="object-contain object-top opacity-30"
+            priority
+            sizes="100vw"
+          />
+        </div>
         
         {/* Content wrapper */}
         <div className="relative z-10">
@@ -59,10 +59,13 @@ export default function LandingPage() {
             {/* Logo */}
             <div className="flex items-center h-[28px]">
               <div className="relative w-[150px] h-[27px] pr-[38.58px] pl-[15px]">
-                <img
-                  className="absolute w-[27px] h-6 top-[1px] left-[-10px] object-cover"
-                  alt="Elevyn Logo"
+                <Image
                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/50beb20379f78981f564c2dfc8886b1d30d351aa"
+                  alt="Elevyn Logo"
+                  width={27}
+                  height={24}
+                  className="absolute w-[27px] h-6 top-[1px] left-[-10px] object-cover"
+                  priority
                 />
                 <span className="absolute left-[30px] top-[-9px] font-medium text-gray-800 text-[28px]">
                   elevyn
