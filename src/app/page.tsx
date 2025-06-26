@@ -26,7 +26,7 @@ export default function LandingPage() {
       {/* Hero Section with Background */}
       <div className="relative overflow-hidden">
         {/* Background image with Next.js Image component */}
-        <div className="absolute inset-0 z-0">
+        {/* <div className="absolute inset-0 z-0"> */}
           <Image
             src="/95d965c880ce29f7bfafb30ec774ec2cd92b3016-min.jpg"
             alt="Hero background"
@@ -35,7 +35,7 @@ export default function LandingPage() {
             priority
             sizes="100vw"
           />
-        </div>
+        {/* </div> */}
         
         {/* Content wrapper */}
         <div className="relative z-10">
