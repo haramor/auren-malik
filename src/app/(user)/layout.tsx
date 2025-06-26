@@ -1,0 +1,80 @@
+import Image from "next/image";
+import { NavLink } from "./_components/navLink";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { getCurrentUser } from "@/lib/session";
+import { Button } from "@/components/ui/button";
+import { Bell, MessageSquareShare, Settings, User } from "lucide-react";
+import Link from "next/link";
+
+export default async function UserLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const user = await getCurrentUser();
+
+  return (
+    <div>
+      <header className="border-b pt-3 px-6 h-fit relative">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <Image src="logoFull.svg" alt="Logo" width={120} height={40} />
+            {/* <div className="h-8 w-0.5 bg-black mx-5 bg-gray-200" />
+            <p className="font-medium">Admin</p> */}
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button variant="outline" >
+              <MessageSquareShare />
+              Feedback
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="rounded-full !size-9"
+              asChild
+            >
+              <Link href="/settings">
+                <Settings className="!size-5" />
+              </Link>
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="rounded-full !size-9"
+            >
+              <Bell className="!size-5" />
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                {user?.image ? (
+                  <button className="ml-1 flex items-center space-x-2 text-sm text-gray-700 hover:text-gray-900 cursor-pointer hover:opacity-90">
+                    <Image
+                      src={user.image}
+                      alt="User Avatar"
+                      width={32}
+                      height={32}
+                      className="rounded-full size-9"
+                    />
+                  </button>
+                ) : (
+                  <Button size="icon" className="rounded-full !size-9">
+                    <User className="!size-9 rounded-full p-2.5" />
+                  </Button>
+                )}
+              </DropdownMenuTrigger>
+            </DropdownMenu>
+          </div>
+        </div>
+        <div className="flex items-center text-sm">
+          <NavLink href="/dashboard">Dashboard</NavLink>
+          <NavLink href="/business">Business</NavLink>
+          <NavLink href="/settings">Settings</NavLink>
+        </div>
+      </header>
+      <div className="bg-gray-50/75 min-h-screen">{children}</div>
+    </div>
+  );
+}

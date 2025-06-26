@@ -321,12 +321,16 @@ export async function POST(request: Request) {
       prompt,
       image,
       conversationHistory,
-      previousImageJson // New parameter for iterative modifications
+      previousImageJson, // New parameter for iterative modifications
+      shouldCreateSite = false, // New parameter to trigger site creation
+      triggerPoint
     }: {
       prompt?: string;
       image?: string;
       conversationHistory?: Array<{ role: string; content: string }>;
       previousImageJson?: any; // The JSON structure from a previous generation
+      shouldCreateSite?: boolean; // Whether to create a site automatically
+      triggerPoint?: 'storefront-preview' | 'final-launch' | 'manual';
     } = await request.json();
 
     if (!prompt && !image && !conversationHistory) {
@@ -379,6 +383,7 @@ export async function POST(request: Request) {
       payload.instances[0].image_input = {
         bytesBase64Encoded: image
       };
+      console.log('Image provided:');
     }
 
     console.log('Sending payload with effective prompt:', effectivePrompt);
@@ -404,11 +409,48 @@ export async function POST(request: Request) {
       const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
       console.log("Image generated successfully!");
 
+      let siteCreationResult = null;
+
+      // If shouldCreateSite is true and we have conversation history, create a site
+      if (shouldCreateSite && conversationHistory && conversationHistory.length > 0) {
+        try {
+          console.log('Creating site from conversation and product image...');
+          const siteResponse = await fetch(`${process.env.NEXTAUTH_URL}/api/chat-to-site`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              conversationHistory,
+              productImageJson: productDescription,
+              productImageUrl: imageUrl,
+              triggerPoint: triggerPoint || 'manual'
+            })
+          });
+
+          if (siteResponse.ok) {
+            siteCreationResult = await siteResponse.json();
+            console.log('Site created successfully:', siteCreationResult.site?.title);
+          } else {
+            console.error('Site creation failed:', await siteResponse.text());
+          }
+        } catch (siteError) {
+          console.error('Error creating site:', siteError);
+        }
+      }
+
       // Return both the image and the JSON structure used to generate it
-      return NextResponse.json({
+      const responseData = {
         imageUrl,
-        imageJson: productDescription // Include the JSON for future modifications
-      });
+        imageJson: productDescription, // Include the JSON for future modifications
+        ...(siteCreationResult && {
+          siteCreated: true,
+          site: siteCreationResult.site,
+          product: siteCreationResult.product,
+          siteStructure: siteCreationResult.siteStructure,
+          message: siteCreationResult.message
+        })
+      };
+
+      return NextResponse.json(responseData);
     } else {
       console.error("No image data found in the API response:", result);
       return NextResponse.json(
