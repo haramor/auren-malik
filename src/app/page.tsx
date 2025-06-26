@@ -11,6 +11,7 @@ import { UseCasesSection } from "@/components/landing-page/UseCasesSection";
 // import { FrameOne, FrameTwo, FrameThree, FrameFour, FrameFive } from "@/components/landing-page/Frame";
 import HorizontalFrameScroller from "@/components/landing-page/HorizontalFrameScroller";
 import WhatDoYouWantToCreateSection from "@/components/landing-page/WhatDoYouWantToCreateSection";
+import TypedText from "@/components/landing-page/TypedText";
 // import { TestimonialSection } from "@/components/landing-page/TestimonialSection";
 
 export default function LandingPage() {
@@ -25,7 +26,7 @@ export default function LandingPage() {
       {/* Hero Section with Background */}
       <div className="relative overflow-hidden">
         {/* Background image with Next.js Image component */}
-        <div className="absolute inset-0 z-0">
+        {/* <div className="absolute inset-0 z-0"> */}
           <Image
             src="/95d965c880ce29f7bfafb30ec774ec2cd92b3016-min.jpg"
             alt="Hero background"
@@ -34,7 +35,7 @@ export default function LandingPage() {
             priority
             sizes="100vw"
           />
-        </div>
+        {/* </div> */}
         
         {/* Content wrapper */}
         <div className="relative z-10">
@@ -55,28 +56,28 @@ export default function LandingPage() {
           style={{ paddingTop: "16px" }}
         >
           {/* Navigation Header */}
-          <div className="flex justify-between items-center w-full max-w-6xl px-14 h-[42px]">
+          <div className="flex justify-between items-center w-full max-w-6xl px-4 md:px-14 h-[42px]">
             {/* Logo */}
             <div className="flex items-center h-[28px]">
-              <div className="relative w-[150px] h-[27px] pr-[38.58px] pl-[15px]">
+              <div className="relative w-[120px] md:w-[150px] h-[27px] pr-[30px] md:pr-[38.58px] pl-[10px] md:pl-[15px]">
                 <Image
-                  src="https://cdn.builder.io/api/v1/image/assets/TEMP/50beb20379f78981f564c2dfc8886b1d30d351aa"
+                  src="/elevynlogo.png"
                   alt="Elevyn Logo"
                   width={27}
                   height={24}
-                  className="absolute w-[27px] h-6 top-[1px] left-[-10px] object-cover"
+                  className="absolute w-[20px] md:w-[27px] h-5 md:h-6 top-[1px] left-[-8px] md:left-[-10px] object-cover"
                   priority
                 />
-                <span className="absolute left-[30px] top-[-9px] font-medium text-gray-800 text-[28px]">
+                <span className="absolute left-[20px] md:left-[30px] top-[-7px] md:top-[-9px] font-medium text-gray-800 text-xl md:text-[28px]">
                   elevyn
                 </span>
               </div>
             </div>
 
             {/* Navigation Links and Login Button */}
-            <div className="flex items-center gap-8">
-              {/* Navigation Links */}
-              <div className="flex items-center gap-6">
+            <div className="flex items-center gap-4 md:gap-8">
+              {/* Navigation Links - Hidden on mobile */}
+              <div className="hidden md:flex items-center gap-6">
                 <Link
                   href="#how-it-works"
                   className="font-normal text-[#1f293799] text-lg text-center tracking-[-0.18px] leading-[26px] no-underline whitespace-nowrap"
@@ -89,23 +90,17 @@ export default function LandingPage() {
                 >
                   Why us?
                 </Link>
-                {/* <Link
-                  href="#pricing"
-                  className="font-normal text-[#1f293799] text-lg text-center tracking-[-0.18px] leading-[26px] no-underline whitespace-nowrap"
-                >
-                  Pricing
-                </Link> */}
               </div>
 
               {/* Login Button */}
               <Link
                 href="/auth/login"
-                className="inline-flex h-[42px] items-center gap-[9px] pt-[5px] pb-[7px] px-[11px] relative rounded-[14px] shadow-[0px_3px_1px_#1f29370a] no-underline"
+                className="inline-flex h-[35px] md:h-[42px] items-center gap-[6px] md:gap-[9px] pt-[3px] md:pt-[5px] pb-[5px] md:pb-[7px] px-[8px] md:px-[11px] relative rounded-[12px] md:rounded-[14px] shadow-[0px_3px_1px_#1f29370a] no-underline"
                 style={{
                   background: 'linear-gradient(135deg, #93C5FD 0%, #60A5FA 100%)',
                 }}
               >
-                <span className="relative w-fit font-bold text-white text-lg tracking-[0] leading-[23px] whitespace-nowrap">
+                <span className="relative w-fit font-bold text-white text-sm md:text-lg tracking-[0] leading-[20px] md:leading-[23px] whitespace-nowrap">
                   Log in
                 </span>
               </Link>
@@ -114,26 +109,23 @@ export default function LandingPage() {
 
           {/* Main Content */}
           <div
-            className="flex flex-col items-center w-full max-w-6xl"
+            className="flex flex-col items-center w-full max-w-6xl mt-16 md:mt-28"
             style={{
-              marginTop: "112px",
               gap: "10px",
             }}
           >
             {/* Hero Section */}
             <div
-              className="flex flex-col items-center self-stretch"
+              className="flex flex-col items-center self-stretch px-4"
               style={{ gap: "10px" }}
             >
               {/* Subheading */}
-              <p className="relative w-[780px] font-medium text-[#707c8e] text-base text-center tracking-[-0.48px] leading-6">
+              <p className="relative w-full max-w-[780px] font-medium text-[#707c8e] text-sm md:text-base text-center tracking-[-0.48px] leading-5 md:leading-6">
                 The Fastest &amp; Easiest Way To Launch A Brand - For Free
               </p>
 
               {/* Main heading */}
-              <h1 className="relative w-[800px] font-semibold text-gray-800 text-[50px] text-center tracking-[-2.50px] leading-[67px]">
-                The First AI Team That Designs, Produces, &amp; Ships Your Product
-              </h1>
+              <TypedText />
             </div>
 
             {/* What do you want to create Section */}

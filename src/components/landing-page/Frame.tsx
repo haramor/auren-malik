@@ -5,7 +5,7 @@ import Image from "next/image";
 // import loadingAnimated from "./loading-animated.svg";
 
 export const FrameOne = ({ className = "" }: { className?: string }) => (
-    <div className={`flex flex-col h-[623px] items-center gap-[17px] pt-16 relative mx-auto ${className}`}>
+    <div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
       {/* Gradient "04" heading */}
       <div className="relative w-[79px] h-[57px] flex items-center justify-center">
         <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">01</span>
@@ -30,7 +30,7 @@ export const FrameOne = ({ className = "" }: { className?: string }) => (
   );
 
 export const FrameTwo = ({ className = "" }: { className?: string }) => (
-<div className={`flex flex-col h-[623px] items-center gap-[17px] pt-16 relative mx-auto ${className}`}>
+<div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
     <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">02</span>
@@ -52,7 +52,7 @@ export const FrameTwo = ({ className = "" }: { className?: string }) => (
 );
   
 export const FrameThree = ({ className = "" }: { className?: string }) => (
-<div className={`flex flex-col h-[623px] items-center gap-[17px] pt-16 relative mx-auto ${className}`}>
+<div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
     <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">03</span>
@@ -354,7 +354,7 @@ export const TypeSelectorWrapper = ({children}:{children?:React.ReactNode}) => <
 // ---------------- FRAME FOUR (04) ----------------
 
 export const FrameFour = ({ className = "" }: { className?: string }) => (
-  <div className={`flex flex-col h-[623px] items-center gap-[17px] pt-16 relative mx-auto ${className}`}>
+  <div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
       <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">04</span>
@@ -376,7 +376,7 @@ export const FrameFour = ({ className = "" }: { className?: string }) => (
 );
 
 export const FrameFive = ({ className = "" }: { className?: string }) => (
-  <div className={`flex flex-col h-[623px] items-center gap-[17px] pt-16 relative mx-auto ${className}`}>
+  <div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
       <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">05</span>
