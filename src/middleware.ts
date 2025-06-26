@@ -7,12 +7,10 @@ import {
   apiAuthPrefix,
   DEFAULT_LOGIN_REDIRECT,
 } from "@/routes";
-import { NextAuthRequest } from "next-auth/lib";
-import { AppRouteHandlerFnContext } from "next-auth/lib/types";
 
 const { auth: nextAuthHandler } = NextAuth(authConfig);
 
-const mainDomainAuth = nextAuthHandler((req: NextAuthRequest) => {
+const mainDomainAuth = nextAuthHandler((req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
 
@@ -47,7 +45,7 @@ const mainDomainAuth = nextAuthHandler((req: NextAuthRequest) => {
 // Main middleware function to handle subdomain routing
 export default function middleware(
   req: NextRequest,
-  ctx: AppRouteHandlerFnContext
+  ctx: any
 ) {
   const host = req.headers.get("host") || "";
   const subdomainMatch = host.match(/^([^.]+)\.getelevyn\.com$/);

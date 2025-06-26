@@ -15,14 +15,14 @@ export default function HorizontalFrameScroller() {
   const frameRefs = useRef<(HTMLDivElement | null)[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   
-  const totalFrames = 5;
+  // const totalFrames = 5;
 
   // Scroll-based frame detection
   useEffect(() => {
     const handleScroll = () => {
       if (!containerRef.current) return;
 
-      const containerRect = containerRef.current.getBoundingClientRect();
+      // const containerRect = containerRef.current.getBoundingClientRect();
       const viewportCenter = window.innerHeight / 2;
       let closestFrameIndex = 0;
       let closestDistance = Infinity;
