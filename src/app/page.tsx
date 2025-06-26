@@ -7,8 +7,9 @@ import { AnimatedTextSection } from "@/components/landing-page/AnimatedTextSecti
 import { PricingSection } from "@/components/landing-page/PricingSection";
 import { FAQSection } from "@/components/landing-page/FAQSection";
 import { UseCasesSection } from "@/components/landing-page/UseCasesSection";
-import { FrameOne, FrameTwo, FrameThree, FrameFour, FrameFive } from "@/components/landing-page/Frame";
+// import { FrameOne, FrameTwo, FrameThree, FrameFour, FrameFive } from "@/components/landing-page/Frame";
 import HorizontalFrameScroller from "@/components/landing-page/HorizontalFrameScroller";
+import WhatDoYouWantToCreateSection from "@/components/landing-page/WhatDoYouWantToCreateSection";
 // import { TestimonialSection } from "@/components/landing-page/TestimonialSection";
 
 export default function LandingPage() {
@@ -17,12 +18,26 @@ export default function LandingPage() {
       <div 
         style={{ 
           overflowX: "hidden",
-          background: "linear-gradient(135deg, #EBF8FF 0%, #DBEAFE 50%, #BFDBFE 100%)",
         }}
       >
       
       {/* Hero Section with Background */}
-      <div>
+      <div className="relative overflow-hidden">
+        {/* Background image with opacity */}
+        <div 
+          className="absolute inset-0"
+          style={{
+            backgroundImage: "url('/95d965c880ce29f7bfafb30ec774ec2cd92b3016.jpg')",
+            backgroundSize: "contain",
+            backgroundPosition: "center top",
+            backgroundRepeat: "no-repeat",
+            opacity: 0.3,
+            zIndex: 0,
+          }}
+        />
+        
+        {/* Content wrapper */}
+        <div className="relative z-10">
         {/* Blurred overlay at bottom */}
         <div
           className="absolute inset-x-0"
@@ -119,17 +134,14 @@ export default function LandingPage() {
             </div>
 
             {/* What do you want to create Section */}
-            <div
+            {/* <div
               className="flex flex-col w-[780px] items-start gap-8 p-6 mt-8 relative bg-white rounded-[18px] shadow-[0px_3px_1px_#1f29370d]"
             >
-              {/* Question */}
               <h2 className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
                 What do you want to create?
               </h2>
 
-              {/* Option Cards */}
               <div className="flex items-center justify-between relative self-stretch w-full">
-                {/* Brand From Scratch Card */}
                 <Link href="/builder" className="no-underline">
                   <div
                     className="flex w-[344px] items-center gap-[42px] p-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] cursor-pointer hover:opacity-90 transition-opacity"
@@ -146,7 +158,6 @@ export default function LandingPage() {
                   </div>
                 </Link>
 
-                {/* Custom Order Card */}
                 <Link href="/chat" className="no-underline">
                   <div
                     className="flex w-[342px] items-center gap-[42px] p-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] cursor-pointer hover:opacity-90 transition-opacity"
@@ -163,8 +174,11 @@ export default function LandingPage() {
                   </div>
                 </Link>
               </div>
-            </div>
+            </div> */}
+            <WhatDoYouWantToCreateSection />
+            
           </div>
+        </div>
       </div>
         
         {/* Rest of Content - Seamlessly integrated */}

@@ -55,7 +55,7 @@ export default function HorizontalFrameScroller() {
   ];
 
   return (
-    <div className="relative">
+    <div className="relative mt-64">
       <section className="relative h-screen overflow-hidden">
         <div className="relative w-full h-full">
           {frames.map((frame, index) => (

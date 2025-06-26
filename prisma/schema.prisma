@@ -60,3 +60,11 @@ model VerificationToken {
 
   @@id([identifier, token])
 }
+
+model Waitlist {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  option    String?  // 'brand' or 'custom'
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
