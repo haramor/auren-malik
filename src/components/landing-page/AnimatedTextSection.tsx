@@ -146,7 +146,7 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
           const words = sentence.split(' ');
           
           return (
-            <p key={sentenceIndex} className="text-3xl md:text-4xl lg:text-4xl font-bold leading-tight">
+            <p key={sentenceIndex} className="text-2xl md:text-3xl lg:text-3xl font-bold leading-tight">
               {words.map((word, wordIndex) => {
                 const globalWordIndex = textBlocks.slice(0, sentenceIndex)
                   .reduce((acc, s) => acc + s.split(' ').length, 0) + wordIndex;

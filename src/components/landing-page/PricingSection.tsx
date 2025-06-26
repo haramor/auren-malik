@@ -35,7 +35,7 @@ export const PricingSection = () => {
   );
 
   return (
-    <div className="flex flex-col w-full items-center justify-center gap-16 pt-0 pb-[180px] px-4 relative mx-auto">
+    <div className="flex flex-col w-full items-center justify-center gap-16 pt-0 pb-[180px] px-4 relative mx-auto mt-32">
       <div className="relative font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
         Pricing
       </div>
