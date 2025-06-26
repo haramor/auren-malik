@@ -7,8 +7,7 @@ import { AnimatedTextSection } from "@/components/landing-page/AnimatedTextSecti
 import { PricingSection } from "@/components/landing-page/PricingSection";
 import { FAQSection } from "@/components/landing-page/FAQSection";
 import { UseCasesSection } from "@/components/landing-page/UseCasesSection";
-import { FrameTwo } from "@/components/landing-page/Frame";
-import { FrameThree } from "@/components/landing-page/Frame";
+import { FrameOne, FrameTwo, FrameThree, FrameFour, FrameFive } from "@/components/landing-page/Frame";
 // import { TestimonialSection } from "@/components/landing-page/TestimonialSection";
 
 export default function LandingPage() {
@@ -171,8 +170,11 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 py-16">
           <div className="max-w-7xl mx-auto space-y-8">
             {/* Process Section replaced with Frame components */}
+            <FrameOne />
             <FrameTwo />
             <FrameThree />
+            <FrameFour />
+            <FrameFive />
 
             {/* Use Cases Section */}
             <UseCasesSection />

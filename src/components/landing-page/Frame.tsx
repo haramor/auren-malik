@@ -3,6 +3,28 @@ import React from "react";
 // import elevynLogoSweatshirtFrontAdjusted1 from "elevyn_logo_sweatshirt_front_adjusted.png";
 // import loadingAnimated from "./loading-animated.svg";
 
+export const FrameOne = () => (
+    <div className="inline-flex flex-col h-[623px] items-center gap-[17px] pt-16 relative">
+      {/* Gradient "04" heading */}
+      <div className="relative w-[79px] h-[57px] flex items-center justify-center">
+        <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">01</span>
+      </div>
+  
+      <div className="inline-flex items-center justify-center gap-8">
+        <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
+          Tell Us Your Vision
+        </h2>
+      </div>
+  
+      {/* Image mockup */}
+      <img
+        src="/1.png"
+        alt="Promote and Profit"
+        className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+      />
+    </div>
+  );
+
 export const FrameTwo = () => {
   return (
     <div className="inline-flex flex-col h-[623px] items-center gap-[17px] pt-16 pb-0 px-0 relative">
@@ -139,7 +161,8 @@ export const FrameThree = () => {
       </div>
 
       {/* Main mockup container */}
-      <div className="relative w-[822px] h-[387px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-[url(/frame-21.png)] bg-cover bg-[50%_50%]">
+      {/* <div className="relative w-[822px] h-[387px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-[url(/frame-21.png)] bg-cover bg-[50%_50%]"> */}
+      <div className="relative w-[822px] h-[387px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-blue-500 bg-cover bg-[50%_50%]">
         <div className="relative h-[533px] top-[-54px]">
           <div className="absolute w-[640px] h-[84px] top-[449px] left-[91px] backdrop-blur-[2.8px] bg-gradient-to-b from-transparent to-[#f2f8ff]" />
 
@@ -255,3 +278,73 @@ export const ProductCard1 = () => {
     </div>
   );
 };
+
+// ---------------- PLACEHOLDER SOCIAL/UTILITY COMPONENTS ----------------
+const Placeholder = () => null;
+export const Cursors = Placeholder;
+export const Facebook = Placeholder;
+export const Facebook1 = Placeholder;
+export const Facebook2 = Placeholder;
+export const Facebook3 = Placeholder;
+export const FacebookWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const IconComponentNode = Placeholder;
+export const Instagram = Placeholder;
+export const Instagram1 = Placeholder;
+export const Instagram2 = Placeholder;
+export const Instagram3 = Placeholder;
+export const Instagram4 = Placeholder;
+export const Instagram5 = Placeholder;
+export const InstagramWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const Tiktok = Placeholder;
+export const Tiktok1 = Placeholder;
+export const TiktokWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const Twitter = Placeholder;
+export const Twitter1 = Placeholder;
+export const TwitterWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const TypeSelectorWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+
+// ---------------- FRAME FOUR (04) ----------------
+
+export const FrameFour = () => (
+  <div className="inline-flex flex-col h-[623px] items-center gap-[17px] pt-16 relative">
+    {/* Gradient "04" heading */}
+    <div className="relative w-[79px] h-[57px] flex items-center justify-center">
+      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">04</span>
+    </div>
+
+    <div className="inline-flex items-center justify-center gap-8">
+      <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
+        Promote &amp; Profit
+      </h2>
+    </div>
+
+    {/* Image mockup */}
+    <img
+      src="/4.png"
+      alt="Promote and Profit"
+      className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+    />
+  </div>
+);
+
+export const FrameFive = () => (
+  <div className="inline-flex flex-col h-[623px] items-center gap-[17px] pt-16 relative">
+    {/* Gradient "04" heading */}
+    <div className="relative w-[79px] h-[57px] flex items-center justify-center">
+      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">05</span>
+    </div>
+
+    <div className="inline-flex items-center justify-center gap-8">
+      <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
+        Grow
+      </h2>
+    </div>
+
+    {/* Image mockup */}
+    <img
+      src="/5.png"
+      alt="Promote and Profit"
+      className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+    />
+  </div>
+);
