@@ -8,6 +8,7 @@ import { PricingSection } from "@/components/landing-page/PricingSection";
 import { FAQSection } from "@/components/landing-page/FAQSection";
 import { UseCasesSection } from "@/components/landing-page/UseCasesSection";
 import { FrameOne, FrameTwo, FrameThree, FrameFour, FrameFive } from "@/components/landing-page/Frame";
+import HorizontalFrameScroller from "@/components/landing-page/HorizontalFrameScroller";
 // import { TestimonialSection } from "@/components/landing-page/TestimonialSection";
 
 export default function LandingPage() {
@@ -169,12 +170,8 @@ export default function LandingPage() {
         {/* Rest of Content - Seamlessly integrated */}
         <div className="container mx-auto px-4 py-16">
           <div className="max-w-7xl mx-auto space-y-8">
-            {/* Process Section replaced with Frame components */}
-            <FrameOne />
-            <FrameTwo />
-            <FrameThree />
-            <FrameFour />
-            <FrameFive />
+            {/* Horizontal scrolling frames */}
+            <HorizontalFrameScroller />
 
             {/* Use Cases Section */}
             <UseCasesSection />
@@ -208,8 +205,8 @@ export default function LandingPage() {
             <Link href="/terms" className="text-gray-600 hover:text-gray-900 transition-colors">
               Terms of Service
         </Link>
-            <a href="mailto:hello@elevyn.com" className="text-gray-600 hover:text-gray-900 transition-colors">
-              hello@elevyn.com
+            <a href="mailto:team@tryelevyn.com" className="text-gray-600 hover:text-gray-900 transition-colors">
+            team@tryelevyn.com
             </a>
           </div>
           <p className="text-gray-500 text-sm">
