@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,20 @@ export default function WaitlistModal({ isOpen, onClose, selectedOption }: Waitl
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState('');
+
+  // Freeze scrolling when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +65,7 @@ export default function WaitlistModal({ isOpen, onClose, selectedOption }: Waitl
       } else {
         throw new Error('Failed to join waitlist');
       }
-    } catch (err) {
+    } catch (_err) {
       setError('Something went wrong. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -73,7 +87,7 @@ export default function WaitlistModal({ isOpen, onClose, selectedOption }: Waitl
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-gray-900 bg-opacity-30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <Card className="w-full max-w-md bg-white rounded-xl relative">
         <button
           onClick={onClose}

@@ -81,8 +81,8 @@ export default function HorizontalFrameScroller() {
               onClick={() => setCurrentFrame(index)}
               className={`w-3 h-3 rounded-full transition-all duration-300 ${
                 index === currentFrame
-                  ? 'bg-white shadow-lg'
-                  : 'bg-white/50 hover:bg-white/70'
+                  ? 'bg-gray-600 shadow-lg'
+                  : 'bg-gray-300 hover:bg-gray-400'
               }`}
             />
           ))}

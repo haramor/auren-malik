@@ -30,13 +30,13 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
   ];
 
   // Create a flat array of all words with their original sentence index
-  const allWords = textBlocks.flatMap((sentence, sentenceIndex) => 
-    sentence.split(' ').map(word => ({
-      word: word,
-      sentenceIndex,
-      isSpecial: word.includes('free.')
-    }))
-  );
+  // const allWords = textBlocks.flatMap((sentence, sentenceIndex) => 
+  //   sentence.split(' ').map(word => ({
+  //     word: word,
+  //     sentenceIndex,
+  //     isSpecial: word.includes('free.')
+  //   }))
+  // );
 
   useEffect(() => {
     if (!containerRef.current || !triggerRef.current) return;

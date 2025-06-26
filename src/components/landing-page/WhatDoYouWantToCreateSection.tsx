@@ -4,18 +4,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import React, { useState } from "react";
 import WaitlistModal from "@/components/WaitlistModal";
 
-const cardData = [
-  {
-    title: "A Brand From Scratch",
-    description:
-      "For entrepreneurs & influencers ready to build something of their own",
-  },
-  {
-    title: "A One Time Custom Order",
-    description:
-      "For businesses, teams, & individuals who want to create premium personalized products",
-  },
-];
+// const cardData = [
+//   {
+//     title: "A Brand From Scratch",
+//     description:
+//       "For entrepreneurs & influencers ready to build something of their own",
+//   },
+//   {
+//     title: "A One Time Custom Order",
+//     description:
+//       "For businesses, teams, & individuals who want to create premium personalized products",
+//   },
+// ];
 
 export default function WhatDoYouWantToCreateSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,7 +72,7 @@ export default function WhatDoYouWantToCreateSection() {
                        <h3 className="relative w-fit font-semibold text-gray-800 text-lg tracking-[-0.36px] leading-6 whitespace-nowrap">
                          A Brand From Scratch
                        </h3>
-                       <p className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
+                       <p className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px] text-left">
                          For entrepreneurs &amp; influencers ready to build something of their own
                        </p>
                      </div>
@@ -88,7 +88,7 @@ export default function WhatDoYouWantToCreateSection() {
                        <h3 className="relative w-fit font-semibold text-gray-800 text-lg tracking-[-0.36px] leading-6 whitespace-nowrap">
                          A One Time Custom Order
                        </h3>
-                       <p className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
+                       <p className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px] text-left">
                          For businesses, teams, &amp; individuals who<br />want to create premium personalized products
                        </p>
                      </div>

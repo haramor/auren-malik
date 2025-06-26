@@ -86,12 +86,12 @@ export default function LandingPage() {
                 >
                   Why us?
                 </Link>
-                <Link
+                {/* <Link
                   href="#pricing"
                   className="font-normal text-[#1f293799] text-lg text-center tracking-[-0.18px] leading-[26px] no-underline whitespace-nowrap"
                 >
                   Pricing
-                </Link>
+                </Link> */}
               </div>
 
               {/* Login Button */}
@@ -185,19 +185,25 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 py-16">
           <div className="max-w-7xl mx-auto space-y-8">
             {/* Horizontal scrolling frames */}
-            <HorizontalFrameScroller />
+            <div id="how-it-works">
+              <HorizontalFrameScroller />
+            </div>
 
             {/* Use Cases Section */}
             <UseCasesSection />
 
             {/* Value Proposition Section */}
-            <AnimatedTextSection />
+            <div id="why-us">
+              <AnimatedTextSection />
+            </div>
 
             {/* Testimonial Section */}
             {/* <TestimonialSection /> */}
 
             {/* Pricing Section */}
-            <PricingSection />
+            <div id="pricing">
+              <PricingSection />
+            </div>
 
             {/* FAQ Section */}
             <FAQSection />
@@ -210,7 +216,7 @@ export default function LandingPage() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-gray-100 py-12">
+      <footer className="bg-gradient-to-t from-blue-200 to-white py-12">
         <div className="container mx-auto px-4 text-center">
           <div className="flex flex-wrap justify-center items-center gap-8 mb-6">
             <Link href="/privacy" className="text-gray-600 hover:text-gray-900 transition-colors">
