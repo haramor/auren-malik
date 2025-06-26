@@ -7,6 +7,8 @@ import { AnimatedTextSection } from "@/components/landing-page/AnimatedTextSecti
 import { PricingSection } from "@/components/landing-page/PricingSection";
 import { FAQSection } from "@/components/landing-page/FAQSection";
 import { UseCasesSection } from "@/components/landing-page/UseCasesSection";
+import { FrameTwo } from "@/components/landing-page/Frame";
+import { FrameThree } from "@/components/landing-page/Frame";
 // import { TestimonialSection } from "@/components/landing-page/TestimonialSection";
 
 export default function LandingPage() {
@@ -168,21 +170,9 @@ export default function LandingPage() {
         {/* Rest of Content - Seamlessly integrated */}
         <div className="container mx-auto px-4 py-16">
           <div className="max-w-7xl mx-auto space-y-8">
-            {/* Process Section */}
-            <div className="mt-32 mb-16">
-              <div className="relative">
-                <div className="text-center">
-                  <span className="text-8xl md:text-9xl font-bold text-blue-100 absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-0">
-                    01
-                  </span>
-                  <h2 className="text-4xl md:text-5xl font-bold text-gray-900 relative z-10 pt-8">
-                    Tell Us Your Vision
-                  </h2>
-                </div>
-              </div>
-            </div>
-
-            
+            {/* Process Section replaced with Frame components */}
+            <FrameTwo />
+            <FrameThree />
 
             {/* Use Cases Section */}
             <UseCasesSection />
