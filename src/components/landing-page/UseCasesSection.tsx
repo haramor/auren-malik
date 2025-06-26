@@ -1,45 +1,31 @@
 import React from "react";
+import Image from "next/image";
 
 export const UseCasesSection = () => {
-  const getBeautyBackgroundImage = (index: number) => {
-    const beautyImages = [
-      "/38e93204c4823fa6f37c9a701cf17de24ce6571b.png", // skincare
-      "/5ef1eb93-2e3b-4568-80ce-8f9ae5b51e19.png", // serum
-      "/c33268ff015fffcd8bcf344f514ec7dc7dc8ec89.png", // cleansing oil
-      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&h=200&fit=crop&crop=center", // beauty products
-      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=200&h=200&fit=crop&crop=center", // cosmetics
-      "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=200&h=200&fit=crop&crop=center", // skincare bottles
-    ];
-    return beautyImages[index % beautyImages.length];
-  };
+  const beautyProducts = [
+    { title: "Skincare Serum", category: "Beauty", src: "/38e93204c4823fa6f37c9a701cf17de24ce6571b-min.png" },
+    { title: "Daily Serum", category: "Beauty", src: "/5ef1eb93-2e3b-4568-80ce-8f9ae5b51e19-min.png" },
+    { title: "Cleansing Oil", category: "Beauty", src: "/c33268ff015fffcd8bcf344f514ec7dc7dc8ec89-min.png" },
+  ];
 
-  const getApparelBackgroundImage = (index: number) => {
-    const apparelImages = [
-      "/82a6522fbc081048495287acc7850543af6e9db4.jpg", // t-shirt
-      "/Screenshot 2025-06-25 at 22.21.18.png", // clothing pack
-      "/eccba1eb4c04bd756a83479f95c910ff6c836dc7.jpg", // classic tee
-    ];
-    return apparelImages[index % apparelImages.length];
-  };
+  const apparelProducts = [
+    { title: "Logo Tee", category: "Apparel", src: "/82a6522fbc081048495287acc7850543af6e9db4-min.jpg" },
+    { title: "Essentials Pack", category: "Apparel", src: "/Screenshot 2025-06-25 at 22.21.18-min.png" },
+    { title: "Hang-tag Classic Tee", category: "Apparel", src: "/eccba1eb4c04bd756a83479f95c910ff6c836dc7-min.jpg" },
+  ];
 
-  // Background images for the "For Businesses" card
-  const getBusinessesBackgroundImage = (index: number) => {
-    const businessesImages = [
-      "/fea6cc2f-8d7a-4ddf-97ee-a97ad2045c9d.png", // branded tee
-      "/97f740ab-0c81-4f54-83fb-055d733c6147.png", // hoodie
-      "/c9c9e6a7-48e8-46d9-a7d4-d6cf07d6afc7.png", // mug
-    ];
-    return businessesImages[index % businessesImages.length];
-  };
+  const businessProducts = [
+    { title: "Branded Tee", category: "Business", src: "/fea6cc2f-8d7a-4ddf-97ee-a97ad2045c9d-min.png" },
+    { title: "Custom Hoodie", category: "Business", src: "/97f740ab-0c81-4f54-83fb-055d733c6147-min.png" },
+    { title: "Branded Mug", category: "Business", src: "/c9c9e6a7-48e8-46d9-a7d4-d6cf07d6afc7-min.png" },
+  ];
 
-  // Backgrounds for the "Special Occasions" card (wide + square)
-  const getOccasionsBackgroundImage = (index: number) => {
-    const occasionImages = [
-      "/Screenshot 2025-06-25 at 11.57.27 PM.png", // long banner
-      "/eccba1eb4c04bd756a83479f95c910ff6c836dc7.jpg", // square gift
-    ];
-    return occasionImages[index % occasionImages.length];
-  };
+  const occasionProducts = [
+    { title: "Event Banner", category: "Special", src: "/Screenshot 2025-06-25 at 11.57.27 PM-min.png", wide: true },
+    { title: "Gift Item", category: "Special", src: "/eccba1eb4c04bd756a83479f95c910ff6c836dc7-min.jpg", wide: false },
+  ];
+
+
 
   return (
     <div className="flex flex-col w-full max-w-[1100px] items-center justify-center gap-[82px] pt-0 pb-[180px] px-4 relative mx-auto">
@@ -56,27 +42,23 @@ export const UseCasesSection = () => {
             <div className="h-[596px] top-[22px] relative w-[832px] left-[-71px]">
               <div className="flex flex-wrap w-[596px] items-start gap-[17.35px] absolute top-0 left-[99px]">
                 {/* Product Cards Grid */}
-                {[
-                  { title: "Lavender Breeze Soothing Balm", category: "Skincare", opacity: 0.1 },
-                  { title: "Beauty Brand Catalog", category: "Serums", opacity: 1 },
-                  { title: "Lavender Breeze Hydrating Cleansing Oil", category: "Cleansers", opacity: 0.1 },
-                  { title: "Lavender Breeze Night Repair Serum", category: "Serums", opacity: 1 },
-                  { title: "Lavender Breeze Hydrating Cleansing Oil", category: "Cleansers", opacity: 1 },
-                  { title: "Lavender Breeze Soothing Balm", category: "Skincare", opacity: 1 },
-                ].map((product, index) => (
+                {beautyProducts.map((product, index) => (
                   <div
                     key={index}
-                    className="flex flex-col w-[150px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden bg-cover bg-center"
-                    style={{
-                      backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%), url('${getBeautyBackgroundImage(index)}')`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      opacity: product.opacity
-                    }}
+                    className="flex flex-col w-[150px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden"
+                    style={{ opacity: index === 1 ? 1 : 0.1 }}
                   >
-                    <div className="flex flex-col w-[130px] items-start gap-[2.9px] relative flex-[0_0_auto]">
-                      <div className="flex items-center gap-[11.6px] relative self-stretch w-full flex-[0_0_auto]">
-                        <div className="relative flex-1 mt-[-0.73px] font-medium text-white text-[10.8px] tracking-[-0.07px] leading-[14.5px] overflow-hidden text-ellipsis whitespace-nowrap">
+                    <Image
+                      src={product.src}
+                      alt={product.title}
+                      fill
+                      className="object-cover absolute inset-0"
+                      sizes="150px"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                    <div className="flex flex-col w-[130px] items-start gap-[2.9px] relative z-10">
+                      <div className="flex items-center gap-[11.6px] relative self-stretch w-full">
+                        <div className="relative flex-1 font-medium text-white text-[10.8px] tracking-[-0.07px] leading-[14.5px] overflow-hidden text-ellipsis whitespace-nowrap">
                           {product.title}
                         </div>
                       </div>
@@ -108,25 +90,24 @@ export const UseCasesSection = () => {
           }}>
             <div className="h-[636px] top-4 relative w-[832px] left-[-71px]">
               <div className="inline-flex flex-col items-start gap-4 absolute top-0 left-[95px]">
-                <div className="flex flex-wrap items-start gap-[17.35px] relative self-stretch w-full flex-[0_0_auto]">
-                  {[
-                    { title: "Logo Tee", category: "Apparel", opacity: 0.1 },
-                    { title: "Essentials Pack", category: "Apparel", opacity: 1 },
-                    { title: "Hang-tag Classic Tee", category: "Apparel", opacity: 0.1 },
-                  ].map((product, index) => (
+                <div className="flex flex-wrap items-start gap-[17.35px] relative self-stretch w-full">
+                  {apparelProducts.map((product, index) => (
                     <div
                       key={index}
-                      className="flex flex-col w-[180px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden bg-cover bg-center"
-                      style={{
-                        backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%), url('${getApparelBackgroundImage(index)}')`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        opacity: product.opacity
-                      }}
+                      className="flex flex-col w-[180px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden"
+                      style={{ opacity: index === 1 ? 1 : 0.1 }}
                     >
-                      <div className="flex flex-col w-[160px] items-start gap-[2.9px] relative flex-[0_0_auto]">
-                        <div className="flex items-center gap-[11.6px] relative self-stretch w-full flex-[0_0_auto]">
-                          <div className="relative flex-1 mt-[-0.73px] font-medium text-white text-[10.8px] tracking-[-0.07px] leading-[14.5px] overflow-hidden text-ellipsis whitespace-nowrap">
+                      <Image
+                        src={product.src}
+                        alt={product.title}
+                        fill
+                        className="object-cover absolute inset-0"
+                        sizes="180px"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                      <div className="flex flex-col w-[160px] items-start gap-[2.9px] relative z-10">
+                        <div className="flex items-center gap-[11.6px] relative self-stretch w-full">
+                          <div className="relative flex-1 font-medium text-white text-[10.8px] tracking-[-0.07px] leading-[14.5px] overflow-hidden text-ellipsis whitespace-nowrap">
                             {product.title}
                           </div>
                         </div>
@@ -163,31 +144,26 @@ export const UseCasesSection = () => {
             <div className="relative w-[832px] h-[374px] top-[25px] left-[-71px]">
               {/* Occasion products grid */}
               <div className="inline-flex flex-wrap items-start gap-[17.35px] absolute top-0 left-[95px]">
-                {[
-                  { title: "", category: "", opacity: 1, wide: true },
-                  { title: "", category: "", opacity: 0.1, wide: false },
-                ].map((product, index) => (
+                {occasionProducts.map((product, index) => (
                   <div
                     key={index}
-                    className={
-                      `flex flex-col ${product.wide ? 'w-[350px] h-[187.1px]' : 'w-[150px] h-[187.1px]'} items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden bg-cover bg-center`
-                    }
-                    style={{
-                      backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%), url('${getOccasionsBackgroundImage(index)}')`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      opacity: product.opacity,
-                    }}
+                    className={`flex flex-col ${product.wide ? 'w-[350px] h-[187.1px]' : 'w-[150px] h-[187.1px]'} items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden`}
+                    style={{ opacity: index === 0 ? 1 : 0.1 }}
                   >
-                    {/* Hide text for now if not needed */}
+                    <Image
+                      src={product.src}
+                      alt={product.title}
+                      fill
+                      className="object-cover absolute inset-0"
+                      sizes={product.wide ? "350px" : "150px"}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     {product.title && (
-                      <div className={product.wide ? "flex flex-col w-[360px] items-start gap-[2.9px]" : "flex flex-col w-[130px] items-start gap-[2.9px]"}>
-                        <div className="flex items-center gap-[11.6px] w-full">
-                          <div className="relative flex-1 font-medium text-white text-[10.8px] leading-[14.5px] overflow-hidden text-ellipsis whitespace-nowrap">
-                            {product.title}
-                          </div>
+                      <div className="flex flex-col items-start gap-[2.9px] relative z-10">
+                        <div className="font-medium text-white text-[10.8px] tracking-[-0.07px] leading-[14.5px]">
+                          {product.title}
                         </div>
-                        <div className="relative text-white text-[8.7px] leading-[11.6px]">
+                        <div className="font-normal text-white text-[8.7px] tracking-[0] leading-[11.6px]">
                           {product.category}
                         </div>
                       </div>
@@ -216,35 +192,32 @@ export const UseCasesSection = () => {
             <div className="h-[360px] top-6 relative w-[832px] left-[-71px]">
               {/* Products grid */}
               <div className="inline-flex flex-col items-start gap-4 absolute top-0 left-[95px]">
-                <div className="flex flex-wrap items-start gap-[17.35px] relative self-stretch w-full flex-[0_0_auto]">
-                  {[
-                    { title: "", category: "", opacity: 0.7 },
-                    { title: "", category: "", opacity: 1 },
-                    { title: "", category: "", opacity: 0.7 },
-                  ].map((product, index) => (
-                    <div
-                      key={index}
-                      className="flex flex-col w-[150px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden bg-cover bg-center"
-                      style={{
-                        backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0.4) 100%), url('${getBusinessesBackgroundImage(index)}')`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        opacity: product.opacity
-                      }}
-                    >
-                      <div className="flex flex-col w-[130px] items-start gap-[2.9px] relative flex-[0_0_auto]">
-                        <div className="flex items-center gap-[11.6px] relative self-stretch w-full flex-[0_0_auto]">
-                          <div className="relative flex-1 mt-[-0.73px] font-medium text-white text-[10.8px] tracking-[-0.07px] leading-[14.5px] overflow-hidden text-ellipsis whitespace-nowrap">
-                            {product.title}
-                          </div>
-                        </div>
-                        <div className="relative self-stretch font-normal text-white text-[8.7px] tracking-[0] leading-[11.6px]">
-                          {product.category}
+                {businessProducts.map((product, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-col w-[150px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden"
+                    style={{ opacity: index === 1 ? 1 : 0.1 }}
+                  >
+                    <Image
+                      src={product.src}
+                      alt={product.title}
+                      fill
+                      className="object-cover absolute inset-0"
+                      sizes="150px"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                    <div className="flex flex-col w-[130px] items-start gap-[2.9px] relative z-10">
+                      <div className="flex items-center gap-[11.6px] relative self-stretch w-full">
+                        <div className="relative flex-1 font-medium text-white text-[10.8px] tracking-[-0.07px] leading-[14.5px] overflow-hidden text-ellipsis whitespace-nowrap">
+                          {product.title}
                         </div>
                       </div>
+                      <div className="relative self-stretch font-normal text-white text-[8.7px] tracking-[0] leading-[11.6px]">
+                        {product.category}
+                      </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
 
               <div className="absolute w-[832px] h-[172px] top-[161px] left-0 bg-[#f3f7fe] blur-lg" />
