@@ -15,14 +15,14 @@ export const UseCasesSection = () => {
   ];
 
   const businessProducts = [
-    { title: "Branded Tee", category: "Business", src: "/fea6cc2f-8d7a-4ddf-97ee-a97ad2045c9d-min.png" },
-    { title: "Custom Hoodie", category: "Business", src: "/97f740ab-0c81-4f54-83fb-055d733c6147-min.png" },
-    { title: "Branded Mug", category: "Business", src: "/c9c9e6a7-48e8-46d9-a7d4-d6cf07d6afc7-min.png" },
+    { title: "", category: "", src: "/fea6cc2f-8d7a-4ddf-97ee-a97ad2045c9d-min.png" },
+    { title: "", category: "", src: "/97f740ab-0c81-4f54-83fb-055d733c6147-min.png" },
+    { title: "", category: "", src: "/c9c9e6a7-48e8-46d9-a7d4-d6cf07d6afc7-min.png" },
   ];
 
   const occasionProducts = [
-    { title: "Event Banner", category: "Special", src: "/Screenshot 2025-06-25 at 11.57.27 PM-min.png", wide: true },
-    { title: "Gift Item", category: "Special", src: "/eccba1eb4c04bd756a83479f95c910ff6c836dc7-min.jpg", wide: false },
+    { title: "", category: "", src: "/Screenshot 2025-06-25 at 11.57.27 PM.png", wide: true },
+    { title: "", category: "", src: "/eccba1eb4c04bd756a83479f95c910ff6c836dc7-min.jpg", wide: false },
   ];
 
 
@@ -191,12 +191,12 @@ export const UseCasesSection = () => {
           }}>
             <div className="h-[360px] top-6 relative w-[832px] left-[-71px]">
               {/* Products grid */}
-              <div className="inline-flex flex-col items-start gap-4 absolute top-0 left-[95px]">
+              <div className="inline-flex flex-wrap items-start gap-[17.35px] absolute top-0 left-[95px]">
                 {businessProducts.map((product, index) => (
                   <div
                     key={index}
                     className="flex flex-col w-[150px] h-[187.1px] items-center justify-end gap-[10.85px] p-[10.85px] relative rounded-[13.02px] overflow-hidden"
-                    style={{ opacity: index === 1 ? 1 : 0.1 }}
+                    style={{ opacity: index === 1 ? 1 : 0.2 }}
                   >
                     <Image
                       src={product.src}

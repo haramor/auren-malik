@@ -60,7 +60,7 @@ export default function LandingPage() {
             <div className="flex items-center h-[28px]">
               <div className="relative w-[150px] h-[27px] pr-[38.58px] pl-[15px]">
                 <Image
-                  src="https://cdn.builder.io/api/v1/image/assets/TEMP/50beb20379f78981f564c2dfc8886b1d30d351aa"
+                  src="/elevynlogo.png"
                   alt="Elevyn Logo"
                   width={27}
                   height={24}
