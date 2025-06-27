@@ -5,12 +5,12 @@ export const PricingSection = () => {
   // Simple check SVG component to replace the imports
   const CheckIcon = () => (
     <svg
-      width="10"
-      height="11"
+      width="8"
+      height="9"
       viewBox="0 0 10 11"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="absolute w-2.5 h-2.5 top-1 left-[3px]"
+      className="absolute w-2 h-2 top-0.5 left-[2px]"
     >
       <g clipPath="url(#clip0_165_604)">
         <path
@@ -35,33 +35,33 @@ export const PricingSection = () => {
   );
 
   return (
-    <div className="flex flex-col w-full items-center justify-center gap-16 pt-0 pb-[180px] px-4 relative mx-auto mt-32">
+    <div className="flex flex-col w-full items-center justify-center gap-10 pt-0 pb-[120px] px-4 relative mx-auto mt-20">
       <div className="relative font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
         Pricing
       </div>
 
-      <div className="flex flex-col items-center justify-center gap-[17px] relative w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[18px] w-full max-w-[900px]">
+      <div className="flex flex-col items-center justify-center gap-4 relative w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full max-w-[700px]">
           {/* For Brand Builders Card */}
           <div 
-            className="flex flex-col w-full lg:flex-1 lg:max-w-[419px] h-full items-start justify-between gap-[22px] px-7 py-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a]"
+            className="flex flex-col w-full lg:flex-1 lg:max-w-[340px] h-full items-start justify-between gap-4 px-5 py-4 relative rounded-2xl overflow-hidden shadow-[0px_2px_1px_#1f29370a]"
             style={{
               background: 'linear-gradient(135deg, #EBF8FF 0%, #DBEAFE 100%)',
             }}
           >
-            <div className="flex flex-col items-start gap-4 relative w-full">
-              <div className="flex flex-col items-start gap-[7px] relative">
+            <div className="flex flex-col items-start gap-3 relative w-full">
+              <div className="flex flex-col items-start gap-1 relative">
                 <div className="flex flex-col items-start gap-0.5 relative">
-                  <div className="relative w-fit font-semibold text-gray-800 text-[21px] tracking-[-0.21px] leading-6 whitespace-nowrap">
+                  <div className="relative w-fit font-semibold text-gray-800 text-lg tracking-[-0.18px] leading-5 whitespace-nowrap">
                     For Brand Builders
                   </div>
 
-                  <p className="relative font-medium text-transparent text-[40px] leading-[57px]">
-                    <span className="text-gray-800 tracking-[-0.64px]">$0</span>
-                    <span className="text-[#1f293780] text-2xl tracking-[0]">
+                  <p className="relative font-medium text-transparent text-3xl leading-10">
+                    <span className="text-gray-800 tracking-[-0.48px]">$0</span>
+                    <span className="text-[#1f293780] text-lg tracking-[0]">
                       &nbsp;
                     </span>
-                    <span className="text-[#1f293780] text-[21px] tracking-[-0.04px]">
+                    <span className="text-[#1f293780] text-base tracking-[-0.03px]">
                       upfront
                     </span>
                   </p>
@@ -69,16 +69,16 @@ export const PricingSection = () => {
               </div>
             </div>
 
-            <div className="flex flex-col items-start gap-3.5 relative w-full flex-1">
-              <div className="flex items-start gap-[7px] relative">
-                <p className="relative font-normal text-[#1f2937bf] text-lg tracking-[-0.18px] leading-[23px]">
+            <div className="flex flex-col items-start gap-2.5 relative w-full flex-1">
+              <div className="flex items-start gap-1 relative">
+                <p className="relative font-normal text-[#1f2937bf] text-sm tracking-[-0.14px] leading-5">
                   Flexible pricing: We cover your upfront costs for a higher
                   sales commission — or you pay upfront and keep more. Your
                   choice.
                 </p>
               </div>
 
-              <div className="relative w-px h-[23px]" />
+              <div className="relative w-px h-4" />
 
               {/* Feature List */}
               {[
@@ -90,18 +90,18 @@ export const PricingSection = () => {
                 "Legal, financing & retail distribution",
                 "24/7 access to expert support"
               ].map((feature, index) => (
-                <div key={index} className="flex items-center gap-[7px] relative">
-                  <div className="relative w-[16.2px] h-[16.2px] rounded-[99.9px] overflow-hidden shadow-[0px_2.7px_0.9px_#1f29370a] bg-blue-500 flex items-center justify-center">
+                <div key={index} className="flex items-center gap-1.5 relative">
+                  <div className="relative w-3 h-3 rounded-full overflow-hidden shadow-[0px_1.5px_0.5px_#1f29370a] bg-blue-500 flex items-center justify-center">
                     <CheckIcon />
                   </div>
-                  <p className="relative font-normal text-[#1f293780] text-lg tracking-[-0.18px] leading-[23px]">
+                  <p className="relative font-normal text-[#1f293780] text-sm tracking-[-0.14px] leading-5">
                     {feature}
                   </p>
                 </div>
               ))}
 
-              <div className="flex items-center gap-[7px] relative">
-                <p className="relative font-normal text-[#1f293780] text-[10px] tracking-[-0.10px] leading-[23px]">
+              <div className="flex items-center gap-1 relative">
+                <p className="relative font-normal text-[#1f293780] text-xs tracking-[-0.08px] leading-4">
                   *Processing, shipping, & storage fees may apply monthly
                   based on sales volume
                 </p>
@@ -109,12 +109,12 @@ export const PricingSection = () => {
             </div>
 
             <Link href="/builder" className="no-underline">
-              <div className="items-center gap-[9px] pt-2.5 pb-3 px-[11px] flex-[0_0_auto] rounded-[14px] shadow-[0px_3px_1px_#1f29370a] inline-flex relative cursor-pointer hover:opacity-90 transition-opacity"
+              <div className="items-center gap-2 pt-2 pb-2.5 px-3 flex-[0_0_auto] rounded-xl shadow-[0px_2px_1px_#1f29370a] inline-flex relative cursor-pointer hover:opacity-90 transition-opacity"
                 style={{
                   background: 'linear-gradient(135deg, #93C5FD 0%, #60A5FA 100%)',
                 }}
               >
-                <p className="relative w-[187px] mt-[-1.00px] font-semibold text-white text-lg tracking-[0] leading-[23px]">
+                <p className="relative font-semibold text-white text-sm tracking-[0] leading-5">
                   Build My Brand Now
                 </p>
               </div>
@@ -123,27 +123,27 @@ export const PricingSection = () => {
 
           {/* One-Off Projects Card */}
           <div 
-            className="flex flex-col w-full lg:flex-1 lg:max-w-[420px] h-full items-start justify-between px-7 py-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a]"
+            className="flex flex-col w-full lg:flex-1 lg:max-w-[340px] h-full items-start justify-between px-5 py-4 relative rounded-2xl overflow-hidden shadow-[0px_2px_1px_#1f29370a]"
             style={{
               background: 'linear-gradient(135deg, #EBF8FF 0%, #DBEAFE 100%)',
             }}
           >
-            <div className="flex flex-col items-start gap-[22px] relative w-full">
-              <div className="flex flex-col items-start gap-4 relative">
-                <div className="flex flex-col items-start gap-[7px] relative">
+            <div className="flex flex-col items-start gap-4 relative w-full">
+              <div className="flex flex-col items-start gap-3 relative">
+                <div className="flex flex-col items-start gap-1 relative">
                   <div className="flex flex-col items-start gap-0.5 relative">
-                    <div className="relative w-fit font-semibold text-gray-800 text-[21px] tracking-[-0.21px] leading-6 whitespace-nowrap">
+                    <div className="relative w-fit font-semibold text-gray-800 text-lg tracking-[-0.18px] leading-5 whitespace-nowrap">
                       One-Off Projects
                     </div>
 
-                    <p className="relative font-medium text-transparent text-[40px] leading-[57px]">
-                      <span className="text-gray-800 tracking-[-0.64px]">
+                    <p className="relative font-medium text-transparent text-3xl leading-10">
+                      <span className="text-gray-800 tracking-[-0.48px]">
                         $0
                       </span>
-                      <span className="text-[#1f293780] text-2xl tracking-[-0.06px]">
+                      <span className="text-[#1f293780] text-lg tracking-[-0.05px]">
                         &nbsp;
                       </span>
-                      <span className="text-[#1f293780] text-[21px] tracking-[-0.04px]">
+                      <span className="text-[#1f293780] text-base tracking-[-0.03px]">
                         upfront
                       </span>
                     </p>
@@ -151,24 +151,24 @@ export const PricingSection = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-[76px] relative flex-1">
-                <p className="relative font-normal text-[#1f2937bf] text-lg tracking-[-0.18px] leading-[23px]">
+              <div className="flex flex-col gap-12 relative flex-1">
+                <p className="relative font-normal text-[#1f2937bf] text-sm tracking-[-0.14px] leading-5">
                   No subscriptions. No setup fees. Only pay for products you
                   order.
                 </p>
 
-                <div className="flex flex-col items-start gap-3.5 relative flex-1 justify-center">
+                <div className="flex flex-col items-start gap-2.5 relative flex-1 justify-center">
                   {[
                     "Custom merch, gift sets, event kits",
                     "End-to-end production & logistics",
                     "Optional website or plug-in",
                     "24/7 access to expert support"
                   ].map((feature, index) => (
-                    <div key={index} className="flex items-center gap-[7px] relative">
-                      <div className="relative w-[16.2px] h-[16.2px] rounded-[99.9px] overflow-hidden shadow-[0px_2.7px_0.9px_#1f29370a] bg-blue-500 flex items-center justify-center">
+                    <div key={index} className="flex items-center gap-1.5 relative">
+                      <div className="relative w-3 h-3 rounded-full overflow-hidden shadow-[0px_1.5px_0.5px_#1f29370a] bg-blue-500 flex items-center justify-center">
                         <CheckIcon />
                       </div>
-                      <p className="relative font-normal text-[#1f293780] text-lg tracking-[-0.18px] leading-[23px]">
+                      <p className="relative font-normal text-[#1f293780] text-sm tracking-[-0.14px] leading-5">
                         {feature}
                       </p>
                     </div>
@@ -178,12 +178,12 @@ export const PricingSection = () => {
             </div>
 
             <Link href="/chat" className="no-underline">
-              <div className="items-center gap-[9px] pt-2.5 pb-3 px-[11px] rounded-[14px] shadow-[0px_3px_1px_#1f29370a] inline-flex relative cursor-pointer hover:opacity-90 transition-opacity"
+              <div className="items-center gap-2 pt-2 pb-2.5 px-3 rounded-xl shadow-[0px_2px_1px_#1f29370a] inline-flex relative cursor-pointer hover:opacity-90 transition-opacity"
                 style={{
                   background: 'linear-gradient(135deg, #93C5FD 0%, #60A5FA 100%)',
                 }}
               >
-                <div className="relative font-semibold text-white text-lg tracking-[0] leading-[23px] whitespace-nowrap">
+                <div className="relative font-semibold text-white text-sm tracking-[0] leading-5 whitespace-nowrap">
                   Create Custom Products Now
                 </div>
               </div>
