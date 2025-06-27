@@ -28,7 +28,7 @@ export const UseCasesSection = () => {
 
 
   return (
-    <div className="flex flex-col w-full max-w-[1100px] items-center justify-center gap-[82px] pt-0 pb-20 px-4 relative mx-auto">
+    <div className="flex flex-col w-full max-w-[950px] items-center justify-center gap-[40px] pt-0 pb-20 px-4 relative mx-auto">
       <div className="relative w-fit mt-[-1.00px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px] whitespace-nowrap">
         Use Cases
       </div>
@@ -36,7 +36,7 @@ export const UseCasesSection = () => {
       <div className="flex flex-col items-start gap-[17px] relative self-stretch w-full flex-[0_0_auto]">
         <div className="flex flex-col lg:flex-row items-start gap-[18px] relative self-stretch w-full flex-[0_0_auto]">
           {/* Beauty Brand Card - Smaller on left */}
-          <div className="relative w-full lg:w-[481px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
+          <div className="relative w-full lg:w-[381px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
             // backgroundImage: "url('https://cdn.builder.io/api/v1/image/assets/TEMP/8c521e42e44279fa6c23f50cb9e979d61e1e067c')"
           }}>
             <div className="h-[596px] top-[22px] relative w-[832px] left-[-71px]">
@@ -72,11 +72,11 @@ export const UseCasesSection = () => {
 
               <div className="absolute w-[832px] h-[172px] top-[163px] left-0 bg-[#f3f7fe] blur-lg" />
 
-              <div className="absolute top-[187px] left-[99px] font-semibold text-gray-800 text-[19px] tracking-[-0.38px] leading-6 whitespace-nowrap">
+              <div className="absolute top-[187px] left-[99px] font-semibold text-gray-800 text-lg tracking-[-0.38px] leading-6">
                 Beauty Brand
               </div>
 
-              <p className="absolute w-[425px] top-[218px] left-[99px] font-normal text-[#1f293780] text-[17px] tracking-[-0.17px] leading-[23px]">
+              <p className="absolute w-[320px] top-[218px] left-[99px] font-normal text-[#1f293780] text-base tracking-[-0.17px] leading-6">
                 Create your own beauty line with our expert R&D scientists
                 at top US labs. Custom formulas. Clean ingredients. Built for
                 you.
@@ -122,11 +122,11 @@ export const UseCasesSection = () => {
 
               <div className="absolute w-[832px] h-[172px] top-[169px] left-0 bg-[#f3f7fe] blur-lg" />
 
-              <div className="absolute top-[193px] left-[99px] font-semibold text-gray-800 text-[19px] tracking-[-0.38px] leading-6 whitespace-nowrap">
+              <div className="absolute top-[193px] left-[99px] font-semibold text-gray-800 text-lg tracking-[-0.38px] leading-6">
                 Apparel Brands
               </div>
 
-              <p className="absolute w-[544px] top-56 left-[99px] font-normal text-[#1f293780] text-[17px] tracking-[-0.17px] leading-[23px]">
+              <p className="absolute w-[500px] top-56 left-[99px] font-normal text-[#1f293780] text-base tracking-[-0.17px] leading-6">
                 All kinds of garments, made from scratch to match your vision.
                 <br />
                 Best quality. Best rates. Fully custom — cut, sewn, and ready to
@@ -174,11 +174,11 @@ export const UseCasesSection = () => {
 
               <div className="absolute w-[832px] h-[172px] top-40 left-0 bg-[#f3f7fe] blur-lg" />
 
-              <div className="absolute top-[207px] left-[99px] font-semibold text-gray-800 text-[19px] tracking-[-0.38px] leading-6 whitespace-nowrap">
+              <div className="absolute top-[207px] left-[99px] font-semibold text-gray-800 text-lg tracking-[-0.38px] leading-6">
                 Special Occasions
               </div>
 
-              <p className="absolute w-[544px] top-[238px] left-[99px] font-normal text-[#1f293780] text-[17px] tracking-[-0.17px] leading-[23px]">
+              <p className="absolute w-[490px] top-[238px] left-[99px] font-normal text-[#1f293780] text-base tracking-[-0.17px] leading-6">
                 Perfect, high-quality custom apparel for every meaningful
                 moment. Design once. Celebrate forever.
               </p>
@@ -186,7 +186,7 @@ export const UseCasesSection = () => {
           </div>
 
           {/* For Businesses Card - Smaller on right */}
-          <div className="relative w-full lg:w-[481px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
+          <div className="relative w-full lg:w-[381px] h-[334px] rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] bg-cover bg-[50%_50%]" style={{
             // backgroundImage: "url('https://cdn.builder.io/api/v1/image/assets/TEMP/01fa68d008df62542b2e720959288f3b8cdcd9d4')"
           }}>
             <div className="h-[360px] top-6 relative w-[832px] left-[-71px]">
@@ -222,11 +222,11 @@ export const UseCasesSection = () => {
 
               <div className="absolute w-[832px] h-[172px] top-[161px] left-0 bg-[#f3f7fe] blur-lg" />
 
-              <div className="absolute top-[185px] left-[99px] font-semibold text-gray-800 text-[19px] tracking-[-0.38px] leading-6 whitespace-nowrap">
+              <div className="absolute top-[185px] left-[99px] font-semibold text-gray-800 text-lg tracking-[-0.38px] leading-6">
                 For Businesses
               </div>
 
-              <p className="absolute w-[425px] top-[216px] left-[99px] font-normal text-[#1f293780] text-[17px] tracking-[-0.17px] leading-[23px]">
+              <p className="absolute w-[320px] top-[216px] left-[99px] font-normal text-[#1f293780] text-base tracking-[-0.17px] leading-6">
                 Branded apparel your community will love. For local businesses
                 ready to sell more — with no upfront costs or logistical stress.
               </p>

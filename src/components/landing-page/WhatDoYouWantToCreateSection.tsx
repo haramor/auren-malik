@@ -33,7 +33,7 @@ export default function WhatDoYouWantToCreateSection() {
 
   return (
     <>
-      <Card className="w-full max-w-[780px] h-auto bg-white rounded-[18px] p-4 md:p-6 mt-8 md:mt-16 mb-48">
+      <Card className="w-full max-w-[780px] h-auto bg-white rounded-[18px] p-4 md:p-6 mt-8 md:mt-16 mb-48 z-12">
         <CardContent className="flex flex-col items-center gap-4 md:gap-6 p-0">
           <header className="text-center">
             <button
@@ -95,3 +95,48 @@ export default function WhatDoYouWantToCreateSection() {
     </>
   );
 } 
+
+
+
+{/* What do you want to create Section */}
+            {/* <div
+              className="flex flex-col w-[780px] items-start gap-8 p-6 mt-8 relative bg-white rounded-[18px] shadow-[0px_3px_1px_#1f29370d]"
+            >
+              <h2 className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
+                What do you want to create?
+              </h2>
+
+              <div className="flex items-center justify-between relative self-stretch w-full">
+                <Link href="/builder" className="no-underline">
+                  <div
+                    className="flex w-[344px] items-center gap-[42px] p-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] cursor-pointer hover:opacity-90 transition-opacity"
+                    style={{ background: 'linear-gradient(135deg, #EBF8FF 0%, #DBEAFE 100%)' }}
+                  >
+                    <div className="inline-flex flex-col items-start gap-[7px] relative">
+                      <h3 className="relative w-fit font-semibold text-gray-800 text-lg tracking-[-0.36px] leading-6 whitespace-nowrap">
+                        A Brand From Scratch
+                      </h3>
+                      <p className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
+                        For entrepreneurs &amp; influencers ready to build something of their own
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+
+                <Link href="/chat" className="no-underline">
+                  <div
+                    className="flex w-[342px] items-center gap-[42px] p-6 relative rounded-3xl overflow-hidden shadow-[0px_3px_1px_#1f29370a] cursor-pointer hover:opacity-90 transition-opacity"
+                    style={{ background: 'linear-gradient(135deg, #EBF8FF 0%, #DBEAFE 100%)' }}
+                  >
+                    <div className="inline-flex flex-col items-start gap-[7px] relative">
+                      <h3 className="relative w-fit font-semibold text-gray-800 text-lg tracking-[-0.36px] leading-6 whitespace-nowrap">
+                        A One Time Custom Order
+                      </h3>
+                      <p className="relative w-[314px] font-normal text-[#1f293780] text-[15px] tracking-[-0.15px] leading-[23px]">
+                        For businesses, teams, &amp; individuals who<br />want to create premium personalized products
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            </div> */}

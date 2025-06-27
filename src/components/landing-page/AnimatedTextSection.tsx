@@ -17,7 +17,6 @@ interface AnimatedTextSectionProps {
 export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ className }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const visionInputRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLDivElement>(null);
   const wordsRefs = useRef<HTMLSpanElement[]>([]);
   
   // Define the text blocks
@@ -39,7 +38,7 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
   // );
 
   useEffect(() => {
-    if (!containerRef.current || !triggerRef.current) return;
+    if (!containerRef.current) return;
 
     let curIndex = 0;
     const words = wordsRefs.current;
@@ -67,6 +66,9 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
       }
     });
 
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const scrollIncrement = isMobile ? 0.004 : 0.007;
+
     // Create scroll observer for wheel/touch control
     const scrollObserver = Observer.create({
       type: "wheel,touch",
@@ -76,15 +78,13 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
       onDown: () => {
         if (masterTL.progress() > 0) {
           const currentProgress = masterTL.progress();
-          const decrement = 0.005; // Slower animation - reduced from 0.015
-          masterTL.progress(Math.max(0, currentProgress - decrement));
+          masterTL.progress(Math.max(0, currentProgress - scrollIncrement));
         }
       },
       onUp: () => {
         if (masterTL.progress() < 1) {
           const currentProgress = masterTL.progress();
-          const increment = 0.005; // Slower animation - reduced from 0.015
-          masterTL.progress(Math.min(1, currentProgress + increment));
+          masterTL.progress(Math.min(1, currentProgress + scrollIncrement));
         }
       },
     });
@@ -93,8 +93,8 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
 
     // Create ScrollTrigger to activate when invisible trigger comes into view
     const sectionST = ScrollTrigger.create({
-      trigger: triggerRef.current,
-      start: "top bottom", // Trigger when invisible element top reaches bottom of viewport
+      trigger: containerRef.current,
+      start: "top 100%", // Trigger when top of the container is 60% from the top of the viewport
       onEnter: () => {
         if (curIndex === 0) {
           if (masterTL.progress() < 1) {
@@ -172,9 +172,6 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
           </div>
         </div>
       </div>
-      
-      {/* Invisible trigger element 20px below VisionInput */}
-      <div ref={triggerRef} className="w-full h-px" style={{ marginTop: '60px' }} />
     </div>
   );
 }; 

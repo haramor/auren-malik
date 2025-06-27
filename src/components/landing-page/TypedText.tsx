@@ -23,7 +23,7 @@ const TypedText = () => {
       // Finished typing, pause and then start deleting
       timeoutId = setTimeout(() => {
         setIsDeleting(true);
-      }, 4000);
+      }, 2000);
     } else if (isDeleting && text === '') {
       // Finished deleting, pause and then switch to next phrase
       timeoutId = setTimeout(() => {

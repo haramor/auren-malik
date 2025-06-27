@@ -60,7 +60,7 @@ export default function HorizontalFrameScroller() {
         const isActive = index === currentFrame;
         
         gsap.to(frameRef, {
-          scale: isActive ? 1 : 0.4, // Active frame is full size, others are smaller
+          scale: isActive ? 0.7 : 0.4, // Active frame is full size, others are smaller
           opacity: isActive ? 1 : 0.4, // Active frame is fully opaque, others more faded
           duration: 0.2,
           ease: "power2.out"
@@ -78,7 +78,7 @@ export default function HorizontalFrameScroller() {
   ];
 
   return (
-    <div className="relative mt-32">
+    <div className="relative -mt-72">
       <section className="relative py-20" ref={containerRef}>
         {/* Frames container - separated and centered */}
         <div className="flex flex-col items-center space-y-0 max-w-6xl mx-auto px-4">
@@ -86,9 +86,9 @@ export default function HorizontalFrameScroller() {
             <div
               key={index}
               ref={(el) => { frameRefs.current[index] = el; }}
-              className="w-full max-w-4xl transition-all duration-300 -mt-32"
+              className="w-full max-w-4xl transition-all duration-300 -mt-54"
               style={{
-                transform: `scale(${index === currentFrame ? 1 : 0.8})`,
+                transform: `scale(${index === currentFrame ? 0.7 : 0.7})`,
                 opacity: index === currentFrame ? 1 : 0.4
               }}
             >
