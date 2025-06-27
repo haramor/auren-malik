@@ -157,6 +157,8 @@
 
   body {
     @apply bg-background text-foreground;
+    background-color: #dbeafe;
+    /* light blue background for overscroll */
   }
 }
 

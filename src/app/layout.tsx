@@ -19,15 +19,25 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Elevyn",
   description: "Powered by Elevyn",
+  // icons: {
+  //   icon: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
+  //   shortcut: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
+  //   apple: '/apple-touch-icon-blue.png',
+  // },
+  // openGraph: {
+  //   title: "Elevyn",
+  //   description: "Powered by Elevyn",
+  //   images: ['/4eb21e35-0019-41b4-9254-85c87efe2f45.png'],
+  // },
   icons: {
-    icon: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
-    shortcut: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
-    apple: '/apple-touch-icon-blue.png',
+    icon: '/elevynlogo-circle.png',
+    shortcut: '/elevynlogo-circle.png',
+    apple: '/elevynlogo-circle.png',
   },
   openGraph: {
     title: "Elevyn",
     description: "Powered by Elevyn",
-    images: ['/4eb21e35-0019-41b4-9254-85c87efe2f45.png'],
+    images: ['/elevynlogo-circle.png'],
   },
 };
 
