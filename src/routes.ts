@@ -3,7 +3,7 @@
  * These routes do not require authentication
  * @type {string[]}
  */
-export const publicRoutes = ["/", "/sites/**", "/api/sites/**", "/api/builder", "/api/builder/**"];
+export const publicRoutes = ["/", "/sites/**", "/api/sites/**", "/api/builder", "/api/builder/**", "/api/waitlist", "/api/waitlist/**"];
 
 /**
  * An array of routes that are used for authentication
