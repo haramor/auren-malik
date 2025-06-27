@@ -30,9 +30,9 @@ export const metadata: Metadata = {
   //   images: ['/4eb21e35-0019-41b4-9254-85c87efe2f45.png'],
   // },
   icons: {
-    icon: '/elevynlogo-circle.png',
-    shortcut: '/elevynlogo-circle.png',
-    apple: '/elevynlogo-circle.png',
+    icon: '/android-chrome-512x512-circle.png',
+    shortcut: '/android-chrome-512x512-circle.png',
+    apple: '/apple-touch-icon-circle.png',
   },
   openGraph: {
     title: "Elevyn",
