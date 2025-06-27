@@ -47,18 +47,22 @@ export default function middleware(
   req: NextRequest,
   ctx: any
 ) {
+  const { pathname } = req.nextUrl;
+
+  // Always allow API routes to pass through without any auth checks
+  if (pathname.startsWith("/api") || pathname.startsWith("/trpc")) {
+    return NextResponse.next();
+  }
+
   const host = req.headers.get("host") || "";
   const subdomainMatch = host.match(/^([^.]+)\.tryelevyn\.com$/);
 
   if (
     subdomainMatch &&
     subdomainMatch[1] !== "www" &&
-    !req.nextUrl.pathname.startsWith("/sites/") &&
-    !req.nextUrl.pathname.startsWith("/api") &&
-    !req.nextUrl.pathname.startsWith("/trpc")
+    !pathname.startsWith("/sites/")
   ) {
     const subdomain = subdomainMatch[1];
-    const { pathname } = req.nextUrl;
     const rewritePath =
       pathname === "/"
         ? `/sites/${subdomain}`
