@@ -476,10 +476,10 @@ export default function BrandBuilderFlow() {
           const updatedMessages = [
             ...prev.map((msg) => ({ ...msg, typingComplete: true })),
             {
-              text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos/reels, or just tell us about yourself.",
+              text: "Let's get to know you so we can suggest the perfect product ideas. You can log in with Instagram, upload photos, or just tell us about yourself.",
               sender: "assistant",
               showQuickActions: true,
-              quickActions: ["Login with Instagram", "Upload Photos/Reels"],
+              quickActions: ["Login with Instagram", "Upload Photos"],
               isTyping: true,
               typingComplete: false,
             },
@@ -1160,7 +1160,7 @@ export default function BrandBuilderFlow() {
       setShowInstagramModal(true);
       return;
     }
-    if (action === "Upload Photos/Reels") {
+    if (action === "Upload Photos") {
       const fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = "image/*";
