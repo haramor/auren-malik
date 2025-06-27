@@ -144,11 +144,14 @@ import TypingAnimation from "@/components/landing-page/TypingAnimation";
 import { AuroraBackground } from "@/components/landing-page/AuroraBackground";
 import { useMobileDetect } from "@/hooks/use-mobile-detect";
 import MobileLandingPage from "@/components/landing-page/MobileLandingPage";
+import { useWaitlistCount } from "@/hooks/use-waitlist-count";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 
 const Index = () => {
   const isMobile = useMobileDetect(768); // 768px breakpoint
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const { count: waitlistCount, incrementCount } = useWaitlistCount();
 
   // Render mobile version for screens < 768px
   if (isMobile) {
@@ -185,6 +188,7 @@ const Index = () => {
 
       if (response.ok) {
         setIsSubscribed(true);
+        incrementCount(); // Update count in real-time
         toast.success("🎉 You're on the waitlist!", {
           description: "We'll notify you as soon as we launch.",
         });
@@ -293,7 +297,7 @@ const Index = () => {
                       <div className="w-5 h-5 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
                     </div>
                     <span className="text-xs">
-                      Join <span className="font-semibold text-gray-700">78+</span> others waiting for early access
+                      Join <span className="font-semibold text-gray-700"><AnimatedCounter value={waitlistCount} />+</span> others waiting for early access
                     </span>
                   </div>
                 </CardContent>

@@ -8,10 +8,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import TypingAnimation from "@/components/landing-page/TypingAnimation";
 import { AuroraBackground } from "@/components/landing-page/AuroraBackground";
+import { useWaitlistCount } from "@/hooks/use-waitlist-count";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 
 const MobileLandingPage = () => {
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const { count: waitlistCount, incrementCount } = useWaitlistCount();
 
   const typingTexts = [
     "a clothing brand from scratch.",
@@ -43,6 +46,7 @@ const MobileLandingPage = () => {
 
       if (response.ok) {
         setIsSubscribed(true);
+        incrementCount(); // Update count in real-time
         toast.success("🎉 You're on the waitlist!", {
           description: "We'll notify you as soon as we launch.",
         });
@@ -138,16 +142,16 @@ const MobileLandingPage = () => {
                 )}
 
                 {/* Mobile Social Proof */}
-                <div className="mt-3 flex items-center justify-center gap-2 text-gray-600">
-                  <div className="flex -space-x-1">
-                    <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
-                    <div className="w-4 h-4 bg-gradient-to-r from-indigo-300 to-blue-300 rounded-full border border-white/60"></div>
-                    <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
-                  </div>
-                  <span className="text-xs">
-                    <span className="font-semibold text-gray-700">78+</span> others waiting
-                  </span>
-                </div>
+                                 <div className="mt-3 flex items-center justify-center gap-2 text-gray-600">
+                   <div className="flex -space-x-1">
+                     <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
+                     <div className="w-4 h-4 bg-gradient-to-r from-indigo-300 to-blue-300 rounded-full border border-white/60"></div>
+                     <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
+                   </div>
+                   <span className="text-xs">
+                     <span className="font-semibold text-gray-700"><AnimatedCounter value={waitlistCount} />+</span> others waiting
+                   </span>
+                 </div>
               </CardContent>
             </Card>
           </div>
