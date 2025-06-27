@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "ingest-prompts": "tsx scripts/ingest-prompts.ts",
-    "optimize-images": "node scripts/optimize-images.js"
+    "optimize-images": "node scripts/optimize-images.js",
+    "waitlist": "node scripts/get-waitlist.js",
+    "waitlist:db": "node scripts/get-waitlist-db.js"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.9.1",
