@@ -94,7 +94,7 @@ This guide explains the complete product management system that has been integra
 ### Product URLs
 Products are automatically accessible at:
 ```
-https://{subdomain}.getelevyn.com/products/{slug}
+https://{subdomain}.tryelevyn.com/products/{slug}
 ```
 
 ## 🔧 Integration Points

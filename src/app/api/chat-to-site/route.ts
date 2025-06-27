@@ -55,7 +55,7 @@ export async function POST(request: Request) {
                 _id: site._id,
                 title: site.title,
                 subdomain: site.subdomain,
-                url: `https://${site.subdomain}.getelevyn.com`,
+                url: `https://${site.subdomain}.tryelevyn.com`,
                 builderUrl: `/dashboard/sites/${site._id}/builder`,
                 dashboardUrl: `/dashboard/sites/${site._id}`
             },
@@ -63,10 +63,10 @@ export async function POST(request: Request) {
                 _id: product._id,
                 title: product.title,
                 price: product.price,
-                url: `https://${site.subdomain}.getelevyn.com/products/${product.slug.current}`
+                url: `https://${site.subdomain}.tryelevyn.com/products/${product.slug.current}`
             },
             siteStructure,
-            message: `Your ${site.title} website has been created! You can view it at ${site.subdomain}.getelevyn.com`
+            message: `Your ${site.title} website has been created! You can view it at ${site.subdomain}.tryelevyn.com`
         });
 
     } catch (error: unknown) {

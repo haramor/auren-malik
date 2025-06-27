@@ -256,7 +256,7 @@ export default function DashboardPage() {
                         required
                       />
                       <span className="px-3 py-2 bg-gray-100 border border-l-0 border-gray-300 rounded-r-md text-gray-600">
-                        .getelevyn.com
+                        .tryelevyn.com
                       </span>
                     </div>
                     
@@ -363,15 +363,15 @@ export default function DashboardPage() {
                         <Globe className="w-4 h-4 mr-1" />
                         {site.isPublished ? (
                           <a 
-                            href={`https://${site.subdomain}.getelevyn.com`}
+                            href={`https://${site.subdomain}.tryelevyn.com`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="hover:underline text-blue-600"
                           >
-                            {site.subdomain}.getelevyn.com
+                            {site.subdomain}.tryelevyn.com
                           </a>
                         ) : (
-                          <span className="text-gray-500">{site.subdomain}.getelevyn.com</span>
+                          <span className="text-gray-500">{site.subdomain}.tryelevyn.com</span>
                         )}
                       </p>
                     </div>
@@ -408,7 +408,7 @@ export default function DashboardPage() {
                     </Link>
                     {site.isPublished && (
                       <a
-                        href={`https://${site.subdomain}.getelevyn.com`}
+                        href={`https://${site.subdomain}.tryelevyn.com`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

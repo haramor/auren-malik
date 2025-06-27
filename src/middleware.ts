@@ -48,7 +48,7 @@ export default function middleware(
   ctx: any
 ) {
   const host = req.headers.get("host") || "";
-  const subdomainMatch = host.match(/^([^.]+)\.getelevyn\.com$/);
+  const subdomainMatch = host.match(/^([^.]+)\.tryelevyn\.com$/);
 
   if (
     subdomainMatch &&

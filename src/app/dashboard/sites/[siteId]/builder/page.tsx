@@ -621,15 +621,15 @@ export default function BuilderPage({ params }: BuilderPageProps) {
               <Globe className="w-4 h-4" />
               {builderState.site?.isPublished ? (
                 <a
-                  href={`https://${builderState.site?.subdomain}.getelevyn.com`}
+                  href={`https://${builderState.site?.subdomain}.tryelevyn.com`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline text-blue-600"
                 >
-                  {builderState.site?.subdomain}.getelevyn.com
+                  {builderState.site?.subdomain}.tryelevyn.com
                 </a>
               ) : (
-                <span>{builderState.site?.subdomain}.getelevyn.com</span>
+                <span>{builderState.site?.subdomain}.tryelevyn.com</span>
               )}
             </div>
           </div>

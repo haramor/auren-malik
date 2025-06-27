@@ -215,7 +215,7 @@ class BuilderAPI {
 
             if (isServer) {
                 // On server side, we need the full URL
-                baseUrl = `https://getelevyn.com${this.baseUrl}`
+                baseUrl = `https://tryelevyn.com${this.baseUrl}`
             }
 
             const url = `${baseUrl}?subdomain=${subdomain}`

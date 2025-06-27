@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: SubdomainPageProps): Promise<
   const host = headersList.get('host') || ''
   
   let extractedSubdomain = ''
-  if (host.includes('.getelevyn.com')) {
+  if (host.includes('.tryelevyn.com')) {
     const parts = host.split('.')
     if (parts.length >= 3 && parts[0] !== 'www') {
       extractedSubdomain = parts[0]
