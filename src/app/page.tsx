@@ -139,14 +139,21 @@ import { ArrowRight, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import TypingAnimation from "@/components/landing-page/TypingAnimation";
 import { AuroraBackground } from "@/components/landing-page/AuroraBackground";
+import { useMobileDetect } from "@/hooks/use-mobile-detect";
+import MobileLandingPage from "@/components/landing-page/MobileLandingPage";
 
 const Index = () => {
+  const isMobile = useMobileDetect(768); // 768px breakpoint
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const { toast } = useToast();
+
+  // Render mobile version for screens < 768px
+  if (isMobile) {
+    return <MobileLandingPage />;
+  }
 
   const typingTexts = [
     "a clothing brand from scratch.",
@@ -160,10 +167,7 @@ const Index = () => {
     e.preventDefault();
     
     if (!email || !email.includes("@")) {
-      toast({
-        title: "Please enter a valid email address",
-        variant: "destructive",
-      });
+      toast.error("Please enter a valid email address");
       return;
     }
 
@@ -181,8 +185,7 @@ const Index = () => {
 
       if (response.ok) {
         setIsSubscribed(true);
-        toast({
-          title: "🎉 You're on the waitlist!",
+        toast.success("🎉 You're on the waitlist!", {
           description: "We'll notify you as soon as we launch.",
         });
         setEmail("");
@@ -190,10 +193,8 @@ const Index = () => {
         throw new Error('Failed to join waitlist');
       }
     } catch (_error) {
-      toast({
-        title: "Something went wrong",
+      toast.error("Something went wrong", {
         description: "Please try again later.",
-        variant: "destructive",
       });
     }
   };
@@ -213,13 +214,13 @@ const Index = () => {
         </header>
 
         {/* Hero Section */}
-        <section className="relative overflow-hidden pb-16 pt-18">
+        <section className="relative overflow-hidden pb-16 pt-14">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/40 rounded-full px-3 py-1.5 mb-6 animate-fade-in shadow-sm">
+            <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/40 rounded-full px-3 py-1.5 mb-2 animate-fade-in shadow-sm">
               <span className="text-black text-xs font-medium">The Fastest & Easiest Way To Launch A Brand - For Free</span>
             </div>
             
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold mb-8 leading-tight animate-fade-in">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold mb-4 leading-tight animate-fade-in">
               <span className="text-black">Create</span>{" "}
               <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
                 <TypingAnimation texts={typingTexts} />
@@ -230,7 +231,7 @@ const Index = () => {
             {/* Compact Waitlist Card */}
             <div className="max-w-2xl mx-auto animate-scale-in">
               <Card className="bg-white/20 backdrop-blur-xl shadow-xl shadow-blue-200/30">
-                <CardContent className="p-6">
+                <CardContent className="">
                   <h2 className="text-xl font-sans font-semibold text-gray-900 mb-6">
                     Join The Waitlist
                   </h2>

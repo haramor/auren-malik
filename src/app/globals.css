@@ -195,17 +195,45 @@
 
 /* Aurora Background Animation */
 @keyframes aurora {
-  from {
+  0% {
     background-position: 50% 50%, 50% 50%;
   }
 
-  to {
+  50% {
     background-position: 350% 50%, 350% 50%;
+  }
+
+  100% {
+    background-position: 50% 50%, 50% 50%;
   }
 }
 
-.animate-aurora {
-  animation: aurora 60s linear infinite;
+/* Aurora animation applied to pseudo-element */
+.aurora-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--white-gradient), var(--aurora);
+  background-size: 200%, 100%;
+  mix-blend-mode: difference;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aurora-container::after {
+    animation: aurora 120s linear infinite;
+  }
+}
+
+/* Dark mode variant */
+.dark .aurora-container::after {
+  background-image: var(--dark-gradient), var(--aurora);
+}
+
+/* Fallback for reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-container::after {
+    animation: none;
+  }
 }
 
 /* Aurora Background CSS Variables */
