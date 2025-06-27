@@ -1,14 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Observer } from "gsap/Observer";
+// import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
+
+// import { gsap } from "gsap";
+// import { ScrollTrigger } from "gsap/ScrollTrigger";
+// import { Observer } from "gsap/Observer";
 
 // Register plugins
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, Observer);
-}
+// if (typeof window !== "undefined") {
+//   gsap.registerPlugin(ScrollTrigger, Observer);
+// }
 
 interface AnimatedTextSectionProps {
   className?: string;
@@ -37,91 +39,91 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
   //   }))
   // );
 
-  useEffect(() => {
-    if (!containerRef.current) return;
+  // useEffect(() => {
+  //   if (!containerRef.current) return;
 
-    let curIndex = 0;
-    const words = wordsRefs.current;
+  //   let curIndex = 0;
+  //   const words = wordsRefs.current;
     
-    // Create master timeline for the word animations
-    const masterTL = gsap.timeline({
-      paused: true,
-      onComplete: () => {
-        scrollObserver.disable();
-        curIndex = 1;
-      },
-    });
+  //   // Create master timeline for the word animations
+  //   const masterTL = gsap.timeline({
+  //     paused: true,
+  //     onComplete: () => {
+  //       scrollObserver.disable();
+  //       curIndex = 1;
+  //     },
+  //   });
 
-    // Add word color animations to timeline
-    words.forEach((word, i) => {
-      if (word) {
-        const isSpecial = word.textContent?.includes('free.');
-        const finalColor = isSpecial ? "rgb(147, 197, 253)" : "rgb(17, 24, 39)";
+  //   // Add word color animations to timeline
+  //   words.forEach((word, i) => {
+  //     if (word) {
+  //       const isSpecial = word.textContent?.includes('free.');
+  //       const finalColor = isSpecial ? "rgb(147, 197, 253)" : "rgb(17, 24, 39)";
         
-        masterTL.to(word, {
-          color: finalColor,
-          duration: 0.1,
-          ease: "none"
-        }, i * 0.02); // Stagger the animations
-      }
-    });
+  //       masterTL.to(word, {
+  //         color: finalColor,
+  //         duration: 0.1,
+  //         ease: "none"
+  //       }, i * 0.02); // Stagger the animations
+  //     }
+  //   });
 
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-    const scrollIncrement = isMobile ? 0.004 : 0.007;
+  //   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  //   const scrollIncrement = isMobile ? 0.004 : 0.007;
 
-    // Create scroll observer for wheel/touch control
-    const scrollObserver = Observer.create({
-      type: "wheel,touch",
-      wheelSpeed: -1,
-      debounce: false,
-      dragMinimum: 2,
-      onDown: () => {
-        if (masterTL.progress() > 0) {
-          const currentProgress = masterTL.progress();
-          masterTL.progress(Math.max(0, currentProgress - scrollIncrement));
-        }
-      },
-      onUp: () => {
-        if (masterTL.progress() < 1) {
-          const currentProgress = masterTL.progress();
-          masterTL.progress(Math.min(1, currentProgress + scrollIncrement));
-        }
-      },
-    });
+  //   // Create scroll observer for wheel/touch control
+  //   const scrollObserver = Observer.create({
+  //     type: "wheel,touch",
+  //     wheelSpeed: -1,
+  //     debounce: false,
+  //     dragMinimum: 2,
+  //     onDown: () => {
+  //       if (masterTL.progress() > 0) {
+  //         const currentProgress = masterTL.progress();
+  //         masterTL.progress(Math.max(0, currentProgress - scrollIncrement));
+  //       }
+  //     },
+  //     onUp: () => {
+  //       if (masterTL.progress() < 1) {
+  //         const currentProgress = masterTL.progress();
+  //         masterTL.progress(Math.min(1, currentProgress + scrollIncrement));
+  //       }
+  //     },
+  //   });
 
-    scrollObserver.disable();
+  //   scrollObserver.disable();
 
-    // Create ScrollTrigger to activate when invisible trigger comes into view
-    const sectionST = ScrollTrigger.create({
-      trigger: containerRef.current,
-      start: "top 100%", // Trigger when top of the container is 60% from the top of the viewport
-      onEnter: () => {
-        if (curIndex === 0) {
-          if (masterTL.progress() < 1) {
-            scrollObserver.enable();
-          }
-        }
-      },
-      onLeave: () => {
-        scrollObserver.disable();
-      },
-      onEnterBack: () => {
-        if (masterTL.progress() < 1) {
-          scrollObserver.enable();
-        }
-      },
-      onLeaveBack: () => {
-        scrollObserver.disable();
-      }
-    });
+  //   // Create ScrollTrigger to activate when invisible trigger comes into view
+  //   const sectionST = ScrollTrigger.create({
+  //     trigger: containerRef.current,
+  //     start: "top 100%", // Trigger when top of the container is 60% from the top of the viewport
+  //     onEnter: () => {
+  //       if (curIndex === 0) {
+  //         if (masterTL.progress() < 1) {
+  //           scrollObserver.enable();
+  //         }
+  //       }
+  //     },
+  //     onLeave: () => {
+  //       scrollObserver.disable();
+  //     },
+  //     onEnterBack: () => {
+  //       if (masterTL.progress() < 1) {
+  //         scrollObserver.enable();
+  //       }
+  //     },
+  //     onLeaveBack: () => {
+  //       scrollObserver.disable();
+  //     }
+  //   });
 
-    // Cleanup function
-    return () => {
-      sectionST.kill();
-      scrollObserver.kill();
-      masterTL.kill();
-    };
-  }, []);
+  //   // Cleanup function
+  //   return () => {
+  //     sectionST.kill();
+  //     scrollObserver.kill();
+  //     masterTL.kill();
+  //   };
+  // }, []);
 
   return (
     <div ref={containerRef} className={`mt-32 mb-16 max-w-4xl mx-auto px-4 ${className}`}>
@@ -135,6 +137,8 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
                 const globalWordIndex = textBlocks.slice(0, sentenceIndex)
                   .reduce((acc, s) => acc + s.split(' ').length, 0) + wordIndex;
                 
+                const isSpecial = word.includes('free.');
+                
                 return (
                   <span
                     key={`${sentenceIndex}-${wordIndex}`}
@@ -142,7 +146,7 @@ export const AnimatedTextSection: React.FC<AnimatedTextSectionProps> = ({ classN
                       if (el) wordsRefs.current[globalWordIndex] = el;
                     }}
                     className="inline-block mr-1"
-                    style={{ color: "rgba(147, 197, 253, 0.3)" }}
+                    style={{ color: isSpecial ? "rgb(147, 197, 253)" : "rgb(17, 24, 39)" }}
                   >
                     {word}
                     {wordIndex < words.length - 1 ? ' ' : ''}

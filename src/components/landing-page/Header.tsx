@@ -40,7 +40,7 @@ export const Header = () => {
         </div>
 
         {/* Login Button */}
-        <Link
+        {/* <Link
           href="/auth/login"
           className="inline-flex h-[28px] md:h-[32px] items-center gap-[4px] md:gap-[6px] pt-[2px] md:pt-[3px] pb-[3px] md:pb-[4px] px-[6px] md:px-[8px] relative rounded-[10px] md:rounded-[12px] shadow-[0px_2px_1px_#1f29370a] no-underline"
           style={{
@@ -50,7 +50,7 @@ export const Header = () => {
           <span className="relative w-fit font-bold text-white text-xs md:text-sm tracking-[0] leading-[16px] md:leading-[18px] whitespace-nowrap">
             Log in
           </span>
-        </Link>
+        </Link> */}
       </div>
     </div>
   );
