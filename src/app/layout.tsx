@@ -20,14 +20,14 @@ export const metadata: Metadata = {
   title: "Elevyn",
   description: "Powered by Elevyn",
   icons: {
-    icon: '/elevynlogo.png',
-    shortcut: '/elevynlogo.png',
-    apple: '/apple-touch-icon.png',
+    icon: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
+    shortcut: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
+    apple: '/apple-touch-icon-blue.png',
   },
   openGraph: {
     title: "Elevyn",
     description: "Powered by Elevyn",
-    images: ['/elevynlogo.png'],
+    images: ['/4eb21e35-0019-41b4-9254-85c87efe2f45.png'],
   },
 };
 
