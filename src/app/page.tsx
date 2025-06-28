@@ -221,7 +221,7 @@ const Index = () => {
         <section className="relative overflow-hidden pb-16 pt-14">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/40 rounded-full px-3 py-1.5 mb-2 animate-fade-in shadow-sm">
-              <span className="text-black text-xs font-medium">The Fastest & Easiest Way To Launch A Brand - For Free</span>
+              <span className="text-black text-xs font-medium">From Idea to Product - Powered by AI</span>
             </div>
             
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold mb-4 leading-tight animate-fade-in">

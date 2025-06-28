@@ -78,7 +78,7 @@ const MobileLandingPage = () => {
           <div className="max-w-sm mx-auto text-center space-y-4">
             {/* Badge */}
             <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/40 rounded-full px-3 py-1 mb-2 shadow-sm">
-              <span className="text-black text-xs font-medium">Launch A Brand - For Free</span>
+              <span className="text-black text-xs font-medium">From Idea to Product - Powered by AI</span>
             </div>
             
             {/* Main Heading */}
