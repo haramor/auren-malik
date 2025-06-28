@@ -21,7 +21,7 @@
 //   return (
 //     <>
 //       <div className="overflow-x-hidden">
-        
+
 //         {/* Hero Section with fixed height */}
 //         <div className="relative h-[800px] w-full">
 //           <Image
@@ -36,7 +36,7 @@
 //             priority
 //             sizes="100vw"
 //           />
-        
+
 //           {/* Content wrapper */}
 //           <div className="relative z-10">
 //             {/* Gradient overlay at bottom - fades upward */}
@@ -84,7 +84,7 @@
 //             </div>
 //           </div>
 //         </div>
-        
+
 //         {/* Rest of Content - Seamlessly integrated */}
 //         <div className="container mx-auto px-4 py-16 mt-6">
 //           <div className="max-w-7xl mx-auto space-y-8">
@@ -92,7 +92,7 @@
 //             <div className="relative min-h-[400px] w-full">
 //               <ParticleEffect />
 //             </div>
-            
+
 //             {/* Horizontal scrolling frames */}
 //             <div id="how-it-works">
 //               <HorizontalFrameScroller />
@@ -129,10 +129,7 @@
 //   );
 // }
 
-
 "use client";
-
-
 
 import { useState } from "react";
 import { ArrowRight, CheckCircle } from "lucide-react";
@@ -159,26 +156,25 @@ const Index = () => {
   }
 
   const typingTexts = [
-    "a clothing brand from scratch.",
-    "swag for your company, sorority, student org.",
-    "a beauty or skincare line.",
-    "a gymwear brand.",
-    "custom gifts & apparel for events."
+    "a clothing brand from scratch",
+    "a beauty or skincare line",
+    "a wellness brand - from gymwear to protein bars",
+    "custom products your audience will love",
   ];
 
   const handleWaitlistSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email || !email.includes("@")) {
       toast.error("Please enter a valid email address");
       return;
     }
 
     try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           email,
@@ -194,7 +190,7 @@ const Index = () => {
         });
         setEmail("");
       } else {
-        throw new Error('Failed to join waitlist');
+        throw new Error("Failed to join waitlist");
       }
     } catch (_error) {
       toast.error("Something went wrong", {
@@ -221,9 +217,11 @@ const Index = () => {
         <section className="relative overflow-hidden pb-16 pt-14">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/40 rounded-full px-3 py-1.5 mb-2 animate-fade-in shadow-sm">
-              <span className="text-black text-xs font-medium">From Idea to Product - Powered by AI</span>
+              <span className="text-black text-xs font-medium">
+                From Idea to Product - Powered by AI
+              </span>
             </div>
-            
+
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold mb-4 leading-tight animate-fade-in">
               <span className="text-black">Create</span>{" "}
               <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
@@ -231,27 +229,33 @@ const Index = () => {
               </span>
             </h1>
 
-
             {/* Compact Waitlist Card */}
-            <div className="max-w-2xl mx-auto animate-scale-in">
+            <div className="max-w-lg mx-auto animate-scale-in">
               <Card className="bg-white/20 backdrop-blur-xl shadow-xl shadow-blue-200/30">
                 <CardContent className="">
                   <h2 className="text-xl font-sans font-semibold text-gray-900 mb-6">
                     Join The Waitlist
                   </h2>
 
-                  <div className="grid md:grid-cols-2 gap-4 mb-6">
-                    <div className="bg-gradient-to-br from-blue-100/80 to-indigo-100/80 backdrop-blur-sm border border-white/40 rounded-xl p-4 text-left hover:scale-105 transition-all duration-300 hover:shadow-md hover:shadow-blue-200/40">
-                      <div className="flex items-center gap-2 mb-2">
+                  <div className="flex justify-center mb-6">
+                    <div
+                      className="bg-gradient-to-br from-blue-100/80 to-indigo-100/80 backdrop-blur-sm border border-white/40 rounded-l p-4 text-center hover:scale-105 transition-all duration-300 hover:shadow-md hover:shadow-blue-200/40"
+                      style={{ maxWidth: "360px" }}
+                    >
+                      <div className="flex flex-col items-center gap-2 mb-2">
                         <h3 className="font-sans font-semibold text-gray-900 text-sm">
-                          A Brand From Scratch
+                          Try the first AI team that designs, produces, and
+                          ships your product, while building your website{" "}
+                          <br></br>
                         </h3>
                       </div>
                       <p className="text-gray-600 text-xs leading-relaxed font-sans">
-                        For entrepreneurs & influencers ready to build something of their own
+                        {/* For entrepreneurs & influencers ready to build something of their own */}
+                        All in minutes, with zero upfront cost
                       </p>
                     </div>
-                    <div className="bg-gradient-to-br from-indigo-100/80 to-blue-100/80 backdrop-blur-sm border border-white/40 rounded-xl p-4 text-left hover:scale-105 transition-all duration-300 hover:shadow-md hover:shadow-indigo-200/40">
+                  </div>
+                  {/* <div className="bg-gradient-to-br from-indigo-100/80 to-blue-100/80 backdrop-blur-sm border border-white/40 rounded-xl p-4 text-left hover:scale-105 transition-all duration-300 hover:shadow-md hover:shadow-indigo-200/40">
                       <div className="flex items-center gap-2 mb-2">
                         <h3 className="font-sans font-semibold text-gray-900 text-sm">
                           A One Time Custom Order
@@ -260,11 +264,13 @@ const Index = () => {
                       <p className="text-gray-600 text-xs leading-relaxed font-sans">
                         For businesses & individuals who want to create premium personalized products
                       </p>
-                    </div>
-                  </div>
+                    </div> */}
 
                   {!isSubscribed ? (
-                    <form onSubmit={handleWaitlistSignup} className="max-w-md mx-auto">
+                    <form
+                      onSubmit={handleWaitlistSignup}
+                      className="max-w-md mx-auto"
+                    >
                       <div className="flex gap-3">
                         <Input
                           type="email"
@@ -273,8 +279,8 @@ const Index = () => {
                           onChange={(e) => setEmail(e.target.value)}
                           className="flex-1 h-10 text-sm border-white/50 bg-white/40 backdrop-blur-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-400 focus:ring-blue-400/25 rounded-lg"
                         />
-                        <Button 
-                          type="submit" 
+                        <Button
+                          type="submit"
                           size="sm"
                           className="h-10 px-4 bg-gradient-to-r from-blue-400 to-indigo-400 hover:from-blue-500 hover:to-indigo-500 rounded-lg font-medium text-sm shadow-lg shadow-blue-200/30 hover:shadow-blue-200/50 transition-all duration-300 hover:scale-105"
                         >
@@ -286,7 +292,9 @@ const Index = () => {
                   ) : (
                     <div className="flex items-center justify-center p-3 bg-gradient-to-r from-green-100/50 to-emerald-100/50 border border-green-200/60 rounded-lg max-w-md mx-auto backdrop-blur-sm animate-scale-in">
                       <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                      <span className="text-green-700 font-medium text-sm">You're on the list! We'll be in touch soon.</span>
+                      <span className="text-green-700 font-medium text-sm">
+                        You're on the list! We'll be in touch soon.
+                      </span>
                     </div>
                   )}
 
@@ -297,7 +305,11 @@ const Index = () => {
                       <div className="w-5 h-5 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
                     </div>
                     <span className="text-xs">
-                      Join <span className="font-semibold text-gray-700"><AnimatedCounter value={waitlistCount} />+</span> others waiting for early access
+                      Join{" "}
+                      <span className="font-semibold text-gray-700">
+                        <AnimatedCounter value={waitlistCount} />+
+                      </span>{" "}
+                      others waiting for early access
                     </span>
                   </div>
                 </CardContent>
@@ -311,4 +323,3 @@ const Index = () => {
 };
 
 export default Index;
-
