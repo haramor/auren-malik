@@ -40,11 +40,11 @@ export function Blog({
                 key={index}
                 className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
               >
-                {post.image?.asset?.url && (
+                {post.image?.src && (
                   <div className="relative aspect-video">
                     <Image
-                      src={post.image.asset.url}
-                      alt={post.title}
+                      src={post.image.src}
+                      alt={post.image.alt || post.title}
                       fill
                       className="object-cover"
                     />

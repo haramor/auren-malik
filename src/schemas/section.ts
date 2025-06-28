@@ -17,8 +17,22 @@ export const hero = {
         },
         {
             name: 'backgroundImage',
-            type: 'image',
-            title: 'Background Image'
+            type: 'object',
+            title: 'Background Image',
+            fields: [
+                {
+                    name: 'src',
+                    title: 'Image URL',
+                    type: 'url',
+                    validation: (Rule: any) => Rule.required()
+                },
+                {
+                    name: 'alt',
+                    title: 'Alt Text',
+                    type: 'string',
+                    validation: (Rule: any) => Rule.required()
+                }
+            ]
         },
         {
             name: 'ctaText',
@@ -66,8 +80,22 @@ export const about = {
         },
         {
             name: 'image',
-            type: 'image',
-            title: 'Image'
+            type: 'object',
+            title: 'Image',
+            fields: [
+                {
+                    name: 'src',
+                    title: 'Image URL',
+                    type: 'url',
+                    validation: (Rule: any) => Rule.required()
+                },
+                {
+                    name: 'alt',
+                    title: 'Alt Text',
+                    type: 'string',
+                    validation: (Rule: any) => Rule.required()
+                }
+            ]
         },
         {
             name: 'layout',
@@ -148,7 +176,25 @@ export const portfolio = {
                     fields: [
                         { name: 'title', type: 'string', title: 'Project Title' },
                         { name: 'description', type: 'text', title: 'Project Description' },
-                        { name: 'image', type: 'image', title: 'Project Image' },
+                        {
+                            name: 'image',
+                            type: 'object',
+                            title: 'Project Image',
+                            fields: [
+                                {
+                                    name: 'src',
+                                    title: 'Image URL',
+                                    type: 'url',
+                                    validation: (Rule: any) => Rule.required()
+                                },
+                                {
+                                    name: 'alt',
+                                    title: 'Alt Text',
+                                    type: 'string',
+                                    validation: (Rule: any) => Rule.required()
+                                }
+                            ]
+                        },
                         { name: 'link', type: 'string', title: 'Project Link' },
                         { name: 'tags', type: 'array', of: [{ type: 'string' }], title: 'Tags' }
                     ]
@@ -182,7 +228,25 @@ export const testimonials = {
                         { name: 'role', type: 'string', title: 'Client Role' },
                         { name: 'company', type: 'string', title: 'Company' },
                         { name: 'testimonial', type: 'text', title: 'Testimonial' },
-                        { name: 'avatar', type: 'image', title: 'Avatar' },
+                        {
+                            name: 'avatar',
+                            type: 'object',
+                            title: 'Avatar',
+                            fields: [
+                                {
+                                    name: 'src',
+                                    title: 'Image URL',
+                                    type: 'url',
+                                    validation: (Rule: any) => Rule.required()
+                                },
+                                {
+                                    name: 'alt',
+                                    title: 'Alt Text',
+                                    type: 'string',
+                                    validation: (Rule: any) => Rule.required()
+                                }
+                            ]
+                        },
                         { name: 'rating', type: 'number', title: 'Rating (1-5)' }
                     ]
                 }
@@ -289,7 +353,25 @@ export const blog = {
                     fields: [
                         { name: 'title', type: 'string', title: 'Post Title' },
                         { name: 'excerpt', type: 'text', title: 'Excerpt' },
-                        { name: 'image', type: 'image', title: 'Featured Image' },
+                        {
+                            name: 'image',
+                            type: 'object',
+                            title: 'Featured Image',
+                            fields: [
+                                {
+                                    name: 'src',
+                                    title: 'Image URL',
+                                    type: 'url',
+                                    validation: (Rule: any) => Rule.required()
+                                },
+                                {
+                                    name: 'alt',
+                                    title: 'Alt Text',
+                                    type: 'string',
+                                    validation: (Rule: any) => Rule.required()
+                                }
+                            ]
+                        },
                         { name: 'date', type: 'datetime', title: 'Publish Date' },
                         { name: 'slug', type: 'string', title: 'Slug' }
                     ]

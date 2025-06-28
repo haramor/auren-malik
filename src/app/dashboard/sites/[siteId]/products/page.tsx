@@ -29,6 +29,8 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import { formatPriceRange } from '@/lib/utils'
+import { MultiImageUpload } from '@/components/ui/multi-image-upload'
+import { ImageWithMetadata } from '@/utils/image-validation'
 
 interface ProductsPageProps {
   params: Promise<{
@@ -37,7 +39,7 @@ interface ProductsPageProps {
 }
 
 interface ProductFormData extends CreateProductData {
-  images: Array<{ src: string; alt: string; caption?: string }>
+  images: ImageWithMetadata[]
 }
 
 export default function ProductsPage({ params }: ProductsPageProps) {
@@ -722,6 +724,18 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                     )}
                   </div>
 
+                  {/* Product Images */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">Product Images</h3>
+                    <MultiImageUpload
+                      value={newProduct.images}
+                      onChange={(images) => setNewProduct({ ...newProduct, images })}
+                      maxImages={10}
+                      required={true}
+                      disabled={loading}
+                    />
+                  </div>
+
                   {/* SEO */}
                   <div className="space-y-4">
                     <h3 className="text-lg font-medium">SEO Settings</h3>
@@ -818,7 +832,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                   <div className="aspect-square bg-gray-100 relative">
                     {product.images && product.images.length > 0 ? (
                       <Image
-                        src={product.images[0].src}
+                        src={product.images[0].src || '/api/placeholder/400/400'}
                         alt={product.images[0].alt || product.title}
                         fill
                         className="object-cover"

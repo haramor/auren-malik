@@ -44,10 +44,10 @@ export function Portfolio({
               >
                 {/* Project Image */}
                 <div className="relative aspect-video bg-gray-100">
-                  {project.image?.asset?.url ? (
+                  {project.image?.src ? (
                     <Image
-                      src={project.image.asset.url}
-                      alt={project.title}
+                      src={project.image.src}
+                      alt={project.image.alt || project.title}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />

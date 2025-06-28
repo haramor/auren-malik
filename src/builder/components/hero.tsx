@@ -28,11 +28,11 @@ export function Hero({
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image */}
-      {backgroundImage?.asset?.url && (
+      {backgroundImage?.src && (
         <div className="absolute inset-0 z-0">
           <Image
-            src={backgroundImage.asset.url}
-            alt="Hero background"
+            src={backgroundImage.src}
+            alt={backgroundImage.alt || "Hero background"}
             fill
             className="object-cover"
             priority

@@ -41,8 +41,22 @@ export default {
         },
         {
             name: 'logo',
-            type: 'image',
-            title: 'Logo'
+            type: 'object',
+            title: 'Logo',
+            fields: [
+                {
+                    name: 'src',
+                    title: 'Image URL',
+                    type: 'url',
+                    validation: (Rule: any) => Rule.required()
+                },
+                {
+                    name: 'alt',
+                    title: 'Alt Text',
+                    type: 'string',
+                    validation: (Rule: any) => Rule.required()
+                }
+            ]
         },
         {
             name: 'primaryColor',

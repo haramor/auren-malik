@@ -7,9 +7,8 @@ export interface Site {
     title: string
     description?: string
     logo?: {
-        asset: {
-            url: string
-        }
+        src: string
+        alt: string
     }
     primaryColor: string
     secondaryColor: string
@@ -65,9 +64,8 @@ export interface HeroSection extends BaseSection {
     headline: string
     subheadline?: string
     backgroundImage?: {
-        asset: {
-            url: string
-        }
+        src: string
+        alt: string
     }
     ctaText?: string
     ctaLink?: string
@@ -79,9 +77,8 @@ export interface AboutSection extends BaseSection {
     title: string
     content: any[] // Rich text blocks
     image?: {
-        asset: {
-            url: string
-        }
+        src: string
+        alt: string
     }
     layout: 'image-left' | 'image-right' | 'image-top'
 }
@@ -104,9 +101,8 @@ export interface Project {
     title: string
     description: string
     image?: {
-        asset: {
-            url: string
-        }
+        src: string
+        alt: string
     }
     link?: string
     tags: string[]
@@ -125,9 +121,8 @@ export interface Testimonial {
     company: string
     testimonial: string
     avatar?: {
-        asset: {
-            url: string
-        }
+        src: string
+        alt: string
     }
     rating: number
 }
@@ -152,9 +147,8 @@ export interface BlogPost {
     title: string
     excerpt: string
     image?: {
-        asset: {
-            url: string
-        }
+        src: string
+        alt: string
     }
     date: string
     slug: string
