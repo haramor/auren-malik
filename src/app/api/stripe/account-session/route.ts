@@ -1,0 +1,34 @@
+import { stripe } from "@/lib/stripe";
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { account } = body;
+
+    if (!account) {
+      return NextResponse.json(
+        { error: "Missing Stripe account when creating session" },
+        { status: 400 }
+      );
+    }
+
+    const accountSession = await stripe.accountSessions.create({
+      account,
+      components: {
+        account_onboarding: { enabled: true },
+      },
+    });
+
+    return NextResponse.json(
+      { client_secret: accountSession.client_secret },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error(
+      "An error occurred when calling the Stripe API to create an account session:",
+      error
+    );
+    return NextResponse.json({ error }, { status: 500 });
+  }
+}
