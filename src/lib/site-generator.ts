@@ -1,5 +1,6 @@
 import { serverSanityClient } from '@/lib/sanity';
 import { v4 as uuidv4 } from 'uuid';
+import { processProductImageUrl } from '@/lib/image-helpers';
 
 const API_KEY = process.env.GEMINI_API_KEY || '';
 const PREPROCESSOR_MODEL_NAME = 'gemini-1.5-flash-latest';
@@ -257,9 +258,23 @@ export async function createSiteWithProduct(
             .replace(/\s+/g, '-')
             .trim();
 
-        const productImages = productImageUrl ? [
+        // Process the product image URL - convert base64 to S3 if needed
+        console.log('=== Site Generator: Processing product image ===');
+        console.log('productImageUrl provided:', !!productImageUrl);
+        console.log('productImageUrl length:', productImageUrl?.length);
+        console.log('productImageUrl preview:', productImageUrl?.substring(0, 100));
+        console.log('Product title:', siteStructure.productData.title);
+
+        const processedImageUrl = await processProductImageUrl(productImageUrl, siteStructure.productData.title);
+
+        console.log('=== Site Generator: Image processing complete ===');
+        console.log('Original URL was base64:', productImageUrl?.startsWith('data:image/'));
+        console.log('Processed URL:', processedImageUrl);
+        console.log('Processing successful:', !!processedImageUrl);
+
+        const productImages = processedImageUrl ? [
             {
-                src: productImageUrl,
+                src: processedImageUrl,
                 alt: siteStructure.productData.title,
                 caption: `${siteStructure.productData.title} - Premium Quality`
             }

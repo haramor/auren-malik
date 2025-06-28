@@ -108,12 +108,24 @@ export default function Header({
             <Menu className="h-5 w-5" />
           </Button>
           <Link href="/" className="pt-1.5">
-            <Image
-              src={logo.src}
-              alt={logo.alt}
-              width={logo.width || 110}
-              height={logo.height || 110}
-            />
+            {logo.src && logo.src.trim() ? (
+              <Image
+                src={logo.src}
+                alt={logo.alt}
+                width={logo.width || 110}
+                height={logo.height || 110}
+              />
+            ) : (
+              <div 
+                className="flex items-center justify-center bg-gray-100 rounded"
+                style={{ 
+                  width: logo.width || 110, 
+                  height: logo.height || 40 
+                }}
+              >
+                <span className="text-sm font-medium text-gray-500">Logo</span>
+              </div>
+            )}
           </Link>
         </div>
 

@@ -102,7 +102,7 @@ export function ProductSelector({
                 <div className="w-8 h-8 bg-gray-200 rounded overflow-hidden flex-shrink-0">
                   {product.images && product.images.length > 0 ? (
                     <Image
-                      src={product.images[0].src}
+                      src={product.images[0].src || '/api/placeholder/32/32'}
                       alt={product.title}
                       width={32}
                       height={32}
@@ -176,7 +176,7 @@ export function ProductSelector({
                   <div className="w-10 h-10 bg-gray-200 rounded overflow-hidden flex-shrink-0">
                     {product.images && product.images.length > 0 ? (
                       <Image
-                        src={product.images[0].src}
+                        src={product.images[0].src || '/api/placeholder/40/40'}
                         alt={product.title}
                         width={40}
                         height={40}

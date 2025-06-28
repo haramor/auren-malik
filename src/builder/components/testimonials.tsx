@@ -46,10 +46,10 @@ export function Testimonials({
                 </div>
                 <p className="text-gray-600 mb-6 italic">"{testimonial.testimonial}"</p>
                 <div className="flex items-center">
-                  {testimonial.avatar?.asset?.url ? (
+                  {testimonial.avatar?.src ? (
                     <Image
-                      src={testimonial.avatar.asset.url}
-                      alt={testimonial.name}
+                      src={testimonial.avatar.src}
+                      alt={testimonial.avatar.alt || testimonial.name}
                       width={48}
                       height={48}
                       className="rounded-full mr-4"

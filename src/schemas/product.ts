@@ -44,11 +44,14 @@ export default {
             type: 'array',
             of: [
                 {
-                    type: 'image',
-                    options: {
-                        hotspot: true
-                    },
+                    type: 'object',
                     fields: [
+                        {
+                            name: 'src',
+                            title: 'Image URL',
+                            type: 'url',
+                            validation: (Rule: any) => Rule.required()
+                        },
                         {
                             name: 'alt',
                             title: 'Alt Text',
@@ -60,7 +63,21 @@ export default {
                             title: 'Caption',
                             type: 'string'
                         }
-                    ]
+                    ],
+                    preview: {
+                        select: {
+                            imageUrl: 'src',
+                            title: 'alt'
+                        },
+                        prepare(selection: any) {
+                            const { imageUrl, title } = selection
+                            return {
+                                title: title || 'Image',
+                                subtitle: imageUrl,
+                                media: imageUrl ? { url: imageUrl } : undefined
+                            }
+                        }
+                    }
                 }
             ],
             validation: (Rule: any) => Rule.min(1).max(10).required(),

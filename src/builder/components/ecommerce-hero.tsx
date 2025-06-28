@@ -107,7 +107,7 @@ export default function EcommerceHero({
                 </Button>
               )}
             </div>
-            {heroImage && (
+            {heroImage?.src && heroImage.src.trim() && (
               <div className="!mt-16 relative max-w-[400px] mx-auto">
                 <Image
                   src={heroImage.src}
@@ -174,7 +174,7 @@ export default function EcommerceHero({
               )}
             </div>
           </div>
-          {heroImage && (
+          {heroImage?.src && heroImage.src.trim() && (
             <div className="hidden lg:block relative">
               <div className="w-full max-w-[400px] lg:w-[400px] rounded-2xl flex items-center justify-center">
                 <Image

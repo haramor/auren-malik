@@ -55,12 +55,24 @@ export default function Footer({
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <Link href={isPreview ? "#" : "/"}>
-              <Image
-                src={logo.src}
-                alt={logo.alt}
-                width={logo.width || 110}
-                height={logo.height || 110}
-              />
+              {logo.src && logo.src.trim() ? (
+                <Image
+                  src={logo.src}
+                  alt={logo.alt}
+                  width={logo.width || 110}
+                  height={logo.height || 110}
+                />
+              ) : (
+                <div 
+                  className="flex items-center justify-center bg-gray-100 rounded"
+                  style={{ 
+                    width: logo.width || 110, 
+                    height: logo.height || 40 
+                  }}
+                >
+                  <span className="text-sm font-medium text-gray-500">Logo</span>
+                </div>
+              )}
             </Link>
             <p className="mt-3 text-muted-foreground">
               {description}

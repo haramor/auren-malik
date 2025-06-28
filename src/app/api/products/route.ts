@@ -26,8 +26,9 @@ export async function GET(request: NextRequest) {
           description,
           price,
           "images": images[]{
-            "src": asset->url,
-            "alt": alt
+            src,
+            alt,
+            caption
           },
           category,
           sku,
@@ -73,8 +74,9 @@ export async function GET(request: NextRequest) {
         description,
         price,
         "images": images[]{
-          "src": asset->url,
-          "alt": alt
+          src,
+          alt,
+          caption
         },
         category,
         sku,
@@ -100,8 +102,9 @@ export async function GET(request: NextRequest) {
         description,
         price,
         "images": images[]{
-          "src": asset->url,
-          "alt": alt
+          src,
+          alt,
+          caption
         },
         category,
         sku,

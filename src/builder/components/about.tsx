@@ -31,12 +31,12 @@ export function About({
         {isImageTop ? (
           // Image Top Layout
           <div className="space-y-12">
-            {image?.asset?.url && (
+            {image?.src && (
               <div className="flex justify-center">
                 <div className="relative w-full max-w-2xl aspect-video rounded-lg overflow-hidden">
                   <Image
-                    src={image.asset.url}
-                    alt={title}
+                    src={image.src}
+                    alt={image.alt || title}
                     fill
                     className="object-cover"
                   />
@@ -96,12 +96,12 @@ export function About({
             </div>
 
             {/* Image */}
-            {image?.asset?.url && (
+            {image?.src && (
               <div className={isImageRight ? 'lg:order-2' : 'lg:order-1'}>
                 <div className="relative aspect-square rounded-lg overflow-hidden">
                   <Image
-                    src={image.asset.url}
-                    alt={title}
+                    src={image.src}
+                    alt={image.alt || title}
                     fill
                     className="object-cover"
                   />
@@ -110,7 +110,7 @@ export function About({
             )}
 
             {/* Placeholder if no image */}
-            {!image?.asset?.url && (
+            {!image?.src && (
               <div className={`${isImageRight ? 'lg:order-2' : 'lg:order-1'} ${!isPreview ? 'block' : 'hidden'}`}>
                 <div 
                   className="aspect-square rounded-lg border-2 border-dashed flex items-center justify-center"

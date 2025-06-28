@@ -84,3 +84,31 @@ export async function uploadImage(formData: FormData) {
     return { error: "Failed to upload image" };
   }
 }
+
+// Helper function for uploading image with metadata
+export async function uploadImageWithMetadata(
+  formData: FormData,
+  metadata?: {
+    alt?: string;
+    caption?: string;
+    category?: string;
+  }
+) {
+  const uploadResult = await uploadImage(formData);
+
+  if (uploadResult.success && uploadResult.fileInfo) {
+    return {
+      success: true,
+      image: {
+        src: uploadResult.fileInfo.url,
+        alt: metadata?.alt || "",
+        caption: metadata?.caption || "",
+        ...uploadResult.fileInfo,
+      }
+    };
+  }
+
+  return uploadResult;
+}
+
+
