@@ -17,11 +17,10 @@ const MobileLandingPage = () => {
   const { count: waitlistCount, incrementCount } = useWaitlistCount();
 
   const typingTexts = [
-    "a clothing brand from scratch.",
-    "swag for your company, sorority, student org.",
-    "a beauty or skincare line.",
-    "a gymwear brand.",
-    "custom gifts & apparel for events.",
+    "a clothing brand from scratch",
+    "a beauty or skincare line",
+    "a wellness brand - from gymwear to protein bars",
+    "custom products your audience will love",
   ];
 
   const handleWaitlistSignup = async (e: React.FormEvent) => {
