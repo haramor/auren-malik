@@ -15,8 +15,11 @@ model User {
   password      String?
   emailVerified DateTime?
   image         String?
-  accounts      Account[]
-  sessions      Session[]
+
+  stripeConnectAccountId String? // For Stripe Connect
+
+  accounts Account[]
+  sessions Session[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -64,7 +67,7 @@ model VerificationToken {
 model Waitlist {
   id        String   @id @default(cuid())
   email     String   @unique
-  option    String?  // 'brand' or 'custom'
+  option    String? // 'brand' or 'custom'
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

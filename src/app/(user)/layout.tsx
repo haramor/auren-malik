@@ -18,15 +18,20 @@ export default async function UserLayout({
 
   return (
     <div>
-      <header className="border-b pt-3 px-6 h-fit relative">
+      <header className="border-b pt-3 px-6 h-fit relative bg-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            <Image src="logoFull.svg" alt="Logo" width={120} height={40} />
-            {/* <div className="h-8 w-0.5 bg-black mx-5 bg-gray-200" />
-            <p className="font-medium">Admin</p> */}
+            <Image
+              src="/elevynlogo.png"
+              alt="Elevyn Logo"
+              width={32}
+              height={32}
+              className="rounded-full"
+            />
+            <p className="font-medium text-2xl mb-1">elevyn</p>
           </div>
           <div className="flex items-center space-x-2">
-            <Button variant="outline" >
+            <Button variant="outline">
               <MessageSquareShare />
               Feedback
             </Button>
@@ -71,10 +76,12 @@ export default async function UserLayout({
         <div className="flex items-center text-sm">
           <NavLink href="/dashboard">Dashboard</NavLink>
           <NavLink href="/business">Business</NavLink>
+          <NavLink href="/payouts">Payouts</NavLink>
+          <NavLink href="/taxes">Taxes</NavLink>
           <NavLink href="/settings">Settings</NavLink>
         </div>
       </header>
-      <div className="bg-gray-50/75 min-h-screen">{children}</div>
+      <div className="bg-white min-h-screen">{children}</div>
     </div>
   );
 }

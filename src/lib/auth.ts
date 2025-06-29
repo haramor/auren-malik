@@ -7,6 +7,7 @@ import { getAccountByUserId } from "./data/account";
 
 export type ExtendedUser = {
   isOAuth: boolean;
+  stripeConnectAccountId: string | null;
 } & DefaultSession["user"];
 
 declare module "next-auth" {
@@ -47,6 +48,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       token.name = existingUser.name || token.name || "";
       token.email = existingUser.email || token.email || "";
+      token.stripeConnectAccountId =
+        existingUser.stripeConnectAccountId || null;
 
       const existingAccount = await getAccountByUserId(existingUser.id);
       token.isOAuth = !!existingAccount; // Check if the user has an account linked to OAuth
@@ -57,8 +60,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token && token.sub && session.user) {
         session.user.id = token.sub;
         session.user.email = token.email!;
-        session.user.name = token.name;
+        session.user.name = token.name!;
         session.user.isOAuth = token.isOAuth as boolean;
+        session.user.stripeConnectAccountId = token.stripeConnectAccountId as string | null;
       }
       return session;
     },
