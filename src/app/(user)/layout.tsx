@@ -31,7 +31,7 @@ export default async function UserLayout({
             <p className="font-medium text-2xl mb-1">elevyn</p>
           </div>
           <div className="flex items-center space-x-2">
-            <Button variant="outline" >
+            <Button variant="outline">
               <MessageSquareShare />
               Feedback
             </Button>
@@ -76,10 +76,12 @@ export default async function UserLayout({
         <div className="flex items-center text-sm">
           <NavLink href="/dashboard">Dashboard</NavLink>
           <NavLink href="/business">Business</NavLink>
+          <NavLink href="/payouts">Payouts</NavLink>
+          <NavLink href="/taxes">Taxes</NavLink>
           <NavLink href="/settings">Settings</NavLink>
         </div>
       </header>
-      <div className="bg-gray-50 min-h-screen">{children}</div>
+      <div className="bg-white min-h-screen">{children}</div>
     </div>
   );
 }

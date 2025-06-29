@@ -17,6 +17,31 @@ export async function POST(req: NextRequest) {
       account,
       components: {
         account_onboarding: { enabled: true },
+        // @ts-expect-error Not covered by Stripe types for some reason
+        payments: {
+          enabled: true,
+        },
+        documents: {
+          enabled: true,
+        },
+        payouts: {
+          enabled: true,
+        },
+        balances: {
+          enabled: true,
+        },
+        notification_banner: {
+          enabled: true,
+        },
+        tax_settings: {
+          enabled: true,
+        },
+        tax_registrations: {
+          enabled: true,
+        },
+        account_management: {
+          enabled: true,
+        },
       },
     });
 
