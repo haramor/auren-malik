@@ -68,7 +68,7 @@ export default function ProductDetails({
   // Check for toast parameters on component mount
   useEffect(() => {
     if (!showToastNotifications) return;
-    
+
     const addedToCart = searchParams.get("added");
     const productName = searchParams.get("productName");
     const variantOption = searchParams.get("variantOption");
@@ -146,11 +146,30 @@ export default function ProductDetails({
       }
 
       if (showToastNotifications) {
-        console.log(`Added ${quantity} ${product.name} to cart!`);
+        const params = new URLSearchParams(searchParams);
+        params.set("added", "true");
+        params.set("productName", product.name);
+        if (selectedVariant?.option) {
+          params.set("variantOption", selectedVariant.option);
+        } else {
+          params.delete("variantOption");
+        }
+        params.set("quantity", quantity.toString());
+        router.push(`${window.location.pathname}?${params.toString()}`, {
+          scroll: false,
+        });
       }
 
       if (enableCartRedirect) {
-        window.location.reload();
+        // If we are showing a toast, we wait for a bit before reloading
+        // to ensure the user sees the message.
+        if (showToastNotifications) {
+          setTimeout(() => {
+            window.location.reload();
+          }, 500);
+        } else {
+          window.location.reload();
+        }
       }
     } catch (error) {
       console.error("Error adding to cart:", error);
@@ -220,7 +239,9 @@ export default function ProductDetails({
 
             {/* Price */}
             <div className="text-3xl font-bold text-foreground tracking-tighter">
-                              {currentPrice && !isNaN(currentPrice) && currentPrice > 0 ? formatPrice(currentPrice) : "Price unavailable"}
+              {currentPrice && !isNaN(currentPrice) && currentPrice > 0
+                ? formatPrice(currentPrice)
+                : "Price unavailable"}
             </div>
 
             {/* Description */}
@@ -233,34 +254,36 @@ export default function ProductDetails({
             )}
 
             {/* Variant Selection */}
-            {product.hasVariants && product.variants && product.variants.length > 0 && (
-              <div className="space-y-3">
-                <label className="text-sm font-medium text-foreground">
-                  {product.variantName || "Options"}
-                </label>
-                <div className="grid grid-cols-4 gap-2 mt-3">
-                  {product.variants.map((variant) => (
-                    <button
-                      key={variant.id}
-                      onClick={() => handleVariantChange(variant)}
-                      className={`p-3 text-sm border rounded-lg transition-colors cursor-pointer ${
-                        selectedVariant?.id === variant.id
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-input bg-background hover:bg-accent hover:text-accent-foreground"
-                      }`}
-                    >
-                      {variant.option}
-                      {variant.priceInCents &&
-                        variant.priceInCents !== product.priceInCents && (
-                          <div className="text-xs mt-1">
-                            {formatPrice(variant.priceInCents)}
-                          </div>
-                        )}
-                    </button>
-                  ))}
+            {product.hasVariants &&
+              product.variants &&
+              product.variants.length > 0 && (
+                <div className="space-y-3">
+                  <label className="text-sm font-medium text-foreground">
+                    {product.variantName || "Options"}
+                  </label>
+                  <div className="grid grid-cols-4 gap-2 mt-3">
+                    {product.variants.map((variant) => (
+                      <button
+                        key={variant.id}
+                        onClick={() => handleVariantChange(variant)}
+                        className={`p-3 text-sm border rounded-lg transition-colors cursor-pointer ${
+                          selectedVariant?.id === variant.id
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                        }`}
+                      >
+                        {variant.option}
+                        {variant.priceInCents &&
+                          variant.priceInCents !== product.priceInCents && (
+                            <div className="text-xs mt-1">
+                              {formatPrice(variant.priceInCents)}
+                            </div>
+                          )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
             {/* Quantity Selector */}
             {showQuantitySelector && (
@@ -277,7 +300,9 @@ export default function ProductDetails({
                   >
                     <Minus className="h-4 w-4" />
                   </Button>
-                  <span className="w-12 text-center font-medium">{quantity}</span>
+                  <span className="w-12 text-center font-medium">
+                    {quantity}
+                  </span>
                   <Button
                     variant="outline"
                     size="icon"
@@ -313,4 +338,4 @@ export default function ProductDetails({
       </div>
     </div>
   );
-} 
+}
