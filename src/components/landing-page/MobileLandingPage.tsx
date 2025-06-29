@@ -17,26 +17,25 @@ const MobileLandingPage = () => {
   const { count: waitlistCount, incrementCount } = useWaitlistCount();
 
   const typingTexts = [
-    "a clothing brand from scratch.",
-    "swag for your company, sorority, student org.",
-    "a beauty or skincare line.",
-    "a gymwear brand.",
-    "custom gifts & apparel for events."
+    "a clothing brand from scratch",
+    "a beauty or skincare line",
+    "a wellness brand - from gymwear to protein bars",
+    "custom products your audience will love",
   ];
 
   const handleWaitlistSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email || !email.includes("@")) {
       toast.error("Please enter a valid email address");
       return;
     }
 
     try {
-      const response = await fetch('/api/waitlist', {
-        method: 'POST',
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           email,
@@ -52,7 +51,7 @@ const MobileLandingPage = () => {
         });
         setEmail("");
       } else {
-        throw new Error('Failed to join waitlist');
+        throw new Error("Failed to join waitlist");
       }
     } catch (_error) {
       toast.error("Something went wrong", {
@@ -78,9 +77,11 @@ const MobileLandingPage = () => {
           <div className="max-w-sm mx-auto text-center space-y-4">
             {/* Badge */}
             <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/40 rounded-full px-3 py-1 mb-2 shadow-sm">
-              <span className="text-black text-xs font-medium">From Idea to Product - Powered by AI</span>
+              <span className="text-black text-xs font-medium">
+                From Idea to Product - Powered by AI
+              </span>
             </div>
-            
+
             {/* Main Heading */}
             <h1 className="text-2xl font-display font-semibold leading-tight">
               <span className="text-black">Create</span>{" "}
@@ -97,21 +98,19 @@ const MobileLandingPage = () => {
                 </h2>
 
                 {/* Mobile Options Grid */}
-                <div className="space-y-3 mb-4">
-                  <div className="bg-gradient-to-br from-blue-100/80 to-indigo-100/80 backdrop-blur-sm border border-white/40 rounded-lg p-3 text-left">
-                    <h3 className="font-sans font-semibold text-gray-900 text-sm mb-1">
-                      A Brand From Scratch
-                    </h3>
+                <div className="flex justify-center mb-4">
+                  <div
+                    className="bg-gradient-to-br from-blue-100/80 to-indigo-100/80 backdrop-blur-sm border border-white/40 rounded-lg p-3 text-center hover:scale-105 transition-all duration-300 hover:shadow-md hover:shadow-blue-200/40"
+                    style={{ maxWidth: "360px" }}
+                  >
+                    <div className="flex flex-col items-center gap-2 mb-2">
+                      <h3 className="font-sans font-semibold text-gray-900 text-sm">
+                        Try the first AI team that designs, produces, and ships
+                        your product, while building your website <br></br>
+                      </h3>
+                    </div>
                     <p className="text-gray-600 text-xs leading-relaxed font-sans">
-                      For entrepreneurs & influencers ready to build something of their own
-                    </p>
-                  </div>
-                  <div className="bg-gradient-to-br from-indigo-100/80 to-blue-100/80 backdrop-blur-sm border border-white/40 rounded-lg p-3 text-left">
-                    <h3 className="font-sans font-semibold text-gray-900 text-sm mb-1">
-                      A One Time Custom Order
-                    </h3>
-                    <p className="text-gray-600 text-xs leading-relaxed font-sans">
-                      For businesses & individuals who want to create premium personalized products
+                      All in minutes, with zero upfront cost
                     </p>
                   </div>
                 </div>
@@ -125,8 +124,8 @@ const MobileLandingPage = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full h-10 text-sm border-white/50 bg-white/40 backdrop-blur-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-400 focus:ring-blue-400/25 rounded-lg"
                     />
-                    <Button 
-                      type="submit" 
+                    <Button
+                      type="submit"
                       size="sm"
                       className="w-full h-10 bg-gradient-to-r from-blue-400 to-indigo-400 hover:from-blue-500 hover:to-indigo-500 rounded-lg font-medium text-sm shadow-lg shadow-blue-200/30 hover:shadow-blue-200/50 transition-all duration-300"
                     >
@@ -137,21 +136,26 @@ const MobileLandingPage = () => {
                 ) : (
                   <div className="flex items-center justify-center p-3 bg-gradient-to-r from-green-100/50 to-emerald-100/50 border border-green-200/60 rounded-lg backdrop-blur-sm">
                     <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                    <span className="text-green-700 font-medium text-sm">You're on the list!</span>
+                    <span className="text-green-700 font-medium text-sm">
+                      You're on the list!
+                    </span>
                   </div>
                 )}
 
                 {/* Mobile Social Proof */}
-                                 <div className="mt-3 flex items-center justify-center gap-2 text-gray-600">
-                   <div className="flex -space-x-1">
-                     <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
-                     <div className="w-4 h-4 bg-gradient-to-r from-indigo-300 to-blue-300 rounded-full border border-white/60"></div>
-                     <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
-                   </div>
-                   <span className="text-xs">
-                     <span className="font-semibold text-gray-700"><AnimatedCounter value={waitlistCount} />+</span> others waiting
-                   </span>
-                 </div>
+                <div className="mt-3 flex items-center justify-center gap-2 text-gray-600">
+                  <div className="flex -space-x-1">
+                    <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
+                    <div className="w-4 h-4 bg-gradient-to-r from-indigo-300 to-blue-300 rounded-full border border-white/60"></div>
+                    <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
+                  </div>
+                  <span className="text-xs">
+                    <span className="font-semibold text-gray-700">
+                      <AnimatedCounter value={waitlistCount} />+
+                    </span>{" "}
+                    others waiting
+                  </span>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -161,4 +165,4 @@ const MobileLandingPage = () => {
   );
 };
 
-export default MobileLandingPage; 
+export default MobileLandingPage;
