@@ -206,7 +206,7 @@ const Index = () => {
         <header className="w-full absolute top-0 left-0 right-0 z-20">
           <nav className="px-4 sm:px-6 lg:px-8 py-4">
             <div className="text-center">
-              <div className="text-2xl font-display font-semibold bg-gradient-to-r from-blue-300 to-indigo-300 bg-clip-text text-transparent">
+              <div className="text-2xl font-medium bg-gradient-to-r from-blue-300 to-indigo-300 bg-clip-text text-transparent">
                 elevyn
               </div>
             </div>
@@ -221,7 +221,6 @@ const Index = () => {
                 From Idea to Product - Powered by AI
               </span>
             </div>
-
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-semibold mb-4 leading-tight animate-fade-in">
               <span className="text-black">Create</span>{" "}
               <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
