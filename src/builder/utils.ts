@@ -321,6 +321,70 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         companyLinks: [],
         supportLinks: [],
         legalLinks: []
+    },
+    fitnessHeader: {
+        _type: 'fitnessHeader',
+        title: 'Energetic',
+        logo: {
+            text: 'Energetic'
+        },
+        navigation: [
+            { name: 'Home', href: '/' },
+            { name: 'Products', href: '/products' },
+            { name: 'About', href: '/about' },
+            { name: 'Contact', href: '/contact' }
+        ],
+        showCart: true,
+        showAccount: true
+    },
+    fitnessEcommerceHero: {
+        _type: 'fitnessEcommerceHero',
+        title: 'Energetic Collection',
+        subtitle: 'Autumn/Winter 2024',
+        description: 'Discover our exclusive collection of premium fitness pieces.',
+        badge: {
+            text: 'New Collection'
+        },
+        primaryButton: {
+            text: 'Shop Now',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'View Lookbook',
+            href: '/lookbook'
+        },
+        layout: 'split',
+        showGlowEffects: true,
+        backgroundColor: 'bg-black',
+        textColor: 'text-white'
+    },
+    fitnessProductGrid: {
+        _type: 'fitnessProductGrid',
+        title: 'Featured Products',
+        description: 'Curated selection from our latest collection',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'View all',
+        gridCols: 4,
+        showCategory: true,
+        showWishlistButton: true,
+        maxProducts: 8,
+        selectedProducts: [],
+        emptyStateMessage: 'No products available yet.'
+    },
+    fitnessFooter: {
+        _type: 'fitnessFooter',
+        logo: {
+            image: '/next.svg',
+            text: 'Energetic'
+        },
+        description: 'Energetic fitness powered by Elevyn.',
+        socialLinks: [],
+        companyLinks: [],
+        supportLinks: [],
+        legalLinks: []
     }
 }
 
@@ -383,6 +447,14 @@ export const templates: Template[] = [
         description: 'Great for bloggers, writers, and content creators',
         preview: '/templates/blog-preview.jpg',
         sections: ['hero', 'about', 'blog', 'contact'],
+        defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'fitness',
+        name: 'Fitness Store',
+        description: 'Energetic, bold design for fitness brands and stores',
+        preview: '/templates/fitness-preview.jpg',
+        sections: ['fitnessHeader', 'fitnessEcommerceHero', 'fitnessProductGrid', 'fitnessFooter'],
         defaultSections: [] // Will be generated on demand
     }
 ]
@@ -454,6 +526,15 @@ export function validateSection(section: Section): boolean {
             return !!(section as any).title
         case 'skincareFooter':
             return true // Skincare footer sections are always valid
+        // Fitness theme validation
+        case 'fitnessHeader':
+            return true // Fitness header sections are always valid
+        case 'fitnessEcommerceHero':
+            return !!(section as any).title
+        case 'fitnessProductGrid':
+            return !!(section as any).title
+        case 'fitnessFooter':
+            return true // Fitness footer sections are always valid
         default:
             return false
     }

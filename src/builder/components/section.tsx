@@ -23,6 +23,10 @@ import SkincareHeader from "@/builder/themes/skincare/header";
 import SkincareEcommerceHero from "@/builder/themes/skincare/ecommerce-hero";
 import { SkincareProductGridSectionComponent } from "@/builder/themes/skincare/product-grid";
 import SkincareFooter from "@/builder/themes/skincare/footer";
+import FitnessHeader from "@/builder/themes/fitness/header";
+import FitnessEcommerceHero from "@/builder/themes/fitness/ecommerce-hero";
+import { FitnessProductGridSectionComponent } from "@/builder/themes/fitness/product-grid";
+import FitnessFooter from "@/builder/themes/fitness/footer";
 
 interface SectionProps {
   section: SectionType;
@@ -139,6 +143,22 @@ export function Section({
         );
       case "skincareFooter":
         return <SkincareFooter {...section} {...baseProps} />;
+      // Fitness theme cases
+      case "fitnessHeader":
+        return <FitnessHeader {...section} {...baseProps} />;
+      case "fitnessEcommerceHero":
+        return <FitnessEcommerceHero {...section} {...baseProps} />;
+      case "fitnessProductGrid":
+        return (
+          <FitnessProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "fitnessFooter":
+        return <FitnessFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">

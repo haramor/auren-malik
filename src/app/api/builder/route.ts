@@ -228,10 +228,8 @@ export async function POST(request: NextRequest) {
                 const site = await serverSanityClient.create(siteData)
                 console.log('Site created successfully:', site._id)
 
-
-
                 // Handle template-specific setup
-                if (site && ['ecomm', 'fashion', 'skincare'].includes(siteData.template)) {
+                if (site && ['ecomm', 'fashion', 'skincare', 'fitness'].includes(siteData.template)) {
                     // Define sections based on template
                     let mainPageSections, productsPageSections, productPageSections;
 
@@ -285,6 +283,23 @@ export async function POST(request: NextRequest) {
                             { _type: 'skincareHeader', _key: 'product-header' },
                             { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
                             { _type: 'skincareFooter', _key: 'product-footer' }
+                        ];
+                    } else if (siteData.template === 'fitness') {
+                        mainPageSections = [
+                            { _type: 'fitnessHeader', _key: 'main-header' },
+                            { _type: 'fitnessEcommerceHero', _key: 'main-hero' },
+                            { _type: 'fitnessProductGrid', _key: 'main-grid' },
+                            { _type: 'fitnessFooter', _key: 'main-footer' }
+                        ];
+                        productsPageSections = [
+                            { _type: 'fitnessHeader', _key: 'products-header' },
+                            { _type: 'fitnessProductGrid', _key: 'products-grid' },
+                            { _type: 'fitnessFooter', _key: 'products-footer' }
+                        ];
+                        productPageSections = [
+                            { _type: 'fitnessHeader', _key: 'product-header' },
+                            { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                            { _type: 'fitnessFooter', _key: 'product-footer' }
                         ];
                     }
 

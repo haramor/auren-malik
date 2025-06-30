@@ -359,6 +359,7 @@ export default function DashboardPage() {
                     <option value="ecomm">E-commerce (Generic)</option>
                     <option value="fashion">Fashion Store</option>
                     <option value="skincare">Beauty & Wellness</option>
+                    <option value="fitness">Fitness Store</option>
                   </optgroup>
                   <optgroup label="Business Templates">
                     <option value="portfolio">Portfolio</option>
