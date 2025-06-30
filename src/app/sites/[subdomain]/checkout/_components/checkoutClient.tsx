@@ -1,16 +1,20 @@
-"use client"
+"use client";
 
-import { Section } from '@/builder/components/section'
-import CheckoutForm from "./checkoutForm"
-import { CartSummary } from "./cartSidebar"
+import { Section } from "@/builder/components/section";
+import CheckoutForm from "./checkoutForm";
+import { CartSummary } from "./cartSidebar";
 
 interface CheckoutClientProps {
-  site: any
-  headerSection: any
-  footerSection: any
+  site: any;
+  headerSection: any;
+  footerSection: any;
 }
 
-export default function CheckoutClient({ site, headerSection, footerSection }: CheckoutClientProps) {
+export default function CheckoutClient({
+  site,
+  headerSection,
+  footerSection,
+}: CheckoutClientProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* Header Section */}
@@ -24,7 +28,7 @@ export default function CheckoutClient({ site, headerSection, footerSection }: C
           site={{ subdomain: site.subdomain }}
         />
       )}
-      
+
       {/* Main Checkout Content */}
       <div className="container mx-auto py-8">
         <div className="mb-8 text-center">
@@ -33,7 +37,7 @@ export default function CheckoutClient({ site, headerSection, footerSection }: C
             Complete your purchase by providing your information below
           </p>
         </div>
-        
+
         {/* Grid Layout: Form on left, Cart on right */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
@@ -44,7 +48,7 @@ export default function CheckoutClient({ site, headerSection, footerSection }: C
           </div>
         </div>
       </div>
-      
+
       {/* Footer Section */}
       {footerSection && site && (
         <Section
@@ -57,5 +61,5 @@ export default function CheckoutClient({ site, headerSection, footerSection }: C
         />
       )}
     </div>
-  )
+  );
 }
