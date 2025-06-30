@@ -15,8 +15,7 @@ export interface ProductCardProps {
     title?: string; // Sanity uses 'title' instead of 'name'
     description?: string | null;
     priceInCents?: number | null;
-    price?: number; // Sanity stores price as dollars, not cents
-    basePrice?: number; // Alternative price field
+    basePrice?: number; // Now consistently in cents
     sku?: string | null;
     images?: any[];
     category?: string | null;
@@ -28,7 +27,7 @@ export interface ProductCardProps {
       option?: string;
       name?: string; // Alternative name field
       priceInCents?: number | null;
-      price?: number; // Price in dollars
+      price?: number; // Now consistently in cents
     }>;
   };
   showCategory?: boolean;
@@ -47,20 +46,17 @@ export default function ProductCard({
   siteSubdomain,
 }: ProductCardProps) {
   const productId = product.id || product._id;
-  const productSlug = typeof product.slug === 'string' ? product.slug : product.slug?.current;
-  const productName = product.name || product.title || 'Untitled Product';
-  
+  const productSlug =
+    typeof product.slug === "string" ? product.slug : product.slug?.current;
+  const productName = product.name || product.title || "Untitled Product";
+
   // Determine the correct link based on whether we have a subdomain
-  const productLink = siteSubdomain 
+  const productLink = siteSubdomain
     ? `/products/${productSlug || productId}`
     : `/products/${productId}`;
-  
+
   return (
-    <Link
-      key={productId}
-      href={productLink}
-      className={className}
-    >
+    <Link key={productId} href={productLink} className={className}>
       <Card className="p-0 group shadow-none transition-all duration-300 border-0 cursor-pointer hover:opacity-80">
         <CardContent className="p-0">
           <div className="relative overflow-hidden rounded-t-lg">
@@ -71,9 +67,7 @@ export default function ProductCard({
                     (product.images[0] as any)?.src ||
                     "/api/placeholder/400/400"
                   }
-                  alt={
-                    (product.images[0] as any)?.altText || productName
-                  }
+                  alt={(product.images[0] as any)?.altText || productName}
                   width={400}
                   height={400}
                   className="w-full h-full object-cover"
@@ -98,18 +92,18 @@ export default function ProductCard({
               {productName}
             </h3>
             <div className="flex items-center gap-2">
-              <p className="text-lg truncate">
-                {formatPriceRange(product)}
-              </p>
+              <p className="text-lg truncate">{formatPriceRange(product)}</p>
             </div>
-            {showCategory && product.category && currentCategorySlug !== "all" && (
-              <p className="text-sm text-muted-foreground capitalize">
-                {product.category}
-              </p>
-            )}
+            {showCategory &&
+              product.category &&
+              currentCategorySlug !== "all" && (
+                <p className="text-sm text-muted-foreground capitalize">
+                  {product.category}
+                </p>
+              )}
           </div>
         </CardContent>
       </Card>
     </Link>
   );
-} 
+}

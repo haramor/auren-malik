@@ -1,4 +1,4 @@
- "use client";
+"use client";
 
 import {
   useState,
@@ -89,7 +89,7 @@ type Message = {
   product?: {
     _id: string;
     title: string;
-    price: number;
+    basePrice: number;
     url: string;
   };
   siteMessage?: string;
@@ -215,8 +215,6 @@ const AnimatedMarkdownRenderer = ({ tokens }: { tokens: string[] }) => {
 
   return <div>{elements}</div>;
 };
-
-
 
 // Separate Instagram Modal Component to prevent re-renders
 const InstagramModalComponent = memo(
@@ -346,7 +344,8 @@ export default function BrandBuilderFlow() {
   const [currentStep, setCurrentStep] = useState<DesignStep>("welcome");
   const [showAuthDialog, setShowAuthDialog] = useState(false);
   const [showInstagramModal, setShowInstagramModal] = useState(false);
-  const [showNewConversationModal, setShowNewConversationModal] = useState(false);
+  const [showNewConversationModal, setShowNewConversationModal] =
+    useState(false);
   const [welcomeInitialized, setWelcomeInitialized] = useState(false);
 
   // Add a new state to track the history of steps for rewinding
@@ -380,7 +379,7 @@ export default function BrandBuilderFlow() {
   const currentStepIndex = allSteps.indexOf(currentStep);
 
   // Storage key for persisting conversation
-  const STORAGE_KEY = 'brand-builder-conversation';
+  const STORAGE_KEY = "brand-builder-conversation";
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -404,9 +403,20 @@ export default function BrandBuilderFlow() {
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(conversationState));
     } catch (error) {
-      console.warn('Failed to save conversation:', error);
+      console.warn("Failed to save conversation:", error);
     }
-  }, [messages, currentStep, stepHistory, instagramUsername, userProfile, selectedProductCategory, productDesign, selectedTheme, _selectedPricing, welcomeInitialized]);
+  }, [
+    messages,
+    currentStep,
+    stepHistory,
+    instagramUsername,
+    userProfile,
+    selectedProductCategory,
+    productDesign,
+    selectedTheme,
+    _selectedPricing,
+    welcomeInitialized,
+  ]);
 
   // Load conversation state from localStorage
   const loadConversation = useCallback(() => {
@@ -415,7 +425,8 @@ export default function BrandBuilderFlow() {
       if (!saved) return false;
 
       const conversationState = JSON.parse(saved);
-      const isRecent = Date.now() - conversationState.timestamp < 24 * 60 * 60 * 1000; // 24 hours
+      const isRecent =
+        Date.now() - conversationState.timestamp < 24 * 60 * 60 * 1000; // 24 hours
 
       if (!isRecent) {
         localStorage.removeItem(STORAGE_KEY);
@@ -427,16 +438,33 @@ export default function BrandBuilderFlow() {
       setCurrentStep(conversationState.currentStep || "welcome");
       setStepHistory(conversationState.stepHistory || []);
       setInstagramUsername(conversationState.instagramUsername || "");
-      setUserProfile(conversationState.userProfile || { vibe: "", audience: "", interests: "", uploadedPhotos: [] });
-      setSelectedProductCategory(conversationState.selectedProductCategory || "");
-      setProductDesign(conversationState.productDesign || { customText: "", logoUrl: "", designPreferences: "", imageUrl: "", imageJson: null });
+      setUserProfile(
+        conversationState.userProfile || {
+          vibe: "",
+          audience: "",
+          interests: "",
+          uploadedPhotos: [],
+        }
+      );
+      setSelectedProductCategory(
+        conversationState.selectedProductCategory || ""
+      );
+      setProductDesign(
+        conversationState.productDesign || {
+          customText: "",
+          logoUrl: "",
+          designPreferences: "",
+          imageUrl: "",
+          imageJson: null,
+        }
+      );
       setSelectedTheme(conversationState.selectedTheme || "");
       setSelectedPricing(conversationState._selectedPricing || "");
       setWelcomeInitialized(conversationState.welcomeInitialized || false);
 
       return true;
     } catch (error) {
-      console.warn('Failed to load conversation:', error);
+      console.warn("Failed to load conversation:", error);
       localStorage.removeItem(STORAGE_KEY);
       return false;
     }
@@ -447,7 +475,7 @@ export default function BrandBuilderFlow() {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
-      console.warn('Failed to clear conversation:', error);
+      console.warn("Failed to clear conversation:", error);
     }
   }, []);
 
@@ -458,7 +486,7 @@ export default function BrandBuilderFlow() {
   // Load conversation on mount
   useEffect(() => {
     const conversationLoaded = loadConversation();
-    
+
     if (!conversationLoaded && !welcomeInitialized) {
       setWelcomeInitialized(true);
       const welcomeMessages = [
@@ -504,7 +532,19 @@ export default function BrandBuilderFlow() {
     if (welcomeInitialized) {
       saveConversation();
     }
-  }, [saveConversation, messages, currentStep, stepHistory, instagramUsername, userProfile, selectedProductCategory, productDesign, selectedTheme, _selectedPricing, welcomeInitialized]);
+  }, [
+    saveConversation,
+    messages,
+    currentStep,
+    stepHistory,
+    instagramUsername,
+    userProfile,
+    selectedProductCategory,
+    productDesign,
+    selectedTheme,
+    _selectedPricing,
+    welcomeInitialized,
+  ]);
 
   const addTypingMessage = (messageData: Partial<Message>) => {
     const typingMessage: Message = {
@@ -945,7 +985,7 @@ export default function BrandBuilderFlow() {
             });
 
             const storefrontData = await storefrontResponse.json();
-            
+
             if (storefrontData.siteCreated) {
               // Site was created successfully
               assistantMessage = {
@@ -956,7 +996,11 @@ export default function BrandBuilderFlow() {
                 product: storefrontData.product,
                 siteMessage: storefrontData.siteMessage,
                 showQuickActions: true,
-                quickActions: ["View My Website", "Continue to Pricing", "Customize Further"],
+                quickActions: [
+                  "View My Website",
+                  "Continue to Pricing",
+                  "Customize Further",
+                ],
               };
               nextStep = "factory-approval";
             } else {
@@ -1077,7 +1121,7 @@ export default function BrandBuilderFlow() {
             });
 
             const finalData = await finalResponse.json();
-            
+
             if (finalData.siteCreated) {
               assistantMessage = {
                 text: `🎉🎊 CONGRATULATIONS! 🎊🎉\n\nYour ${finalData.site.title} business is officially LIVE! 🚀\n\n${finalData.siteMessage}\n\nYour "${finalData.product.title}" is ready for orders and the world is about to discover your amazing brand! Time to start selling! 💰`,
@@ -1087,7 +1131,11 @@ export default function BrandBuilderFlow() {
                 product: finalData.product,
                 siteMessage: finalData.siteMessage,
                 showQuickActions: true,
-                quickActions: ["View My Live Store", "Start Marketing", "Customize Website"],
+                quickActions: [
+                  "View My Live Store",
+                  "Start Marketing",
+                  "Customize Website",
+                ],
               };
             } else {
               assistantMessage = {
@@ -1185,7 +1233,7 @@ export default function BrandBuilderFlow() {
       fileInput.click();
       return;
     }
-    
+
     // Handle website-related actions
     if (action === "View My Website" || action === "View My Live Store") {
       // These will be handled by the href in the UI, no action needed here
@@ -1203,7 +1251,7 @@ export default function BrandBuilderFlow() {
       // Could show marketing tips or redirect to marketing tools
       return;
     }
-    
+
     await handleStepProgression(action, getActionType(action));
   };
 
@@ -1520,18 +1568,22 @@ export default function BrandBuilderFlow() {
                 <ExternalLink className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <div className="font-bold text-lg text-gray-900">🎉 Your Website is Live!</div>
+                <div className="font-bold text-lg text-gray-900">
+                  🎉 Your Website is Live!
+                </div>
                 <div className="text-sm text-gray-600">{msg.site?.title}</div>
               </div>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div className="bg-white p-4 rounded-lg border">
                 <div className="flex items-center gap-2 mb-2">
                   <Store className="w-4 h-4 text-blue-600" />
                   <span className="font-medium text-gray-900">Website</span>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">{msg.site?.subdomain}.tryelevyn.com</p>
+                <p className="text-sm text-gray-600 mb-3">
+                  {msg.site?.subdomain}.tryelevyn.com
+                </p>
                 <a
                   href={msg.site?.url}
                   target="_blank"
@@ -1542,14 +1594,18 @@ export default function BrandBuilderFlow() {
                   View Live Site
                 </a>
               </div>
-              
+
               <div className="bg-white p-4 rounded-lg border">
                 <div className="flex items-center gap-2 mb-2">
                   <Package className="w-4 h-4 text-green-600" />
                   <span className="font-medium text-gray-900">Product</span>
                 </div>
-                <p className="text-sm text-gray-600 mb-1">{msg.product?.title}</p>
-                <p className="text-lg font-bold text-green-600 mb-3">${(msg.product?.price || 0) / 100}</p>
+                <p className="text-sm text-gray-600 mb-1">
+                  {msg.product?.title}
+                </p>
+                <p className="text-lg font-bold text-green-600 mb-3">
+                  ${((msg.product?.basePrice || 0) / 100).toFixed(2)}
+                </p>
                 <a
                   href={msg.product?.url}
                   target="_blank"
@@ -1653,8 +1709,8 @@ export default function BrandBuilderFlow() {
               <div className="text-sm text-gray-600 mb-2">
                 <p className="font-medium text-gray-900">{user.email}</p>
               </div>
-              <Button 
-                asChild 
+              <Button
+                asChild
                 variant="default"
                 className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white flex items-center gap-2"
               >
@@ -1663,7 +1719,7 @@ export default function BrandBuilderFlow() {
                   Dashboard
                 </Link>
               </Button>
-              <Button 
+              <Button
                 onClick={() => signOut()}
                 variant="outline"
                 className="hover:bg-gray-50"
@@ -1738,7 +1794,9 @@ export default function BrandBuilderFlow() {
               );
 
               // Show arrow after previous step (pointing to current) or after current step (pointing to next, if next exists)
-              const showArrow = isPrevious || (isCurrent && currentStepIndex < allSteps.length - 1);
+              const showArrow =
+                isPrevious ||
+                (isCurrent && currentStepIndex < allSteps.length - 1);
 
               return (
                 <div
@@ -1825,9 +1883,12 @@ export default function BrandBuilderFlow() {
         onClose={handleInstagramModalClose}
         onSubmit={handleInstagramSubmit}
       />
-      
+
       {/* New Conversation Confirmation Modal */}
-      <Dialog open={showNewConversationModal} onOpenChange={setShowNewConversationModal}>
+      <Dialog
+        open={showNewConversationModal}
+        onOpenChange={setShowNewConversationModal}
+      >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <div className="flex items-center gap-3 mb-2">
@@ -1841,10 +1902,11 @@ export default function BrandBuilderFlow() {
               </div>
             </div>
             <DialogDescription className="text-gray-600">
-              Are you sure you want to start a new conversation? This will clear your current progress and cannot be undone.
+              Are you sure you want to start a new conversation? This will clear
+              your current progress and cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="flex justify-end gap-3 mt-6">
             <Button
               variant="outline"

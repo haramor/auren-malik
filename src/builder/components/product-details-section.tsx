@@ -57,9 +57,9 @@ export function ProductDetailsSectionComponent({
 
   const getCurrentPrice = () => {
     if (selectedVariant && selectedVariant.price) {
-      return selectedVariant.price;
+      return selectedVariant.price; // Already in cents
     }
-    return currentProduct?.basePrice || currentProduct?.price || 0;
+    return currentProduct?.basePrice || 0; // Already in cents
   };
 
   const addToCart = () => {
@@ -240,13 +240,13 @@ export function ProductDetailsSectionComponent({
 
               <div className="flex items-center gap-4 mb-4">
                 <span className="text-3xl font-bold">
-                  {formatPrice(getCurrentPrice() * 100)}
+                  {formatPrice(getCurrentPrice())}
                 </span>
                 {currentProduct.basePrice &&
                   selectedVariant?.price &&
                   selectedVariant.price !== currentProduct.basePrice && (
                     <span className="text-lg text-gray-500 line-through">
-                      {formatPrice(currentProduct.basePrice * 100)}
+                      {formatPrice(currentProduct.basePrice)}
                     </span>
                   )}
               </div>
@@ -277,7 +277,7 @@ export function ProductDetailsSectionComponent({
                         {variant.price &&
                           variant.price !== currentProduct.basePrice && (
                             <div className="text-sm text-gray-600">
-                              {formatPrice(variant.price * 100)}
+                              {formatPrice(variant.price)}
                             </div>
                           )}
                       </button>
@@ -324,8 +324,7 @@ export function ProductDetailsSectionComponent({
                   style={{ backgroundColor: primaryColor }}
                 >
                   <ShoppingCart className="w-5 h-5 mr-2" />
-                  Add to Cart -{" "}
-                  {formatPrice(getCurrentPrice() * quantity * 100)}
+                  Add to Cart - {formatPrice(getCurrentPrice() * quantity)}
                 </Button>
               )}
 

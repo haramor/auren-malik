@@ -76,7 +76,7 @@ export function CartSummary() {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: currency.toUpperCase(),
-    }).format(amount / 100); // Assuming amount is in cents
+    }).format(amount / 100); // Amount is consistently in cents
   };
 
   const getSubtotal = () => {
@@ -168,10 +168,7 @@ export function CartSummary() {
                     )}
                   </div>
                   <div className="text-xs text-gray-500">
-                    {formatPrice(
-                      item.unit_amount,
-                      item.price_data.currency
-                    )}{" "}
+                    {formatPrice(item.unit_amount, item.price_data.currency)}{" "}
                     each
                   </div>
                 </div>

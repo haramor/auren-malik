@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from 'react'
-import { builderAPI, Product } from '@/lib/api'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Search, Package, X, Plus } from 'lucide-react'
-import Image from 'next/image'
+import { useState, useEffect } from "react";
+import { builderAPI, Product } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Search, Package, X, Plus } from "lucide-react";
+import Image from "next/image";
 
 interface ProductSelectorProps {
-  siteId: string
-  selectedProductIds: string[]
-  onProductsChange: (productIds: string[]) => void
-  maxProducts?: number
-  label?: string
+  siteId: string;
+  selectedProductIds: string[];
+  onProductsChange: (productIds: string[]) => void;
+  maxProducts?: number;
+  label?: string;
 }
 
 export function ProductSelector({
@@ -22,64 +22,66 @@ export function ProductSelector({
   selectedProductIds,
   onProductsChange,
   maxProducts,
-  label = "Select Products"
+  label = "Select Products",
 }: ProductSelectorProps) {
-  const [allProducts, setAllProducts] = useState<Product[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [showProductList, setShowProductList] = useState(false)
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [showProductList, setShowProductList] = useState(false);
 
   useEffect(() => {
-    loadProducts()
-  }, [siteId])
+    loadProducts();
+  }, [siteId]);
 
   const loadProducts = async () => {
     try {
-      setLoading(true)
-      const products = await builderAPI.getProducts(siteId)
-      setAllProducts(products)
+      setLoading(true);
+      const products = await builderAPI.getProducts(siteId);
+      setAllProducts(products);
     } catch (error) {
-      console.error('Error loading products:', error)
-      setAllProducts([])
+      console.error("Error loading products:", error);
+      setAllProducts([]);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const selectedProducts = allProducts.filter(product => 
+  const selectedProducts = allProducts.filter((product) =>
     selectedProductIds.includes(product._id)
-  )
+  );
 
-  const filteredProducts = allProducts.filter(product => {
-    const matchesSearch = product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         product.category?.toLowerCase().includes(searchQuery.toLowerCase())
-    const notSelected = !selectedProductIds.includes(product._id)
-    return matchesSearch && notSelected
-  })
+  const filteredProducts = allProducts.filter((product) => {
+    const matchesSearch =
+      product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.category?.toLowerCase().includes(searchQuery.toLowerCase());
+    const notSelected = !selectedProductIds.includes(product._id);
+    return matchesSearch && notSelected;
+  });
 
   const handleProductToggle = (productId: string, selected: boolean) => {
     if (selected) {
       // Add product
       if (maxProducts && selectedProductIds.length >= maxProducts) {
-        alert(`Maximum ${maxProducts} products allowed`)
-        return
+        alert(`Maximum ${maxProducts} products allowed`);
+        return;
       }
-      onProductsChange([...selectedProductIds, productId])
+      onProductsChange([...selectedProductIds, productId]);
     } else {
       // Remove product
-      onProductsChange(selectedProductIds.filter(id => id !== productId))
+      onProductsChange(selectedProductIds.filter((id) => id !== productId));
     }
-  }
+  };
 
   const removeProduct = (productId: string) => {
-    onProductsChange(selectedProductIds.filter(id => id !== productId))
-  }
+    onProductsChange(selectedProductIds.filter((id) => id !== productId));
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <label className="block text-sm font-medium text-gray-700">
-          {label} {maxProducts && `(${selectedProductIds.length}/${maxProducts})`}
+          {label}{" "}
+          {maxProducts && `(${selectedProductIds.length}/${maxProducts})`}
         </label>
         <Button
           type="button"
@@ -98,11 +100,14 @@ export function ProductSelector({
           <p className="text-xs text-gray-500">Selected Products:</p>
           <div className="space-y-2 max-h-32 overflow-y-auto">
             {selectedProducts.map((product) => (
-              <div key={product._id} className="flex items-center gap-3 p-2 bg-gray-50 rounded-md">
+              <div
+                key={product._id}
+                className="flex items-center gap-3 p-2 bg-gray-50 rounded-md"
+              >
                 <div className="w-8 h-8 bg-gray-200 rounded overflow-hidden flex-shrink-0">
                   {product.images && product.images.length > 0 ? (
                     <Image
-                      src={product.images[0].src || '/api/placeholder/32/32'}
+                      src={product.images[0].src || "/api/placeholder/32/32"}
                       alt={product.title}
                       width={32}
                       height={32}
@@ -115,8 +120,12 @@ export function ProductSelector({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{product.title}</p>
-                  <p className="text-xs text-gray-500 capitalize">{product.category}</p>
+                  <p className="text-sm font-medium text-gray-900 truncate">
+                    {product.title}
+                  </p>
+                  <p className="text-xs text-gray-500 capitalize">
+                    {product.category}
+                  </p>
                 </div>
                 <Button
                   type="button"
@@ -166,17 +175,27 @@ export function ProductSelector({
           ) : filteredProducts.length > 0 ? (
             <div className="max-h-60 overflow-y-auto space-y-2">
               {filteredProducts.map((product) => (
-                <div key={product._id} className="flex items-center gap-3 p-2 bg-white rounded border hover:bg-gray-50">
+                <div
+                  key={product._id}
+                  className="flex items-center gap-3 p-2 bg-white rounded border hover:bg-gray-50"
+                >
                   <Checkbox
                     checked={selectedProductIds.includes(product._id)}
-                    onCheckedChange={(checked) => handleProductToggle(product._id, checked as boolean)}
-                    disabled={maxProducts ? selectedProductIds.length >= maxProducts && !selectedProductIds.includes(product._id) : false}
+                    onCheckedChange={(checked) =>
+                      handleProductToggle(product._id, checked as boolean)
+                    }
+                    disabled={
+                      maxProducts
+                        ? selectedProductIds.length >= maxProducts &&
+                          !selectedProductIds.includes(product._id)
+                        : false
+                    }
                   />
-                  
+
                   <div className="w-10 h-10 bg-gray-200 rounded overflow-hidden flex-shrink-0">
                     {product.images && product.images.length > 0 ? (
                       <Image
-                        src={product.images[0].src || '/api/placeholder/40/40'}
+                        src={product.images[0].src || "/api/placeholder/40/40"}
                         alt={product.title}
                         width={40}
                         height={40}
@@ -190,14 +209,16 @@ export function ProductSelector({
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{product.title}</p>
+                    <p className="text-sm font-medium text-gray-900 truncate">
+                      {product.title}
+                    </p>
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">
                         {product.category}
                       </Badge>
-                      <span className="text-xs text-gray-500">
-                        ${((product.basePrice || product.price || 0) / 100).toFixed(2)}
-                      </span>
+                      <div className="text-sm text-gray-500">
+                        ${((product.basePrice || 0) / 100).toFixed(2)}
+                      </div>
                       {product.featured && (
                         <Badge variant="default" className="text-xs">
                           Featured
@@ -212,7 +233,9 @@ export function ProductSelector({
             <div className="text-center py-4">
               <Package className="w-8 h-8 text-gray-400 mx-auto mb-2" />
               <p className="text-sm text-gray-600">
-                {searchQuery ? 'No products found matching your search' : 'No more products available'}
+                {searchQuery
+                  ? "No products found matching your search"
+                  : "No more products available"}
               </p>
               {!searchQuery && allProducts.length === 0 && (
                 <p className="text-xs text-gray-500 mt-1">
@@ -224,5 +247,5 @@ export function ProductSelector({
         </div>
       )}
     </div>
-  )
-} 
+  );
+}

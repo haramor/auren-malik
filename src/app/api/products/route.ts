@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { serverSanityClient } from '@/lib/sanity'
 import { v4 as uuidv4 } from 'uuid'
+// import { normalizePriceToCents } from '@/lib/utils'
 
 export async function GET(request: NextRequest) {
     try {
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
           title,
           slug,
           description,
-          price,
+          basePrice,
           "images": images[]{
             src,
             alt,
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest) {
         title,
         slug,
         description,
-        price,
+        basePrice,
         "images": images[]{
           src,
           alt,
@@ -100,7 +101,7 @@ export async function GET(request: NextRequest) {
         title,
         slug,
         description,
-        price,
+        basePrice,
         "images": images[]{
           src,
           alt,
@@ -155,6 +156,7 @@ export async function POST(request: NextRequest) {
             .replace(/\s+/g, '-')
             .trim()
 
+        // API expects cents, so just store as-is
         const productData = {
             _type: 'product',
             _id: uuidv4(),
@@ -164,7 +166,7 @@ export async function POST(request: NextRequest) {
                 _type: 'slug'
             },
             description: description || '',
-            price: price || basePrice || 0,
+            basePrice: basePrice || price || 0,
             category: category || 'other',
             sku: sku || '',
             available: available !== false,

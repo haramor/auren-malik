@@ -18,6 +18,24 @@ export function formatPrice(priceInCents: number): string {
   }).format(priceInCents / 100)
 }
 
+// Helper function to convert dollars to cents
+export function dollarsToCents(dollars: number): number {
+  return Math.round(dollars * 100)
+}
+
+// Helper function to convert cents to dollars
+export function centsToDollars(cents: number): number {
+  return cents / 100
+}
+
+// Helper function to normalize price to cents regardless of input format
+export function normalizePriceToCents(price: number | null | undefined, isInCents: boolean = false): number {
+  if (!price || isNaN(price) || price < 0) {
+    return 0
+  }
+  return isInCents ? Math.round(price) : Math.round(price * 100)
+}
+
 export function formatPriceRange(product: {
   priceInCents?: number | null;
   price?: number | null;
@@ -28,8 +46,12 @@ export function formatPriceRange(product: {
     price?: number | null;
   }>;
 }): string {
-  // Handle both priceInCents and price (in dollars) formats
-  const productPrice = product.priceInCents || (product.price ? product.price * 100 : null) || (product.basePrice ? product.basePrice * 100 : null)
+  // Normalize all prices to cents
+  // const productPrice = normalizePriceToCents(
+  //   product.priceInCents || product.price || product.basePrice,
+  //   !!product.priceInCents
+  // )
+  const productPrice = product.basePrice || product.priceInCents || product.price
 
   if (!productPrice && (!product.variants || product.variants.length === 0)) {
     return "Price unavailable"
@@ -39,10 +61,12 @@ export function formatPriceRange(product: {
     return productPrice ? formatPrice(productPrice) : "Price unavailable"
   }
 
-  // Get all variant prices (handle both formats)
+  // Get all variant prices (normalize to cents)
   const variantPrices = product.variants
-    .map(v => v.priceInCents || (v.price ? v.price * 100 : null))
-    .filter((price): price is number => price !== null && price !== undefined)
+    .map(v =>
+      v.priceInCents ?? v.price ?? product.basePrice ?? null
+    )
+    .filter((price): price is number => price !== null && price !== undefined && price > 0)
 
   // Include base price if it exists
   if (productPrice) {
