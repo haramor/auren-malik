@@ -1,17 +1,83 @@
-"use client"
+"use client";
 
-import Link from 'next/link'
-import { ProductGridSection } from '@/types/builder'
+import Link from "next/link";
+import { FashionProductGridSection } from "@/types/builder";
+import { useProducts } from "@/hooks/useProducts";
 
-interface FashionProductGridProps extends Omit<ProductGridSection, '_type' | '_key'> {
-  _type?: string
-  _key?: string
-  products?: any[]
-  isPreview?: boolean
-  primaryColor?: string
-  secondaryColor?: string
-  siteId?: string
-  site?: { subdomain: string }
+interface FashionProductGridSectionProps extends FashionProductGridSection {
+  isPreview?: boolean;
+  siteId?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  products?: any[]; // Products passed from parent
+  site?: { subdomain: string }; // Site data with subdomain
+  currentProduct?: any; // Current product to exclude from grid (for related products)
+}
+
+// Wrapper component that handles data fetching
+export function FashionProductGridSectionComponent({
+  isPreview = false,
+  siteId,
+  products: passedProducts,
+  site,
+  currentProduct,
+  ...section
+}: FashionProductGridSectionProps) {
+  const { products: fetchedProducts } = useProducts(
+    siteId,
+    section.selectedProducts,
+    isPreview
+  );
+
+  // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
+  let products = passedProducts || fetchedProducts;
+
+  // Debug logging
+  console.log("🔍 FashionProductGridSection Debug:", {
+    passedProductsCount: passedProducts?.length,
+    fetchedProductsCount: fetchedProducts?.length,
+    currentProduct: currentProduct?._id,
+    isPreview,
+    siteId,
+    selectedProducts: section.selectedProducts,
+  });
+
+  // If we're on a product page, filter out the current product from related products
+  if (currentProduct && products) {
+    const originalCount = products.length;
+    products = products.filter(
+      (product: any) =>
+        product._id !== currentProduct._id && product.id !== currentProduct._id
+    );
+    console.log(
+      "🔍 Filtered fashion products:",
+      originalCount,
+      "->",
+      products.length
+    );
+  }
+
+  return (
+    <FashionProductGrid
+      {...section}
+      products={products}
+      isPreview={isPreview}
+      site={site}
+      siteId={siteId}
+    />
+  );
+}
+
+interface FashionProductGridProps
+  extends Omit<FashionProductGridSection, "_type" | "_key"> {
+  _type?: string;
+  _key?: string;
+  products?: any[];
+  isPreview?: boolean;
+  primaryColor?: string;
+  secondaryColor?: string;
+  siteId?: string;
+  site?: { subdomain: string };
 }
 
 export default function FashionProductGrid({
@@ -30,16 +96,22 @@ export default function FashionProductGrid({
   isPreview = false,
   primaryColor,
   secondaryColor,
-  site
+  site,
 }: FashionProductGridProps) {
-
   // Filter and limit products
-  const displayProducts = products.slice(0, maxProducts || 8)
+  const displayProducts = products.slice(0, maxProducts || 8);
+
+  // Debug logging for image structure
+  console.log("🔍 FashionProductGrid Debug:", {
+    productsCount: displayProducts.length,
+    firstProduct: displayProducts[0],
+    firstProductImages: displayProducts[0]?.images,
+    firstProductImageStructure: displayProducts[0]?.images?.[0],
+  });
 
   return (
     <section className="bg-white py-16 lg:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Header */}
         <div className="text-center mb-12">
           {showTitle && (
@@ -56,41 +128,74 @@ export default function FashionProductGrid({
 
         {/* Products Grid */}
         {displayProducts.length > 0 ? (
-          <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${gridCols} gap-8`}>
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${gridCols} gap-8`}
+          >
             {displayProducts.map((product, index) => (
-              <div key={product._id || index} className="group">
+              <div key={product._id || product.id || index} className="group">
                 {/* Product Link */}
-                <Link 
-                  href={isPreview ? '#' : `https://${site?.subdomain}.tryelevyn.com/products/${product.slug?.current || product.slug}`}
+                <Link
+                  href={
+                    isPreview
+                      ? "#"
+                      : `https://${site?.subdomain}.tryelevyn.com/products/${
+                          product.slug?.current || product.slug
+                        }`
+                  }
                   className="block"
                 >
                   {/* Product Image */}
                   <div className="relative aspect-[3/4] bg-gray-100 mb-4 overflow-hidden">
+                    {(() => {
+                      console.log("🖼️ Fashion Image Debug:", {
+                        productTitle: product.title || product.name,
+                        hasImages: !!product.images,
+                        imagesLength: product.images?.length,
+                        firstImage: product.images?.[0],
+                        imageUrl: product.images?.[0]?.src,
+                      });
+                      return null;
+                    })()}
                     {product.images && product.images[0] ? (
                       <img
                         src={product.images[0].src}
-                        alt={product.images[0].alt || product.title}
+                        alt={
+                          product.images[0].alt || product.title || product.name
+                        }
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                          console.error("🚨 Fashion Image Load Error:", {
+                            productTitle: product.title || product.name,
+                            imageUrl: product.images[0].src,
+                            error: e,
+                          });
+                        }}
+                        onLoad={() => {
+                          console.log("✅ Fashion Image Loaded Successfully:", {
+                            productTitle: product.title || product.name,
+                            imageUrl: product.images[0].src,
+                          });
+                        }}
                       />
                     ) : (
                       <div className="w-full h-full bg-gray-200 flex items-center justify-center">
                         <span className="text-gray-400 text-sm">No Image</span>
                       </div>
                     )}
-                    
+
                     {/* Overlay on Hover */}
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300" />
-                    
+                    <div className="absolute inset-0 bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300" />
+
                     {/* Wishlist Button */}
                     {showWishlistButton && (
-                      <button className="absolute top-4 right-4 w-8 h-8 bg-white text-black hover:bg-black hover:text-white transition-colors duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                      <button className="absolute top-4 right-4 w-8 h-8 bg-white text-black hover:text-white transition-colors duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
                         ♡
                       </button>
                     )}
 
                     {/* Category Badge */}
                     {showCategory && product.category && (
-                      <div className="absolute top-4 left-4 bg-black text-white px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                      <div className="absolute top-4 left-4 text-white px-3 py-1 text-xs font-bold uppercase tracking-wide">
                         {product.category}
                       </div>
                     )}
@@ -99,23 +204,31 @@ export default function FashionProductGrid({
                   {/* Product Info */}
                   <div className="space-y-2">
                     <h3 className="text-lg font-bold text-black uppercase tracking-wide group-hover:text-gray-600 transition-colors duration-200">
-                      {product.title}
+                      {product.title || product.name}
                     </h3>
-                    
-                    {product.shortDescription && (
+
+                    {(product.shortDescription || product.description) && (
                       <p className="text-sm text-gray-600 line-clamp-2">
-                        {product.shortDescription}
+                        {product.shortDescription || product.description}
                       </p>
                     )}
-                    
+
                     <div className="flex items-center justify-between">
                       <span className="text-xl font-bold text-black">
-                        ${((product.price || product.basePrice || 0) / 100).toFixed(2)}
+                        $
+                        {(() => {
+                          // Handle both converted (priceInCents) and original (price/basePrice) formats
+                          if (product.priceInCents) {
+                            return (product.priceInCents / 100).toFixed(2);
+                          }
+                          const price = product.price || product.basePrice || 0;
+                          return (price / 100).toFixed(2);
+                        })()}
                       </span>
-                      
-                      <button 
+
+                      <button
                         className="bg-black text-white px-4 py-2 text-sm font-bold uppercase tracking-wide hover:bg-pink-500 transition-colors duration-200"
-                        style={{ backgroundColor: primaryColor || '#000000' }}
+                        style={{ backgroundColor: primaryColor || "#000000" }}
                       >
                         ADD TO CART
                       </button>
@@ -132,7 +245,8 @@ export default function FashionProductGrid({
               No Products Available
             </h3>
             <p className="text-gray-600">
-              New collections coming soon. Stay tuned for the latest fashion drops.
+              New collections coming soon. Stay tuned for the latest fashion
+              drops.
             </p>
           </div>
         )}
@@ -141,9 +255,9 @@ export default function FashionProductGrid({
         {showViewAllButton && displayProducts.length > 0 && (
           <div className="text-center mt-12">
             <Link
-              href={isPreview ? '#' : viewAllLink}
+              href={isPreview ? "#" : viewAllLink}
               className="inline-block bg-black text-white px-8 py-4 text-lg font-bold uppercase tracking-wide hover:bg-pink-500 transition-colors duration-200"
-              style={{ backgroundColor: primaryColor || '#000000' }}
+              style={{ backgroundColor: primaryColor || "#000000" }}
             >
               {viewAllText}
             </Link>
@@ -151,5 +265,5 @@ export default function FashionProductGrid({
         )}
       </div>
     </section>
-  )
-} 
+  );
+}

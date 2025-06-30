@@ -10,18 +10,18 @@ import { Custom } from "@/builder/components/custom";
 import { EcommerceHeroSectionComponent } from "@/builder/components/ecommerce-hero-section";
 import { ProductGridSectionComponent } from "@/builder/components/product-grid-section";
 import { CategoryGridSectionComponent } from "@/builder/components/category-grid-section";
-import { ProductDetailsSectionComponent } from "./product-details-section";
+import { ProductDetailsSectionComponent } from "@/builder/components/product-details-section";
 import HeaderSectionComponent from "@/builder/components/sections/header-section";
 import FooterSectionComponent from "@/builder/components/sections/footer-section";
 
 // Theme-specific imports
 import FashionHeader from "@/builder/themes/fashion/header";
 import FashionEcommerceHero from "@/builder/themes/fashion/ecommerce-hero";
-import FashionProductGrid from "@/builder/themes/fashion/product-grid";
+import { FashionProductGridSectionComponent } from "@/builder/themes/fashion/product-grid";
 import FashionFooter from "@/builder/themes/fashion/footer";
 import SkincareHeader from "@/builder/themes/skincare/header";
 import SkincareEcommerceHero from "@/builder/themes/skincare/ecommerce-hero";
-import SkincareProductGrid from "@/builder/themes/skincare/product-grid";
+import { SkincareProductGridSectionComponent } from "@/builder/themes/skincare/product-grid";
 import SkincareFooter from "@/builder/themes/skincare/footer";
 
 interface SectionProps {
@@ -114,7 +114,7 @@ export function Section({
         return <FashionEcommerceHero {...section} {...baseProps} />;
       case "fashionProductGrid":
         return (
-          <FashionProductGrid
+          <FashionProductGridSectionComponent
             {...section}
             {...baseProps}
             products={products}
@@ -130,7 +130,7 @@ export function Section({
         return <SkincareEcommerceHero {...section} {...baseProps} />;
       case "skincareProductGrid":
         return (
-          <SkincareProductGrid
+          <SkincareProductGridSectionComponent
             {...section}
             {...baseProps}
             products={products}
