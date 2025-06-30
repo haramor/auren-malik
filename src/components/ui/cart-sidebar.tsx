@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ShoppingCart, X, Plus, Minus, Heart, Trash2 } from "lucide-react";
+import { ShoppingCart, X, Plus, Minus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -39,7 +38,7 @@ export default function CartSidebar({
 }: CartSidebarProps) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [discountCode, setDiscountCode] = useState("");
-  const [appliedDiscount, setAppliedDiscount] = useState<{
+  const [_appliedDiscount, setAppliedDiscount] = useState<{
     code: string;
     amount: number;
   } | null>(null);
@@ -126,23 +125,15 @@ export default function CartSidebar({
     }, 0);
   };
 
-  const getTotalItems = () => {
-    return cartItems.reduce((total, item) => total + item.quantity, 0);
-  };
-
   const getShippingThreshold = () => 7500; // $75 in cents
-  const getEstimatedShipping = () => 500; // $5 in cents
+  const _getEstimatedShipping = () => 500; // $5 in cents
 
   const subtotal = getSubtotal();
   const shippingThreshold = getShippingThreshold();
-  const remainingForFreeShipping = Math.max(0, shippingThreshold - subtotal);
-  const shippingProgress = Math.min(100, (subtotal / shippingThreshold) * 100);
-  const estimatedShipping =
-    remainingForFreeShipping > 0 ? getEstimatedShipping() : 0;
-  const discountAmount = appliedDiscount ? appliedDiscount.amount : 0;
+  const _remainingForFreeShipping = Math.max(0, shippingThreshold - subtotal);
   const total = subtotal;
 
-  const applyDiscountCode = () => {
+  const _applyDiscountCode = () => {
     // Mock discount logic - in real app, this would call an API
     if (discountCode.toLowerCase() === "save10") {
       setAppliedDiscount({

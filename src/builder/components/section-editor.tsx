@@ -23,10 +23,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/ui/image-upload";
-import { MultiImageUpload } from "@/components/ui/multi-image-upload";
-import { ImageWithMetadata } from "@/utils/image-validation";
-import { builderAPI } from "@/lib/api";
-import { Save, X } from "lucide-react";
 
 interface SectionEditorProps {
   section?: Section;
