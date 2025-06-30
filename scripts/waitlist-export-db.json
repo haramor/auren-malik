@@ -1,0 +1,77 @@
+{
+  "exportedAt": "2025-06-30T17:57:07.571Z",
+  "source": "database_direct",
+  "totalCount": 10,
+  "entries": [
+    {
+      "id": "cmcjcrh4z0004l704o4mc9wwx",
+      "email": "sunilparjapat07@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T17:08:12.804Z",
+      "updatedAt": "2025-06-30T17:08:12.804Z"
+    },
+    {
+      "id": "cmcjcq9hj0003l704katjtn7g",
+      "email": "melvel1425@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T17:07:16.231Z",
+      "updatedAt": "2025-06-30T17:07:16.231Z"
+    },
+    {
+      "id": "cmcjble9a0005ik04y2hhhby1",
+      "email": "rohankadyan111@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T16:35:29.518Z",
+      "updatedAt": "2025-06-30T16:35:29.518Z"
+    },
+    {
+      "id": "cmcjbjtoh0004ik04k8zfz0im",
+      "email": "pjakhar711@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T16:34:16.194Z",
+      "updatedAt": "2025-06-30T16:34:16.194Z"
+    },
+    {
+      "id": "cmcjb68pv0003ik04q6wvnpnk",
+      "email": "aksangwan90@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T16:23:42.499Z",
+      "updatedAt": "2025-06-30T16:23:42.499Z"
+    },
+    {
+      "id": "cmcjamve50002ik04lgdulavh",
+      "email": "santramyadav2812@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T16:08:38.766Z",
+      "updatedAt": "2025-06-30T16:08:38.766Z"
+    },
+    {
+      "id": "cmcjamej40001ik04hzjm5bb5",
+      "email": "dannygsoccer@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T16:08:16.913Z",
+      "updatedAt": "2025-06-30T16:08:16.913Z"
+    },
+    {
+      "id": "cmcja4mkf0000ik04el95c2sj",
+      "email": "neeshajoshi92@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T15:54:27.520Z",
+      "updatedAt": "2025-06-30T15:54:27.520Z"
+    },
+    {
+      "id": "cmcj9a1n90000la04gi6edo6l",
+      "email": "deepakantil22187@gmail.com",
+      "option": null,
+      "createdAt": "2025-06-30T15:30:40.726Z",
+      "updatedAt": "2025-06-30T15:30:40.726Z"
+    },
+    {
+      "id": "cmcik1xi80000l704gk8znm8i",
+      "email": "ethan.hsu@yale.edu",
+      "option": null,
+      "createdAt": "2025-06-30T03:44:31.712Z",
+      "updatedAt": "2025-06-30T03:44:31.712Z"
+    }
+  ]
+}

@@ -35,10 +35,26 @@ export function FitnessProductGridSectionComponent({
   // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
   let products = passedProducts || fetchedProducts;
 
+  // Filter products by selectedProducts if we have selectedProducts and passedProducts
+  if (passedProducts && section.selectedProducts?.length) {
+    const filteredProducts = passedProducts.filter((product: any) =>
+      section.selectedProducts!.includes(product._id || product.id)
+    );
+
+    // Maintain the order specified in selectedProducts
+    const orderedProducts = section.selectedProducts
+      .map((id) => filteredProducts.find((p: any) => (p._id || p.id) === id))
+      .filter(Boolean);
+
+    products = orderedProducts;
+  }
+
   // Debug logging
   console.log("🔍 FitnessProductGridSection Debug:", {
     passedProductsCount: passedProducts?.length,
     fetchedProductsCount: fetchedProducts?.length,
+    selectedProductsCount: section.selectedProducts?.length,
+    filteredProductsCount: products?.length,
     currentProduct: currentProduct?._id,
     isPreview,
     siteId,
