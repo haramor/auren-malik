@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, Search, Menu, Heart, ExternalLink } from "lucide-react";
+import { ShoppingCart, Search, Menu, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import { builderAPI } from "@/lib/api";
