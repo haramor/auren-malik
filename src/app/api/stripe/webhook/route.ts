@@ -42,6 +42,110 @@ export async function POST(request: Request) {
       break;
     }
 
+    case "checkout.session.completed": {
+      const session = data as Stripe.Checkout.Session
+      
+      console.log("Checkout session completed:", session.id)
+      
+      // Get the order confirmation from metadata
+      const orderConfirmation = session.metadata?.orderConfirmation
+      const orderId = session.metadata?.orderId
+      
+      if (!orderConfirmation && !orderId) {
+        console.error("No order confirmation or order ID found in session metadata")
+        break
+      }
+
+      // Find the order
+      const order = await db.order.findFirst({
+        where: orderConfirmation 
+          ? { orderConfirmation }
+          : { id: orderId! }
+      })
+
+      if (!order) {
+        console.error(`Order not found for confirmation: ${orderConfirmation || orderId}`)
+        break
+      }
+
+      // Get payment intent details to capture tax amount
+      let taxAmount = 0
+      let totalAmount = order.subtotalAmount
+
+      if (session.payment_intent) {
+        try {
+          const paymentIntent = await stripe.paymentIntents.retrieve(
+            session.payment_intent as string,
+            // Note: We need to use the correct Stripe account for Connect accounts
+            session.metadata?.stripeAccountId ? { stripeAccount: session.metadata.stripeAccountId } : {}
+          )
+          
+          // Calculate tax from the total amount charged vs subtotal
+          if (paymentIntent.amount_received > order.subtotalAmount) {
+            taxAmount = paymentIntent.amount_received - order.subtotalAmount
+            totalAmount = paymentIntent.amount_received
+          }
+        } catch (error) {
+          console.error("Error retrieving payment intent:", error)
+        }
+      }
+
+      // Update order status to PAID
+      await db.order.update({
+        where: { id: order.id },
+        data: {
+          status: "PAID",
+          paidAt: new Date(),
+          stripePaymentIntentId: session.payment_intent as string,
+          taxAmount,
+          totalAmount,
+        }
+      })
+
+      console.log(`Order ${order.orderConfirmation} marked as PAID`)
+      break
+    }
+
+    case "payment_intent.succeeded": {
+      const paymentIntent = data as Stripe.PaymentIntent
+      
+      console.log("Payment intent succeeded:", paymentIntent.id)
+      
+      // Update order if it exists (backup to checkout.session.completed)
+      const order = await db.order.findFirst({
+        where: { stripePaymentIntentId: paymentIntent.id }
+      })
+
+      if (order && order.status === "PENDING") {
+        await db.order.update({
+          where: { id: order.id },
+          data: {
+            status: "PAID",
+            paidAt: new Date(),
+          }
+        })
+        console.log(`Order ${order.orderConfirmation} marked as PAID via payment_intent.succeeded`)
+      }
+      break
+    }
+
+    case "payment_intent.payment_failed": {
+      const paymentIntent = data as Stripe.PaymentIntent
+      
+      console.log("Payment intent failed:", paymentIntent.id)
+      
+      // Log failed payment for order
+      const order = await db.order.findFirst({
+        where: { stripePaymentIntentId: paymentIntent.id }
+      })
+
+      if (order) {
+        console.log(`Payment failed for order ${order.orderConfirmation}`)
+        // You might want to add a FAILED status to your OrderStatus enum in the future
+      }
+      break
+    }
+
     default:
       console.log(`Unhandled event type ${event.type}`);
   }

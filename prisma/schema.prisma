@@ -20,6 +20,7 @@ model User {
 
   accounts Account[]
   sessions Session[]
+  orders   Order[]    // Orders where this user is the site owner
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -70,4 +71,92 @@ model Waitlist {
   option    String? // 'brand' or 'custom'
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum FulfillmentStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+}
+
+model Order {
+  id                      String            @id @default(cuid())
+  orderConfirmation       String            @unique @default(uuid()) // UUID for order confirmation
+  stripeCheckoutSessionId String?           @unique // Stripe checkout session ID
+  stripePaymentIntentId   String?           @unique // Stripe payment intent ID
+  
+  // Order status
+  status                  OrderStatus       @default(PENDING)
+  fulfillmentStatus       FulfillmentStatus @default(PENDING)
+  
+  // Amounts in cents
+  subtotalAmount          Int               // Subtotal before tax
+  taxAmount               Int?              // Tax amount
+  totalAmount             Int               // Total amount including tax
+  applicationFeeAmount    Int               // Platform fee (10%)
+  
+  // Customer information
+  customerEmail           String
+  customerFirstName       String
+  customerLastName        String
+  customerPhone           String?
+  
+  // Shipping address
+  shippingAddressLine1    String
+  shippingAddressLine2    String?
+  shippingCity            String
+  shippingState           String
+  shippingZipCode         String
+  
+  // Site/Tenant information
+  subdomain               String
+  siteOwnerId             String            // User who owns the site
+  siteOwner               User              @relation(fields: [siteOwnerId], references: [id])
+  
+  // Timestamps
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  paidAt                  DateTime?         // When payment was completed
+  shippedAt               DateTime?         // When order was shipped
+  deliveredAt             DateTime?         // When order was delivered
+  
+  // Order items
+  items                   OrderItem[]
+  
+  @@index([subdomain])
+  @@index([customerEmail])
+  @@index([status])
+  @@index([siteOwnerId])
+}
+
+model OrderItem {
+  id                String  @id @default(cuid())
+  orderId           String
+  order             Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  // Product information
+  productName       String
+  productDescription String?
+  productImages     String[] // Array of image URLs
+  
+  // Pricing information (in cents)
+  unitAmount        Int     // Price per item in cents
+  quantity          Int
+  totalAmount       Int     // unitAmount * quantity
+  
+  // Stripe information
+  stripePriceId     String? // If using predefined Stripe prices
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
