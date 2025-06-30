@@ -1,184 +1,208 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from 'react'
-import { Site, builderAPI } from '@/lib/api'
-import { Button } from '@/components/ui/button'
-import { Plus, Edit, Trash2, Eye, Globe, AlertTriangle } from 'lucide-react'
+import { useState, useEffect } from "react";
+import { Site, builderAPI } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Plus, Edit, Trash2, Eye, Globe, AlertTriangle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import useCurrentUser from '@/hooks/useCurrentUser'
+} from "@/components/ui/dialog";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import useCurrentUser from "@/hooks/useCurrentUser";
 
 export default function DashboardPage() {
-  const user = useCurrentUser()
-  const _router = useRouter()
-  const [sites, setSites] = useState<Site[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [showCreateForm, setShowCreateForm] = useState(false)
-  const [showDeleteModal, setShowDeleteModal] = useState(false)
-  const [siteToDelete, setSiteToDelete] = useState<{ id: string; name: string } | null>(null)
+  const user = useCurrentUser();
+  const _router = useRouter();
+  const [sites, setSites] = useState<Site[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [siteToDelete, setSiteToDelete] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   // Create site form state
   const [newSite, setNewSite] = useState({
-    title: '',
-    subdomain: '',
-    template: 'ecomm' as const,
-    description: '',
-    primaryColor: '#000000',
-    secondaryColor: '#ffffff'
-  })
+    title: "",
+    subdomain: "",
+    template: "ecomm" as
+      | "ecomm"
+      | "fashion"
+      | "skincare"
+      | "portfolio"
+      | "business"
+      | "blog",
+    description: "",
+    primaryColor: "#000000",
+    secondaryColor: "#ffffff",
+  });
 
   // Subdomain validation state
   const [subdomainValidation, setSubdomainValidation] = useState({
     checking: false,
     available: null as boolean | null,
-    error: null as string | null
-  })
+    error: null as string | null,
+  });
 
   useEffect(() => {
     if (user) {
-      loadSites()
+      loadSites();
     }
-  }, [user])
+  }, [user]);
 
   // Debounced subdomain checking
   useEffect(() => {
     if (!newSite.subdomain || newSite.subdomain.length < 2) {
-      setSubdomainValidation({ checking: false, available: null, error: null })
-      return
+      setSubdomainValidation({ checking: false, available: null, error: null });
+      return;
     }
 
     const timeoutId = setTimeout(async () => {
-      setSubdomainValidation({ checking: true, available: null, error: null })
-      
+      setSubdomainValidation({ checking: true, available: null, error: null });
+
       try {
-        const result = await builderAPI.checkSubdomainAvailability(newSite.subdomain)
+        const result = await builderAPI.checkSubdomainAvailability(
+          newSite.subdomain
+        );
         setSubdomainValidation({
           checking: false,
           available: result.available,
-          error: result.error || null
-        })
-             } catch (_error) {
-         setSubdomainValidation({
-           checking: false,
-           available: false,
-           error: 'Failed to check availability'
-         })
-       }
-    }, 500) // 500ms debounce
-
-    return () => clearTimeout(timeoutId)
-  }, [newSite.subdomain])
-
-  const loadSites = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const sitesData = await builderAPI.getSites()
-      setSites(sitesData)
-    } catch (err) {
-      setError('Failed to load sites')
-      console.error('Error loading sites:', err)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleCreateSite = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    // Check subdomain availability before submitting
-    if (subdomainValidation.available === false) {
-      setError('Please choose an available subdomain')
-      return
-    }
-
-    try {
-      setLoading(true)
-      setError(null)
-      await builderAPI.createSite(newSite)
-      setShowCreateForm(false)
-      setNewSite({
-        title: '',
-        subdomain: '',
-        template: 'ecomm',
-        description: '',
-        primaryColor: '#000000',
-        secondaryColor: '#ffffff'
-      })
-      setSubdomainValidation({ checking: false, available: null, error: null })
-      await loadSites()
-    } catch (err: any) {
-      // Handle specific subdomain conflict error
-      if (err.message?.includes('Subdomain already exists') || err.message?.includes('400')) {
-        setError('This subdomain is already taken. Please choose a different one.')
+          error: result.error || null,
+        });
+      } catch (_error) {
         setSubdomainValidation({
           checking: false,
           available: false,
-          error: 'Subdomain already taken'
-        })
-      } else {
-        setError('Failed to create site')
+          error: "Failed to check availability",
+        });
       }
-      console.error('Error creating site:', err)
+    }, 500); // 500ms debounce
+
+    return () => clearTimeout(timeoutId);
+  }, [newSite.subdomain]);
+
+  const loadSites = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const sitesData = await builderAPI.getSites();
+      setSites(sitesData);
+    } catch (err) {
+      setError("Failed to load sites");
+      console.error("Error loading sites:", err);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
+
+  const handleCreateSite = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Check subdomain availability before submitting
+    if (subdomainValidation.available === false) {
+      setError("Please choose an available subdomain");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      await builderAPI.createSite(newSite);
+      setShowCreateForm(false);
+      setNewSite({
+        title: "",
+        subdomain: "",
+        template: "ecomm" as
+          | "ecomm"
+          | "fashion"
+          | "skincare"
+          | "portfolio"
+          | "business"
+          | "blog",
+        description: "",
+        primaryColor: "#000000",
+        secondaryColor: "#ffffff",
+      });
+      setSubdomainValidation({ checking: false, available: null, error: null });
+      await loadSites();
+    } catch (err: any) {
+      // Handle specific subdomain conflict error
+      if (
+        err.message?.includes("Subdomain already exists") ||
+        err.message?.includes("400")
+      ) {
+        setError(
+          "This subdomain is already taken. Please choose a different one."
+        );
+        setSubdomainValidation({
+          checking: false,
+          available: false,
+          error: "Subdomain already taken",
+        });
+      } else {
+        setError("Failed to create site");
+      }
+      console.error("Error creating site:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleDeleteSite = (siteId: string, siteName: string) => {
-    setSiteToDelete({ id: siteId, name: siteName })
-    setShowDeleteModal(true)
-  }
+    setSiteToDelete({ id: siteId, name: siteName });
+    setShowDeleteModal(true);
+  };
 
   const confirmDeleteSite = async () => {
-    if (!siteToDelete) return
-    
+    if (!siteToDelete) return;
+
     try {
-      setLoading(true)
-      await builderAPI.deleteSite(siteToDelete.id)
-      await loadSites()
-      setShowDeleteModal(false)
-      setSiteToDelete(null)
+      setLoading(true);
+      await builderAPI.deleteSite(siteToDelete.id);
+      await loadSites();
+      setShowDeleteModal(false);
+      setSiteToDelete(null);
     } catch (err) {
-      setError('Failed to delete site')
-      console.error('Error deleting site:', err)
+      setError("Failed to delete site");
+      console.error("Error deleting site:", err);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handlePublishSite = async (siteId: string, currentStatus: boolean) => {
     try {
-      setLoading(true)
-      await builderAPI.updateSite(siteId, { isPublished: !currentStatus })
-      await loadSites()
+      setLoading(true);
+      await builderAPI.updateSite(siteId, { isPublished: !currentStatus });
+      await loadSites();
     } catch (err) {
-      setError('Failed to update site')
-      console.error('Error updating site:', err)
+      setError("Failed to update site");
+      console.error("Error updating site:", err);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-semibold mb-4">Please sign in to access the dashboard</h2>
+          <h2 className="text-2xl font-semibold mb-4">
+            Please sign in to access the dashboard
+          </h2>
           <Link href="/auth/login" className="text-blue-600 hover:underline">
             Sign In
           </Link>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -188,7 +212,9 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div>
-              <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
+              <h1 className="text-2xl font-semibold text-gray-900">
+                Dashboard
+              </h1>
               <p className="text-sm text-gray-600">Welcome back, {user.name}</p>
             </div>
             <div className="flex items-center gap-4">
@@ -228,7 +254,9 @@ export default function DashboardPage() {
                   <input
                     type="text"
                     value={newSite.title}
-                    onChange={(e) => setNewSite({ ...newSite, title: e.target.value })}
+                    onChange={(e) =>
+                      setNewSite({ ...newSite, title: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md"
                     placeholder="My Awesome Site"
                     required
@@ -243,13 +271,18 @@ export default function DashboardPage() {
                       <input
                         type="text"
                         value={newSite.subdomain}
-                        onChange={(e) => setNewSite({ ...newSite, subdomain: e.target.value.toLowerCase() })}
+                        onChange={(e) =>
+                          setNewSite({
+                            ...newSite,
+                            subdomain: e.target.value.toLowerCase(),
+                          })
+                        }
                         className={`flex-1 px-3 py-2 border rounded-l-md pr-10 ${
-                          subdomainValidation.available === false 
-                            ? 'border-red-300 focus:border-red-500' 
+                          subdomainValidation.available === false
+                            ? "border-red-300 focus:border-red-500"
                             : subdomainValidation.available === true
-                            ? 'border-green-300 focus:border-green-500'
-                            : 'border-gray-300 focus:border-blue-500'
+                            ? "border-green-300 focus:border-green-500"
+                            : "border-gray-300 focus:border-blue-500"
                         }`}
                         placeholder="mysite"
                         pattern="[a-z0-9-]+"
@@ -259,7 +292,7 @@ export default function DashboardPage() {
                         .tryelevyn.com
                       </span>
                     </div>
-                    
+
                     {/* Validation indicators */}
                     {/* <div className="absolute right-20 top-1/2 transform -translate-y-1/2">
                       {subdomainValidation.checking && (
@@ -277,22 +310,66 @@ export default function DashboardPage() {
                       )}
                     </div> */}
                   </div>
-                  
+
                   {/* Validation messages */}
                   {newSite.subdomain.length >= 2 && (
                     <div className="mt-1 text-sm">
                       {subdomainValidation.checking && (
-                        <span className="text-gray-500">Checking availability...</span>
+                        <span className="text-gray-500">
+                          Checking availability...
+                        </span>
                       )}
-                      {!subdomainValidation.checking && subdomainValidation.available === true && (
-                        <span className="text-green-600">✓ Available</span>
-                      )}
-                      {!subdomainValidation.checking && subdomainValidation.available === false && (
-                        <span className="text-red-600">✗ {subdomainValidation.error || 'Not available'}</span>
-                      )}
+                      {!subdomainValidation.checking &&
+                        subdomainValidation.available === true && (
+                          <span className="text-green-600">✓ Available</span>
+                        )}
+                      {!subdomainValidation.checking &&
+                        subdomainValidation.available === false && (
+                          <span className="text-red-600">
+                            ✗ {subdomainValidation.error || "Not available"}
+                          </span>
+                        )}
                     </div>
                   )}
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Template
+                </label>
+                <select
+                  value={newSite.template}
+                  onChange={(e) =>
+                    setNewSite({
+                      ...newSite,
+                      template: e.target.value as
+                        | "ecomm"
+                        | "fashion"
+                        | "skincare"
+                        | "portfolio"
+                        | "business"
+                        | "blog",
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  required
+                >
+                  <optgroup label="E-commerce Templates">
+                    <option value="ecomm">E-commerce (Generic)</option>
+                    <option value="fashion">Fashion Store</option>
+                    <option value="skincare">Beauty & Wellness</option>
+                    <option value="fitness">Fitness Store</option>
+                  </optgroup>
+                  <optgroup label="Business Templates">
+                    <option value="portfolio">Portfolio</option>
+                    <option value="business">Business Services</option>
+                    <option value="blog">Blog</option>
+                  </optgroup>
+                </select>
+                <p className="text-xs text-gray-500 mt-1">
+                  Choose a template that best fits your website's purpose
+                </p>
               </div>
 
               <div>
@@ -301,7 +378,9 @@ export default function DashboardPage() {
                 </label>
                 <textarea
                   value={newSite.description}
-                  onChange={(e) => setNewSite({ ...newSite, description: e.target.value })}
+                  onChange={(e) =>
+                    setNewSite({ ...newSite, description: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md"
                   rows={3}
                   placeholder="Brief description of your site"
@@ -316,17 +395,17 @@ export default function DashboardPage() {
                 >
                   Cancel
                 </Button>
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   disabled={
-                    loading || 
-                    subdomainValidation.checking || 
+                    loading ||
+                    subdomainValidation.checking ||
                     subdomainValidation.available === false ||
                     !newSite.subdomain ||
                     newSite.subdomain.length < 2
                   }
                 >
-                  {loading ? 'Creating...' : 'Create Site'}
+                  {loading ? "Creating..." : "Create Site"}
                 </Button>
               </div>
             </form>
@@ -342,8 +421,12 @@ export default function DashboardPage() {
         ) : sites.length === 0 ? (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🚀</div>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-2">No sites yet</h2>
-            <p className="text-gray-600 mb-6">Create your first site to get started</p>
+            <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+              No sites yet
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Create your first site to get started
+            </p>
             <Button onClick={() => setShowCreateForm(true)}>
               <Plus className="w-4 h-4 mr-2" />
               Create Your First Site
@@ -352,7 +435,10 @@ export default function DashboardPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {sites.map((site) => (
-              <div key={site._id} className="bg-white rounded-lg shadow-sm border overflow-hidden">
+              <div
+                key={site._id}
+                className="bg-white rounded-lg shadow-sm border overflow-hidden"
+              >
                 <div className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div>
@@ -362,7 +448,7 @@ export default function DashboardPage() {
                       <p className="text-sm text-gray-600 flex items-center">
                         <Globe className="w-4 h-4 mr-1" />
                         {site.isPublished ? (
-                          <a 
+                          <a
                             href={`https://${site.subdomain}.tryelevyn.com`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -371,17 +457,21 @@ export default function DashboardPage() {
                             {site.subdomain}.tryelevyn.com
                           </a>
                         ) : (
-                          <span className="text-gray-500">{site.subdomain}.tryelevyn.com</span>
+                          <span className="text-gray-500">
+                            {site.subdomain}.tryelevyn.com
+                          </span>
                         )}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className={`px-2 py-1 text-xs rounded-full ${
-                        site.isPublished 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-gray-100 text-gray-800'
-                      }`}>
-                        {site.isPublished ? 'Published' : 'Draft'}
+                      <span
+                        className={`px-2 py-1 text-xs rounded-full ${
+                          site.isPublished
+                            ? "bg-green-100 text-green-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {site.isPublished ? "Published" : "Draft"}
                       </span>
                     </div>
                   </div>
@@ -419,15 +509,17 @@ export default function DashboardPage() {
                       </a>
                     )}
                   </div>
-                  
+
                   <div className="flex items-center gap-1">
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handlePublishSite(site._id, site.isPublished)}
+                      onClick={() =>
+                        handlePublishSite(site._id, site.isPublished)
+                      }
                       disabled={loading}
                     >
-                      {site.isPublished ? 'Unpublish' : 'Publish'}
+                      {site.isPublished ? "Unpublish" : "Publish"}
                     </Button>
                     <Button
                       size="sm"
@@ -461,10 +553,12 @@ export default function DashboardPage() {
               </div>
             </div>
             <DialogDescription className="text-gray-600">
-              Are you sure you want to delete "{siteToDelete?.name}"? This action cannot be undone and will permanently remove your site and all its data.
+              Are you sure you want to delete "{siteToDelete?.name}"? This
+              action cannot be undone and will permanently remove your site and
+              all its data.
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="flex justify-end gap-3 mt-6">
             <Button
               variant="outline"
@@ -479,11 +573,11 @@ export default function DashboardPage() {
               disabled={loading}
               className="bg-red-600 hover:bg-red-700"
             >
-              {loading ? 'Deleting...' : 'Delete Site'}
+              {loading ? "Deleting..." : "Delete Site"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

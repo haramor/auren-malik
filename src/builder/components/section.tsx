@@ -1,105 +1,184 @@
-import { Section as SectionType } from '@/types/builder'
-import { Hero } from '@/builder/components/hero'
-import { About } from '@/builder/components/about'
-import { Services } from '@/builder/components/services'
-import { Portfolio } from '@/builder/components/portfolio'
-import { Testimonials } from '@/builder/components/testimonials'
-import { Contact } from '@/builder/components/contact'
-import { Blog } from '@/builder/components/blog'
-import { Custom } from '@/builder/components/custom'
-import { EcommerceHeroSectionComponent } from '@/builder/components/ecommerce-hero-section'
-import { ProductGridSectionComponent } from '@/builder/components/product-grid-section'
-import { CategoryGridSectionComponent } from '@/builder/components/category-grid-section'
-import { ProductDetailsSectionComponent } from './product-details-section'
-import HeaderSectionComponent from '@/builder/components/sections/header-section'
-import FooterSectionComponent from '@/builder/components/sections/footer-section'
+import { Section as SectionType } from "@/types/builder";
+import { Hero } from "@/builder/components/hero";
+import { About } from "@/builder/components/about";
+import { Services } from "@/builder/components/services";
+import { Portfolio } from "@/builder/components/portfolio";
+import { Testimonials } from "@/builder/components/testimonials";
+import { Contact } from "@/builder/components/contact";
+import { Blog } from "@/builder/components/blog";
+import { Custom } from "@/builder/components/custom";
+import { EcommerceHeroSectionComponent } from "@/builder/components/ecommerce-hero-section";
+import { ProductGridSectionComponent } from "@/builder/components/product-grid-section";
+import { CategoryGridSectionComponent } from "@/builder/components/category-grid-section";
+import { ProductDetailsSectionComponent } from "@/builder/components/product-details-section";
+import HeaderSectionComponent from "@/builder/components/sections/header-section";
+import FooterSectionComponent from "@/builder/components/sections/footer-section";
+
+// Theme-specific imports
+import FashionHeader from "@/builder/themes/fashion/header";
+import FashionEcommerceHero from "@/builder/themes/fashion/ecommerce-hero";
+import { FashionProductGridSectionComponent } from "@/builder/themes/fashion/product-grid";
+import FashionFooter from "@/builder/themes/fashion/footer";
+import SkincareHeader from "@/builder/themes/skincare/header";
+import SkincareEcommerceHero from "@/builder/themes/skincare/ecommerce-hero";
+import { SkincareProductGridSectionComponent } from "@/builder/themes/skincare/product-grid";
+import SkincareFooter from "@/builder/themes/skincare/footer";
+import FitnessHeader from "@/builder/themes/fitness/header";
+import FitnessEcommerceHero from "@/builder/themes/fitness/ecommerce-hero";
+import { FitnessProductGridSectionComponent } from "@/builder/themes/fitness/product-grid";
+import FitnessFooter from "@/builder/themes/fitness/footer";
 
 interface SectionProps {
-  section: SectionType
-  isPreview?: boolean
-  primaryColor?: string
-  secondaryColor?: string
-  isSelected?: boolean
-  onSelect?: (sectionId: string) => void
-  siteId?: string
-  products?: any[] // Products to pass to product-related sections
-  site?: { subdomain: string } // Site data for linking
-  currentProduct?: any // Current product being viewed (for product pages)
+  section: SectionType;
+  isPreview?: boolean;
+  primaryColor?: string;
+  secondaryColor?: string;
+  isSelected?: boolean;
+  onSelect?: (sectionId: string) => void;
+  siteId?: string;
+  products?: any[]; // Products to pass to product-related sections
+  site?: { subdomain: string }; // Site data for linking
+  currentProduct?: any; // Current product being viewed (for product pages)
 }
 
-export function Section({ 
-  section, 
-  isPreview = false, 
-  primaryColor, 
+export function Section({
+  section,
+  isPreview = false,
+  primaryColor,
   secondaryColor,
   isSelected = false,
   onSelect,
   siteId,
   products,
   site,
-  currentProduct
+  currentProduct,
 }: SectionProps) {
   const handleClick = () => {
     if (!isPreview && onSelect) {
-      onSelect(section._key)
+      onSelect(section._key);
     }
-  }
+  };
 
   const baseProps = {
     isPreview,
     primaryColor,
     secondaryColor,
-    siteId
-  }
+    siteId,
+  };
 
   const renderSection = () => {
     switch (section._type) {
-      case 'hero':
-        return <Hero {...section} {...baseProps} />
-      case 'about':
-        return <About {...section} {...baseProps} />
-      case 'services':
-        return <Services {...section} {...baseProps} />
-      case 'portfolio':
-        return <Portfolio {...section} {...baseProps} />
-      case 'testimonials':
-        return <Testimonials {...section} {...baseProps} />
-      case 'contact':
-        return <Contact {...section} {...baseProps} />
-      case 'blog':
-        return <Blog {...section} {...baseProps} />
-      case 'custom':
-        return <Custom {...section} {...baseProps} />
-      case 'ecommerceHero':
-        return <EcommerceHeroSectionComponent {...section} {...baseProps} />
-      case 'productGrid':
-        return <ProductGridSectionComponent {...section} {...baseProps} products={products} site={site} currentProduct={currentProduct} />
-      case 'categoryGrid':
-        return <CategoryGridSectionComponent {...section} {...baseProps} />
-      case 'productDetails':
-        return <ProductDetailsSectionComponent {...section} {...baseProps} currentProduct={currentProduct} site={site} />
-      case 'header':
-        return <HeaderSectionComponent section={section} {...baseProps} />
-      case 'footer':
-        return <FooterSectionComponent section={section} {...baseProps} />
+      case "hero":
+        return <Hero {...section} {...baseProps} />;
+      case "about":
+        return <About {...section} {...baseProps} />;
+      case "services":
+        return <Services {...section} {...baseProps} />;
+      case "portfolio":
+        return <Portfolio {...section} {...baseProps} />;
+      case "testimonials":
+        return <Testimonials {...section} {...baseProps} />;
+      case "contact":
+        return <Contact {...section} {...baseProps} />;
+      case "blog":
+        return <Blog {...section} {...baseProps} />;
+      case "custom":
+        return <Custom {...section} {...baseProps} />;
+      case "ecommerceHero":
+        return <EcommerceHeroSectionComponent {...section} {...baseProps} />;
+      case "productGrid":
+        return (
+          <ProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+            currentProduct={currentProduct}
+          />
+        );
+      case "categoryGrid":
+        return <CategoryGridSectionComponent {...section} {...baseProps} />;
+      case "productDetails":
+        return (
+          <ProductDetailsSectionComponent
+            {...section}
+            {...baseProps}
+            currentProduct={currentProduct}
+            site={site}
+          />
+        );
+      case "header":
+        return <HeaderSectionComponent section={section} {...baseProps} />;
+      case "footer":
+        return <FooterSectionComponent section={section} {...baseProps} />;
+      // Fashion theme cases
+      case "fashionHeader":
+        return <FashionHeader {...section} {...baseProps} />;
+      case "fashionEcommerceHero":
+        return <FashionEcommerceHero {...section} {...baseProps} />;
+      case "fashionProductGrid":
+        return (
+          <FashionProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "fashionFooter":
+        return <FashionFooter {...section} {...baseProps} />;
+      // Skincare theme cases
+      case "skincareHeader":
+        return <SkincareHeader {...section} {...baseProps} />;
+      case "skincareEcommerceHero":
+        return <SkincareEcommerceHero {...section} {...baseProps} />;
+      case "skincareProductGrid":
+        return (
+          <SkincareProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "skincareFooter":
+        return <SkincareFooter {...section} {...baseProps} />;
+      // Fitness theme cases
+      case "fitnessHeader":
+        return <FitnessHeader {...section} {...baseProps} />;
+      case "fitnessEcommerceHero":
+        return <FitnessEcommerceHero {...section} {...baseProps} />;
+      case "fitnessProductGrid":
+        return (
+          <FitnessProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "fitnessFooter":
+        return <FitnessFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">
-            <p className="text-gray-500">Unknown section type: {(section as { _type?: string })?._type}</p>
+            <p className="text-gray-500">
+              Unknown section type: {(section as { _type?: string })?._type}
+            </p>
           </div>
-        )
+        );
     }
-  }
+  };
 
   return (
     <div
-      className={`relative ${!isPreview ? 'cursor-pointer' : ''} ${
-        isSelected ? 'ring-2 ring-blue-500' : ''
+      className={`relative ${!isPreview ? "cursor-pointer" : ""} ${
+        isSelected ? "ring-2 ring-blue-500" : ""
       }`}
       onClick={handleClick}
     >
       {renderSection()}
-      
+
       {/* Edit Overlay (shown when not in preview AND onSelect is provided) */}
       {!isPreview && onSelect && (
         <div className="absolute inset-0 bg-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
@@ -109,5 +188,5 @@ export function Section({
         </div>
       )}
     </div>
-  )
-} 
+  );
+}

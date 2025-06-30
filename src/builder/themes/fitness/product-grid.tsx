@@ -1,0 +1,324 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Heart } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { FitnessProductGridSection } from "@/types/builder";
+import { useProducts } from "@/hooks/useProducts";
+
+interface FitnessProductGridSectionProps extends FitnessProductGridSection {
+  isPreview?: boolean;
+  siteId?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  products?: any[]; // Products passed from parent
+  site?: { subdomain: string }; // Site data with subdomain
+  currentProduct?: any; // Current product to exclude from grid (for related products)
+}
+
+// Wrapper component that handles data fetching
+export function FitnessProductGridSectionComponent({
+  isPreview = false,
+  siteId,
+  products: passedProducts,
+  site,
+  currentProduct,
+  ...section
+}: FitnessProductGridSectionProps) {
+  const { products: fetchedProducts } = useProducts(
+    siteId,
+    section.selectedProducts,
+    isPreview
+  );
+
+  // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
+  let products = passedProducts || fetchedProducts;
+
+  // Debug logging
+  console.log("🔍 FitnessProductGridSection Debug:", {
+    passedProductsCount: passedProducts?.length,
+    fetchedProductsCount: fetchedProducts?.length,
+    currentProduct: currentProduct?._id,
+    isPreview,
+    siteId,
+    selectedProducts: section.selectedProducts,
+  });
+
+  // If we're on a product page, filter out the current product from related products
+  if (currentProduct && products) {
+    const originalCount = products.length;
+    products = products.filter(
+      (product: any) =>
+        product._id !== currentProduct._id && product.id !== currentProduct._id
+    );
+    console.log(
+      "🔍 Filtered fitness products:",
+      originalCount,
+      "->",
+      products.length
+    );
+  }
+
+  return (
+    <FitnessProductGrid
+      {...section}
+      products={products}
+      isPreview={isPreview}
+      site={site}
+      siteId={siteId}
+    />
+  );
+}
+
+interface Product {
+  _id?: string;
+  id?: string; // Converted format
+  title?: string;
+  name?: string; // Converted format
+  price?: number;
+  priceInCents?: number; // Converted format
+  basePrice?: number; // Alternative price field
+  images?: Array<{
+    src: string;
+    alt: string;
+  }>;
+  category?: string;
+  featured?: boolean;
+  slug?:
+    | {
+        current: string;
+      }
+    | string; // Can be object or string
+  description?: string; // For converted format
+  shortDescription?: string; // Alternative description field
+}
+
+interface FitnessProductGridProps {
+  title?: string;
+  description?: string;
+  products?: Product[];
+  showTitle?: boolean;
+  showDescription?: boolean;
+  showViewAllButton?: boolean;
+  viewAllLink?: string;
+  viewAllText?: string;
+  gridCols?: number;
+  showCategory?: boolean;
+  showWishlistButton?: boolean;
+  emptyStateMessage?: string;
+  maxProducts?: number;
+  selectedProducts?: string[];
+  showFeaturedOnly?: boolean;
+  site?: { subdomain: string };
+  className?: string;
+  isPreview?: boolean;
+  siteId?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+}
+
+export default function FitnessProductGrid({
+  title = "Featured Fitness Gear",
+  description = "Top picks for your workout journey.",
+  products = [],
+  showTitle = true,
+  showDescription = true,
+  showViewAllButton = true,
+  viewAllLink = "/products",
+  viewAllText = "VIEW ALL",
+  gridCols = 4,
+  showCategory = true,
+  showWishlistButton = true,
+  emptyStateMessage = "No products available yet.",
+  maxProducts = 8,
+  selectedProducts = [],
+  showFeaturedOnly = false,
+  site,
+  className = "",
+  // isPreview = false,
+  // siteId,
+  primaryColor,
+}: // secondaryColor,
+FitnessProductGridProps) {
+  // Filter and limit products
+  let filteredProducts = products || [];
+
+  if (showFeaturedOnly) {
+    filteredProducts = filteredProducts.filter((product) => product.featured);
+  }
+
+  if (selectedProducts.length > 0) {
+    filteredProducts = filteredProducts.filter((product) =>
+      selectedProducts.includes(product._id || product.id || "")
+    );
+  }
+
+  if (maxProducts) {
+    filteredProducts = filteredProducts.slice(0, maxProducts);
+  }
+
+  // const formatPrice = (price: number) => {
+  //   return `$${(price / 100).toFixed(2)}`;
+  // };
+
+  const gridColsClass =
+    {
+      1: "grid-cols-1",
+      2: "grid-cols-1 md:grid-cols-2",
+      3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+      4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+      5: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5",
+      6: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6",
+    }[gridCols] || "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+
+  if (filteredProducts.length === 0) {
+    return (
+      <section
+        className={`bg-gradient-to-br from-white via-blue-50 to-green-50 py-16 lg:py-24 ${className}`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <div className="text-6xl mb-4">🏋️‍♂️</div>
+            <h3 className="text-2xl font-bold text-green-700 mb-2 uppercase">
+              {emptyStateMessage}
+            </h3>
+            <p className="text-blue-700">
+              New fitness gear coming soon. Stay tuned for the latest drops.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      className={`bg-gradient-to-br from-white via-blue-50 to-green-50 py-16 lg:py-24 ${className}`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {(showTitle || showDescription) && (
+          <div className="text-center mb-12">
+            {showTitle && (
+              <h2 className="text-4xl lg:text-5xl font-extrabold text-green-700 mb-4 tracking-tight uppercase">
+                {title}
+              </h2>
+            )}
+            {showDescription && (
+              <p className="text-lg text-blue-700 max-w-2xl mx-auto">
+                {description}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className={`grid ${gridColsClass} gap-8`}>
+          {filteredProducts.map((product) => (
+            <div
+              key={product._id || product.id || "unknown"}
+              className="group bg-white rounded-2xl shadow-xl border-4 border-green-400/30 hover:border-orange-400/60 transition-all duration-300 p-4 flex flex-col"
+            >
+              <div className="relative aspect-[3/4] bg-gradient-to-br from-green-100 via-blue-100 to-orange-100 mb-4 overflow-hidden rounded-xl flex items-center justify-center">
+                {product.images && product.images[0] ? (
+                  <Image
+                    src={product.images[0].src}
+                    alt={
+                      product.images[0].alt ||
+                      product.title ||
+                      product.name ||
+                      ""
+                    }
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <span className="text-green-400 text-3xl">🏋️‍♂️</span>
+                  </div>
+                )}
+
+                {showWishlistButton && (
+                  <button className="absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-600 hover:text-red-500 hover:bg-white transition-all duration-300 shadow-lg">
+                    <Heart className="w-5 h-5" />
+                  </button>
+                )}
+
+                {showCategory && product.category && (
+                  <div className="absolute top-4 left-4">
+                    <span className="bg-orange-400 text-white px-3 py-1 text-xs font-bold uppercase tracking-wide rounded-full shadow">
+                      {product.category}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-green-700 uppercase tracking-wide group-hover:text-orange-500 transition-colors duration-200">
+                  {product.title || product.name}
+                </h3>
+
+                {(product.shortDescription || product.description) && (
+                  <p className="text-sm text-blue-700 line-clamp-2">
+                    {product.shortDescription || product.description}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-between mt-2">
+                  <span className="text-xl font-extrabold text-green-700">
+                    {(() => {
+                      // Handle both converted (priceInCents) and original (price/basePrice) formats
+                      if (product.priceInCents) {
+                        return `$${(product.priceInCents / 100).toFixed(2)}`;
+                      }
+                      const price = product.price || product.basePrice || 0;
+                      return `$${(price / 100).toFixed(2)}`;
+                    })()}
+                  </span>
+
+                  <Link
+                    href={
+                      site
+                        ? `https://${site.subdomain}.tryelevyn.com/products/${
+                            typeof product.slug === "string"
+                              ? product.slug
+                              : product.slug?.current || "untitled"
+                          }`
+                        : `/products/${
+                            typeof product.slug === "string"
+                              ? product.slug
+                              : product.slug?.current || "untitled"
+                          }`
+                    }
+                    className="block"
+                  >
+                    <Button
+                      className="bg-green-500 hover:bg-orange-400 text-white px-4 py-2 text-sm font-bold uppercase tracking-wide rounded-full shadow transition-colors duration-200 border-0"
+                      style={{ backgroundColor: primaryColor || undefined }}
+                    >
+                      ADD TO CART
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {showViewAllButton && viewAllLink && (
+          <div className="text-center mt-12">
+            <Link href={viewAllLink}>
+              <Button
+                variant="outline"
+                size="lg"
+                className="bg-green-500 hover:bg-orange-400 text-white px-8 py-4 text-lg font-bold uppercase tracking-wide rounded-full shadow-lg transition-colors duration-200 border-0"
+                style={{ backgroundColor: primaryColor || undefined }}
+              >
+                {viewAllText}
+              </Button>
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

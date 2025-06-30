@@ -184,6 +184,207 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         companyLinks: [],
         supportLinks: [],
         legalLinks: []
+    },
+    // Fashion theme defaults
+    fashionHeader: {
+        _type: 'fashionHeader',
+        title: 'LUXE',
+        logo: {
+            text: 'LUXE'
+        },
+        navigation: [
+            { name: 'New', href: '/new' },
+            { name: 'Women', href: '/women' },
+            { name: 'Men', href: '/men' },
+            { name: 'Sale', href: '/sale' }
+        ],
+        showCart: true,
+        showAccount: true,
+        showSearch: true
+    },
+    fashionEcommerceHero: {
+        _type: 'fashionEcommerceHero',
+        title: 'Luxury Fashion Collection',
+        subtitle: 'Autumn/Winter 2024',
+        description: 'Discover our exclusive collection of premium fashion pieces.',
+        badge: {
+            text: 'New Collection',
+            color: 'pink-500'
+        },
+        primaryButton: {
+            text: 'Shop Now',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'View Lookbook',
+            href: '/lookbook'
+        },
+        layout: 'split',
+        showGlowEffects: true,
+        backgroundColor: 'bg-black',
+        textColor: 'text-white'
+    },
+    fashionProductGrid: {
+        _type: 'fashionProductGrid',
+        title: 'Featured Products',
+        description: 'Curated selection from our latest collection',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'View all',
+        gridCols: 4,
+        showCategory: true,
+        showWishlistButton: true,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 8,
+        selectedProducts: []
+    },
+    fashionFooter: {
+        _type: 'fashionFooter',
+        logo: {
+            src: '/next.svg',
+            alt: 'Logo',
+            width: 110,
+            height: 40
+        },
+        description: 'Luxury fashion powered by Elevyn.',
+        socialLinks: [],
+        companyLinks: [],
+        supportLinks: [],
+        legalLinks: []
+    },
+    // Skincare theme defaults
+    skincareHeader: {
+        _type: 'skincareHeader',
+        title: 'Glow Beauty',
+        logo: {
+            text: 'Glow Beauty'
+        },
+        navigation: [
+            { name: 'Home', href: '/' },
+            { name: 'Products', href: '/products' },
+            { name: 'About', href: '/about' },
+            { name: 'Contact', href: '/contact' }
+        ],
+        showCart: true,
+        showAccount: true
+    },
+    skincareEcommerceHero: {
+        _type: 'skincareEcommerceHero',
+        title: 'Natural Skincare Essentials',
+        subtitle: 'Glow Collection',
+        description: 'Discover clean, natural skincare products for radiant skin.',
+        badge: {
+            text: 'Natural & Organic',
+            color: 'green-500'
+        },
+        primaryButton: {
+            text: 'Shop Now',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'Learn More',
+            href: '/about'
+        },
+        layout: 'split',
+        showGlowEffects: false,
+        backgroundColor: 'bg-green-50',
+        textColor: 'text-gray-800'
+    },
+    skincareProductGrid: {
+        _type: 'skincareProductGrid',
+        title: 'Bestselling Products',
+        description: 'Our most loved skincare essentials',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'View all',
+        gridCols: 3,
+        showCategory: true,
+        showWishlistButton: false,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 6,
+        selectedProducts: []
+    },
+    skincareFooter: {
+        _type: 'skincareFooter',
+        logo: {
+            src: '/next.svg',
+            alt: 'Logo',
+            width: 110,
+            height: 40
+        },
+        description: 'Natural beauty powered by Elevyn.',
+        socialLinks: [],
+        companyLinks: [],
+        supportLinks: [],
+        legalLinks: []
+    },
+    fitnessHeader: {
+        _type: 'fitnessHeader',
+        title: 'Energetic',
+        logo: {
+            text: 'Energetic'
+        },
+        navigation: [
+            { name: 'Home', href: '/' },
+            { name: 'Products', href: '/products' },
+            { name: 'About', href: '/about' },
+            { name: 'Contact', href: '/contact' }
+        ],
+        showCart: true,
+        showAccount: true
+    },
+    fitnessEcommerceHero: {
+        _type: 'fitnessEcommerceHero',
+        title: 'Energetic Collection',
+        subtitle: 'Autumn/Winter 2024',
+        description: 'Discover our exclusive collection of premium fitness pieces.',
+        badge: {
+            text: 'New Collection'
+        },
+        primaryButton: {
+            text: 'Shop Now',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'View Lookbook',
+            href: '/lookbook'
+        },
+        layout: 'split',
+        showGlowEffects: true,
+        backgroundColor: 'bg-black',
+        textColor: 'text-white'
+    },
+    fitnessProductGrid: {
+        _type: 'fitnessProductGrid',
+        title: 'Featured Products',
+        description: 'Curated selection from our latest collection',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'View all',
+        gridCols: 4,
+        showCategory: true,
+        showWishlistButton: true,
+        maxProducts: 8,
+        selectedProducts: [],
+        emptyStateMessage: 'No products available yet.'
+    },
+    fitnessFooter: {
+        _type: 'fitnessFooter',
+        logo: {
+            image: '/next.svg',
+            text: 'Energetic'
+        },
+        description: 'Energetic fitness powered by Elevyn.',
+        socialLinks: [],
+        companyLinks: [],
+        supportLinks: [],
+        legalLinks: []
     }
 }
 
@@ -201,6 +402,30 @@ export function createSection(type: SectionType): Section {
 // Template definitions with factory functions to ensure fresh instances
 export const templates: Template[] = [
     {
+        id: 'ecomm',
+        name: 'E-commerce (Generic)',
+        description: 'Perfect for online stores with standard styling',
+        preview: '/templates/ecommerce-preview.jpg',
+        sections: ['header', 'ecommerceHero', 'productGrid', 'footer'],
+        defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'fashion',
+        name: 'Fashion Store',
+        description: 'Luxury fashion styling with bold black and pink design',
+        preview: '/templates/fashion-preview.jpg',
+        sections: ['fashionHeader', 'fashionEcommerceHero', 'fashionProductGrid', 'fashionFooter'],
+        defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'skincare',
+        name: 'Beauty & Wellness',
+        description: 'Clean, natural styling for skincare and wellness brands',
+        preview: '/templates/skincare-preview.jpg',
+        sections: ['skincareHeader', 'skincareEcommerceHero', 'skincareProductGrid', 'skincareFooter'],
+        defaultSections: [] // Will be generated on demand
+    },
+    {
         id: 'portfolio',
         name: 'Portfolio',
         description: 'Perfect for creatives, designers, and freelancers',
@@ -210,7 +435,7 @@ export const templates: Template[] = [
     },
     {
         id: 'business',
-        name: 'Business',
+        name: 'Business Services',
         description: 'Ideal for service-based businesses and consultants',
         preview: '/templates/business-preview.jpg',
         sections: ['hero', 'about', 'services', 'testimonials', 'contact'],
@@ -225,11 +450,11 @@ export const templates: Template[] = [
         defaultSections: [] // Will be generated on demand
     },
     {
-        id: 'ecommerce',
-        name: 'E-commerce',
-        description: 'Perfect for online stores and product catalogs',
-        preview: '/templates/ecommerce-preview.jpg',
-        sections: ['ecommerceHero', 'productGrid', 'categoryGrid', 'contact'],
+        id: 'fitness',
+        name: 'Fitness Store',
+        description: 'Energetic, bold design for fitness brands and stores',
+        preview: '/templates/fitness-preview.jpg',
+        sections: ['fitnessHeader', 'fitnessEcommerceHero', 'fitnessProductGrid', 'fitnessFooter'],
         defaultSections: [] // Will be generated on demand
     }
 ]
@@ -283,6 +508,33 @@ export function validateSection(section: Section): boolean {
             return true // Header sections are always valid
         case 'footer':
             return true // Footer sections are always valid
+        // Fashion theme validation
+        case 'fashionHeader':
+            return true // Fashion header sections are always valid
+        case 'fashionEcommerceHero':
+            return !!(section as any).title
+        case 'fashionProductGrid':
+            return !!(section as any).title
+        case 'fashionFooter':
+            return true // Fashion footer sections are always valid
+        // Skincare theme validation
+        case 'skincareHeader':
+            return true // Skincare header sections are always valid
+        case 'skincareEcommerceHero':
+            return !!(section as any).title
+        case 'skincareProductGrid':
+            return !!(section as any).title
+        case 'skincareFooter':
+            return true // Skincare footer sections are always valid
+        // Fitness theme validation
+        case 'fitnessHeader':
+            return true // Fitness header sections are always valid
+        case 'fitnessEcommerceHero':
+            return !!(section as any).title
+        case 'fitnessProductGrid':
+            return !!(section as any).title
+        case 'fitnessFooter':
+            return true // Fitness footer sections are always valid
         default:
             return false
     }

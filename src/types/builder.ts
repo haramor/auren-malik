@@ -3,7 +3,7 @@ export interface Site {
     _id: string
     userId: string
     subdomain: string
-    template: 'portfolio' | 'blog' | 'business'
+    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare'
     title: string
     description?: string
     logo?: {
@@ -52,7 +52,33 @@ export interface Page {
 }
 
 // Section Types
-export type SectionType = 'hero' | 'about' | 'services' | 'portfolio' | 'testimonials' | 'contact' | 'blog' | 'custom' | 'ecommerceHero' | 'productGrid' | 'categoryGrid' | 'productDetails' | 'header' | 'footer'
+export type SectionType =
+    | 'hero'
+    | 'about'
+    | 'services'
+    | 'portfolio'
+    | 'testimonials'
+    | 'contact'
+    | 'blog'
+    | 'custom'
+    | 'ecommerceHero'
+    | 'productGrid'
+    | 'categoryGrid'
+    | 'productDetails'
+    | 'header'
+    | 'footer'
+    | 'fashionHeader'
+    | 'fashionEcommerceHero'
+    | 'fashionProductGrid'
+    | 'fashionFooter'
+    | 'skincareHeader'
+    | 'skincareEcommerceHero'
+    | 'skincareProductGrid'
+    | 'skincareFooter'
+    | 'fitnessHeader'
+    | 'fitnessEcommerceHero'
+    | 'fitnessProductGrid'
+    | 'fitnessFooter'
 
 export interface BaseSection {
     _type: SectionType
@@ -298,6 +324,276 @@ export interface FooterSection extends BaseSection {
     }>
 }
 
+// Theme-specific Section Types
+export interface FashionHeaderSection extends BaseSection {
+    _type: 'fashionHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+    showSearch?: boolean
+}
+
+export interface FashionEcommerceHeroSection extends BaseSection {
+    _type: 'fashionEcommerceHero'
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split"
+    showGlowEffects?: boolean
+}
+
+export interface FashionProductGridSection extends BaseSection {
+    _type: 'fashionProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    showWishlistButton?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface FashionFooterSection extends BaseSection {
+    _type: 'fashionFooter'
+    logo?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
+export interface SkincareHeaderSection extends BaseSection {
+    _type: 'skincareHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+}
+
+export interface SkincareEcommerceHeroSection extends BaseSection {
+    _type: 'skincareEcommerceHero'
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split"
+    showGlowEffects?: boolean
+}
+
+export interface SkincareProductGridSection extends BaseSection {
+    _type: 'skincareProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    showWishlistButton?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface SkincareFooterSection extends BaseSection {
+    _type: 'skincareFooter'
+    logo?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
+export interface FitnessHeaderSection extends BaseSection {
+    _type: 'fitnessHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+    showSearch?: boolean
+}
+
+export interface FitnessEcommerceHeroSection extends BaseSection {
+    _type: 'fitnessEcommerceHero'
+    title?: string
+    subtitle?: string
+    description?: string
+    badge?: { text?: string }
+    primaryButton?: { text?: string; href?: string }
+    secondaryButton?: { text?: string; href?: string }
+    heroImage?: { src?: string; alt?: string }
+    backgroundColor?: string
+    textColor?: string
+    layout?: 'centered' | 'split'
+    showGlowEffects?: boolean
+    isPreview?: boolean
+    primaryColor?: string
+    secondaryColor?: string
+    className?: string
+}
+
+export interface FitnessProductGridSection extends BaseSection {
+    _type: 'fitnessProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: number
+    showCategory?: boolean
+    showWishlistButton?: boolean
+    maxProducts?: number
+    selectedProducts?: string[]
+    products?: any[]
+    isPreview?: boolean
+    primaryColor?: string
+    secondaryColor?: string
+    siteId?: string
+    site?: { subdomain: string }
+    emptyStateMessage?: string
+}
+
+export interface FitnessFooterSection extends BaseSection {
+    _type: 'fitnessFooter'
+    logo?: {
+        text?: string
+        image?: string
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
 export type Section =
     | HeroSection
     | AboutSection
@@ -313,6 +609,18 @@ export type Section =
     | ProductDetailsSection
     | HeaderSection
     | FooterSection
+    | FashionHeaderSection
+    | FashionEcommerceHeroSection
+    | FashionProductGridSection
+    | FashionFooterSection
+    | SkincareHeaderSection
+    | SkincareEcommerceHeroSection
+    | SkincareProductGridSection
+    | SkincareFooterSection
+    | FitnessHeaderSection
+    | FitnessEcommerceHeroSection
+    | FitnessProductGridSection
+    | FitnessFooterSection
 
 // Template Types
 export interface Template {
@@ -347,7 +655,7 @@ export interface APIResponse<T = any> {
 }
 
 export interface SiteCreateRequest {
-    template: string
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog'
     title: string
     subdomain: string
 }

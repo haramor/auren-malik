@@ -1,52 +1,66 @@
-import { 
-  Section, 
-  HeroSection, 
-  AboutSection, 
+import {
+  Section,
+  HeroSection,
+  AboutSection,
   EcommerceHeroSection,
   ProductGridSection,
   CategoryGridSection,
   ProductDetailsSection,
   HeaderSection,
   FooterSection,
-  Page 
-} from '@/types/builder'
-import { Button } from '@/components/ui/button'
-import { useState, useEffect } from 'react'
-import { Trash2, Copy } from 'lucide-react'
-import LinkPicker from './link-picker'
-import { ProductSelector } from './product-selector'
+  FashionHeaderSection,
+  FashionEcommerceHeroSection,
+  FashionProductGridSection,
+  FashionFooterSection,
+  Page,
+} from "@/types/builder";
+import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
+import { Trash2, Copy } from "lucide-react";
+import LinkPicker from "./link-picker";
+import { ProductSelector } from "./product-selector";
 
 interface SectionEditorProps {
-  section?: Section
-  onUpdate: (section: Section) => void
-  onDelete?: (sectionKey: string) => void
-  onDuplicate?: (sectionKey: string) => void
-  pages?: Page[]
-  siteId?: string // Add siteId for product loading
+  section?: Section;
+  onUpdate: (section: Section) => void;
+  onDelete?: (sectionKey: string) => void;
+  onDuplicate?: (sectionKey: string) => void;
+  pages?: Page[];
+  siteId?: string; // Add siteId for product loading
 }
 
-export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages = [], siteId }: SectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section)
-  
+export function SectionEditor({
+  section,
+  onUpdate,
+  onDelete,
+  onDuplicate,
+  pages = [],
+  siteId,
+}: SectionEditorProps) {
+  const [localSection, setLocalSection] = useState(section);
+
   // Update local section when section prop changes
   useEffect(() => {
     if (section) {
-      setLocalSection(section)
+      setLocalSection(section);
     }
-  }, [section])
+  }, [section]);
 
-  if (!section) return null
+  if (!section) return null;
 
   const handleSave = () => {
     if (localSection) {
-      onUpdate({ ...(localSection as Section), _type: section._type } as Section)
+      onUpdate({
+        ...(localSection as Section),
+        _type: section._type,
+      } as Section);
     }
-  }
+  };
 
   const renderEditor = () => {
     switch (section._type) {
-      case 'hero':
-        const heroSection = localSection as HeroSection
+      case "hero":
+        const heroSection = localSection as HeroSection;
         return (
           <div className="space-y-4">
             <div>
@@ -55,11 +69,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={heroSection.headline || ''}
-                onChange={(e) => setLocalSection({
-                  ...heroSection,
-                  headline: e.target.value
-                })}
+                value={heroSection.headline || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...heroSection,
+                    headline: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -68,11 +84,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Subheadline
               </label>
               <textarea
-                value={heroSection.subheadline || ''}
-                onChange={(e) => setLocalSection({
-                  ...heroSection,
-                  subheadline: e.target.value
-                })}
+                value={heroSection.subheadline || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...heroSection,
+                    subheadline: e.target.value,
+                  })
+                }
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
@@ -83,11 +101,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={heroSection.ctaText || ''}
-                onChange={(e) => setLocalSection({
-                  ...heroSection,
-                  ctaText: e.target.value
-                })}
+                value={heroSection.ctaText || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...heroSection,
+                    ctaText: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -97,11 +117,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <LinkPicker
                 pages={pages}
-                value={heroSection.ctaLink || ''}
-                onChange={(val) => setLocalSection({
-                  ...heroSection,
-                  ctaLink: val
-                })}
+                value={heroSection.ctaLink || ""}
+                onChange={(val) =>
+                  setLocalSection({
+                    ...heroSection,
+                    ctaLink: val,
+                  })
+                }
               />
             </div>
             <div>
@@ -110,10 +132,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <select
                 value={heroSection.layout}
-                onChange={(e) => setLocalSection({
-                  ...heroSection,
-                  layout: e.target.value as 'center' | 'left' | 'right'
-                })}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...heroSection,
+                    layout: e.target.value as "center" | "left" | "right",
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value="center">Center</option>
@@ -122,10 +146,10 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </select>
             </div>
           </div>
-        )
+        );
 
-      case 'about':
-        const aboutSection = localSection as AboutSection
+      case "about":
+        const aboutSection = localSection as AboutSection;
         return (
           <div className="space-y-4">
             <div>
@@ -134,11 +158,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={aboutSection.title || ''}
-                onChange={(e) => setLocalSection({
-                  ...aboutSection,
-                  title: e.target.value
-                })}
+                value={aboutSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...aboutSection,
+                    title: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -147,14 +173,18 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Content
               </label>
               <textarea
-                value={aboutSection.content?.[0]?.children?.[0]?.text || ''}
-                onChange={(e) => setLocalSection({
-                  ...aboutSection,
-                  content: [{
-                    _type: 'block',
-                    children: [{ _type: 'span', text: e.target.value }]
-                  }]
-                })}
+                value={aboutSection.content?.[0]?.children?.[0]?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...aboutSection,
+                    content: [
+                      {
+                        _type: "block",
+                        children: [{ _type: "span", text: e.target.value }],
+                      },
+                    ],
+                  })
+                }
                 rows={5}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
@@ -165,10 +195,15 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <select
                 value={aboutSection.layout}
-                onChange={(e) => setLocalSection({
-                  ...aboutSection,
-                  layout: e.target.value as 'image-left' | 'image-right' | 'image-top'
-                })}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...aboutSection,
+                    layout: e.target.value as
+                      | "image-left"
+                      | "image-right"
+                      | "image-top",
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value="image-left">Image Left</option>
@@ -177,10 +212,10 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </select>
             </div>
           </div>
-        )
+        );
 
-      case 'ecommerceHero':
-        const ecommerceHeroSection = localSection as EcommerceHeroSection
+      case "ecommerceHero":
+        const ecommerceHeroSection = localSection as EcommerceHeroSection;
         return (
           <div className="space-y-4">
             <div>
@@ -189,11 +224,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={ecommerceHeroSection.title || ''}
-                onChange={(e) => setLocalSection({
-                  ...ecommerceHeroSection,
-                  title: e.target.value
-                })}
+                value={ecommerceHeroSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    title: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -203,11 +240,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={ecommerceHeroSection.subtitle || ''}
-                onChange={(e) => setLocalSection({
-                  ...ecommerceHeroSection,
-                  subtitle: e.target.value
-                })}
+                value={ecommerceHeroSection.subtitle || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    subtitle: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -216,11 +255,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Description
               </label>
               <textarea
-                value={ecommerceHeroSection.description || ''}
-                onChange={(e) => setLocalSection({
-                  ...ecommerceHeroSection,
-                  description: e.target.value
-                })}
+                value={ecommerceHeroSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    description: e.target.value,
+                  })
+                }
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
@@ -231,14 +272,16 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={ecommerceHeroSection.badge?.text || ''}
-                onChange={(e) => setLocalSection({
-                  ...ecommerceHeroSection,
-                  badge: {
-                    ...ecommerceHeroSection.badge,
-                    text: e.target.value
-                  }
-                })}
+                value={ecommerceHeroSection.badge?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    badge: {
+                      ...ecommerceHeroSection.badge,
+                      text: e.target.value,
+                    },
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -248,15 +291,18 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={ecommerceHeroSection.primaryButton?.text || ''}
-                onChange={(e) => setLocalSection({
-                  ...ecommerceHeroSection,
-                  primaryButton: {
-                    ...ecommerceHeroSection.primaryButton,
-                    text: e.target.value,
-                    href: ecommerceHeroSection.primaryButton?.href || '/products'
-                  }
-                })}
+                value={ecommerceHeroSection.primaryButton?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    primaryButton: {
+                      ...ecommerceHeroSection.primaryButton,
+                      text: e.target.value,
+                      href:
+                        ecommerceHeroSection.primaryButton?.href || "/products",
+                    },
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -266,15 +312,18 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <LinkPicker
                 pages={pages}
-                value={ecommerceHeroSection.primaryButton?.href || ''}
-                onChange={(val) => setLocalSection({
-                  ...ecommerceHeroSection,
-                  primaryButton: {
-                    ...ecommerceHeroSection.primaryButton,
-                    text: ecommerceHeroSection.primaryButton?.text || 'Shop Now',
-                    href: val
-                  }
-                })}
+                value={ecommerceHeroSection.primaryButton?.href || ""}
+                onChange={(val) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    primaryButton: {
+                      ...ecommerceHeroSection.primaryButton,
+                      text:
+                        ecommerceHeroSection.primaryButton?.text || "Shop Now",
+                      href: val,
+                    },
+                  })
+                }
               />
             </div>
             <div>
@@ -283,10 +332,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <select
                 value={ecommerceHeroSection.layout}
-                onChange={(e) => setLocalSection({
-                  ...ecommerceHeroSection,
-                  layout: e.target.value as 'centered' | 'split'
-                })}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    layout: e.target.value as "centered" | "split",
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value="split">Split</option>
@@ -294,10 +345,10 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </select>
             </div>
           </div>
-        )
+        );
 
-      case 'productGrid':
-        const productGridSection = localSection as ProductGridSection
+      case "productGrid":
+        const productGridSection = localSection as ProductGridSection;
         return (
           <div className="space-y-4">
             <div>
@@ -306,11 +357,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={productGridSection.title || ''}
-                onChange={(e) => setLocalSection({
-                  ...productGridSection,
-                  title: e.target.value
-                })}
+                value={productGridSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...productGridSection,
+                    title: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -319,11 +372,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Description
               </label>
               <textarea
-                value={productGridSection.description || ''}
-                onChange={(e) => setLocalSection({
-                  ...productGridSection,
-                  description: e.target.value
-                })}
+                value={productGridSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...productGridSection,
+                    description: e.target.value,
+                  })
+                }
                 rows={2}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
@@ -334,25 +389,29 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <ProductSelector
                 siteId={siteId}
                 selectedProductIds={productGridSection.selectedProducts || []}
-                onProductsChange={(productIds) => setLocalSection({
-                  ...productGridSection,
-                  selectedProducts: productIds
-                })}
+                onProductsChange={(productIds) =>
+                  setLocalSection({
+                    ...productGridSection,
+                    selectedProducts: productIds,
+                  })
+                }
                 maxProducts={productGridSection.maxProducts}
                 label="Select Products for Grid"
               />
             )}
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Grid Columns
               </label>
               <select
                 value={productGridSection.gridCols}
-                onChange={(e) => setLocalSection({
-                  ...productGridSection,
-                  gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6
-                })}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...productGridSection,
+                    gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value={1}>1 Column</option>
@@ -370,10 +429,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <input
                 type="number"
                 value={productGridSection.maxProducts || 0}
-                onChange={(e) => setLocalSection({
-                  ...productGridSection,
-                  maxProducts: parseInt(e.target.value) || undefined
-                })}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...productGridSection,
+                    maxProducts: parseInt(e.target.value) || undefined,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 min="0"
               />
@@ -384,11 +445,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <LinkPicker
                 pages={pages}
-                value={productGridSection.viewAllLink || ''}
-                onChange={(val) => setLocalSection({
-                  ...productGridSection,
-                  viewAllLink: val
-                })}
+                value={productGridSection.viewAllLink || ""}
+                onChange={(val) =>
+                  setLocalSection({
+                    ...productGridSection,
+                    viewAllLink: val,
+                  })
+                }
               />
             </div>
             <div className="space-y-2">
@@ -396,10 +459,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productGridSection.showTitle ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...productGridSection,
-                    showTitle: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productGridSection,
+                      showTitle: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Title
@@ -408,10 +473,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productGridSection.showViewAllButton ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...productGridSection,
-                    showViewAllButton: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productGridSection,
+                      showViewAllButton: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show View All Button
@@ -420,20 +487,22 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productGridSection.showWishlistButton ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...productGridSection,
-                    showWishlistButton: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productGridSection,
+                      showWishlistButton: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Wishlist Button
               </label>
             </div>
           </div>
-        )
+        );
 
-      case 'categoryGrid':
-        const categoryGridSection = localSection as CategoryGridSection
+      case "categoryGrid":
+        const categoryGridSection = localSection as CategoryGridSection;
         return (
           <div className="space-y-4">
             <div>
@@ -442,11 +511,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={categoryGridSection.categoryName || ''}
-                onChange={(e) => setLocalSection({
-                  ...categoryGridSection,
-                  categoryName: e.target.value
-                })}
+                value={categoryGridSection.categoryName || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...categoryGridSection,
+                    categoryName: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
             </div>
@@ -456,11 +527,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={categoryGridSection.categorySlug || ''}
-                onChange={(e) => setLocalSection({
-                  ...categoryGridSection,
-                  categorySlug: e.target.value
-                })}
+                value={categoryGridSection.categorySlug || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...categoryGridSection,
+                    categorySlug: e.target.value,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="e.g., apparel, accessories"
               />
@@ -470,11 +543,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Category Description
               </label>
               <textarea
-                value={categoryGridSection.categoryDescription || ''}
-                onChange={(e) => setLocalSection({
-                  ...categoryGridSection,
-                  categoryDescription: e.target.value
-                })}
+                value={categoryGridSection.categoryDescription || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...categoryGridSection,
+                    categoryDescription: e.target.value,
+                  })
+                }
                 rows={2}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
@@ -485,10 +560,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               <ProductSelector
                 siteId={siteId}
                 selectedProductIds={categoryGridSection.selectedProducts || []}
-                onProductsChange={(productIds) => setLocalSection({
-                  ...categoryGridSection,
-                  selectedProducts: productIds
-                })}
+                onProductsChange={(productIds) =>
+                  setLocalSection({
+                    ...categoryGridSection,
+                    selectedProducts: productIds,
+                  })
+                }
                 label="Select Products for Category"
               />
             )}
@@ -499,10 +576,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <select
                 value={categoryGridSection.gridCols}
-                onChange={(e) => setLocalSection({
-                  ...categoryGridSection,
-                  gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6
-                })}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...categoryGridSection,
+                    gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value={1}>1 Column</option>
@@ -518,10 +597,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={categoryGridSection.showBreadcrumb ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...categoryGridSection,
-                    showBreadcrumb: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...categoryGridSection,
+                      showBreadcrumb: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Breadcrumb
@@ -530,20 +611,22 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={categoryGridSection.showCategoryNavigation ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...categoryGridSection,
-                    showCategoryNavigation: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...categoryGridSection,
+                      showCategoryNavigation: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Category Navigation
               </label>
             </div>
           </div>
-        )
+        );
 
-      case 'productDetails':
-        const productDetailsSection = localSection as ProductDetailsSection
+      case "productDetails":
+        const productDetailsSection = localSection as ProductDetailsSection;
         return (
           <div className="space-y-4">
             <div>
@@ -551,11 +634,16 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Layout
               </label>
               <select
-                value={productDetailsSection.layout || 'side-by-side'}
-                onChange={(e) => setLocalSection({
-                  ...productDetailsSection,
-                  layout: e.target.value as 'side-by-side' | 'stacked' | 'full-width'
-                })}
+                value={productDetailsSection.layout || "side-by-side"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...productDetailsSection,
+                    layout: e.target.value as
+                      | "side-by-side"
+                      | "stacked"
+                      | "full-width",
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value="side-by-side">Side by Side</option>
@@ -568,10 +656,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productDetailsSection.showQuantitySelector !== false}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    showQuantitySelector: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      showQuantitySelector: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Quantity Selector
@@ -580,10 +670,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productDetailsSection.showWishlistButton !== false}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    showWishlistButton: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      showWishlistButton: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Wishlist Button
@@ -592,10 +684,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productDetailsSection.showAddToCartButton !== false}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    showAddToCartButton: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      showAddToCartButton: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Add to Cart Button
@@ -604,10 +698,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productDetailsSection.showVariantSelector !== false}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    showVariantSelector: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      showVariantSelector: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Variant Selector
@@ -616,10 +712,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productDetailsSection.showDescription !== false}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    showDescription: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      showDescription: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Description
@@ -628,10 +726,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productDetailsSection.showSpecifications !== false}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    showSpecifications: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      showSpecifications: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Specifications
@@ -640,10 +740,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={productDetailsSection.showBreadcrumbs !== false}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    showBreadcrumbs: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      showBreadcrumbs: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Breadcrumbs
@@ -656,11 +758,13 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 </label>
                 <input
                   type="color"
-                  value={productDetailsSection.backgroundColor || '#ffffff'}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    backgroundColor: e.target.value
-                  })}
+                  value={productDetailsSection.backgroundColor || "#ffffff"}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      backgroundColor: e.target.value,
+                    })
+                  }
                   className="w-full h-10 px-1 py-1 border border-gray-300 rounded-md"
                 />
               </div>
@@ -670,20 +774,22 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 </label>
                 <input
                   type="color"
-                  value={productDetailsSection.textColor || '#000000'}
-                  onChange={(e) => setLocalSection({
-                    ...productDetailsSection,
-                    textColor: e.target.value
-                  })}
+                  value={productDetailsSection.textColor || "#000000"}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...productDetailsSection,
+                      textColor: e.target.value,
+                    })
+                  }
                   className="w-full h-10 px-1 py-1 border border-gray-300 rounded-md"
                 />
               </div>
             </div>
           </div>
-        )
+        );
 
-      case 'header':
-        const headerSection = localSection as HeaderSection
+      case "header":
+        const headerSection = localSection as HeaderSection;
         return (
           <div className="space-y-4">
             <div>
@@ -692,15 +798,17 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={headerSection.logo?.src || ''}
-                onChange={(e) => setLocalSection({
-                  ...headerSection,
-                  logo: {
-                    ...headerSection.logo,
-                    src: e.target.value,
-                    alt: headerSection.logo?.alt || 'Logo'
-                  }
-                })}
+                value={headerSection.logo?.src || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...headerSection,
+                    logo: {
+                      ...headerSection.logo,
+                      src: e.target.value,
+                      alt: headerSection.logo?.alt || "Logo",
+                    },
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/logo.png"
               />
@@ -711,15 +819,17 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={headerSection.logo?.alt || ''}
-                onChange={(e) => setLocalSection({
-                  ...headerSection,
-                  logo: {
-                    ...headerSection.logo,
-                    src: headerSection.logo?.src || '',
-                    alt: e.target.value
-                  }
-                })}
+                value={headerSection.logo?.alt || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...headerSection,
+                    logo: {
+                      ...headerSection.logo,
+                      src: headerSection.logo?.src || "",
+                      alt: e.target.value,
+                    },
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Logo"
               />
@@ -730,58 +840,69 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Navigation Links
               </label>
               <div className="space-y-2">
-                {(headerSection.externalLinks || []).map((link: any, index: number) => (
-                  <div key={index} className="flex gap-2">
-                    <input
-                      type="text"
-                      value={link.name || ''}
-                      onChange={(e) => {
-                        const newLinks = [...(headerSection.externalLinks || [])]
-                        newLinks[index] = { ...link, name: e.target.value }
-                        setLocalSection({
-                          ...headerSection,
-                          externalLinks: newLinks
-                        })
-                      }}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="Link name (e.g., About)"
-                    />
-                    <input
-                      type="text"
-                      value={link.href || ''}
-                      onChange={(e) => {
-                        const newLinks = [...(headerSection.externalLinks || [])]
-                        newLinks[index] = { ...link, href: e.target.value }
-                        setLocalSection({
-                          ...headerSection,
-                          externalLinks: newLinks
-                        })
-                      }}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="/about or https://..."
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const newLinks = (headerSection.externalLinks || []).filter((_: any, i: number) => i !== index)
-                        setLocalSection({
-                          ...headerSection,
-                          externalLinks: newLinks
-                        })
-                      }}
-                      className="px-2 py-2 text-red-600 hover:text-red-700"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
+                {(headerSection.externalLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(headerSection.externalLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...headerSection,
+                            externalLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Link name (e.g., About)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(headerSection.externalLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...headerSection,
+                            externalLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/about or https://..."
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            headerSection.externalLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...headerSection,
+                            externalLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     setLocalSection({
                       ...headerSection,
-                      externalLinks: [...(headerSection.externalLinks || []), { name: '', href: '', external: false }]
-                    })
+                      externalLinks: [
+                        ...(headerSection.externalLinks || []),
+                        { name: "", href: "", external: false },
+                      ],
+                    });
                   }}
                   className="text-sm text-blue-600 hover:text-blue-700"
                 >
@@ -795,10 +916,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={headerSection.showSearch ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...headerSection,
-                    showSearch: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...headerSection,
+                      showSearch: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Search Bar
@@ -807,10 +930,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={headerSection.showWishlist ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...headerSection,
-                    showWishlist: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...headerSection,
+                      showWishlist: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Wishlist Button
@@ -819,10 +944,12 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={headerSection.showCart ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...headerSection,
-                    showCart: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...headerSection,
+                      showCart: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Show Cart Button
@@ -831,20 +958,22 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 <input
                   type="checkbox"
                   checked={headerSection.isSticky ?? false}
-                  onChange={(e) => setLocalSection({
-                    ...headerSection,
-                    isSticky: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...headerSection,
+                      isSticky: e.target.checked,
+                    })
+                  }
                   className="mr-2"
                 />
                 Sticky Header
               </label>
             </div>
           </div>
-        )
+        );
 
-      case 'footer':
-        const footerSection = localSection as FooterSection
+      case "footer":
+        const footerSection = localSection as FooterSection;
         return (
           <div className="space-y-4">
             <div>
@@ -853,15 +982,17 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={footerSection.logo?.src || ''}
-                onChange={(e) => setLocalSection({
-                  ...footerSection,
-                  logo: {
-                    ...footerSection.logo,
-                    src: e.target.value,
-                    alt: footerSection.logo?.alt || 'Logo'
-                  }
-                })}
+                value={footerSection.logo?.src || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...footerSection,
+                    logo: {
+                      ...footerSection.logo,
+                      src: e.target.value,
+                      alt: footerSection.logo?.alt || "Logo",
+                    },
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/logo.png"
               />
@@ -872,15 +1003,17 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </label>
               <input
                 type="text"
-                value={footerSection.logo?.alt || ''}
-                onChange={(e) => setLocalSection({
-                  ...footerSection,
-                  logo: {
-                    ...footerSection.logo,
-                    src: footerSection.logo?.src || '',
-                    alt: e.target.value
-                  }
-                })}
+                value={footerSection.logo?.alt || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...footerSection,
+                    logo: {
+                      ...footerSection.logo,
+                      src: footerSection.logo?.src || "",
+                      alt: e.target.value,
+                    },
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Logo"
               />
@@ -890,75 +1023,88 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Description
               </label>
               <textarea
-                value={footerSection.description || ''}
-                onChange={(e) => setLocalSection({
-                  ...footerSection,
-                  description: e.target.value
-                })}
+                value={footerSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...footerSection,
+                    description: e.target.value,
+                  })
+                }
                 rows={2}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Store powered by Elevyn."
               />
             </div>
-            
+
             {/* Social Links Section */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Social Links
               </label>
               <div className="space-y-2">
-                {(footerSection.socialLinks || []).map((link: any, index: number) => (
-                  <div key={index} className="flex gap-2">
-                    <input
-                      type="text"
-                      value={link.name || ''}
-                      onChange={(e) => {
-                        const newLinks = [...(footerSection.socialLinks || [])]
-                        newLinks[index] = { ...link, name: e.target.value }
-                        setLocalSection({
-                          ...footerSection,
-                          socialLinks: newLinks
-                        })
-                      }}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="Platform name (e.g., Twitter)"
-                    />
-                    <input
-                      type="text"
-                      value={link.href || ''}
-                      onChange={(e) => {
-                        const newLinks = [...(footerSection.socialLinks || [])]
-                        newLinks[index] = { ...link, href: e.target.value }
-                        setLocalSection({
-                          ...footerSection,
-                          socialLinks: newLinks
-                        })
-                      }}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="https://twitter.com/..."
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const newLinks = (footerSection.socialLinks || []).filter((_: any, i: number) => i !== index)
-                        setLocalSection({
-                          ...footerSection,
-                          socialLinks: newLinks
-                        })
-                      }}
-                      className="px-2 py-2 text-red-600 hover:text-red-700"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
+                {(footerSection.socialLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(footerSection.socialLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...footerSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Platform name (e.g., Twitter)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(footerSection.socialLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...footerSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="https://twitter.com/..."
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            footerSection.socialLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...footerSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     setLocalSection({
                       ...footerSection,
-                      socialLinks: [...(footerSection.socialLinks || []), { name: '', href: '', icon: '' }]
-                    })
+                      socialLinks: [
+                        ...(footerSection.socialLinks || []),
+                        { name: "", href: "", icon: "" },
+                      ],
+                    });
                   }}
                   className="text-sm text-blue-600 hover:text-blue-700"
                 >
@@ -973,58 +1119,69 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
                 Company Links
               </label>
               <div className="space-y-2">
-                {(footerSection.companyLinks || []).map((link: any, index: number) => (
-                  <div key={index} className="flex gap-2">
-                    <input
-                      type="text"
-                      value={link.name || ''}
-                      onChange={(e) => {
-                        const newLinks = [...(footerSection.companyLinks || [])]
-                        newLinks[index] = { ...link, name: e.target.value }
-                        setLocalSection({
-                          ...footerSection,
-                          companyLinks: newLinks
-                        })
-                      }}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="Link name (e.g., About Us)"
-                    />
-                    <input
-                      type="text"
-                      value={link.href || ''}
-                      onChange={(e) => {
-                        const newLinks = [...(footerSection.companyLinks || [])]
-                        newLinks[index] = { ...link, href: e.target.value }
-                        setLocalSection({
-                          ...footerSection,
-                          companyLinks: newLinks
-                        })
-                      }}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="/about"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const newLinks = (footerSection.companyLinks || []).filter((_: any, i: number) => i !== index)
-                        setLocalSection({
-                          ...footerSection,
-                          companyLinks: newLinks
-                        })
-                      }}
-                      className="px-2 py-2 text-red-600 hover:text-red-700"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
+                {(footerSection.companyLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(footerSection.companyLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...footerSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Link name (e.g., About Us)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(footerSection.companyLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...footerSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/about"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            footerSection.companyLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...footerSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     setLocalSection({
                       ...footerSection,
-                      companyLinks: [...(footerSection.companyLinks || []), { name: '', href: '' }]
-                    })
+                      companyLinks: [
+                        ...(footerSection.companyLinks || []),
+                        { name: "", href: "" },
+                      ],
+                    });
                   }}
                   className="text-sm text-blue-600 hover:text-blue-700"
                 >
@@ -1033,16 +1190,1785 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
               </div>
             </div>
           </div>
-        )
+        );
+
+      // Fashion theme section editors
+      case "fashionHeader":
+        const fashionHeaderSection = localSection as FashionHeaderSection;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Brand Title
+              </label>
+              <input
+                type="text"
+                value={fashionHeaderSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionHeaderSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="LUXE"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text (if no image)
+              </label>
+              <input
+                type="text"
+                value={fashionHeaderSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionHeaderSection,
+                    logo: {
+                      ...fashionHeaderSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="LUXE"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Image (optional)
+              </label>
+              <input
+                type="text"
+                value={fashionHeaderSection.logo?.image || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionHeaderSection,
+                    logo: {
+                      ...fashionHeaderSection.logo,
+                      image: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+
+            {/* Navigation Links */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Navigation Menu
+              </label>
+              <div className="space-y-2">
+                {(fashionHeaderSection.navigation || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fashionHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fashionHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Menu item (e.g., New)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fashionHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fashionHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/new"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fashionHeaderSection.navigation || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fashionHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fashionHeaderSection,
+                      navigation: [
+                        ...(fashionHeaderSection.navigation || []),
+                        { name: "", href: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Menu Item
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionHeaderSection.showSearch ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionHeaderSection,
+                      showSearch: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Search Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionHeaderSection.showAccount ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionHeaderSection,
+                      showAccount: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Account Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionHeaderSection.showCart ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionHeaderSection,
+                      showCart: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Cart Button
+              </label>
+            </div>
+          </div>
+        );
+
+      case "fashionEcommerceHero":
+        const fashionEcommerceHeroSection =
+          localSection as FashionEcommerceHeroSection;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={fashionEcommerceHeroSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Luxury Fashion Collection"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={fashionEcommerceHeroSection.subtitle || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    subtitle: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Autumn/Winter 2024"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={fashionEcommerceHeroSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    description: e.target.value,
+                  })
+                }
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Discover our exclusive collection of premium fashion pieces."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={fashionEcommerceHeroSection.badge?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    badge: {
+                      ...fashionEcommerceHeroSection.badge,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="New Collection"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Primary Button Text
+              </label>
+              <input
+                type="text"
+                value={fashionEcommerceHeroSection.primaryButton?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    primaryButton: {
+                      ...fashionEcommerceHeroSection.primaryButton,
+                      text: e.target.value,
+                      href:
+                        fashionEcommerceHeroSection.primaryButton?.href ||
+                        "/products",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Shop Now"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Primary Button Link
+              </label>
+              <LinkPicker
+                pages={pages}
+                value={fashionEcommerceHeroSection.primaryButton?.href || ""}
+                onChange={(val) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    primaryButton: {
+                      ...fashionEcommerceHeroSection.primaryButton,
+                      text:
+                        fashionEcommerceHeroSection.primaryButton?.text ||
+                        "Shop Now",
+                      href: val,
+                    },
+                  })
+                }
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Secondary Button Text
+              </label>
+              <input
+                type="text"
+                value={fashionEcommerceHeroSection.secondaryButton?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    secondaryButton: {
+                      ...fashionEcommerceHeroSection.secondaryButton,
+                      text: e.target.value,
+                      href:
+                        fashionEcommerceHeroSection.secondaryButton?.href ||
+                        "/lookbook",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="View Lookbook"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Hero Image URL
+              </label>
+              <input
+                type="text"
+                value={fashionEcommerceHeroSection.heroImage?.src || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    heroImage: {
+                      ...fashionEcommerceHeroSection.heroImage,
+                      src: e.target.value,
+                      alt:
+                        fashionEcommerceHeroSection.heroImage?.alt ||
+                        "Fashion hero image",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/fashion-hero.jpg"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layout
+              </label>
+              <select
+                value={fashionEcommerceHeroSection.layout}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionEcommerceHeroSection,
+                    layout: e.target.value as "centered" | "split",
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="split">Split Layout</option>
+                <option value="centered">Centered Layout</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionEcommerceHeroSection.showGlowEffects ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionEcommerceHeroSection,
+                      showGlowEffects: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Glow Effects
+              </label>
+            </div>
+          </div>
+        );
+
+      case "fashionProductGrid":
+        const fashionProductGridSection =
+          localSection as FashionProductGridSection;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={fashionProductGridSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionProductGridSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Featured Products"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={fashionProductGridSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionProductGridSection,
+                    description: e.target.value,
+                  })
+                }
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Curated selection from our latest collection"
+              />
+            </div>
+
+            {/* Manual Product Selection */}
+            {siteId && (
+              <ProductSelector
+                siteId={siteId}
+                selectedProductIds={
+                  fashionProductGridSection.selectedProducts || []
+                }
+                onProductsChange={(productIds) =>
+                  setLocalSection({
+                    ...fashionProductGridSection,
+                    selectedProducts: productIds,
+                  })
+                }
+                maxProducts={fashionProductGridSection.maxProducts}
+                label="Select Products for Fashion Grid"
+              />
+            )}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={fashionProductGridSection.gridCols}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionProductGridSection,
+                    gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns (Recommended)</option>
+                <option value={5}>5 Columns</option>
+                <option value={6}>6 Columns</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Max Products (0 for all)
+              </label>
+              <input
+                type="number"
+                value={fashionProductGridSection.maxProducts || 0}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionProductGridSection,
+                    maxProducts: parseInt(e.target.value) || undefined,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                min="0"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                View All Link
+              </label>
+              <LinkPicker
+                pages={pages}
+                value={fashionProductGridSection.viewAllLink || ""}
+                onChange={(val) =>
+                  setLocalSection({
+                    ...fashionProductGridSection,
+                    viewAllLink: val,
+                  })
+                }
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                View All Button Text
+              </label>
+              <input
+                type="text"
+                value={fashionProductGridSection.viewAllText || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionProductGridSection,
+                    viewAllText: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="View all"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionProductGridSection.showTitle ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionProductGridSection,
+                      showTitle: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Section Title
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionProductGridSection.showDescription ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionProductGridSection,
+                      showDescription: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Description
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionProductGridSection.showViewAllButton ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionProductGridSection,
+                      showViewAllButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show View All Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionProductGridSection.showCategory ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionProductGridSection,
+                      showCategory: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Product Categories
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fashionProductGridSection.showWishlistButton ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fashionProductGridSection,
+                      showWishlistButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Wishlist Buttons
+              </label>
+            </div>
+          </div>
+        );
+
+      case "fashionFooter":
+        const fashionFooterSection = localSection as FashionFooterSection;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Source
+              </label>
+              <input
+                type="text"
+                value={fashionFooterSection.logo?.src || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionFooterSection,
+                    logo: {
+                      ...fashionFooterSection.logo,
+                      src: e.target.value,
+                      alt: fashionFooterSection.logo?.alt || "Logo",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Alt Text
+              </label>
+              <input
+                type="text"
+                value={fashionFooterSection.logo?.alt || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionFooterSection,
+                    logo: {
+                      ...fashionFooterSection.logo,
+                      src: fashionFooterSection.logo?.src || "",
+                      alt: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Fashion Brand Logo"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={fashionFooterSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fashionFooterSection,
+                    description: e.target.value,
+                  })
+                }
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Luxury fashion powered by Elevyn."
+              />
+            </div>
+
+            {/* Social Links Section */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Social Links
+              </label>
+              <div className="space-y-2">
+                {(fashionFooterSection.socialLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fashionFooterSection.socialLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fashionFooterSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Platform (e.g., Instagram)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fashionFooterSection.socialLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fashionFooterSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="https://instagram.com/..."
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fashionFooterSection.socialLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fashionFooterSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fashionFooterSection,
+                      socialLinks: [
+                        ...(fashionFooterSection.socialLinks || []),
+                        { name: "", href: "", icon: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Social Link
+                </button>
+              </div>
+            </div>
+
+            {/* Company Links Section */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Company Links
+              </label>
+              <div className="space-y-2">
+                {(fashionFooterSection.companyLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fashionFooterSection.companyLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fashionFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Link name (e.g., Our Story)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fashionFooterSection.companyLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fashionFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/about"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fashionFooterSection.companyLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fashionFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fashionFooterSection,
+                      companyLinks: [
+                        ...(fashionFooterSection.companyLinks || []),
+                        { name: "", href: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Company Link
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+
+      // Fitness theme section editors
+      case "fitnessHeader":
+        const fitnessHeaderSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Brand Title
+              </label>
+              <input
+                type="text"
+                value={fitnessHeaderSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessHeaderSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="FITLIFE"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text (if no image)
+              </label>
+              <input
+                type="text"
+                value={fitnessHeaderSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessHeaderSection,
+                    logo: {
+                      ...fitnessHeaderSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="FITLIFE"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Image (optional)
+              </label>
+              <input
+                type="text"
+                value={fitnessHeaderSection.logo?.image || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessHeaderSection,
+                    logo: {
+                      ...fitnessHeaderSection.logo,
+                      image: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Navigation Menu
+              </label>
+              <div className="space-y-2">
+                {(fitnessHeaderSection.navigation || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fitnessHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Menu item (e.g., Shop)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fitnessHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/shop"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fitnessHeaderSection.navigation || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fitnessHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fitnessHeaderSection,
+                      navigation: [
+                        ...(fitnessHeaderSection.navigation || []),
+                        { name: "", href: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Menu Item
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessHeaderSection.showSearch ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessHeaderSection,
+                      showSearch: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Search Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessHeaderSection.showAccount ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessHeaderSection,
+                      showAccount: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Account Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessHeaderSection.showCart ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessHeaderSection,
+                      showCart: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Cart Button
+              </label>
+            </div>
+          </div>
+        );
+      case "fitnessEcommerceHero":
+        const fitnessEcommerceHeroSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={fitnessEcommerceHeroSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Unleash Your Potential"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={fitnessEcommerceHeroSection.subtitle || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    subtitle: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Gear for Every Athlete"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={fitnessEcommerceHeroSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    description: e.target.value,
+                  })
+                }
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Shop the latest in fitness apparel and equipment. Built for performance, designed for you."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={fitnessEcommerceHeroSection.badge?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    badge: {
+                      ...fitnessEcommerceHeroSection.badge,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="NEW"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Primary Button Text
+              </label>
+              <input
+                type="text"
+                value={fitnessEcommerceHeroSection.primaryButton?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    primaryButton: {
+                      ...fitnessEcommerceHeroSection.primaryButton,
+                      text: e.target.value,
+                      href:
+                        fitnessEcommerceHeroSection.primaryButton?.href ||
+                        "/products",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Shop Fitness Gear"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Primary Button Link
+              </label>
+              <input
+                type="text"
+                value={fitnessEcommerceHeroSection.primaryButton?.href || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    primaryButton: {
+                      ...fitnessEcommerceHeroSection.primaryButton,
+                      href: e.target.value,
+                      text:
+                        fitnessEcommerceHeroSection.primaryButton?.text ||
+                        "Shop Fitness Gear",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/products"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Secondary Button Text
+              </label>
+              <input
+                type="text"
+                value={fitnessEcommerceHeroSection.secondaryButton?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    secondaryButton: {
+                      ...fitnessEcommerceHeroSection.secondaryButton,
+                      text: e.target.value,
+                      href:
+                        fitnessEcommerceHeroSection.secondaryButton?.href ||
+                        "/programs",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Explore Programs"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Hero Image URL
+              </label>
+              <input
+                type="text"
+                value={fitnessEcommerceHeroSection.heroImage?.src || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    heroImage: {
+                      ...fitnessEcommerceHeroSection.heroImage,
+                      src: e.target.value,
+                      alt:
+                        fitnessEcommerceHeroSection.heroImage?.alt ||
+                        "Fitness Hero",
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/fitness-hero.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layout
+              </label>
+              <select
+                value={fitnessEcommerceHeroSection.layout}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessEcommerceHeroSection,
+                    layout: e.target.value as "centered" | "split",
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="split">Split Layout</option>
+                <option value="centered">Centered Layout</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessEcommerceHeroSection.showGlowEffects ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessEcommerceHeroSection,
+                      showGlowEffects: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Glow Effects
+              </label>
+            </div>
+          </div>
+        );
+      case "fitnessProductGrid":
+        const fitnessProductGridSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={fitnessProductGridSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessProductGridSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Featured Fitness Gear"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={fitnessProductGridSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessProductGridSection,
+                    description: e.target.value,
+                  })
+                }
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Top picks for your workout journey."
+              />
+            </div>
+            {/* Manual Product Selection */}
+            {siteId && (
+              <ProductSelector
+                siteId={siteId}
+                selectedProductIds={
+                  fitnessProductGridSection.selectedProducts || []
+                }
+                onProductsChange={(productIds) =>
+                  setLocalSection({
+                    ...fitnessProductGridSection,
+                    selectedProducts: productIds,
+                  })
+                }
+                maxProducts={fitnessProductGridSection.maxProducts}
+                label="Select Products for Fitness Grid"
+              />
+            )}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={fitnessProductGridSection.gridCols}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessProductGridSection,
+                    gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns (Recommended)</option>
+                <option value={5}>5 Columns</option>
+                <option value={6}>6 Columns</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Max Products (0 for all)
+              </label>
+              <input
+                type="number"
+                value={fitnessProductGridSection.maxProducts || 0}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessProductGridSection,
+                    maxProducts: parseInt(e.target.value) || undefined,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                min="0"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                View All Link
+              </label>
+              <LinkPicker
+                pages={pages}
+                value={fitnessProductGridSection.viewAllLink || ""}
+                onChange={(val) =>
+                  setLocalSection({
+                    ...fitnessProductGridSection,
+                    viewAllLink: val,
+                  })
+                }
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                View All Button Text
+              </label>
+              <input
+                type="text"
+                value={fitnessProductGridSection.viewAllText || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessProductGridSection,
+                    viewAllText: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="View all"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessProductGridSection.showTitle ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessProductGridSection,
+                      showTitle: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Section Title
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessProductGridSection.showDescription ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessProductGridSection,
+                      showDescription: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Description
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessProductGridSection.showViewAllButton ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessProductGridSection,
+                      showViewAllButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show View All Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessProductGridSection.showCategory ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessProductGridSection,
+                      showCategory: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Product Categories
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={fitnessProductGridSection.showWishlistButton ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...fitnessProductGridSection,
+                      showWishlistButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Wishlist Buttons
+              </label>
+            </div>
+          </div>
+        );
+      case "fitnessFooter":
+        const fitnessFooterSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={fitnessFooterSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessFooterSection,
+                    logo: {
+                      ...fitnessFooterSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="FITLIFE"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Image (optional)
+              </label>
+              <input
+                type="text"
+                value={fitnessFooterSection.logo?.image || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessFooterSection,
+                    logo: {
+                      ...fitnessFooterSection.logo,
+                      image: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/logo.png"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={fitnessFooterSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...fitnessFooterSection,
+                    description: e.target.value,
+                  })
+                }
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Elevate your fitness journey. Gear up with FITLIFE."
+              />
+            </div>
+            {/* Social Links */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Social Links
+              </label>
+              <div className="space-y-2">
+                {(fitnessFooterSection.socialLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.socialLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Platform (e.g., Instagram)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.socialLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="https://instagram.com/..."
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fitnessFooterSection.socialLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            socialLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fitnessFooterSection,
+                      socialLinks: [
+                        ...(fitnessFooterSection.socialLinks || []),
+                        { name: "", href: "", icon: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Social Link
+                </button>
+              </div>
+            </div>
+            {/* Company Links */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Company Links
+              </label>
+              <div className="space-y-2">
+                {(fitnessFooterSection.companyLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.companyLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Link name (e.g., About)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.companyLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/about"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fitnessFooterSection.companyLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fitnessFooterSection,
+                      companyLinks: [
+                        ...(fitnessFooterSection.companyLinks || []),
+                        { name: "", href: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Company Link
+                </button>
+              </div>
+            </div>
+            {/* Support Links */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Support Links
+              </label>
+              <div className="space-y-2">
+                {(fitnessFooterSection.supportLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.supportLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            supportLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Link name (e.g., FAQ)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.supportLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            supportLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/faq"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fitnessFooterSection.supportLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            supportLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fitnessFooterSection,
+                      supportLinks: [
+                        ...(fitnessFooterSection.supportLinks || []),
+                        { name: "", href: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Support Link
+                </button>
+              </div>
+            </div>
+            {/* Legal Links */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Legal Links
+              </label>
+              <div className="space-y-2">
+                {(fitnessFooterSection.legalLinks || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.legalLinks || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            legalLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Link name (e.g., Terms)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(fitnessFooterSection.legalLinks || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            legalLinks: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/terms"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            fitnessFooterSection.legalLinks || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...fitnessFooterSection,
+                            legalLinks: newLinks,
+                          });
+                        }}
+                        className="px-2 py-2 text-red-600 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLocalSection({
+                      ...fitnessFooterSection,
+                      legalLinks: [
+                        ...(fitnessFooterSection.legalLinks || []),
+                        { name: "", href: "" },
+                      ],
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  + Add Legal Link
+                </button>
+              </div>
+            </div>
+          </div>
+        );
 
       default:
         return (
           <div className="text-center py-8 text-gray-500">
             <p>Editing for {section._type} sections coming soon!</p>
           </div>
-        )
+        );
     }
-  }
+  };
 
   return (
     <div className="space-y-4">
@@ -1051,14 +2977,14 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
           {section._type} Section
         </h3>
       </div>
-      
+
       {renderEditor()}
-      
+
       <div className="pt-4 border-t border-gray-200 space-y-3">
         <Button onClick={handleSave} className="w-full">
           Update Section
         </Button>
-        
+
         <div className="flex gap-2">
           {onDuplicate && (
             <Button
@@ -1083,5 +3009,5 @@ export function SectionEditor({ section, onUpdate, onDelete, onDuplicate, pages 
         </div>
       </div>
     </div>
-  )
-} 
+  );
+}

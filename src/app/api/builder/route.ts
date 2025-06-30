@@ -228,20 +228,80 @@ export async function POST(request: NextRequest) {
                 const site = await serverSanityClient.create(siteData)
                 console.log('Site created successfully:', site._id)
 
-                if (site && siteData.template === 'ecomm') {
-                    // Define the sections for the pages
-                    const mainPageSections = [
-                        { _type: 'header', _key: 'main-header' },
-                        { _type: 'ecommerceHero', _key: 'main-hero' },
-                        { _type: 'productGrid', _key: 'main-grid' },
-                        { _type: 'footer', _key: 'main-footer' }
-                    ];
+                // Handle template-specific setup
+                if (site && ['ecomm', 'fashion', 'skincare', 'fitness'].includes(siteData.template)) {
+                    // Define sections based on template
+                    let mainPageSections, productsPageSections, productPageSections;
 
-                    const productsPageSections = [
-                        { _type: 'header', _key: 'products-header' },
-                        { _type: 'productGrid', _key: 'products-grid' },
-                        { _type: 'footer', _key: 'products-footer' }
-                    ];
+                    if (siteData.template === 'ecomm') {
+                        mainPageSections = [
+                            { _type: 'header', _key: 'main-header' },
+                            { _type: 'ecommerceHero', _key: 'main-hero' },
+                            { _type: 'productGrid', _key: 'main-grid' },
+                            { _type: 'footer', _key: 'main-footer' }
+                        ];
+                        productsPageSections = [
+                            { _type: 'header', _key: 'products-header' },
+                            { _type: 'productGrid', _key: 'products-grid' },
+                            { _type: 'footer', _key: 'products-footer' }
+                        ];
+                        productPageSections = [
+                            { _type: 'header', _key: 'product-header' },
+                            { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                            { _type: 'footer', _key: 'product-footer' }
+                        ];
+                    } else if (siteData.template === 'fashion') {
+                        mainPageSections = [
+                            { _type: 'fashionHeader', _key: 'main-header' },
+                            { _type: 'fashionEcommerceHero', _key: 'main-hero' },
+                            { _type: 'fashionProductGrid', _key: 'main-grid' },
+                            { _type: 'fashionFooter', _key: 'main-footer' }
+                        ];
+                        productsPageSections = [
+                            { _type: 'fashionHeader', _key: 'products-header' },
+                            { _type: 'fashionProductGrid', _key: 'products-grid' },
+                            { _type: 'fashionFooter', _key: 'products-footer' }
+                        ];
+                        productPageSections = [
+                            { _type: 'fashionHeader', _key: 'product-header' },
+                            { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                            { _type: 'fashionFooter', _key: 'product-footer' }
+                        ];
+                    } else if (siteData.template === 'skincare') {
+                        mainPageSections = [
+                            { _type: 'skincareHeader', _key: 'main-header' },
+                            { _type: 'skincareEcommerceHero', _key: 'main-hero' },
+                            { _type: 'skincareProductGrid', _key: 'main-grid' },
+                            { _type: 'skincareFooter', _key: 'main-footer' }
+                        ];
+                        productsPageSections = [
+                            { _type: 'skincareHeader', _key: 'products-header' },
+                            { _type: 'skincareProductGrid', _key: 'products-grid' },
+                            { _type: 'skincareFooter', _key: 'products-footer' }
+                        ];
+                        productPageSections = [
+                            { _type: 'skincareHeader', _key: 'product-header' },
+                            { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                            { _type: 'skincareFooter', _key: 'product-footer' }
+                        ];
+                    } else if (siteData.template === 'fitness') {
+                        mainPageSections = [
+                            { _type: 'fitnessHeader', _key: 'main-header' },
+                            { _type: 'fitnessEcommerceHero', _key: 'main-hero' },
+                            { _type: 'fitnessProductGrid', _key: 'main-grid' },
+                            { _type: 'fitnessFooter', _key: 'main-footer' }
+                        ];
+                        productsPageSections = [
+                            { _type: 'fitnessHeader', _key: 'products-header' },
+                            { _type: 'fitnessProductGrid', _key: 'products-grid' },
+                            { _type: 'fitnessFooter', _key: 'products-footer' }
+                        ];
+                        productPageSections = [
+                            { _type: 'fitnessHeader', _key: 'product-header' },
+                            { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                            { _type: 'fitnessFooter', _key: 'product-footer' }
+                        ];
+                    }
 
                     // Create the main page
                     const mainPage = await serverSanityClient.create({
@@ -269,17 +329,85 @@ export async function POST(request: NextRequest) {
                         .setIfMissing({
                             pages: [],
                             productPageTemplate: {
-                                sections: [
-                                    { _type: 'header', _key: 'product-header' },
-                                    { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
-                                    { _type: 'footer', _key: 'product-footer' }
-                                ]
+                                sections: productPageSections
                             }
                         })
                         .append('pages', [
                             { _type: 'reference', _ref: mainPage._id },
                             { _type: 'reference', _ref: productsPage._id }
                         ])
+                        .commit();
+                } else if (site && siteData.template === 'portfolio') {
+                    // Portfolio template
+                    const mainPageSections = [
+                        { _type: 'header', _key: 'main-header' },
+                        { _type: 'hero', _key: 'main-hero' },
+                        { _type: 'portfolio', _key: 'main-portfolio' },
+                        { _type: 'about', _key: 'main-about' },
+                        { _type: 'footer', _key: 'main-footer' }
+                    ];
+
+                    const mainPage = await serverSanityClient.create({
+                        _type: 'page',
+                        title: 'Home',
+                        slug: { _type: 'slug', current: 'home' },
+                        sections: mainPageSections,
+                        isHomePage: true,
+                        site: { _type: 'reference', _ref: site._id }
+                    });
+
+                    await serverSanityClient
+                        .patch(site._id)
+                        .setIfMissing({ pages: [] })
+                        .append('pages', [{ _type: 'reference', _ref: mainPage._id }])
+                        .commit();
+                } else if (site && siteData.template === 'business') {
+                    // Business/Services template
+                    const mainPageSections = [
+                        { _type: 'header', _key: 'main-header' },
+                        { _type: 'hero', _key: 'main-hero' },
+                        { _type: 'services', _key: 'main-services' },
+                        { _type: 'testimonials', _key: 'main-testimonials' },
+                        { _type: 'contact', _key: 'main-contact' },
+                        { _type: 'footer', _key: 'main-footer' }
+                    ];
+
+                    const mainPage = await serverSanityClient.create({
+                        _type: 'page',
+                        title: 'Home',
+                        slug: { _type: 'slug', current: 'home' },
+                        sections: mainPageSections,
+                        isHomePage: true,
+                        site: { _type: 'reference', _ref: site._id }
+                    });
+
+                    await serverSanityClient
+                        .patch(site._id)
+                        .setIfMissing({ pages: [] })
+                        .append('pages', [{ _type: 'reference', _ref: mainPage._id }])
+                        .commit();
+                } else if (site && siteData.template === 'blog') {
+                    // Blog template
+                    const mainPageSections = [
+                        { _type: 'header', _key: 'main-header' },
+                        { _type: 'hero', _key: 'main-hero' },
+                        { _type: 'blog', _key: 'main-blog' },
+                        { _type: 'footer', _key: 'main-footer' }
+                    ];
+
+                    const mainPage = await serverSanityClient.create({
+                        _type: 'page',
+                        title: 'Home',
+                        slug: { _type: 'slug', current: 'home' },
+                        sections: mainPageSections,
+                        isHomePage: true,
+                        site: { _type: 'reference', _ref: site._id }
+                    });
+
+                    await serverSanityClient
+                        .patch(site._id)
+                        .setIfMissing({ pages: [] })
+                        .append('pages', [{ _type: 'reference', _ref: mainPage._id }])
                         .commit();
                 }
 
