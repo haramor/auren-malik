@@ -1,5 +1,4 @@
-
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 interface TypingAnimationProps {
   texts: string[];
@@ -8,14 +7,14 @@ interface TypingAnimationProps {
 
 const TypingAnimation = ({ texts, className = "" }: TypingAnimationProps) => {
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
-  const [currentText, setCurrentText] = useState('');
+  const [currentText, setCurrentText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [typingSpeed, setTypingSpeed] = useState(100);
 
   useEffect(() => {
     const handleTyping = () => {
       const fullText = texts[currentTextIndex];
-      
+
       if (isDeleting) {
         setCurrentText(fullText.substring(0, currentText.length - 1));
         setTypingSpeed(50);
@@ -26,7 +25,7 @@ const TypingAnimation = ({ texts, className = "" }: TypingAnimationProps) => {
 
       if (!isDeleting && currentText === fullText) {
         setTimeout(() => setIsDeleting(true), 2500);
-      } else if (isDeleting && currentText === '') {
+      } else if (isDeleting && currentText === "") {
         setIsDeleting(false);
         setCurrentTextIndex((prev) => (prev + 1) % texts.length);
       }
@@ -39,7 +38,7 @@ const TypingAnimation = ({ texts, className = "" }: TypingAnimationProps) => {
   return (
     <span className={className}>
       {currentText}
-      <span className="animate-pulse text-purple-400 ml-1 font-light">|</span>
+      <span className="animate-pulse text-slate-500 ml-1 font-light">|</span>
     </span>
   );
 };

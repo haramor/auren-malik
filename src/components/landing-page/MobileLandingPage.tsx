@@ -61,103 +61,102 @@ const MobileLandingPage = () => {
   };
 
   return (
-    <AuroraBackground className="bg-gradient-to-br from-blue-50 via-blue-100 to-indigo-100">
-      <div className="relative z-10 w-full min-h-screen flex flex-col">
-        {/* Mobile Header */}
-        <header className="w-full px-4 py-3">
-          <div className="text-center">
-            <div className="text-xl font-display font-semibold bg-gradient-to-r from-blue-300 to-indigo-300 bg-clip-text text-transparent">
-              elevyn
+    <AuroraBackground className="bg-gradient-to-br from-stone-100 via-stone-50 to-neutral-100">
+      <div className="relative z-10 w-full font-bold italic">
+        {/* Header */}
+        <header className="w-full absolute top-0 left-0 right-0 z-20">
+          <nav className="px-4 sm:px-6 lg:px-8 py-2">
+            <div className="text-center">
+              <div className="text-sm font-display tracking-wide text-[#8CA6E0]">
+                elevyn
+              </div>
             </div>
-          </div>
+          </nav>
         </header>
 
-        {/* Mobile Hero Section */}
-        <section className="flex-1 flex flex-col justify-center px-4 pb-8">
-          <div className="max-w-sm mx-auto text-center space-y-4">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/40 rounded-full px-3 py-1 mb-2 shadow-sm">
-              <span className="text-black text-xs font-medium">
-                From Idea to Product - Powered by AI
+        {/* Hero Section */}
+        <section className="relative overflow-hidden pb-4 pt-12">
+          <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div className="inline-flex items-center gap-1.5 bg-white/70 backdrop-blur-md border border-stone-200/50 rounded-full px-2 py-0.5 mb-3 animate-fade-in shadow-sm">
+              <span className="text-slate-600 text-xs tracking-wide">
+                The Fastest & Easiest Way To Launch A Brand - For Free
               </span>
             </div>
 
-            {/* Main Heading */}
-            <h1 className="text-2xl font-display font-semibold leading-tight">
-              <span className="text-black">Create</span>{" "}
-              <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
-                <TypingAnimation texts={typingTexts} />
+            <h1 className="text-xl md:text-2xl lg:text-3xl font-display mb-4 leading-tight animate-fade-in tracking-tight">
+              <span className="text-[#2A4F7D]">Create</span>{" "}
+              <span className="text-[#2A4F7D]">
+                <TypingAnimation
+                  texts={typingTexts}
+                  className="font-bold italic"
+                />
               </span>
             </h1>
 
-            {/* Mobile Waitlist Card */}
-            <Card className="bg-white/20 backdrop-blur-xl shadow-xl shadow-blue-200/30 mt-6">
-              <CardContent className="p-4">
-                <h2 className="text-lg font-sans font-semibold text-gray-900 mb-4">
-                  Join The Waitlist
-                </h2>
+            {/* Compact Waitlist Card */}
+            <div className="max-w-sm mx-auto animate-scale-in">
+              <Card className="bg-white/40 backdrop-blur-xl shadow-lg shadow-stone-200/15 border-stone-200/30">
+                <CardContent className="p-3">
+                  <h2 className="text-sm font-display text-[#8CA6E0] mb-1.5 tracking-tight">
+                    Join The Waitlist
+                  </h2>
 
-                {/* Mobile Options Grid */}
-                <div className="flex justify-center mb-4">
-                  <div
-                    className="bg-gradient-to-br from-blue-100/80 to-indigo-100/80 backdrop-blur-sm border border-white/40 rounded-lg p-3 text-center hover:scale-105 transition-all duration-300 hover:shadow-md hover:shadow-blue-200/40"
-                    style={{ maxWidth: "360px" }}
-                  >
-                    <div className="flex flex-col items-center gap-2 mb-2">
-                      <h3 className="font-sans font-semibold text-gray-900 text-sm">
-                        Try the first AI team that designs, produces, and ships
-                        your product, while building your website <br></br>
-                      </h3>
-                    </div>
-                    <p className="text-gray-600 text-xs leading-relaxed font-sans">
-                      All in minutes, with zero upfront cost
-                    </p>
-                  </div>
-                </div>
+                  <p className="text-xs text-slate-500 mb-1 leading-relaxed tracking-wide max-w-xs mx-auto">
+                    The first AI team that designs, produces, & ships your
+                    product + creates a website
+                  </p>
 
-                {!isSubscribed ? (
-                  <form onSubmit={handleWaitlistSignup} className="space-y-3">
-                    <Input
-                      type="email"
-                      placeholder="Enter your email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-10 text-sm border-white/50 bg-white/40 backdrop-blur-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-400 focus:ring-blue-400/25 rounded-lg"
-                    />
-                    <Button
-                      type="submit"
-                      size="sm"
-                      className="w-full h-10 bg-gradient-to-r from-blue-400 to-indigo-400 hover:from-blue-500 hover:to-indigo-500 rounded-lg font-medium text-sm shadow-lg shadow-blue-200/30 hover:shadow-blue-200/50 transition-all duration-300"
+                  <p className="text-xs text-slate-500 mb-3 tracking-wide">
+                    Start selling in minutes, Zero upfront cost
+                  </p>
+
+                  {!isSubscribed ? (
+                    <form
+                      onSubmit={handleWaitlistSignup}
+                      className="max-w-xs mx-auto mb-2"
                     >
-                      Join Waitlist
-                      <ArrowRight className="ml-1 h-3 w-3" />
-                    </Button>
-                  </form>
-                ) : (
-                  <div className="flex items-center justify-center p-3 bg-gradient-to-r from-green-100/50 to-emerald-100/50 border border-green-200/60 rounded-lg backdrop-blur-sm">
-                    <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
-                    <span className="text-green-700 font-medium text-sm">
-                      You're on the list!
+                      <div className="flex gap-1">
+                        <Input
+                          type="email"
+                          placeholder="Enter your email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="flex-1 h-6 text-xs border-stone-300/50 bg-white/70 backdrop-blur-sm text-slate-700 placeholder:text-slate-500 placeholder:text-[10px] focus:border-stone-400 focus:ring-stone-400/20 rounded-md"
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          className="h-6 px-2 bg-[#2A4F7D] hover:bg-[#1B3B67] rounded-md text-xs tracking-wide shadow-md shadow-stone-200/20 hover:shadow-stone-200/30 transition-all duration-300 hover:scale-105 text-white"
+                        >
+                          <ArrowRight className="h-2 w-2" />
+                        </Button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-center p-1.5 bg-gradient-to-r from-green-100/60 to-emerald-100/60 border border-green-200/50 rounded-md max-w-xs mx-auto backdrop-blur-sm animate-scale-in mb-2">
+                      <CheckCircle className="h-2.5 w-2.5 text-green-600 mr-1" />
+                      <span className="text-green-700 text-xs tracking-wide">
+                        You're on the list! We'll be in touch soon.
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="inline-flex items-center gap-1 text-slate-400">
+                    <div className="flex -space-x-0.5">
+                      <div className="w-2.5 h-2.5 bg-gradient-to-r from-stone-300 to-neutral-300 rounded-full border border-white/80"></div>
+                      <div className="w-2.5 h-2.5 bg-gradient-to-r from-neutral-300 to-stone-300 rounded-full border border-white/80"></div>
+                      <div className="w-2.5 h-2.5 bg-gradient-to-r from-stone-300 to-neutral-300 rounded-full border border-white/80"></div>
+                    </div>
+                    <span className="text-xs tracking-wide">
+                      <span className="text-slate-700">
+                        <AnimatedCounter value={waitlistCount} />+
+                      </span>{" "}
+                      others waiting for early access
                     </span>
                   </div>
-                )}
-
-                {/* Mobile Social Proof */}
-                <div className="mt-3 flex items-center justify-center gap-2 text-gray-600">
-                  <div className="flex -space-x-1">
-                    <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
-                    <div className="w-4 h-4 bg-gradient-to-r from-indigo-300 to-blue-300 rounded-full border border-white/60"></div>
-                    <div className="w-4 h-4 bg-gradient-to-r from-blue-300 to-indigo-300 rounded-full border border-white/60"></div>
-                  </div>
-                  <span className="text-xs">
-                    <span className="font-semibold text-gray-700">
-                      <AnimatedCounter value={waitlistCount} />+
-                    </span>{" "}
-                    others waiting
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </section>
       </div>

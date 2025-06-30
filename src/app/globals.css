@@ -225,6 +225,17 @@
   }
 }
 
+/* Animate aurora utility class */
+.animate-aurora {
+  animation: aurora 120s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora {
+    animation: none;
+  }
+}
+
 /* Dark mode variant */
 .dark .aurora-container::after {
   background-image: var(--dark-gradient), var(--aurora);
@@ -247,6 +258,10 @@
   --blue-500: #3b82f6;
   --indigo-300: #a5b4fc;
   --violet-200: #ddd6fe;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --stone-200: #e7e5e4;
+  --stone-300: #d6d3d1;
 }
 
 /* Cart Button Animations */
