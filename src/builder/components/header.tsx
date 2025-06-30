@@ -42,16 +42,11 @@ export default function Header({
     width: 110,
     height: 40,
   },
-  categories = [
-    { name: "Apparel", slug: "apparel", count: 24 },
-    { name: "Accessories", slug: "accessories", count: 18 },
-  ],
+  categories = [],
   showSearch = true,
   // showWishlist = true,
   showCart = true,
-  externalLinks = [
-    { name: "What's Cluely?", href: "https://cluely.com/", external: true },
-  ],
+  externalLinks = [],
   isSticky = true,
   isPreview = false,
   siteId,
@@ -166,7 +161,7 @@ HeaderProps) {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           {/* {showWishlist && (
             <Button variant="ghost" size="icon">
               <Heart className="h-5 w-5" />

@@ -18,6 +18,7 @@ interface ImageUploadProps {
   className?: string;
   disabled?: boolean;
   required?: boolean;
+  heightClass?: string;
 }
 
 export function ImageUpload({
@@ -30,12 +31,15 @@ export function ImageUpload({
   className = "",
   disabled = false,
   required = false,
+  heightClass = "h-48",
 }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -87,11 +91,17 @@ export function ImageUpload({
 
   return (
     <div className={`space-y-2 ${className}`}>
-      {label && <Label>{label} {required && <span className="text-red-500">*</span>}</Label>}
-      
+      {label && (
+        <Label>
+          {label} {required && <span className="text-red-500">*</span>}
+        </Label>
+      )}
+
       {value && value.trim() ? (
         <div className="relative">
-          <div className="relative w-full h-48 border border-gray-300 rounded-lg overflow-hidden bg-gray-50">
+          <div
+            className={`relative w-full ${heightClass} border border-gray-300 rounded-lg overflow-hidden bg-gray-50`}
+          >
             <Image
               src={value}
               alt="Uploaded image"
@@ -122,7 +132,7 @@ export function ImageUpload({
         </div>
       ) : (
         <div
-          className="w-full h-48 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-gray-400 transition-colors"
+          className={`w-full ${heightClass} border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-gray-400 transition-colors`}
           onClick={handleUploadClick}
         >
           {isUploading ? (
@@ -133,7 +143,9 @@ export function ImageUpload({
           ) : (
             <div className="text-center">
               <ImageIcon className="w-12 h-12 text-gray-400 mb-2" />
-              <p className="text-sm text-gray-600 mb-1">Click to upload image</p>
+              <p className="text-sm text-gray-600 mb-1">
+                Click to upload image
+              </p>
               <p className="text-xs text-gray-500">Max size: {maxSizeMB}MB</p>
             </div>
           )}
@@ -149,9 +161,7 @@ export function ImageUpload({
         disabled={disabled || isUploading}
       />
 
-      {error && (
-        <p className="text-sm text-red-600">{error}</p>
-      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );
-} 
+}
