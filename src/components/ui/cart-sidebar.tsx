@@ -140,7 +140,7 @@ export default function CartSidebar({
   const estimatedShipping =
     remainingForFreeShipping > 0 ? getEstimatedShipping() : 0;
   const discountAmount = appliedDiscount ? appliedDiscount.amount : 0;
-  const total = subtotal + estimatedShipping - discountAmount;
+  const total = subtotal;
 
   const applyDiscountCode = () => {
     // Mock discount logic - in real app, this would call an API
@@ -173,7 +173,7 @@ export default function CartSidebar({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 z-[9999]"
+        className="fixed inset-0 bg-black/30 z-[9999]"
         style={{ pointerEvents: "auto" }}
         onClick={onClose}
       />
@@ -183,12 +183,9 @@ export default function CartSidebar({
         <div className="flex items-center justify-between p-6 border-b">
           <div className="flex items-center gap-3">
             <ShoppingCart className="w-6 h-6" />
-            <h2 className="text-xl font-bold">YOUR BAG</h2>
+            <h2 className="text-xl font-bold">Your Cart</h2>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="rounded-full">
-              <Heart className="w-5 h-5" />
-            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -201,7 +198,7 @@ export default function CartSidebar({
         </div>
 
         {/* Progress Bar for Free Shipping */}
-        {remainingForFreeShipping > 0 && (
+        {/* {remainingForFreeShipping > 0 && (
           <div className="p-6 bg-gray-50 border-b">
             <div className="flex items-center justify-between text-sm mb-2">
               <span>
@@ -223,7 +220,7 @@ export default function CartSidebar({
               <span>${(shippingThreshold / 100).toFixed(0)}</span>
             </div>
           </div>
-        )}
+        )} */}
 
         {/* Cart Items */}
         <div className="flex-1 overflow-y-auto min-h-0">
@@ -240,7 +237,7 @@ export default function CartSidebar({
           ) : (
             <>
               {/* Items Not Reserved Warning */}
-              <div className="p-4 bg-gray-50 mx-6 mt-6 rounded-lg flex items-start gap-3">
+              {/* <div className="p-4 bg-gray-50 mx-6 mt-6 rounded-lg flex items-start gap-3">
                 <div className="w-5 h-5 rounded-full border border-gray-400 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <div className="w-2 h-2 rounded-full bg-gray-400"></div>
                 </div>
@@ -252,7 +249,7 @@ export default function CartSidebar({
                     </span>
                   </p>
                 </div>
-              </div>
+              </div> */}
 
               {/* Cart Items List */}
               <div className="p-6 space-y-6">
@@ -281,12 +278,12 @@ export default function CartSidebar({
                     {/* Product Details */}
                     <div className="flex-1 min-w-0">
                       {/* Discount Badge */}
-                      {index === 0 && (
+                      {/* {index === 0 && (
                         <div className="text-xs font-medium text-red-600 mb-1">
                           20% OFF | SAVE{" "}
                           {formatPrice(Math.round(item.unit_amount * 0.2))}
                         </div>
-                      )}
+                      )} */}
 
                       <h3 className="font-medium text-gray-900 mb-1">
                         {item.price_data.product_data.name}
@@ -303,27 +300,20 @@ export default function CartSidebar({
                               item.price_data.currency
                             )}
                           </span>
-                          {index === 0 && (
+                          {/* {index === 0 && (
                             <span className="text-sm text-gray-500 line-through ml-2">
                               {formatPrice(
                                 Math.round(item.unit_amount * 1.25),
                                 item.price_data.currency
                               )}
                             </span>
-                          )}
+                          )} */}
                         </div>
                       </div>
 
                       {/* Quantity and Actions */}
                       <div className="flex items-center justify-between mt-3">
                         <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="rounded-full"
-                          >
-                            <Heart className="w-4 h-4" />
-                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -383,7 +373,7 @@ export default function CartSidebar({
         {cartItems.length > 0 && (
           <div className="border-t bg-white p-6 space-y-4">
             {/* Discount Code */}
-            <div>
+            {/* <div>
               <label className="block text-sm font-medium text-gray-900 mb-2">
                 Discount code?
               </label>
@@ -408,27 +398,27 @@ export default function CartSidebar({
                   {formatPrice(appliedDiscount.amount)}
                 </div>
               )}
-            </div>
+            </div> */}
 
             {/* Totals */}
             <div className="space-y-2">
-              <div className="flex justify-between text-sm">
+              {/* <div className="flex justify-between text-sm">
                 <span>Sub Total</span>
                 <span>{formatPrice(subtotal)}</span>
-              </div>
-              {estimatedShipping > 0 && (
+              </div> */}
+              {/* {estimatedShipping > 0 && (
                 <div className="flex justify-between text-sm">
                   <span>Estimated Shipping</span>
                   <span>{formatPrice(estimatedShipping)}</span>
                 </div>
-              )}
-              {appliedDiscount && (
+              )} */}
+              {/* {appliedDiscount && (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Discount</span>
                   <span>-{formatPrice(appliedDiscount.amount)}</span>
                 </div>
-              )}
-              <div className="flex justify-between text-lg font-bold border-t pt-2">
+              )} */}
+              <div className="flex justify-between text-lg font-bold">
                 <span>Total</span>
                 <span>{formatPrice(total)}</span>
               </div>
@@ -437,36 +427,9 @@ export default function CartSidebar({
             {/* Checkout Button */}
             <Link href={getCheckoutUrl()} onClick={onClose}>
               <Button className="w-full bg-black text-white hover:bg-gray-800 py-4 text-base font-medium">
-                🔒 CHECKOUT SECURELY
+                Checkout Now
               </Button>
             </Link>
-
-            {/* Payment Methods */}
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <div className="text-xs text-gray-500 flex items-center gap-1">
-                <div className="w-8 h-5 bg-blue-800 text-white text-xs flex items-center justify-center rounded">
-                  VISA
-                </div>
-                <div className="w-8 h-5 bg-red-600 text-white text-xs flex items-center justify-center rounded">
-                  MC
-                </div>
-                <div className="w-8 h-5 bg-blue-600 text-white text-xs flex items-center justify-center rounded">
-                  PP
-                </div>
-                <div className="w-8 h-5 bg-black text-white text-xs flex items-center justify-center rounded">
-                  AP
-                </div>
-                <div className="w-8 h-5 bg-pink-500 text-white text-xs flex items-center justify-center rounded">
-                  KL
-                </div>
-                <div className="w-8 h-5 bg-blue-500 text-white text-xs flex items-center justify-center rounded">
-                  AE
-                </div>
-                <div className="w-8 h-5 bg-green-500 text-white text-xs flex items-center justify-center rounded">
-                  AP
-                </div>
-              </div>
-            </div>
           </div>
         )}
       </div>
