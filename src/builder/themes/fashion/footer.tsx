@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import Link from 'next/link'
-import { FooterSection } from '@/types/builder'
+import Link from "next/link";
+import { FooterSection } from "@/types/builder";
 
-interface FashionFooterProps extends Omit<FooterSection, '_type' | '_key'> {
-  _type?: string
-  _key?: string
-  isPreview?: boolean
-  primaryColor?: string
-  secondaryColor?: string
-  siteId?: string
+interface FashionFooterProps extends Omit<FooterSection, "_type" | "_key"> {
+  _type?: string;
+  _key?: string;
+  isPreview?: boolean;
+  primaryColor?: string;
+  secondaryColor?: string;
+  siteId?: string;
 }
 
 export default function FashionFooter({
@@ -19,26 +19,24 @@ export default function FashionFooter({
   companyLinks = [],
   supportLinks = [],
   legalLinks = [],
-  isPreview = false,
+  // isPreview = false,
   primaryColor,
-  secondaryColor,
-  siteId
-}: FashionFooterProps) {
-  
-  const currentYear = new Date().getFullYear()
+}: // secondaryColor,
+// siteId
+FashionFooterProps) {
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="bg-black text-white border-t border-gray-800">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          
           {/* Brand Section */}
           <div className="lg:col-span-2 space-y-4">
             {logo?.src ? (
               <img
                 src={logo.src}
-                alt={logo.alt || 'Logo'}
+                alt={logo.alt || "Logo"}
                 width={logo.width || 120}
                 height={logo.height || 40}
                 className="filter invert"
@@ -48,7 +46,7 @@ export default function FashionFooter({
                 FASHION
               </div>
             )}
-            
+
             <p className="text-gray-300 text-lg leading-relaxed max-w-md">
               {description}
             </p>
@@ -134,7 +132,7 @@ export default function FashionFooter({
               />
               <button
                 className="px-8 py-3 bg-white text-black font-bold hover:bg-pink-400 hover:text-white transition-colors duration-200 tracking-wide"
-                style={{ backgroundColor: primaryColor || '#ffffff' }}
+                style={{ backgroundColor: primaryColor || "#ffffff" }}
               >
                 SUBSCRIBE
               </button>
@@ -150,7 +148,7 @@ export default function FashionFooter({
             <div className="text-gray-400 text-sm">
               © {currentYear} Fashion Store. All rights reserved.
             </div>
-            
+
             {/* Legal Links */}
             {legalLinks && legalLinks.length > 0 && (
               <div className="flex flex-wrap gap-6">
@@ -169,5 +167,5 @@ export default function FashionFooter({
         </div>
       </div>
     </footer>
-  )
-} 
+  );
+}

@@ -25,9 +25,9 @@ export default function FashionEcommerceHero({
   textColor = "text-white",
   layout = "split",
   showGlowEffects = true,
-  isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // isPreview = false,
+  // primaryColor,
+  // secondaryColor,
   className = "",
 }: FashionEcommerceHeroProps) {
   return (

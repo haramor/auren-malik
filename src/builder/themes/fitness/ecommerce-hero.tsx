@@ -12,11 +12,11 @@ export default function FitnessEcommerceHero({
   heroImage = { src: "/fitness-hero.png", alt: "Fitness Hero" },
   backgroundColor = "bg-gradient-to-br from-green-400 via-blue-500 to-orange-400",
   textColor = "text-white",
-  layout = "split",
+  // layout = "split",
   showGlowEffects = true,
-  isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // isPreview = false,
+  // primaryColor,
+  // secondaryColor,
   className = "",
 }: FitnessEcommerceHeroSection) {
   return (

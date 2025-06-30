@@ -95,7 +95,7 @@ export default function FashionProductGrid({
   products = [],
   isPreview = false,
   primaryColor,
-  secondaryColor,
+  // secondaryColor,
   site,
 }: FashionProductGridProps) {
   // Filter and limit products

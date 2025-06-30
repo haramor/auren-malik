@@ -136,11 +136,11 @@ export default function SkincareProductGrid({
   showFeaturedOnly = false,
   site,
   className = "",
-  isPreview = false,
-  siteId,
-  primaryColor,
-  secondaryColor,
-}: SkincareProductGridProps) {
+}: // isPreview = false,
+// siteId,
+// primaryColor,
+// secondaryColor,
+SkincareProductGridProps) {
   // Filter and limit products
   let filteredProducts = products || [];
 
@@ -158,9 +158,9 @@ export default function SkincareProductGrid({
     filteredProducts = filteredProducts.slice(0, maxProducts);
   }
 
-  const formatPrice = (price: number) => {
-    return `$${(price / 100).toFixed(2)}`;
-  };
+  // const formatPrice = (price: number) => {
+  //   return `$${(price / 100).toFixed(2)}`;
+  // };
 
   const gridColsClass =
     {

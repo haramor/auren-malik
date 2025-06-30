@@ -24,10 +24,10 @@ export default function SkincareEcommerceHero({
   backgroundColor = "bg-green-50",
   textColor = "text-gray-800",
   layout = "split",
-  showGlowEffects = false,
-  isPreview = false,
-  primaryColor,
-  secondaryColor,
+  // showGlowEffects = false,
+  // isPreview = false,
+  // primaryColor,
+  // secondaryColor,
   className = "",
 }: SkincareEcommerceHeroProps) {
   return (

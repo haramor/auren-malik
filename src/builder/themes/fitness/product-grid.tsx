@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Heart, Star, ShoppingCart } from "lucide-react";
+import { Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { FitnessProductGridSection } from "@/types/builder";
@@ -136,11 +136,11 @@ export default function FitnessProductGrid({
   showFeaturedOnly = false,
   site,
   className = "",
-  isPreview = false,
-  siteId,
+  // isPreview = false,
+  // siteId,
   primaryColor,
-  secondaryColor,
-}: FitnessProductGridProps) {
+}: // secondaryColor,
+FitnessProductGridProps) {
   // Filter and limit products
   let filteredProducts = products || [];
 
@@ -158,9 +158,9 @@ export default function FitnessProductGrid({
     filteredProducts = filteredProducts.slice(0, maxProducts);
   }
 
-  const formatPrice = (price: number) => {
-    return `$${(price / 100).toFixed(2)}`;
-  };
+  // const formatPrice = (price: number) => {
+  //   return `$${(price / 100).toFixed(2)}`;
+  // };
 
   const gridColsClass =
     {
