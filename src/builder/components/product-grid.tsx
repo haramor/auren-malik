@@ -83,7 +83,7 @@ export default function ProductGrid({
   };
 
   return (
-    <section className={`py-16 ${className}`}>
+    <section className={`py-16 bg-white ${className}`}>
       <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32">
         {(showTitle || showViewAllButton) && (
           <div className="flex justify-between items-center mb-8">

@@ -19,6 +19,10 @@ import { useState, useEffect } from "react";
 import { Trash2, Copy } from "lucide-react";
 import LinkPicker from "./link-picker";
 import { ProductSelector } from "./product-selector";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface SectionEditorProps {
   section?: Section;
@@ -765,31 +769,32 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Source
-              </label>
-              <input
-                type="text"
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo
+              </Label>
+              <ImageUpload
                 value={headerSection.logo?.src || ""}
-                onChange={(e) =>
+                onChange={(url) =>
                   setLocalSection({
                     ...headerSection,
                     logo: {
                       ...headerSection.logo,
-                      src: e.target.value,
+                      src: url,
                       alt: headerSection.logo?.alt || "Logo",
                     },
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/logo.png"
+                label=""
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Logo Alt Text
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 value={headerSection.logo?.alt || ""}
                 onChange={(e) =>
@@ -935,31 +940,32 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Source
-              </label>
-              <input
-                type="text"
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo
+              </Label>
+              <ImageUpload
                 value={footerSection.logo?.src || ""}
-                onChange={(e) =>
+                onChange={(url) =>
                   setLocalSection({
                     ...footerSection,
                     logo: {
                       ...footerSection.logo,
-                      src: e.target.value,
+                      src: url,
                       alt: footerSection.logo?.alt || "Logo",
                     },
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/logo.png"
+                label=""
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Logo Alt Text
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 value={footerSection.logo?.alt || ""}
                 onChange={(e) =>
@@ -977,10 +983,10 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Description
-              </label>
-              <textarea
+              </Label>
+              <Textarea
                 value={footerSection.description || ""}
                 onChange={(e) =>
                   setLocalSection({
@@ -1195,23 +1201,24 @@ export function SectionEditor({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Logo Image (optional)
-              </label>
-              <input
-                type="text"
+              </Label>
+              <ImageUpload
                 value={fashionHeaderSection.logo?.image || ""}
-                onChange={(e) =>
+                onChange={(url) =>
                   setLocalSection({
                     ...fashionHeaderSection,
                     logo: {
                       ...fashionHeaderSection.logo,
-                      image: e.target.value,
+                      image: url,
                     },
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/logo.png"
+                label=""
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
               />
             </div>
 
@@ -1737,31 +1744,32 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Source
-              </label>
-              <input
-                type="text"
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo
+              </Label>
+              <ImageUpload
                 value={fashionFooterSection.logo?.src || ""}
-                onChange={(e) =>
+                onChange={(url) =>
                   setLocalSection({
                     ...fashionFooterSection,
                     logo: {
                       ...fashionFooterSection.logo,
-                      src: e.target.value,
+                      src: url,
                       alt: fashionFooterSection.logo?.alt || "Logo",
                     },
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/logo.png"
+                label=""
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Logo Alt Text
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 value={fashionFooterSection.logo?.alt || ""}
                 onChange={(e) =>
@@ -1779,10 +1787,10 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Description
-              </label>
-              <textarea
+              </Label>
+              <Textarea
                 value={fashionFooterSection.description || ""}
                 onChange={(e) =>
                   setLocalSection({
@@ -1995,23 +2003,24 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Logo Image (optional)
-              </label>
-              <input
-                type="text"
+              </Label>
+              <ImageUpload
                 value={fitnessHeaderSection.logo?.image || ""}
-                onChange={(e) =>
+                onChange={(url) =>
                   setLocalSection({
                     ...fitnessHeaderSection,
                     logo: {
                       ...fitnessHeaderSection.logo,
-                      image: e.target.value,
+                      image: url,
                     },
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/logo.png"
+                label=""
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
               />
             </div>
             <div>
@@ -2548,23 +2557,24 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <Label className="block text-sm font-medium text-gray-700 mb-1">
                 Logo Image (optional)
-              </label>
-              <input
-                type="text"
+              </Label>
+              <ImageUpload
                 value={fitnessFooterSection.logo?.image || ""}
-                onChange={(e) =>
+                onChange={(url) =>
                   setLocalSection({
                     ...fitnessFooterSection,
                     logo: {
                       ...fitnessFooterSection.logo,
-                      image: e.target.value,
+                      image: url,
                     },
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/logo.png"
+                label=""
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
               />
             </div>
             <div>

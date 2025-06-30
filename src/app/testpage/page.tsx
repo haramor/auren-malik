@@ -7,13 +7,38 @@ import Image from "next/image";
 
 export default function TestPage() {
   const [prompt, setPrompt] = useState("");
-  const [conversationHistory, setConversationHistory] = useState<Array<{ role: string; content: string }>>([
-    { role: "assistant", content: "Welcome! I'm here to help you create amazing product images. What kind of product are you thinking about?" },
-    { role: "user", content: "I want to create a t-shirt with a retro robot design" },
-    { role: "assistant", content: "Great choice! A retro robot t-shirt sounds awesome. What colors are you thinking? Any specific style preferences?" },
-    { role: "user", content: "I like neon colors, maybe cyan and pink, with a vintage 80s aesthetic" },
-    { role: "assistant", content: "Perfect! Neon cyan and pink with an 80s vibe will look amazing. Any text or lettering you want on the shirt?" },
-    { role: "user", content: "Yes, I want 'FUTURE VIBES' in a pixelated font underneath the robot" }
+  const [conversationHistory, setConversationHistory] = useState<
+    Array<{ role: string; content: string }>
+  >([
+    {
+      role: "assistant",
+      content:
+        "Welcome! I'm here to help you create amazing product images. What kind of product are you thinking about?",
+    },
+    {
+      role: "user",
+      content: "I want to create a t-shirt with a retro robot design",
+    },
+    {
+      role: "assistant",
+      content:
+        "Great choice! A retro robot t-shirt sounds awesome. What colors are you thinking? Any specific style preferences?",
+    },
+    {
+      role: "user",
+      content:
+        "I like neon colors, maybe cyan and pink, with a vintage 80s aesthetic",
+    },
+    {
+      role: "assistant",
+      content:
+        "Perfect! Neon cyan and pink with an 80s vibe will look amazing. Any text or lettering you want on the shirt?",
+    },
+    {
+      role: "user",
+      content:
+        "Yes, I want 'FUTURE VIBES' in a pixelated font underneath the robot",
+    },
   ]);
 
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -37,11 +62,14 @@ export default function TestPage() {
 
     try {
       // Add current prompt to conversation history
-      const updatedHistory = [...conversationHistory, { role: "user", content: prompt }];
-      
+      const updatedHistory = [
+        ...conversationHistory,
+        { role: "user", content: prompt },
+      ];
+
       // Prepare request body - use existing JSON for modifications if available
       const requestBody: any = {};
-      
+
       if (currentImageJson) {
         // If we have existing JSON, modify it based on user feedback
         requestBody.previousImageJson = currentImageJson;
@@ -51,7 +79,7 @@ export default function TestPage() {
         requestBody.conversationHistory = updatedHistory;
         requestBody.prompt = prompt;
       }
-      
+
       const response = await fetch("/api/image-gen", {
         method: "POST",
         headers: {
@@ -102,11 +130,19 @@ export default function TestPage() {
 
         {/* Conversation History */}
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold text-gray-900">Conversation History</h2>
+          <h2 className="text-xl font-semibold text-gray-900">
+            Conversation History
+          </h2>
           <div className="bg-gray-50 rounded-lg p-4 max-h-40 overflow-y-auto">
             {conversationHistory.map((msg, index) => (
-              <div key={index} className={`mb-2 ${msg.role === 'user' ? 'text-blue-600' : 'text-green-600'}`}>
-                <strong>{msg.role === 'user' ? 'User' : 'Assistant'}:</strong> {msg.content}
+              <div
+                key={index}
+                className={`mb-2 ${
+                  msg.role === "user" ? "text-blue-600" : "text-green-600"
+                }`}
+              >
+                <strong>{msg.role === "user" ? "User" : "Assistant"}:</strong>{" "}
+                {msg.content}
               </div>
             ))}
           </div>
@@ -158,9 +194,10 @@ export default function TestPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder={currentImageJson 
-                ? "Describe how to modify the current image (e.g., 'make it more vibrant', 'change background to blue', 'add text saying Hello')..."
-                : "Add more details or refinements (e.g., 'make it more vibrant', 'add sparkles')..."
+              placeholder={
+                currentImageJson
+                  ? "Describe how to modify the current image (e.g., 'make it more vibrant', 'change background to blue', 'add text saying Hello')..."
+                  : "Add more details or refinements (e.g., 'make it more vibrant', 'add sparkles')..."
               }
               className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base resize-y min-h-[60px] max-h-[150px] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 text-gray-800"
               disabled={isLoading} // Only disable for image loading
@@ -190,14 +227,17 @@ export default function TestPage() {
         {/* Current Image JSON Display */}
         {currentImageJson && (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-gray-900">Current Image JSON</h2>
+            <h2 className="text-xl font-semibold text-gray-900">
+              Current Image JSON
+            </h2>
             <div className="bg-gray-50 rounded-lg p-4 text-left">
               <pre className="text-sm text-gray-700 whitespace-pre-wrap overflow-x-auto">
                 {JSON.stringify(currentImageJson, null, 2)}
               </pre>
             </div>
             <p className="text-sm text-gray-600">
-              This JSON structure will be used as the base for your next modification.
+              This JSON structure will be used as the base for your next
+              modification.
             </p>
           </div>
         )}

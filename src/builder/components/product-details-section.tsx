@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { toast } from "sonner";
 import { ProductDetailsSection } from "@/types/builder";
 
 interface ProductDetailsSectionProps extends ProductDetailsSection {
@@ -38,6 +39,8 @@ export function ProductDetailsSectionComponent({
     null
   );
   const [quantity, setQuantity] = useState(1);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [buttonAnimation, setButtonAnimation] = useState(false);
 
   if (!currentProduct) {
     return (
@@ -61,7 +64,7 @@ export function ProductDetailsSectionComponent({
     return currentProduct?.basePrice || 0; // Already in cents
   };
 
-  const addToCart = () => {
+  const addToCart = async () => {
     if (isPreview) return;
 
     // Require variant selection if product has variants
@@ -71,94 +74,123 @@ export function ProductDetailsSectionComponent({
       currentProduct.variants.length > 0 &&
       !selectedVariant
     ) {
-      console.error("Please select a variant before adding to cart");
-      // Optionally show user-facing error message here
+      toast.error("Please select an option before adding to cart");
       return;
     }
 
-    // Get current price
-    const effectivePrice = getCurrentPrice();
+    setIsAddingToCart(true);
+    setButtonAnimation(true);
 
-    // Create cart item object matching the structure from the image
-    const cartItem = {
-      price_data: {
-        currency: "usd",
-        product_data: {
-          name: currentProduct.title,
-          description: currentProduct.description || "",
-          images:
-            currentProduct.images?.length > 0
-              ? [currentProduct.images[0].src]
-              : [],
-        },
-      },
-      unit_amount: effectivePrice,
-      tax_behavior: "exclusive",
-      quantity: quantity,
-      // Additional metadata for easier cart management
-      productId: currentProduct._id,
-      variantId:
-        selectedVariant?.id ||
-        selectedVariant?._key ||
-        selectedVariant?.name ||
-        undefined,
-      variantName:
-        selectedVariant?.name || selectedVariant?.option || undefined,
-      timestamp: new Date().toISOString(),
-    };
-
-    // Get existing cart items from localStorage
-    const existingCart = localStorage.getItem("cart_items");
-    let cartItems = [];
-
-    if (existingCart) {
-      try {
-        cartItems = JSON.parse(existingCart);
-      } catch (error) {
-        console.error("Error parsing cart items from localStorage:", error);
-        cartItems = [];
-      }
-    }
-
-    // Check if item already exists in cart (same product and variant)
-    const existingItemIndex = cartItems.findIndex(
-      (item: any) =>
-        item.productId === currentProduct._id &&
-        item.variantId ===
-          (selectedVariant?.id ||
-            selectedVariant?._key ||
-            selectedVariant?.name)
-    );
-
-    if (existingItemIndex !== -1) {
-      // Update quantity if item exists
-      cartItems[existingItemIndex].quantity += quantity;
-      cartItems[existingItemIndex].timestamp = new Date().toISOString();
-    } else {
-      // Add new item to cart
-      cartItems.push(cartItem);
-    }
-
-    // Save updated cart to localStorage
     try {
-      localStorage.setItem("cart_items", JSON.stringify(cartItems));
-      console.log("Added to cart:", cartItem);
+      // Get current price
+      const effectivePrice = getCurrentPrice();
 
-      // Optional: Show a success message or trigger a cart update event
-      window.dispatchEvent(
-        new CustomEvent("cartUpdated", {
-          detail: {
-            action: "add",
-            item: cartItem,
-            totalItems: cartItems.reduce(
-              (sum: number, item: any) => sum + item.quantity,
-              0
-            ),
+      // Create cart item object matching the structure from the image
+      const cartItem = {
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: currentProduct.title,
+            description: currentProduct.description || "",
+            images:
+              currentProduct.images?.length > 0
+                ? [currentProduct.images[0].src]
+                : [],
           },
-        })
+        },
+        unit_amount: effectivePrice,
+        tax_behavior: "exclusive",
+        quantity: quantity,
+        // Additional metadata for easier cart management
+        productId: currentProduct._id,
+        variantId:
+          selectedVariant?.id ||
+          selectedVariant?._key ||
+          selectedVariant?.name ||
+          undefined,
+        variantName:
+          selectedVariant?.name || selectedVariant?.option || undefined,
+        timestamp: new Date().toISOString(),
+      };
+
+      // Get existing cart items from localStorage
+      const existingCart = localStorage.getItem("cart_items");
+      let cartItems = [];
+
+      if (existingCart) {
+        try {
+          cartItems = JSON.parse(existingCart);
+        } catch (error) {
+          console.error("Error parsing cart items from localStorage:", error);
+          cartItems = [];
+        }
+      }
+
+      // Check if item already exists in cart (same product and variant)
+      const existingItemIndex = cartItems.findIndex(
+        (item: any) =>
+          item.productId === currentProduct._id &&
+          item.variantId ===
+            (selectedVariant?.id ||
+              selectedVariant?._key ||
+              selectedVariant?.name)
       );
+
+      if (existingItemIndex !== -1) {
+        // Update quantity if item exists
+        cartItems[existingItemIndex].quantity += quantity;
+        cartItems[existingItemIndex].timestamp = new Date().toISOString();
+      } else {
+        // Add new item to cart
+        cartItems.push(cartItem);
+      }
+
+      // Save updated cart to localStorage
+      try {
+        localStorage.setItem("cart_items", JSON.stringify(cartItems));
+        console.log("Added to cart:", cartItem);
+
+        // Show success toast
+        const variantText = selectedVariant?.name || selectedVariant?.option;
+        const message = `Added ${quantity} ${currentProduct.title}${
+          variantText ? ` (${variantText})` : ""
+        } to cart!`;
+
+        toast.success(message, {
+          description: `Total: ${formatPrice(effectivePrice * quantity)}`,
+          duration: 3000,
+        });
+
+        // Optional: Show a success message or trigger a cart update event
+        window.dispatchEvent(
+          new CustomEvent("cartUpdated", {
+            detail: {
+              action: "add",
+              item: cartItem,
+              totalItems: cartItems.reduce(
+                (sum: number, item: any) => sum + item.quantity,
+                0
+              ),
+            },
+          })
+        );
+      } catch (error) {
+        console.error("Error saving cart to localStorage:", error);
+        toast.error("Failed to add item to cart", {
+          description: "Please try again",
+        });
+      }
     } catch (error) {
-      console.error("Error saving cart to localStorage:", error);
+      console.error("Error adding to cart:", error);
+      toast.error("Something went wrong", {
+        description: "Please try again",
+      });
+    } finally {
+      setIsAddingToCart(false);
+      // Reset animation after a short delay
+      setTimeout(() => {
+        setButtonAnimation(false);
+      }, 200);
     }
   };
 
@@ -371,16 +403,29 @@ export function ProductDetailsSectionComponent({
                   onClick={addToCart}
                   disabled={
                     isPreview ||
+                    isAddingToCart ||
                     (currentProduct.hasVariants &&
                       currentProduct.variants &&
                       currentProduct.variants.length > 0 &&
                       !selectedVariant)
                   }
-                  className="w-full h-12 text-lg"
+                  className={`w-full h-12 text-lg button-scale ${
+                    buttonAnimation
+                      ? "animate-cart-success shadow-lg"
+                      : "hover:shadow-md"
+                  }`}
                   style={{ backgroundColor: primaryColor }}
                 >
-                  <ShoppingCart className="w-5 h-5 mr-2" />
-                  Add to Cart - {formatPrice(getCurrentPrice() * quantity)}
+                  <ShoppingCart
+                    className={`w-5 h-5 mr-2 transition-all duration-200 ${
+                      isAddingToCart ? "animate-spin scale-110" : ""
+                    }`}
+                  />
+                  {isAddingToCart
+                    ? "Adding..."
+                    : `Add to Cart - ${formatPrice(
+                        getCurrentPrice() * quantity
+                      )}`}
                 </Button>
               )}
 

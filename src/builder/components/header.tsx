@@ -7,6 +7,9 @@ import { ShoppingCart, Search, Menu, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import { builderAPI } from "@/lib/api";
+import { useCart } from "@/hooks/useCart";
+import CartSidebar from "@/components/ui/cart-sidebar";
+import { useParams } from "next/navigation";
 
 export interface HeaderProps {
   logo?: {
@@ -42,23 +45,20 @@ export default function Header({
     width: 110,
     height: 40,
   },
-  categories = [
-    { name: "Apparel", slug: "apparel", count: 24 },
-    { name: "Accessories", slug: "accessories", count: 18 },
-  ],
+  categories = [],
   showSearch = true,
   // showWishlist = true,
   showCart = true,
-  externalLinks = [
-    { name: "What's Cluely?", href: "https://cluely.com/", external: true },
-  ],
+  externalLinks = [],
   isSticky = true,
   isPreview = false,
   siteId,
 }: // primaryColor,
 // secondaryColor,
 HeaderProps) {
-  // const [cartOpen, setCartOpen] = useState(false);
+  const { isCartOpen, cartCount, openCart, closeCart } = useCart();
+  const params = useParams();
+  const subdomain = params?.subdomain as string;
   const [dynamicCategories, setDynamicCategories] = useState<
     Array<{
       name: string;
@@ -90,7 +90,7 @@ HeaderProps) {
       console.log("Cart clicked in preview mode");
       return;
     }
-    // setCartOpen(true);
+    openCart();
   };
 
   // Use dynamic categories if available, otherwise use default categories
@@ -166,7 +166,7 @@ HeaderProps) {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           {/* {showWishlist && (
             <Button variant="ghost" size="icon">
               <Heart className="h-5 w-5" />
@@ -180,16 +180,23 @@ HeaderProps) {
               onClick={handleOpenCart}
             >
               <ShoppingCart className="h-5 w-5" />
-              {/* Mock cart badge for preview */}
-              {isPreview && (
+              {/* Cart badge */}
+              {(isPreview || cartCount > 0) && (
                 <span className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-primary text-primary-foreground rounded-full">
-                  2
+                  {isPreview ? 2 : cartCount}
                 </span>
               )}
             </Button>
           )}
         </div>
       </div>
+
+      {/* Cart Sidebar */}
+      <CartSidebar
+        isOpen={isCartOpen}
+        onClose={closeCart}
+        subdomain={subdomain}
+      />
     </header>
   );
 }

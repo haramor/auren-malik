@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
-import { Plus, Minus, ShoppingCart } from "lucide-react";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export interface ProductDetailsProps {
   product: {
@@ -73,6 +74,7 @@ export default function ProductDetails({
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [buttonAnimation, setButtonAnimation] = useState(false);
 
   // Check for toast parameters on component mount
   useEffect(() => {
@@ -89,8 +91,11 @@ export default function ProductDetails({
         variantOption ? ` (${variantOption})` : ""
       } to cart!`;
 
-      // Toast notification would go here if sonner is available
-      console.log("Added to cart:", message);
+      // Show toast notification
+      toast.success(message, {
+        description: `Successfully added to your cart`,
+        duration: 3000,
+      });
     }
   }, [searchParams, router, showToastNotifications]);
 
@@ -151,13 +156,14 @@ export default function ProductDetails({
       product.variants.length > 0 &&
       !selectedVariant
     ) {
-      console.error("Please select a variant before adding to cart");
+      toast.error("Please select an option before adding to cart");
       return;
     }
 
     if (!currentPrice) return;
 
     setIsAddingToCart(true);
+    setButtonAnimation(true);
 
     try {
       const cartItem = {
@@ -181,20 +187,14 @@ export default function ProductDetails({
       }
 
       if (showToastNotifications) {
-        const params = new URLSearchParams(searchParams);
-        params.set("added", "true");
-        params.set("productName", product.name);
-        if (selectedVariant?.option || selectedVariant?.name) {
-          params.set(
-            "variantOption",
-            (selectedVariant.option || selectedVariant.name) ?? ""
-          );
-        } else {
-          params.delete("variantOption");
-        }
-        params.set("quantity", quantity.toString());
-        router.push(`${window.location.pathname}?${params.toString()}`, {
-          scroll: false,
+        const variantText = selectedVariant?.option || selectedVariant?.name;
+        const message = `Added ${quantity} ${product.name}${
+          variantText ? ` (${variantText})` : ""
+        } to cart!`;
+
+        toast.success(message, {
+          description: `Total: ${formatPrice(currentPrice * quantity)}`,
+          duration: 3000,
         });
       }
 
@@ -212,10 +212,16 @@ export default function ProductDetails({
     } catch (error) {
       console.error("Error adding to cart:", error);
       if (showToastNotifications) {
-        console.error("Failed to add item to cart. Please try again.");
+        toast.error("Failed to add item to cart", {
+          description: "Please try again",
+        });
       }
     } finally {
       setIsAddingToCart(false);
+      // Reset animation after a short delay
+      setTimeout(() => {
+        setButtonAnimation(false);
+      }, 200);
     }
   };
 
@@ -384,7 +390,11 @@ export default function ProductDetails({
             <div className="space-y-3">
               <Button
                 size="lg"
-                className="w-full"
+                className={`w-full button-scale ${
+                  buttonAnimation
+                    ? "animate-cart-success shadow-lg"
+                    : "hover:shadow-md"
+                }`}
                 onClick={handleAddToCart}
                 disabled={
                   !currentPrice ||
@@ -395,7 +405,11 @@ export default function ProductDetails({
                     !selectedVariant)
                 }
               >
-                <ShoppingCart className="h-5 w-5 mr-2" />
+                <ShoppingCart
+                  className={`h-5 w-5 mr-2 transition-all duration-200 ${
+                    isAddingToCart ? "animate-spin scale-110" : ""
+                  }`}
+                />
                 {isAddingToCart ? "Adding..." : "Add to Cart"}
               </Button>
 

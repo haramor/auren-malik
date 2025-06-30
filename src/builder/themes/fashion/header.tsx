@@ -1,24 +1,27 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { ShoppingCart, User, Menu, X, Search, Heart } from "lucide-react"
-import Link from "next/link"
-import { useState } from "react"
+import { Button } from "@/components/ui/button";
+import { ShoppingCart, User, Menu, X, Search, Heart } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useCart } from "@/hooks/useCart";
+import CartSidebar from "@/components/ui/cart-sidebar";
+import { useParams } from "next/navigation";
 
 interface FashionHeaderProps {
-  title?: string
+  title?: string;
   logo?: {
-    text?: string
-    image?: string
-  }
+    text?: string;
+    image?: string;
+  };
   navigation?: Array<{
-    name: string
-    href: string
-  }>
-  showCart?: boolean
-  showAccount?: boolean
-  showSearch?: boolean
-  className?: string
+    name: string;
+    href: string;
+  }>;
+  showCart?: boolean;
+  showAccount?: boolean;
+  showSearch?: boolean;
+  className?: string;
 }
 
 export default function FashionHeader({
@@ -28,14 +31,17 @@ export default function FashionHeader({
     { name: "New", href: "/new" },
     { name: "Women", href: "/women" },
     { name: "Men", href: "/men" },
-    { name: "Sale", href: "/sale" }
+    { name: "Sale", href: "/sale" },
   ],
   showCart = true,
   showAccount = true,
   showSearch = true,
-  className = ""
+  className = "",
 }: FashionHeaderProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isCartOpen, cartCount, openCart, closeCart } = useCart();
+  const params = useParams();
+  const subdomain = params?.subdomain as string;
 
   return (
     <header className={`bg-black text-white sticky top-0 z-50 ${className}`}>
@@ -44,9 +50,9 @@ export default function FashionHeader({
           {/* Logo */}
           <Link href="/" className="flex items-center">
             {logo?.image ? (
-              <img 
-                src={logo.image} 
-                alt={logo.text || title} 
+              <img
+                src={logo.image}
+                alt={logo.text || title}
                 className="h-8 w-auto"
               />
             ) : (
@@ -102,11 +108,14 @@ export default function FashionHeader({
                 variant="ghost"
                 size="sm"
                 className="text-white hover:text-pink-400 hover:bg-white/10 p-2 relative"
+                onClick={openCart}
               >
                 <ShoppingCart className="w-5 h-5" />
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-pink-500 text-white text-xs flex items-center justify-center font-bold">
-                  0
-                </span>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-pink-500 text-white text-xs flex items-center justify-center font-bold">
+                    {cartCount}
+                  </span>
+                )}
               </Button>
             )}
           </div>
@@ -116,7 +125,11 @@ export default function FashionHeader({
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="lg:hidden p-2 text-white hover:text-pink-400 transition-colors"
           >
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
 
@@ -160,9 +173,10 @@ export default function FashionHeader({
                     variant="ghost"
                     size="sm"
                     className="text-white hover:text-pink-400 hover:bg-white/10"
+                    onClick={openCart}
                   >
                     <ShoppingCart className="w-5 h-5 mr-2" />
-                    Cart (0)
+                    Cart ({cartCount})
                   </Button>
                 )}
               </div>
@@ -170,6 +184,13 @@ export default function FashionHeader({
           </div>
         )}
       </div>
+
+      {/* Cart Sidebar */}
+      <CartSidebar
+        isOpen={isCartOpen}
+        onClose={closeCart}
+        subdomain={subdomain}
+      />
     </header>
-  )
-} 
+  );
+}

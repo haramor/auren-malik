@@ -1,60 +1,72 @@
 {
-  "exportedAt": "2025-06-27T19:57:36.814Z",
-  "totalCount": 9,
+  "exportedAt": "2025-06-30T18:19:04.067Z",
+  "totalCount": 11,
   "entries": [
     {
-      "email": "gaorosanna02@gmail.com",
+      "email": "lexi.schwartz27@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T19:53:10.399Z",
-      "id": "cmcf8c2660000ju048q8j1v5c"
+      "joinedAt": "2025-06-30T17:58:40.628Z",
+      "id": "cmcjekdf70000jo04p4xw3g50"
     },
     {
-      "email": "123@gmail.com",
+      "email": "sunilparjapat07@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T19:14:13.687Z",
-      "id": "cmcf6xz5j0001jq047is30gcs"
+      "joinedAt": "2025-06-30T17:08:12.804Z",
+      "id": "cmcjcrh4z0004l704o4mc9wwx"
     },
     {
-      "email": "devikagehlaut@gmail.com",
+      "email": "melvel1425@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T19:00:16.560Z",
-      "id": "cmcf6g1800000jq04oyzvtjhf"
+      "joinedAt": "2025-06-30T17:07:16.231Z",
+      "id": "cmcjcq9hj0003l704katjtn7g"
     },
     {
-      "email": "rosanna.gao@yale.edu",
+      "email": "rohankadyan111@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T18:57:58.095Z",
-      "id": "cmcf6d2dq0002la04kee4uenh"
+      "joinedAt": "2025-06-30T16:35:29.518Z",
+      "id": "cmcjble9a0005ik04y2hhhby1"
     },
     {
-      "email": "skjeflise@fslj.ceo",
+      "email": "pjakhar711@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T18:57:40.670Z",
-      "id": "cmcf6coxq0001la04grybvxpc"
+      "joinedAt": "2025-06-30T16:34:16.194Z",
+      "id": "cmcjbjtoh0004ik04k8zfz0im"
     },
     {
-      "email": "esfdlij@fslij.cefs",
+      "email": "aksangwan90@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T18:57:20.679Z",
-      "id": "cmcf6c9if0000la040s9o3qul"
+      "joinedAt": "2025-06-30T16:23:42.499Z",
+      "id": "cmcjb68pv0003ik04q6wvnpnk"
     },
     {
-      "email": "michael.jiujiu.ren@gmail.com",
+      "email": "santramyadav2812@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T18:53:14.262Z",
-      "id": "cmcf66zdh0000wvyvo6aygig5"
+      "joinedAt": "2025-06-30T16:08:38.766Z",
+      "id": "cmcjamve50002ik04lgdulavh"
     },
     {
-      "email": "francis.fan@yale.edu",
+      "email": "dannygsoccer@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T18:45:55.204Z",
-      "id": "cmcf5xklf00010paul1yzwvm9"
+      "joinedAt": "2025-06-30T16:08:16.913Z",
+      "id": "cmcjamej40001ik04hzjm5bb5"
     },
     {
-      "email": "yanfei.fan@gmail.com",
+      "email": "neeshajoshi92@gmail.com",
       "option": null,
-      "joinedAt": "2025-06-27T17:36:35.712Z",
-      "id": "cmcf3gf4000000paucgw46sdk"
+      "joinedAt": "2025-06-30T15:54:27.520Z",
+      "id": "cmcja4mkf0000ik04el95c2sj"
+    },
+    {
+      "email": "deepakantil22187@gmail.com",
+      "option": null,
+      "joinedAt": "2025-06-30T15:30:40.726Z",
+      "id": "cmcj9a1n90000la04gi6edo6l"
+    },
+    {
+      "email": "ethan.hsu@yale.edu",
+      "option": null,
+      "joinedAt": "2025-06-30T03:44:31.712Z",
+      "id": "cmcik1xi80000l704gk8znm8i"
     }
   ]
 }
