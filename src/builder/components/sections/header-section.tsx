@@ -1,7 +1,7 @@
 "use client";
 
-import Header from '../header';
-import { HeaderSection } from '@/types/builder';
+import Header from "../header";
+import { HeaderSection } from "@/types/builder";
 
 interface HeaderSectionProps {
   section: HeaderSection;
@@ -14,14 +14,14 @@ export default function HeaderSectionComponent({
   section,
   isPreview = false,
   primaryColor,
-  secondaryColor
+  secondaryColor,
 }: HeaderSectionProps) {
   return (
     <Header
       logo={section.logo}
       categories={section.categories}
       showSearch={section.showSearch}
-      showWishlist={section.showWishlist}
+      // showWishlist={section.showWishlist}
       showCart={section.showCart}
       externalLinks={section.externalLinks}
       isSticky={section.isSticky}
@@ -30,4 +30,4 @@ export default function HeaderSectionComponent({
       secondaryColor={secondaryColor}
     />
   );
-} 
+}

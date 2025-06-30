@@ -13,6 +13,7 @@ export interface ProductDetailsProps {
     name: string;
     description?: string | null;
     priceInCents?: number | null;
+    basePrice?: number | null;
     sku?: string | null;
     images?: any[];
     category?: string | null;
@@ -41,7 +42,6 @@ export interface ProductDetailsProps {
     sku?: string;
   }) => void;
   showQuantitySelector?: boolean;
-  showWishlistButton?: boolean;
   showToastNotifications?: boolean;
   enableCartRedirect?: boolean;
   className?: string;
@@ -51,7 +51,6 @@ export default function ProductDetails({
   product,
   onAddToCart,
   showQuantitySelector = true,
-  showWishlistButton = true,
   showToastNotifications = true,
   enableCartRedirect = false,
   className = "",
@@ -96,7 +95,8 @@ export default function ProductDetails({
   }, [searchParams, router, showToastNotifications]);
 
   // Get the current price based on selected variant or base product price
-  const currentPrice = selectedVariant?.priceInCents || product.priceInCents;
+  const currentPrice =
+    selectedVariant?.priceInCents || product.priceInCents || product.basePrice;
 
   // Get the current image - either from variant or product images
   const getCurrentImage = () => {
@@ -399,12 +399,12 @@ export default function ProductDetails({
                 {isAddingToCart ? "Adding..." : "Add to Cart"}
               </Button>
 
-              {showWishlistButton && (
+              {/* {showWishlistButton && (
                 <Button variant="outline" size="lg" className="w-full">
                   <Heart className="h-5 w-5 mr-2" />
                   Add to Wishlist
                 </Button>
-              )}
+              )} */}
             </div>
           </div>
         </div>

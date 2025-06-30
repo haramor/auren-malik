@@ -470,12 +470,14 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                         <Input
                           id="basePrice"
                           type="number"
-                          step="0.01"
+                          step="1"
                           value={newProduct.basePrice || ""}
                           onChange={(e) =>
                             setNewProduct({
                               ...newProduct,
-                              basePrice: parseFloat(e.target.value) || 0,
+                              basePrice: Math.round(
+                                parseFloat(e.target.value) || 0
+                              ),
                             })
                           }
                           placeholder="2999 for $29.99"
@@ -719,19 +721,21 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                 </div>
 
                                 <div>
-                                  <Label>Price ($) (optional)</Label>
+                                  <Label>Price (cents) (optional)</Label>
                                   <Input
                                     type="number"
-                                    step="0.01"
+                                    step="1"
                                     value={variant.price || ""}
                                     onChange={(e) =>
                                       updateVariant(
                                         index,
                                         "price",
-                                        parseFloat(e.target.value) || undefined
+                                        Math.round(
+                                          parseFloat(e.target.value) || 0
+                                        )
                                       )
                                     }
-                                    placeholder="32.99"
+                                    placeholder="3299 for $32.99"
                                   />
                                 </div>
 

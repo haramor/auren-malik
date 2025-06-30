@@ -105,7 +105,7 @@ interface FitnessProductGridProps {
   viewAllText?: string;
   gridCols?: number;
   showCategory?: boolean;
-  showWishlistButton?: boolean;
+  // showWishlistButton?: boolean;
   emptyStateMessage?: string;
   maxProducts?: number;
   selectedProducts?: string[];
@@ -129,7 +129,7 @@ export default function FitnessProductGrid({
   viewAllText = "VIEW ALL",
   gridCols = 4,
   showCategory = true,
-  showWishlistButton = true,
+  // showWishlistButton = true,
   emptyStateMessage = "No products available yet.",
   maxProducts = 8,
   selectedProducts = [],
@@ -237,11 +237,11 @@ FitnessProductGridProps) {
                   </div>
                 )}
 
-                {showWishlistButton && (
+                {/* {showWishlistButton && (
                   <button className="absolute top-4 right-4 w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-600 hover:text-red-500 hover:bg-white transition-all duration-300 shadow-lg">
                     <Heart className="w-5 h-5" />
                   </button>
-                )}
+                )} */}
 
                 {showCategory && product.category && (
                   <div className="absolute top-4 left-4">

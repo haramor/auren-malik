@@ -31,7 +31,6 @@ export interface ProductCardProps {
     }>;
   };
   showCategory?: boolean;
-  showWishlistButton?: boolean;
   currentCategorySlug?: string;
   className?: string;
   siteSubdomain?: string; // Site subdomain for linking
@@ -40,7 +39,6 @@ export interface ProductCardProps {
 export default function ProductCard({
   product,
   showCategory = true,
-  showWishlistButton = false,
   currentCategorySlug,
   className = "",
   siteSubdomain,
@@ -76,7 +74,7 @@ export default function ProductCard({
                 <span className="text-4xl text-slate-400">📦</span>
               )}
             </div>
-            {showWishlistButton && (
+            {/* {showWishlistButton && (
               <Button
                 size="icon"
                 variant="outline"
@@ -84,7 +82,7 @@ export default function ProductCard({
               >
                 <Heart className="h-4 w-4" />
               </Button>
-            )}
+            )} */}
           </div>
 
           <div className="p-4">
