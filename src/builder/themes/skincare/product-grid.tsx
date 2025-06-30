@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Heart, Star, ShoppingCart } from "lucide-react";
+import { Star, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { SkincareProductGridSection } from "@/types/builder";
