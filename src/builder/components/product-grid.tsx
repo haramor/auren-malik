@@ -42,7 +42,7 @@ export interface ProductGridProps {
   viewAllText?: string;
   gridCols?: 1 | 2 | 3 | 4 | 5 | 6;
   showCategory?: boolean;
-  showWishlistButton?: boolean;
+  // showWishlistButton?: boolean;
   emptyStateMessage?: string;
   maxProducts?: number;
   className?: string;
@@ -60,14 +60,14 @@ export default function ProductGrid({
   viewAllText = "View all",
   gridCols = 4,
   showCategory = true,
-  showWishlistButton = true,
+  // showWishlistButton = true,
   emptyStateMessage = "No products available yet.",
   maxProducts,
   className = "",
   siteSubdomain,
 }: ProductGridProps) {
-  const displayProducts = maxProducts 
-    ? products.slice(0, maxProducts) 
+  const displayProducts = maxProducts
+    ? products.slice(0, maxProducts)
     : products;
 
   const getGridColsClass = () => {
@@ -114,7 +114,7 @@ export default function ProductGrid({
                 key={product.id || product._id}
                 product={product}
                 showCategory={showCategory}
-                showWishlistButton={showWishlistButton}
+                // showWishlistButton={showWishlistButton}
                 siteSubdomain={siteSubdomain}
               />
             ))
@@ -129,4 +129,4 @@ export default function ProductGrid({
       </div>
     </section>
   );
-} 
+}

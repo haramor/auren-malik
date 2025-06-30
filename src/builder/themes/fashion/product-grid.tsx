@@ -90,7 +90,7 @@ export default function FashionProductGrid({
   viewAllText = "VIEW ALL",
   gridCols = 4,
   showCategory = true,
-  showWishlistButton = true,
+  // showWishlistButton = true,
   maxProducts = 8,
   products = [],
   isPreview = false,
@@ -187,11 +187,11 @@ export default function FashionProductGrid({
                     <div className="absolute inset-0 bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300" />
 
                     {/* Wishlist Button */}
-                    {showWishlistButton && (
+                    {/* {showWishlistButton && (
                       <button className="absolute top-4 right-4 w-8 h-8 bg-white text-black hover:text-white transition-colors duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
                         ♡
                       </button>
-                    )}
+                    )} */}
 
                     {/* Category Badge */}
                     {showCategory && product.category && (

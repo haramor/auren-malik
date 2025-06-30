@@ -123,7 +123,6 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         viewAllText: 'View all',
         gridCols: 4,
         showCategory: true,
-        showWishlistButton: true,
         emptyStateMessage: 'No products available yet.',
         maxProducts: 8,
         selectedProducts: []
@@ -142,7 +141,6 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         _type: 'productDetails',
         layout: 'side-by-side',
         showQuantitySelector: true,
-        showWishlistButton: true,
         showAddToCartButton: true,
         showVariantSelector: true,
         showDescription: true,
@@ -164,7 +162,6 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             { name: 'Accessories', slug: 'accessories', count: 18 }
         ],
         showSearch: true,
-        showWishlist: true,
         showCart: true,
         externalLinks: [
             { name: 'What\'s Cluely?', href: 'https://cluely.com/', external: true }
@@ -235,7 +232,6 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         viewAllText: 'View all',
         gridCols: 4,
         showCategory: true,
-        showWishlistButton: true,
         emptyStateMessage: 'No products available yet.',
         maxProducts: 8,
         selectedProducts: []
@@ -303,7 +299,6 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         viewAllText: 'View all',
         gridCols: 3,
         showCategory: true,
-        showWishlistButton: false,
         emptyStateMessage: 'No products available yet.',
         maxProducts: 6,
         selectedProducts: []
@@ -369,7 +364,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         viewAllText: 'View all',
         gridCols: 4,
         showCategory: true,
-        showWishlistButton: true,
+        // showWishlistButton: true,
         maxProducts: 8,
         selectedProducts: [],
         emptyStateMessage: 'No products available yet.'

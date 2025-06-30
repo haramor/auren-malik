@@ -30,23 +30,24 @@ export function ProductGridSectionComponent({
 
   // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
   let products = passedProducts || fetchedProducts;
-  
+
   // Debug logging
-  console.log('🔍 ProductGridSection Debug:', {
+  console.log("🔍 ProductGridSection Debug:", {
     passedProductsCount: passedProducts?.length,
     fetchedProductsCount: fetchedProducts?.length,
     currentProduct: currentProduct?._id,
     isPreview,
-    siteId
+    siteId,
   });
-  
+
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
     const originalCount = products.length;
-    products = products.filter((product: any) => 
-      product._id !== currentProduct._id && product.id !== currentProduct._id
+    products = products.filter(
+      (product: any) =>
+        product._id !== currentProduct._id && product.id !== currentProduct._id
     );
-    console.log('🔍 Filtered products:', originalCount, '->', products.length);
+    console.log("🔍 Filtered products:", originalCount, "->", products.length);
   }
 
   return (
@@ -61,10 +62,9 @@ export function ProductGridSectionComponent({
       viewAllText={section.viewAllText}
       gridCols={section.gridCols}
       showCategory={section.showCategory}
-      showWishlistButton={section.showWishlistButton}
       emptyStateMessage={section.emptyStateMessage}
       maxProducts={section.maxProducts}
       siteSubdomain={site?.subdomain}
     />
   );
-} 
+}

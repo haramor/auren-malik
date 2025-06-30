@@ -19,7 +19,7 @@ interface ProductDetailsSectionProps extends ProductDetailsSection {
 export function ProductDetailsSectionComponent({
   layout = "side-by-side",
   showQuantitySelector = true,
-  showWishlistButton = true,
+  // showWishlistButton = true,
   showAddToCartButton = true,
   showVariantSelector = true,
   showDescription = true,
@@ -384,7 +384,7 @@ export function ProductDetailsSectionComponent({
                 </Button>
               )}
 
-              {showWishlistButton && (
+              {/* {showWishlistButton && (
                 <Button
                   variant="outline"
                   className="w-full h-12"
@@ -393,7 +393,7 @@ export function ProductDetailsSectionComponent({
                   <Heart className="w-5 h-5 mr-2" />
                   Add to Wishlist
                 </Button>
-              )}
+              )} */}
             </div>
 
             {/* Product Description */}

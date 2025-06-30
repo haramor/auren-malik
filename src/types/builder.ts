@@ -239,7 +239,7 @@ export interface ProductGridSection extends BaseSection {
     viewAllText?: string
     gridCols?: 1 | 2 | 3 | 4 | 5 | 6
     showCategory?: boolean
-    showWishlistButton?: boolean
+    // showWishlistButton?: boolean
     emptyStateMessage?: string
     maxProducts?: number
     // Manual product selection only
@@ -262,7 +262,7 @@ export interface ProductDetailsSection extends BaseSection {
     _type: 'productDetails'
     layout: 'side-by-side' | 'stacked' | 'full-width'
     showQuantitySelector?: boolean
-    showWishlistButton?: boolean
+    // showWishlistButton?: boolean
     showAddToCartButton?: boolean
     showVariantSelector?: boolean
     showDescription?: boolean
@@ -286,7 +286,7 @@ export interface HeaderSection extends BaseSection {
         count?: number
     }>
     showSearch?: boolean
-    showWishlist?: boolean
+    // showWishlist?: boolean
     showCart?: boolean
     externalLinks?: Array<{
         name: string
@@ -384,7 +384,7 @@ export interface FashionProductGridSection extends BaseSection {
     viewAllText?: string
     gridCols?: 1 | 2 | 3 | 4 | 5 | 6
     showCategory?: boolean
-    showWishlistButton?: boolean
+    // showWishlistButton?: boolean
     emptyStateMessage?: string
     maxProducts?: number
     selectedProducts?: string[]
@@ -476,7 +476,7 @@ export interface SkincareProductGridSection extends BaseSection {
     viewAllText?: string
     gridCols?: 1 | 2 | 3 | 4 | 5 | 6
     showCategory?: boolean
-    showWishlistButton?: boolean
+    // showWishlistButton?: boolean
     emptyStateMessage?: string
     maxProducts?: number
     selectedProducts?: string[]
@@ -556,7 +556,7 @@ export interface FitnessProductGridSection extends BaseSection {
     viewAllText?: string
     gridCols?: number
     showCategory?: boolean
-    showWishlistButton?: boolean
+    // showWishlistButton?: boolean
     maxProducts?: number
     selectedProducts?: string[]
     products?: any[]

@@ -483,20 +483,6 @@ export function SectionEditor({
                 />
                 Show View All Button
               </label>
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={productGridSection.showWishlistButton ?? false}
-                  onChange={(e) =>
-                    setLocalSection({
-                      ...productGridSection,
-                      showWishlistButton: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                Show Wishlist Button
-              </label>
             </div>
           </div>
         );
@@ -665,20 +651,6 @@ export function SectionEditor({
                   className="mr-2"
                 />
                 Show Quantity Selector
-              </label>
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={productDetailsSection.showWishlistButton !== false}
-                  onChange={(e) =>
-                    setLocalSection({
-                      ...productDetailsSection,
-                      showWishlistButton: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                Show Wishlist Button
               </label>
               <label className="flex items-center">
                 <input
@@ -925,20 +897,6 @@ export function SectionEditor({
                   className="mr-2"
                 />
                 Show Search Bar
-              </label>
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={headerSection.showWishlist ?? false}
-                  onChange={(e) =>
-                    setLocalSection({
-                      ...headerSection,
-                      showWishlist: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                Show Wishlist Button
               </label>
               <label className="flex items-center">
                 <input
@@ -1770,20 +1728,6 @@ export function SectionEditor({
                 />
                 Show Product Categories
               </label>
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={fashionProductGridSection.showWishlistButton ?? true}
-                  onChange={(e) =>
-                    setLocalSection({
-                      ...fashionProductGridSection,
-                      showWishlistButton: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                Show Wishlist Buttons
-              </label>
             </div>
           </div>
         );
@@ -2575,20 +2519,6 @@ export function SectionEditor({
                   className="mr-2"
                 />
                 Show Product Categories
-              </label>
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={fitnessProductGridSection.showWishlistButton ?? true}
-                  onChange={(e) =>
-                    setLocalSection({
-                      ...fitnessProductGridSection,
-                      showWishlistButton: e.target.checked,
-                    })
-                  }
-                  className="mr-2"
-                />
-                Show Wishlist Buttons
               </label>
             </div>
           </div>
