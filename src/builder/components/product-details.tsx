@@ -24,6 +24,8 @@ export interface ProductDetailsProps {
       sku?: string | null;
       imageSrc?: string | null;
       imageIndex?: number | null;
+      _key?: string;
+      name?: string;
     }>;
     variantName?: string | null;
     variantOptions?: string[];
@@ -56,10 +58,18 @@ export default function ProductDetails({
 }: ProductDetailsProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [selectedVariant, setSelectedVariant] = useState(
-    product.hasVariants && product.variants && product.variants.length > 0
-      ? product.variants[0]
-      : null
+  const [selectedVariant, setSelectedVariant] = useState<{
+    id: string;
+    option: string;
+    priceInCents?: number | null;
+    sku?: string | null;
+    imageSrc?: string | null;
+    imageIndex?: number | null;
+    _key?: string;
+    name?: string;
+  } | null>(
+    // Don't auto-select the first variant - let user choose
+    null
   );
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -112,7 +122,16 @@ export default function ProductDetails({
     return "/api/placeholder/400/400";
   };
 
-  const handleVariantChange = (variant: typeof selectedVariant) => {
+  const handleVariantChange = (variant: {
+    id: string;
+    option: string;
+    priceInCents?: number | null;
+    sku?: string | null;
+    imageSrc?: string | null;
+    imageIndex?: number | null;
+    _key?: string;
+    name?: string;
+  }) => {
     setSelectedVariant(variant);
     // If variant has a specific image, switch to it
     if (
@@ -125,6 +144,17 @@ export default function ProductDetails({
   };
 
   const handleAddToCart = async () => {
+    // Require variant selection if product has variants
+    if (
+      product.hasVariants &&
+      product.variants &&
+      product.variants.length > 0 &&
+      !selectedVariant
+    ) {
+      console.error("Please select a variant before adding to cart");
+      return;
+    }
+
     if (!currentPrice) return;
 
     setIsAddingToCart(true);
@@ -133,8 +163,13 @@ export default function ProductDetails({
       const cartItem = {
         productId: product.id,
         productName: product.name,
-        variantId: selectedVariant?.id,
-        variantOption: selectedVariant?.option,
+        variantId:
+          selectedVariant?.id ||
+          selectedVariant?._key ||
+          selectedVariant?.name ||
+          undefined,
+        variantOption:
+          selectedVariant?.option || selectedVariant?.name || undefined,
         priceInCents: currentPrice,
         quantity,
         imageSrc: getCurrentImage(),
@@ -149,8 +184,11 @@ export default function ProductDetails({
         const params = new URLSearchParams(searchParams);
         params.set("added", "true");
         params.set("productName", product.name);
-        if (selectedVariant?.option) {
-          params.set("variantOption", selectedVariant.option);
+        if (selectedVariant?.option || selectedVariant?.name) {
+          params.set(
+            "variantOption",
+            (selectedVariant.option || selectedVariant.name) ?? ""
+          );
         } else {
           params.delete("variantOption");
         }
@@ -260,28 +298,56 @@ export default function ProductDetails({
                 <div className="space-y-3">
                   <label className="text-sm font-medium text-foreground">
                     {product.variantName || "Options"}
+                    {!selectedVariant && (
+                      <span className="text-red-500 ml-1">*</span>
+                    )}
                   </label>
                   <div className="grid grid-cols-4 gap-2 mt-3">
-                    {product.variants.map((variant) => (
-                      <button
-                        key={variant.id}
-                        onClick={() => handleVariantChange(variant)}
-                        className={`p-3 text-sm border rounded-lg transition-colors cursor-pointer ${
-                          selectedVariant?.id === variant.id
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-input bg-background hover:bg-accent hover:text-accent-foreground"
-                        }`}
-                      >
-                        {variant.option}
-                        {variant.priceInCents &&
-                          variant.priceInCents !== product.priceInCents && (
-                            <div className="text-xs mt-1">
-                              {formatPrice(variant.priceInCents)}
-                            </div>
-                          )}
-                      </button>
-                    ))}
+                    {product.variants.map((variant, index) => {
+                      // Check if this variant is selected using multiple fallback properties
+                      const isSelected =
+                        selectedVariant &&
+                        ((selectedVariant.id &&
+                          selectedVariant.id === variant.id) ||
+                          (selectedVariant._key &&
+                            selectedVariant._key === variant._key) ||
+                          (selectedVariant.option &&
+                            selectedVariant.option === variant.option) ||
+                          (selectedVariant.name &&
+                            selectedVariant.name === variant.name));
+
+                      return (
+                        <button
+                          key={
+                            variant.id ||
+                            variant._key ||
+                            variant.option ||
+                            variant.name ||
+                            index
+                          }
+                          onClick={() => handleVariantChange(variant)}
+                          className={`p-3 text-sm border rounded-lg transition-colors cursor-pointer ${
+                            isSelected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                          }`}
+                        >
+                          {variant.option || variant.name}
+                          {variant.priceInCents &&
+                            variant.priceInCents !== product.priceInCents && (
+                              <div className="text-xs mt-1">
+                                {formatPrice(variant.priceInCents)}
+                              </div>
+                            )}
+                        </button>
+                      );
+                    })}
                   </div>
+                  {!selectedVariant && (
+                    <p className="text-sm text-red-500">
+                      Please select an option
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -320,7 +386,14 @@ export default function ProductDetails({
                 size="lg"
                 className="w-full"
                 onClick={handleAddToCart}
-                disabled={!currentPrice || isAddingToCart}
+                disabled={
+                  !currentPrice ||
+                  isAddingToCart ||
+                  (product.hasVariants &&
+                    product.variants &&
+                    product.variants.length > 0 &&
+                    !selectedVariant)
+                }
               >
                 <ShoppingCart className="h-5 w-5 mr-2" />
                 {isAddingToCart ? "Adding..." : "Add to Cart"}
