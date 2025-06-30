@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { ShoppingCart, User, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useCart } from "@/hooks/useCart";
+import CartSidebar from "@/components/ui/cart-sidebar";
+import { useParams } from "next/navigation";
 
 interface SkincareHeaderProps {
   title?: string;
@@ -34,6 +37,9 @@ export default function SkincareHeader({
   className = "",
 }: SkincareHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isCartOpen, cartCount, openCart, closeCart } = useCart();
+  const params = useParams();
+  const subdomain = params?.subdomain as string;
 
   return (
     <header
@@ -91,11 +97,14 @@ export default function SkincareHeader({
                 variant="ghost"
                 size="sm"
                 className="text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-2xl relative"
+                onClick={openCart}
               >
                 <ShoppingCart className="w-5 h-5" />
-                <span className="absolute -top-2 -right-2 w-5 h-5 bg-green-400 text-white text-xs rounded-full flex items-center justify-center font-medium">
-                  0
-                </span>
+                {cartCount > 0 && (
+                  <span className="absolute -top-2 -right-2 w-5 h-5 bg-green-400 text-white text-xs rounded-full flex items-center justify-center font-medium">
+                    {cartCount}
+                  </span>
+                )}
               </Button>
             )}
           </div>
@@ -143,9 +152,10 @@ export default function SkincareHeader({
                     variant="ghost"
                     size="sm"
                     className="text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-2xl"
+                    onClick={openCart}
                   >
                     <ShoppingCart className="w-5 h-5 mr-2" />
-                    Cart (0)
+                    Cart ({cartCount})
                   </Button>
                 )}
               </div>
@@ -153,6 +163,13 @@ export default function SkincareHeader({
           </div>
         )}
       </div>
+
+      {/* Cart Sidebar */}
+      <CartSidebar
+        isOpen={isCartOpen}
+        onClose={closeCart}
+        subdomain={subdomain}
+      />
     </header>
   );
 }
