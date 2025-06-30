@@ -263,14 +263,12 @@ FitnessProductGridProps) {
                   </p>
                 )}
 
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-xl font-extrabold text-green-700">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-light text-gray-800">
                     {(() => {
-                      // Handle both converted (priceInCents) and original (price/basePrice) formats
-                      if (product.priceInCents) {
-                        return `$${(product.priceInCents / 100).toFixed(2)}`;
-                      }
-                      const price = product.price || product.basePrice || 0;
+                      // Prices are now consistently in cents
+                      const price =
+                        product.priceInCents || product.basePrice || 0;
                       return `$${(price / 100).toFixed(2)}`;
                     })()}
                   </span>

@@ -34,9 +34,8 @@ export function ProductDetailsSectionComponent({
   isPreview = false,
 }: ProductDetailsSectionProps) {
   const [selectedVariant, setSelectedVariant] = useState<any>(
-    currentProduct?.hasVariants && currentProduct?.variants?.length > 0
-      ? currentProduct.variants[0]
-      : null
+    // Don't auto-select the first variant - let user choose
+    null
   );
   const [quantity, setQuantity] = useState(1);
 
@@ -57,13 +56,25 @@ export function ProductDetailsSectionComponent({
 
   const getCurrentPrice = () => {
     if (selectedVariant && selectedVariant.price) {
-      return selectedVariant.price;
+      return selectedVariant.price; // Already in cents
     }
-    return currentProduct?.basePrice || currentProduct?.price || 0;
+    return currentProduct?.basePrice || 0; // Already in cents
   };
 
   const addToCart = () => {
     if (isPreview) return;
+
+    // Require variant selection if product has variants
+    if (
+      currentProduct?.hasVariants &&
+      currentProduct?.variants &&
+      currentProduct.variants.length > 0 &&
+      !selectedVariant
+    ) {
+      console.error("Please select a variant before adding to cart");
+      // Optionally show user-facing error message here
+      return;
+    }
 
     // Get current price
     const effectivePrice = getCurrentPrice();
@@ -86,8 +97,13 @@ export function ProductDetailsSectionComponent({
       quantity: quantity,
       // Additional metadata for easier cart management
       productId: currentProduct._id,
-      variantId: selectedVariant?._key,
-      variantName: selectedVariant?.name,
+      variantId:
+        selectedVariant?.id ||
+        selectedVariant?._key ||
+        selectedVariant?.name ||
+        undefined,
+      variantName:
+        selectedVariant?.name || selectedVariant?.option || undefined,
       timestamp: new Date().toISOString(),
     };
 
@@ -108,7 +124,10 @@ export function ProductDetailsSectionComponent({
     const existingItemIndex = cartItems.findIndex(
       (item: any) =>
         item.productId === currentProduct._id &&
-        item.variantId === selectedVariant?._key
+        item.variantId ===
+          (selectedVariant?.id ||
+            selectedVariant?._key ||
+            selectedVariant?.name)
     );
 
     if (existingItemIndex !== -1) {
@@ -240,13 +259,13 @@ export function ProductDetailsSectionComponent({
 
               <div className="flex items-center gap-4 mb-4">
                 <span className="text-3xl font-bold">
-                  {formatPrice(getCurrentPrice() * 100)}
+                  {formatPrice(getCurrentPrice())}
                 </span>
                 {currentProduct.basePrice &&
                   selectedVariant?.price &&
                   selectedVariant.price !== currentProduct.basePrice && (
                     <span className="text-lg text-gray-500 line-through">
-                      {formatPrice(currentProduct.basePrice * 100)}
+                      {formatPrice(currentProduct.basePrice)}
                     </span>
                   )}
               </div>
@@ -260,29 +279,60 @@ export function ProductDetailsSectionComponent({
                 <div>
                   <h3 className="text-lg font-medium mb-3">
                     {currentProduct.variantName || "Options"}
+                    {/* {!selectedVariant && (
+                      <span className="text-red-500 ml-1">*</span>
+                    )} */}
                   </h3>
                   <div className="grid grid-cols-3 gap-3">
-                    {currentProduct.variants.map((variant: any) => (
-                      <button
-                        key={variant._key}
-                        onClick={() => setSelectedVariant(variant)}
-                        disabled={isPreview}
-                        className={`p-3 border rounded-lg text-center transition-colors ${
-                          selectedVariant?._key === variant._key
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-gray-300 hover:border-gray-400"
-                        }`}
-                      >
-                        <div className="font-medium">{variant.name}</div>
-                        {variant.price &&
-                          variant.price !== currentProduct.basePrice && (
-                            <div className="text-sm text-gray-600">
-                              {formatPrice(variant.price * 100)}
+                    {currentProduct.variants.map(
+                      (variant: any, index: number) => {
+                        // Check if this variant is selected using multiple fallback properties
+                        const isSelected =
+                          selectedVariant &&
+                          ((selectedVariant.id &&
+                            selectedVariant.id === variant.id) ||
+                            (selectedVariant._key &&
+                              selectedVariant._key === variant._key) ||
+                            (selectedVariant.name &&
+                              selectedVariant.name === variant.name) ||
+                            (selectedVariant.option &&
+                              selectedVariant.option === variant.option));
+
+                        return (
+                          <button
+                            key={
+                              variant.id ||
+                              variant._key ||
+                              variant.name ||
+                              index
+                            }
+                            onClick={() => setSelectedVariant(variant)}
+                            disabled={isPreview}
+                            className={`p-3 border rounded-lg text-center transition-colors ${
+                              isSelected
+                                ? "border-blue-500 bg-blue-50"
+                                : "border-gray-300 hover:border-gray-400"
+                            }`}
+                          >
+                            <div className="font-medium">
+                              {variant.name || variant.option}
                             </div>
-                          )}
-                      </button>
-                    ))}
+                            {variant.price &&
+                              variant.price !== currentProduct.basePrice && (
+                                <div className="text-sm text-gray-600">
+                                  {formatPrice(variant.price)}
+                                </div>
+                              )}
+                          </button>
+                        );
+                      }
+                    )}
                   </div>
+                  {/* {!selectedVariant && (
+                    <p className="text-sm text-red-500 mt-2">
+                      Please select an option
+                    </p>
+                  )} */}
                 </div>
               )}
 
@@ -319,13 +369,18 @@ export function ProductDetailsSectionComponent({
               {showAddToCartButton && (
                 <Button
                   onClick={addToCart}
-                  disabled={isPreview}
+                  disabled={
+                    isPreview ||
+                    (currentProduct.hasVariants &&
+                      currentProduct.variants &&
+                      currentProduct.variants.length > 0 &&
+                      !selectedVariant)
+                  }
                   className="w-full h-12 text-lg"
                   style={{ backgroundColor: primaryColor }}
                 >
                   <ShoppingCart className="w-5 h-5 mr-2" />
-                  Add to Cart -{" "}
-                  {formatPrice(getCurrentPrice() * quantity * 100)}
+                  Add to Cart - {formatPrice(getCurrentPrice() * quantity)}
                 </Button>
               )}
 

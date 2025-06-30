@@ -1,67 +1,72 @@
-import { Suspense } from "react"
-import { CheckCircle, Package, User, MapPin } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import Link from "next/link"
-import ClearCartEffect from "./clearCartEffect"
+import { Suspense } from "react";
+import { CheckCircle, Package, User, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import Link from "next/link";
+import ClearCartEffect from "./clearCartEffect";
 
 type Order = {
-  id: string
-  orderConfirmation: string
-  status: string
-  fulfillmentStatus: string
-  subtotalAmount: number
-  taxAmount: number | null
-  totalAmount: number
-  applicationFeeAmount: number
-  customerFirstName: string
-  customerLastName: string
-  customerEmail: string
-  customerPhone: string | null
+  id: string;
+  orderConfirmation: string;
+  status: string;
+  fulfillmentStatus: string;
+  subtotalAmount: number;
+  taxAmount: number | null;
+  totalAmount: number;
+  applicationFeeAmount: number;
+  customerFirstName: string;
+  customerLastName: string;
+  customerEmail: string;
+  customerPhone: string | null;
   shippingAddress: {
-    line1: string
-    line2: string | null
-    city: string
-    state: string
-    zipCode: string
-  }
+    line1: string;
+    line2: string | null;
+    city: string;
+    state: string;
+    zipCode: string;
+  };
   items: Array<{
-    id: string
-    productName: string
-    productDescription: string | null
-    productImages: string[]
-    unitAmount: number
-    quantity: number
-    totalAmount: number
-  }>
-  createdAt: string
-  paidAt: string | null
-}
+    id: string;
+    productName: string;
+    productDescription: string | null;
+    productImages: string[];
+    unitAmount: number;
+    quantity: number;
+    totalAmount: number;
+  }>;
+  createdAt: string;
+  paidAt: string | null;
+};
 
 async function fetchOrder(sessionId: string): Promise<Order | null> {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/orders?session_id=${sessionId}`, {
-      cache: 'no-store'
-    })
-    
+    const response = await fetch(
+      `${
+        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+      }/api/orders?session_id=${sessionId}`,
+      {
+        cache: "no-store",
+      }
+    );
+
     if (!response.ok) {
-      console.error('Failed to fetch order:', response.statusText)
-      return null
+      console.error("Failed to fetch order:", response.statusText);
+      return null;
     }
-    
-    return await response.json()
+
+    return await response.json();
   } catch (error) {
-    console.error('Error fetching order:', error)
-    return null
+    console.error("Error fetching order:", error);
+    return null;
   }
 }
 
 function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount / 100)
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(amount / 100);
 }
 
 function OrderDetails({ order }: { order: Order }) {
@@ -82,16 +87,20 @@ function OrderDetails({ order }: { order: Order }) {
             </div>
             <div>
               <p className="text-gray-500">Status</p>
-              <p className="font-medium capitalize">{order.status.toLowerCase()}</p>
+              <p className="font-medium capitalize">
+                {order.status.toLowerCase()}
+              </p>
             </div>
             <div>
               <p className="text-gray-500">Order Date</p>
-              <p className="font-medium">{new Date(order.createdAt).toLocaleDateString()}</p>
+              <p className="font-medium">
+                {new Date(order.createdAt).toLocaleDateString()}
+              </p>
             </div>
             <div>
               <p className="text-gray-500">Payment</p>
               <p className="font-medium text-green-600">
-                {order.paidAt ? 'Paid' : 'Pending'}
+                {order.paidAt ? "Paid" : "Pending"}
               </p>
             </div>
           </div>
@@ -108,7 +117,9 @@ function OrderDetails({ order }: { order: Order }) {
         <CardContent className="space-y-3 text-sm">
           <div>
             <p className="text-gray-500">Name</p>
-            <p className="font-medium">{order.customerFirstName} {order.customerLastName}</p>
+            <p className="font-medium">
+              {order.customerFirstName} {order.customerLastName}
+            </p>
           </div>
           <div>
             <p className="text-gray-500">Email</p>
@@ -137,7 +148,8 @@ function OrderDetails({ order }: { order: Order }) {
               <p>{order.shippingAddress.line2}</p>
             )}
             <p>
-              {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zipCode}
+              {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
+              {order.shippingAddress.zipCode}
             </p>
           </div>
         </CardContent>
@@ -153,19 +165,27 @@ function OrderDetails({ order }: { order: Order }) {
               <div className="flex-1">
                 <p className="font-medium">{item.productName}</p>
                 {item.productDescription && (
-                  <p className="text-sm text-gray-500">{item.productDescription}</p>
+                  <p className="text-sm text-gray-500">
+                    {item.productDescription}
+                  </p>
                 )}
-                <p className="text-sm text-gray-500">Quantity: {item.quantity}</p>
+                <p className="text-sm text-gray-500">
+                  Quantity: {item.quantity}
+                </p>
               </div>
               <div className="text-right">
-                <p className="font-medium">{formatCurrency(item.totalAmount)}</p>
-                <p className="text-sm text-gray-500">{formatCurrency(item.unitAmount)} each</p>
+                <p className="font-medium">
+                  {formatCurrency(item.totalAmount)}
+                </p>
+                <p className="text-sm text-gray-500">
+                  {formatCurrency(item.unitAmount)} each
+                </p>
               </div>
             </div>
           ))}
-          
+
           <Separator />
-          
+
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span>Subtotal</span>
@@ -185,15 +205,18 @@ function OrderDetails({ order }: { order: Order }) {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
-async function SuccessContent({ searchParams, subdomain }: { 
-  searchParams: { session_id?: string }
-  subdomain: string 
+async function SuccessContent({
+  searchParams,
+  subdomain,
+}: {
+  searchParams: { session_id?: string };
+  subdomain: string;
 }) {
-  const sessionId = searchParams.session_id
-  const order = sessionId ? await fetchOrder(sessionId) : null
+  const sessionId = searchParams.session_id;
+  const order = sessionId ? await fetchOrder(sessionId) : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -203,13 +226,14 @@ async function SuccessContent({ searchParams, subdomain }: {
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
-          
+
           <h1 className="text-3xl font-bold text-gray-900 mb-4">
             Payment Successful!
           </h1>
-          
+
           <p className="text-gray-600 mb-6 max-w-md mx-auto">
-            Thank you for your purchase. Your order has been confirmed and is on the way.
+            Thank you for your purchase. Your order has been confirmed and is on
+            the way.
           </p>
         </div>
 
@@ -219,36 +243,39 @@ async function SuccessContent({ searchParams, subdomain }: {
           <Card>
             <CardContent className="text-center py-8">
               <p className="text-gray-500">
-                {sessionId ? 'Loading order details...' : 'Order information not available.'}
+                {sessionId
+                  ? "Loading order details..."
+                  : "Order information not available."}
               </p>
             </CardContent>
           </Card>
         )}
-        
+
         <div className="flex gap-3 justify-center mt-8">
           <Button asChild>
-            <Link href={`/sites/${subdomain}`}>
-              Continue Shopping
-            </Link>
+            <Link href={`/sites/${subdomain}`}>Continue Shopping</Link>
           </Button>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 interface SuccessPageProps {
-  params: Promise<{ subdomain: string }>
-  searchParams: Promise<{ session_id?: string }>
+  params: Promise<{ subdomain: string }>;
+  searchParams: Promise<{ session_id?: string }>;
 }
 
-export default async function SuccessPage({ params, searchParams }: SuccessPageProps) {
-  const { subdomain } = await params
-  const searchParamsData = await searchParams
-  
+export default async function SuccessPage({
+  params,
+  searchParams,
+}: SuccessPageProps) {
+  const { subdomain } = await params;
+  const searchParamsData = await searchParams;
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <SuccessContent searchParams={searchParamsData} subdomain={subdomain} />
     </Suspense>
-  )
+  );
 }

@@ -347,8 +347,7 @@ export interface Product {
     slug: { current: string }
     shortDescription?: string
     description?: string
-    price: number // This matches the API response field name
-    basePrice?: number // Keep this for backward compatibility
+    basePrice: number // Now consistently in cents
     images?: Array<{
         src: string
         alt?: string
@@ -368,7 +367,7 @@ export interface Product {
     variants?: Array<{
         _key: string
         name: string
-        price?: number
+        price?: number // Now consistently in cents
         sku?: string
         available?: boolean
         inventory?: {
@@ -395,7 +394,7 @@ export interface CreateProductData {
     title: string
     shortDescription?: string
     description?: string
-    basePrice: number
+    basePrice: number // Now consistently in cents
     category: string
     sku?: string
     available?: boolean
@@ -409,7 +408,7 @@ export interface CreateProductData {
     variantName?: string
     variants?: Array<{
         name: string
-        price?: number
+        price?: number // Now consistently in cents
         sku?: string
         available?: boolean
         inventory?: {
@@ -436,7 +435,7 @@ export interface UpdateProductData {
     title?: string
     shortDescription?: string
     description?: string
-    basePrice?: number
+    basePrice?: number // Now consistently in cents
     category?: string
     sku?: string
     available?: boolean
@@ -450,7 +449,7 @@ export interface UpdateProductData {
     variantName?: string
     variants?: Array<{
         name: string
-        price?: number
+        price?: number // Now consistently in cents
         sku?: string
         available?: boolean
         inventory?: {

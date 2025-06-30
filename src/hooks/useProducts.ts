@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { builderAPI, Product } from "@/lib/api";
 
 const convertApiProduct = (apiProduct: any) => {
-    const productPrice = apiProduct.basePrice || apiProduct.price || 0;
-    const priceInCents = Math.round(productPrice * 100);
+    // API now returns basePrice in cents, so no conversion needed
+    const priceInCents = apiProduct.basePrice || 0;
 
     return {
         id: apiProduct._id,
@@ -16,7 +16,7 @@ const convertApiProduct = (apiProduct: any) => {
         variants: (apiProduct.variants || []).map((v: any) => ({
             id: v._key,
             option: v.name,
-            priceInCents: v.price ? Math.round(v.price * 100) : priceInCents,
+            priceInCents: v.price || priceInCents, // v.price is already in cents
         })),
     };
 };
