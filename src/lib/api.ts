@@ -8,7 +8,7 @@ export type Section = BuilderSection
 
 export interface CreateSiteData {
     subdomain: string
-    template: 'ecomm'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog'
     title: string
     description?: string
     primaryColor?: string

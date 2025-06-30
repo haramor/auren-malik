@@ -21,9 +21,12 @@ export default {
             title: 'Template',
             options: {
                 list: [
+                    { title: 'E-commerce (Generic)', value: 'ecomm' },
+                    { title: 'Fashion Store', value: 'fashion' },
+                    { title: 'Beauty & Wellness', value: 'skincare' },
                     { title: 'Portfolio', value: 'portfolio' },
-                    { title: 'Blog', value: 'blog' },
-                    { title: 'Business', value: 'business' }
+                    { title: 'Business Services', value: 'business' },
+                    { title: 'Blog', value: 'blog' }
                 ]
             },
             validation: (Rule: any) => Rule.required()
