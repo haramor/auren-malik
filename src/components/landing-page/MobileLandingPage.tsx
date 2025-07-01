@@ -67,7 +67,7 @@ const MobileLandingPage = () => {
         <header className="w-full absolute top-0 left-0 right-0 z-20">
           <nav className="px-4 sm:px-6 lg:px-8 py-2">
             <div className="text-center">
-              <div className="text-sm font-display tracking-wide text-[#8CA6E0]">
+              <div className="text-sm font-display tracking-wide text-black">
                 elevyn
               </div>
             </div>
@@ -78,35 +78,32 @@ const MobileLandingPage = () => {
         <section className="relative overflow-hidden pb-4 pt-12">
           <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="inline-flex items-center gap-1.5 bg-white/70 backdrop-blur-md border border-stone-200/50 rounded-full px-2 py-0.5 mb-3 animate-fade-in shadow-sm">
-              <span className="text-slate-600 text-xs tracking-wide">
+              <span className="text-black text-xs tracking-wide font-normal">
                 The Fastest & Easiest Way To Launch A Brand - For Free
               </span>
             </div>
 
-            <h1 className="text-xl md:text-2xl lg:text-3xl font-display mb-4 leading-tight animate-fade-in tracking-tight">
-              <span className="text-[#2A4F7D]">Create</span>{" "}
-              <span className="text-[#2A4F7D]">
-                <TypingAnimation
-                  texts={typingTexts}
-                  className="font-bold italic"
-                />
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-display mb-4 leading-tight animate-fade-in tracking-tight">
+              <span className="text-black font-semibold">Create</span>{" "}
+              <span className="text-black font-semibold">
+                <TypingAnimation texts={typingTexts} className="" />
               </span>
             </h1>
 
             {/* Compact Waitlist Card */}
-            <div className="max-w-sm mx-auto animate-scale-in">
+            <div className="w-[320px] mx-auto animate-scale-in pt-2">
               <Card className="bg-white/40 backdrop-blur-xl shadow-lg shadow-stone-200/15 border-stone-200/30">
                 <CardContent className="p-3">
-                  <h2 className="text-sm font-display text-[#8CA6E0] mb-1.5 tracking-tight">
+                  <h2 className="text-base font-inter font-medium text-black mb-2 tracking-tight">
                     Join The Waitlist
                   </h2>
 
-                  <p className="text-xs text-slate-500 mb-1 leading-relaxed tracking-wide max-w-xs mx-auto">
+                  <p className="text-xs text-gray-600 mb-1 leading-relaxed tracking-wide max-w-xs mx-auto">
                     The first AI team that designs, produces, & ships your
                     product + creates a website
                   </p>
 
-                  <p className="text-xs text-slate-500 mb-3 tracking-wide">
+                  <p className="text-xs text-gray-600 mb-3 tracking-wide">
                     Start selling in minutes, Zero upfront cost
                   </p>
 
@@ -121,12 +118,12 @@ const MobileLandingPage = () => {
                           placeholder="Enter your email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="flex-1 h-6 text-xs border-stone-300/50 bg-white/70 backdrop-blur-sm text-slate-700 placeholder:text-slate-500 placeholder:text-[10px] focus:border-stone-400 focus:ring-stone-400/20 rounded-md"
+                          className="flex-1 h-8 text-xs border-stone-300/50 bg-white/70 backdrop-blur-sm text-gray-600 placeholder:text-gray-500 placeholder:text-xs focus:border-stone-400 focus:ring-stone-400/20 rounded-md not-italic"
                         />
                         <Button
                           type="submit"
                           size="sm"
-                          className="h-6 px-2 bg-[#2A4F7D] hover:bg-[#1B3B67] rounded-md text-xs tracking-wide shadow-md shadow-stone-200/20 hover:shadow-stone-200/30 transition-all duration-300 hover:scale-105 text-white"
+                          className="h-8 px-2 bg-black hover:bg-gray-800 rounded-md text-xs tracking-wide shadow-md shadow-stone-200/20 hover:shadow-stone-200/30 transition-all duration-300 hover:scale-105 text-white"
                         >
                           <ArrowRight className="h-2 w-2" />
                         </Button>
@@ -141,14 +138,14 @@ const MobileLandingPage = () => {
                     </div>
                   )}
 
-                  <div className="inline-flex items-center gap-1 text-slate-400">
-                    <div className="flex -space-x-0.5">
-                      <div className="w-2.5 h-2.5 bg-gradient-to-r from-stone-300 to-neutral-300 rounded-full border border-white/80"></div>
-                      <div className="w-2.5 h-2.5 bg-gradient-to-r from-neutral-300 to-stone-300 rounded-full border border-white/80"></div>
-                      <div className="w-2.5 h-2.5 bg-gradient-to-r from-stone-300 to-neutral-300 rounded-full border border-white/80"></div>
+                  <div className="inline-flex items-center gap-1 text-black">
+                    <div className="flex -space-x-1">
+                      <div className="w-5 h-5 bg-gradient-to-r from-gray-300 to-gray-400 rounded-full border-2 border-white"></div>
+                      <div className="w-5 h-5 bg-gradient-to-r from-gray-400 to-gray-300 rounded-full border-2 border-white"></div>
+                      <div className="w-5 h-5 bg-gradient-to-r from-gray-300 to-gray-400 rounded-full border-2 border-white"></div>
                     </div>
-                    <span className="text-xs tracking-wide">
-                      <span className="text-slate-700">
+                    <span className="text-xs text-gray-600">
+                      <span className="font-semibold text-black">
                         <AnimatedCounter value={waitlistCount} />+
                       </span>{" "}
                       others waiting for early access
