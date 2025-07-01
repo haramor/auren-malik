@@ -78,7 +78,7 @@ const MobileLandingPage = () => {
         <section className="relative overflow-hidden pb-4 pt-12">
           <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="inline-flex items-center gap-1.5 bg-white/70 backdrop-blur-md border border-stone-200/50 rounded-full px-2 py-0.5 mb-3 animate-fade-in shadow-sm">
-              <span className="text-black text-xs tracking-wide font-normal">
+              <span className="text-black text-xs tracking-wide font-normal not-italic">
                 The Fastest & Easiest Way To Launch A Brand - For Free
               </span>
             </div>
@@ -98,12 +98,12 @@ const MobileLandingPage = () => {
                     Join The Waitlist
                   </h2>
 
-                  <p className="text-xs text-gray-600 mb-1 leading-relaxed tracking-wide max-w-xs mx-auto">
+                  <p className="text-xs text-gray-600 mb-1 leading-relaxed tracking-wide max-w-xs mx-auto font-normal not-italic">
                     The first AI team that designs, produces, & ships your
                     product + creates a website
                   </p>
 
-                  <p className="text-xs text-gray-600 mb-3 tracking-wide">
+                  <p className="text-xs text-gray-600 mb-3 tracking-wide font-normal not-italic">
                     Start selling in minutes, Zero upfront cost
                   </p>
 
@@ -118,7 +118,7 @@ const MobileLandingPage = () => {
                           placeholder="Enter your email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="flex-1 h-8 text-xs border-stone-300/50 bg-white/70 backdrop-blur-sm text-gray-600 placeholder:text-gray-500 placeholder:text-xs focus:border-stone-400 focus:ring-stone-400/20 rounded-md not-italic"
+                          className="flex-1 h-8 text-xs border-stone-300/50 bg-white/70 backdrop-blur-sm text-gray-600 placeholder:text-gray-500 placeholder:text-xs focus:border-stone-400 focus:ring-stone-400/20 rounded-md not-italic font-normal"
                         />
                         <Button
                           type="submit"
@@ -144,8 +144,8 @@ const MobileLandingPage = () => {
                       <div className="w-5 h-5 bg-gradient-to-r from-gray-400 to-gray-300 rounded-full border-2 border-white"></div>
                       <div className="w-5 h-5 bg-gradient-to-r from-gray-300 to-gray-400 rounded-full border-2 border-white"></div>
                     </div>
-                    <span className="text-xs text-gray-600">
-                      <span className="font-semibold text-black">
+                    <span className="text-xs text-gray-600 font-normal not-italic">
+                      <span className="text-black font-normal not-italic">
                         <AnimatedCounter value={waitlistCount} />+
                       </span>{" "}
                       others waiting for early access
