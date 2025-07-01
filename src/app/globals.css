@@ -157,6 +157,7 @@
 
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-inter), var(--font-geist-sans), sans-serif;
     /* background-color removed to allow overlay to show page content */
   }
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
 import { auth } from "@/lib/auth";
@@ -13,6 +13,11 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -30,14 +35,14 @@ export const metadata: Metadata = {
   //   images: ['/4eb21e35-0019-41b4-9254-85c87efe2f45.png'],
   // },
   icons: {
-    icon: '/android-chrome-512x512-circle.png',
-    shortcut: '/android-chrome-512x512-circle.png',
-    apple: '/apple-touch-icon-circle.png',
+    icon: "/android-chrome-512x512-circle.png",
+    shortcut: "/android-chrome-512x512-circle.png",
+    apple: "/apple-touch-icon-circle.png",
   },
   openGraph: {
     title: "Elevyn",
     description: "Powered by Elevyn",
-    images: ['/elevynlogo-circle.png'],
+    images: ["/elevynlogo-circle.png"],
   },
 };
 
@@ -53,10 +58,10 @@ export default async function RootLayout({
       <Analytics />
       <html lang="en">
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+          className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased`}
         >
           {children}
-          <Toaster 
+          <Toaster
             position="bottom-right"
             richColors
             expand={false}

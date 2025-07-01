@@ -1701,7 +1701,7 @@ export default function BrandBuilderFlow() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4 font-inter">
       <div className="h-[90vh] flex mr-8">
         <div className="bg-white rounded-2xl shadow-xl h-fit p-4 min-w-56">
           {user ? (
@@ -1712,7 +1712,7 @@ export default function BrandBuilderFlow() {
               <Button
                 asChild
                 variant="default"
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white flex items-center gap-2"
+                className="bg-black text-white flex items-center gap-2"
               >
                 <Link href="/dashboard">
                   <BarChart3 className="w-4 h-4" />
