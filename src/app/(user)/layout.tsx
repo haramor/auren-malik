@@ -6,7 +6,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getCurrentUser } from "@/lib/session";
 import { Button } from "@/components/ui/button";
-import { Bell, MessageSquareShare, Settings, User } from "lucide-react";
+import {
+  Bell,
+  MessageSquare,
+  MessageSquareShare,
+  Settings,
+  User,
+} from "lucide-react";
 import Link from "next/link";
 
 export default async function UserLayout({
@@ -50,7 +56,9 @@ export default async function UserLayout({
               variant="ghost"
               className="rounded-full !size-9"
             >
-              <Bell className="!size-5" />
+              <Link href="/chat">
+                <MessageSquare className="!size-5" />
+              </Link>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
