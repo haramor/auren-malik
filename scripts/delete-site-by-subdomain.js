@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { serverSanityClient } from '../src/lib/sanity.js';
+import { serverSanityClient } from '../src/lib/sanity.ts';
 
 async function deleteSiteBySubdomain(subdomain) {
   // Query for the site with the given subdomain
@@ -28,3 +28,5 @@ async function deleteSiteBySubdomain(subdomain) {
     process.exit(1);
   }
 })(); 
+
+// npx tsx scripts/delete-site-by-subdomain.js
