@@ -105,15 +105,16 @@ export default function SecureCheckoutClient({
     return Math.round(subtotal * 0.085);
   };
 
-  const getShipping = (subtotal: number) => {
-    // Free shipping over $75, otherwise $5
-    return 0;
-  };
+  // const getShipping = (subtotal: number) => {
+  //   // Free shipping over $75, otherwise $5
+  //   return 0;
+  // };
 
   const subtotal = getSubtotal();
   const tax = getTax(subtotal);
-  const shipping = getShipping(subtotal);
-  const total = subtotal + tax + shipping;
+  // const shipping = getShipping(subtotal);
+  // const total = subtotal + tax + shipping;
+  const total = subtotal + tax;
 
   if (isLoading) {
     return (
@@ -280,7 +281,7 @@ export default function SecureCheckoutClient({
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Shipping</span>
-                  <span>{shipping === 0 ? "Free" : formatPrice(shipping)}</span>
+                  <span>Free</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Tax</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { ShoppingCart, X, Plus, Minus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -8,23 +8,23 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useSecureCart } from "@/hooks/useSecureCart";
 
-interface CartItem {
-  price_data: {
-    currency: string;
-    product_data: {
-      name: string;
-      description: string;
-      images?: string[];
-    };
-  };
-  unit_amount: number;
-  tax_behavior: string;
-  quantity: number;
-  productId: string;
-  variantId?: string;
-  variantName?: string;
-  timestamp: string;
-}
+// interface CartItem {
+//   price_data: {
+//     currency: string;
+//     product_data: {
+//       name: string;
+//       description: string;
+//       images?: string[];
+//     };
+//   };
+//   unit_amount: number;
+//   tax_behavior: string;
+//   quantity: number;
+//   productId: string;
+//   variantId?: string;
+//   variantName?: string;
+//   timestamp: string;
+// }
 
 interface CartSidebarProps {
   isOpen: boolean;
@@ -37,7 +37,7 @@ export default function CartSidebar({
   onClose,
   subdomain,
 }: CartSidebarProps) {
-  const { cartItems, updateQuantity, removeItem, cartCount, isLoading, error } =
+  const { cartItems, updateQuantity, removeItem, isLoading, error } =
     useSecureCart(undefined, subdomain);
 
   // Close sidebar when clicking outside
