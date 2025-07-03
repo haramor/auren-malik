@@ -21,12 +21,29 @@ export default function SecureCheckoutClient({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { rawCartItems } = useSecureCart(siteId);
+  console.log("SecureCheckoutClient Debug:", {
+    siteId,
+    subdomain,
+    params,
+  });
+
+  const { rawCartItems } = useSecureCart(undefined, subdomain);
+
+  console.log("SecureCheckoutClient useSecureCart result:", {
+    rawCartItemsLength: rawCartItems.length,
+    rawCartItems,
+  });
 
   // Fetch cart details when component mounts or cart changes
   useEffect(() => {
     const loadCartDetails = async () => {
+      console.log("loadCartDetails called with:", {
+        rawCartItemsLength: rawCartItems.length,
+        rawCartItems,
+      });
+
       if (rawCartItems.length === 0) {
+        console.log("No raw cart items, setting empty cart");
         setCartItemsWithDetails([]);
         setIsLoading(false);
         return;
@@ -36,6 +53,11 @@ export default function SecureCheckoutClient({
         setIsLoading(true);
         setError(null);
 
+        console.log("Making API call to /api/cart with:", {
+          cartItems: rawCartItems,
+          subdomain,
+        });
+
         const response = await fetch("/api/cart", {
           method: "POST",
           headers: {
@@ -43,7 +65,6 @@ export default function SecureCheckoutClient({
           },
           body: JSON.stringify({
             cartItems: rawCartItems,
-            siteId,
             subdomain,
           }),
         });
@@ -53,6 +74,7 @@ export default function SecureCheckoutClient({
         }
 
         const detailedItems: CartItemWithDetails[] = await response.json();
+        console.log("Checkout API response:", detailedItems);
         setCartItemsWithDetails(detailedItems);
       } catch (err) {
         console.error("Error fetching cart details:", err);
@@ -63,7 +85,7 @@ export default function SecureCheckoutClient({
     };
 
     loadCartDetails();
-  }, [rawCartItems, siteId]);
+  }, [rawCartItems, subdomain]);
 
   const formatPrice = (amount: number, currency: string = "usd") => {
     return new Intl.NumberFormat("en-US", {
