@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { ShoppingCart, User, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useCart } from "@/hooks/useCart";
-import CartSidebar from "@/components/ui/cart-sidebar";
+import { useSecureCart } from "@/hooks/useSecureCart";
+import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
 
 interface SkincareHeaderProps {
@@ -37,9 +37,12 @@ export default function SkincareHeader({
   className = "",
 }: SkincareHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isCartOpen, cartCount, openCart, closeCart } = useCart();
   const params = useParams();
   const subdomain = params?.subdomain as string;
+  const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
+    undefined,
+    subdomain
+  );
 
   return (
     <header
@@ -165,7 +168,7 @@ export default function SkincareHeader({
       </div>
 
       {/* Cart Sidebar */}
-      <CartSidebar
+      <SecureCartSidebar
         isOpen={isCartOpen}
         onClose={closeCart}
         subdomain={subdomain}

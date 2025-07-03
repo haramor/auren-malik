@@ -1,8 +1,8 @@
 "use client";
 
 import { FitnessHeaderSection } from "@/types/builder";
-import { useCart } from "@/hooks/useCart";
-import CartSidebar from "@/components/ui/cart-sidebar";
+import { useSecureCart } from "@/hooks/useSecureCart";
+import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
 
 export default function FitnessHeader({
@@ -18,9 +18,12 @@ export default function FitnessHeader({
   showAccount = true,
   showSearch = true,
 }: FitnessHeaderSection) {
-  const { isCartOpen, cartCount, openCart, closeCart } = useCart();
   const params = useParams();
   const subdomain = params?.subdomain as string;
+  const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
+    undefined,
+    subdomain
+  );
 
   return (
     <>
@@ -64,7 +67,7 @@ export default function FitnessHeader({
       </header>
 
       {/* Cart Sidebar */}
-      <CartSidebar
+      <SecureCartSidebar
         isOpen={isCartOpen}
         onClose={closeCart}
         subdomain={subdomain}

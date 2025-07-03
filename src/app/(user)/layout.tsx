@@ -7,7 +7,6 @@ import {
 import { getCurrentUser } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import {
-  Bell,
   MessageSquare,
   MessageSquareShare,
   Settings,

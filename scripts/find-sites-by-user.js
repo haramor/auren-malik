@@ -24,6 +24,6 @@ async function findSitesByUserId(userId) {
 }
 
 const userId = process.argv[2];
-findSitesByUserId(userId); 
+findSitesByUserId(userId);
 
 // node scripts/find-sites-by-user.js <userId>

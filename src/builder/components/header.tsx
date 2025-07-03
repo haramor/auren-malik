@@ -7,8 +7,8 @@ import { ShoppingCart, Search, Menu, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import { builderAPI } from "@/lib/api";
-import { useCart } from "@/hooks/useCart";
-import CartSidebar from "@/components/ui/cart-sidebar";
+import { useSecureCart } from "@/hooks/useSecureCart";
+import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
 
 export interface HeaderProps {
@@ -56,9 +56,12 @@ export default function Header({
 }: // primaryColor,
 // secondaryColor,
 HeaderProps) {
-  const { isCartOpen, cartCount, openCart, closeCart } = useCart();
   const params = useParams();
   const subdomain = params?.subdomain as string;
+  const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
+    siteId,
+    subdomain
+  );
   const [dynamicCategories, setDynamicCategories] = useState<
     Array<{
       name: string;
@@ -192,10 +195,11 @@ HeaderProps) {
       </div>
 
       {/* Cart Sidebar */}
-      <CartSidebar
+      <SecureCartSidebar
         isOpen={isCartOpen}
         onClose={closeCart}
         subdomain={subdomain}
+        siteId={siteId}
       />
     </header>
   );
