@@ -107,7 +107,7 @@ export default function SecureCheckoutClient({
 
   const getShipping = (subtotal: number) => {
     // Free shipping over $75, otherwise $5
-    return subtotal >= 7500 ? 0 : 500;
+    return 0;
   };
 
   const subtotal = getSubtotal();

@@ -241,7 +241,15 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
         : item
     );
 
+    // Also update the detailed cart items immediately for UI reactivity
+    const updatedDetailedItems = cartItemsWithDetails.map(item =>
+      item.productId === productId && item.variantId === variantId
+        ? { ...item, quantity: newQuantity }
+        : item
+    );
+
     setCartItems(updatedItems);
+    setCartItemsWithDetails(updatedDetailedItems);
     localStorage.setItem(siteCartKey, JSON.stringify(updatedItems));
     
     const newCount = updatedItems.reduce((total, item) => total + item.quantity, 0);
@@ -250,7 +258,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     window.dispatchEvent(new CustomEvent("cartUpdated", {
       detail: { siteId, subdomain }
     }));
-  }, [cartItems, siteCartKey, siteId, subdomain]);
+  }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain]);
 
   // Remove item from cart
   const removeItem = useCallback((productId: string, variantId: string | undefined) => {
@@ -258,7 +266,13 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       item => !(item.productId === productId && item.variantId === variantId)
     );
 
+    // Also update the detailed cart items immediately for UI reactivity
+    const updatedDetailedItems = cartItemsWithDetails.filter(
+      item => !(item.productId === productId && item.variantId === variantId)
+    );
+
     setCartItems(updatedItems);
+    setCartItemsWithDetails(updatedDetailedItems);
     localStorage.setItem(siteCartKey, JSON.stringify(updatedItems));
     
     const newCount = updatedItems.reduce((total, item) => total + item.quantity, 0);
@@ -267,7 +281,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     window.dispatchEvent(new CustomEvent("cartUpdated", {
       detail: { siteId, subdomain }
     }));
-  }, [cartItems, siteCartKey, siteId, subdomain]);
+  }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain]);
 
   // Clear entire cart
   const clearCart = useCallback(() => {
