@@ -49,9 +49,14 @@ export default function middleware(
 ) {
   const { pathname } = req.nextUrl;
 
-  // Always allow API routes to pass through without any auth checks
-  if (pathname.startsWith("/api") || pathname.startsWith("/trpc")) {
-    return NextResponse.next();
+  // Check if this is a public API route that should bypass auth
+  const isPublicApiRoute = pathname.startsWith("/api/sites/") || 
+                          pathname.startsWith("/api/waitlist") ||
+                          pathname.startsWith("/api/auth");
+
+  // For non-public API routes, apply authentication checks
+  if (pathname.startsWith("/api") && !isPublicApiRoute) {
+    return mainDomainAuth(req, ctx);
   }
 
   const host = req.headers.get("host") || "";
