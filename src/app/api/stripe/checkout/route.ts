@@ -3,6 +3,8 @@ import Stripe from "stripe"
 import { checkoutFormSchema } from "@/schemas/checkout"
 import { getSiteOwnerInfo } from "@/lib/data/site"
 import { db } from "@/lib/db"
+import { serverSanityClient } from '@/lib/sanity'
+import type { SecureCartItem } from '@/types/cart'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-05-28.basil",
@@ -11,18 +13,31 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { customerInfo, cart, subdomain } = body
+    const { customerInfo, cartItems, subdomain } = body
 
     // Validate customer info
     const validatedCustomerInfo = checkoutFormSchema.parse(customerInfo)
 
-    // Validate cart items
-    if (!cart || !Array.isArray(cart) || cart.length === 0) {
+    // Validate cart items structure
+    if (!cartItems || !Array.isArray(cartItems) || cartItems.length === 0) {
       return NextResponse.json(
         { error: "Cart is empty" },
         { status: 400 }
       )
     }
+
+    // Validate that cart items have the expected structure (SecureCartItem)
+    const validCartItems: SecureCartItem[] = cartItems.map((item: any) => {
+      if (!item.productId || typeof item.quantity !== 'number' || item.quantity <= 0) {
+        throw new Error(`Invalid cart item: ${JSON.stringify(item)}`)
+      }
+      return {
+        productId: item.productId,
+        variantId: item.variantId || undefined,
+        quantity: item.quantity,
+        timestamp: item.timestamp || new Date().toISOString(),
+      }
+    })
 
     // Get the site owner information
     let siteOwnerInfo
@@ -45,35 +60,115 @@ export async function POST(request: NextRequest) {
 
     console.log('Using Stripe Connect account:', siteOwnerInfo.stripeConnectAccountId, 'for subdomain:', subdomain)
 
-    // Convert cart items to Stripe line items
-    const lineItems = cart.map((item: any) => ({
-      price_data: {
-        currency: item.price_data.currency,
-        product_data: {
-          name: item.price_data.product_data.name,
-          description: item.price_data.product_data.description || undefined,
-          images: item.price_data.product_data.images || [],
-        },
-        unit_amount: item.unit_amount,
-        tax_behavior: 'exclusive' as const, // Required for automatic tax computation
+    // Fetch and validate products from database
+    const productIds = [...new Set(validCartItems.map(item => item.productId))]
+    
+    const query = `*[_type == "product" && _id in $productIds && siteId->subdomain == $subdomain] {
+      _id,
+      title,
+      description,
+      basePrice,
+      "images": images[]{
+        src,
+        alt,
+        caption
       },
-      quantity: item.quantity,
-    }))
+      category,
+      sku,
+      available,
+      hasVariants,
+      variants,
+      variantName,
+      "siteId": siteId._ref,
+      "subdomain": siteId->subdomain,
+      _createdAt,
+      _updatedAt
+    }`
 
-    // Calculate amounts
-    const subtotal = lineItems.reduce((total, item) => total + (item.price_data.unit_amount * item.quantity), 0)
-    const applicationFeeAmount = Math.round(subtotal * 0.10) // 10% fee
+    const products = await serverSanityClient.fetch(query, { productIds, subdomain })
+
+    console.log(`Checkout API: Requested ${productIds.length} products, found ${products.length} valid products for subdomain ${subdomain}`)
+
+    if (products.length === 0) {
+      return NextResponse.json(
+        { error: "No valid products found for this site" },
+        { status: 400 }
+      )
+    }
+
+    // Build validated line items using server-side product data
+    const lineItems: any[] = []
+    let validatedCartTotal = 0
+
+    for (const cartItem of validCartItems) {
+      const product = products.find((p: any) => p._id === cartItem.productId)
+      
+      if (!product) {
+        console.warn(`Product ${cartItem.productId} not found or doesn't belong to site ${subdomain}`)
+        continue // Skip invalid products
+      }
+
+      if (!product.available) {
+        console.warn(`Product ${cartItem.productId} is not available`)
+        continue // Skip unavailable products
+      }
+
+      // Determine the correct price (variant price or base price)
+      let effectivePrice = product.basePrice
+      let variantName = ''
+
+      if (cartItem.variantId && product.variants) {
+        const variant = product.variants.find((v: any) => v._key === cartItem.variantId)
+        if (variant) {
+          if (variant.price) {
+            effectivePrice = variant.price
+          }
+          variantName = variant.name || ''
+        } else {
+          console.warn(`Variant ${cartItem.variantId} not found for product ${cartItem.productId}`)
+          continue // Skip if variant doesn't exist
+        }
+      }
+
+      // Build Stripe line item using server-validated data
+      const lineItem = {
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: product.title + (variantName ? ` - ${variantName}` : ''),
+            description: product.description || undefined,
+            images: product.images?.map((img: any) => img.src).filter(Boolean) || [],
+          },
+          unit_amount: effectivePrice, // Use server-side price
+          tax_behavior: 'exclusive' as const,
+        },
+        quantity: cartItem.quantity,
+      }
+
+      lineItems.push(lineItem)
+      validatedCartTotal += effectivePrice * cartItem.quantity
+    }
+
+    if (lineItems.length === 0) {
+      return NextResponse.json(
+        { error: "No valid cart items found" },
+        { status: 400 }
+      )
+    }
+
+    // Calculate application fee
+    const applicationFeeAmount = Math.round(validatedCartTotal * 0.10) // 10% fee
 
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()
 
-    // Create order in database with PENDING status
+    // Create order in database with PENDING status using validated data
     const order = await db.order.create({
       data: {
         orderConfirmation,
-        subtotalAmount: subtotal,
+        subtotalAmount: validatedCartTotal,
         applicationFeeAmount,
-        totalAmount: subtotal, // Will be updated with tax after payment
+        totalAmount: validatedCartTotal, // Will be updated with tax after payment
         customerEmail: validatedCustomerInfo.email,
         customerFirstName: validatedCustomerInfo.firstName,
         customerLastName: validatedCustomerInfo.lastName,
@@ -86,13 +181,13 @@ export async function POST(request: NextRequest) {
         subdomain,
         siteOwnerId: siteOwnerInfo.userId,
         items: {
-          create: cart.map((item: any) => ({
+          create: lineItems.map((item: any) => ({
             productName: item.price_data.product_data.name,
             productDescription: item.price_data.product_data.description || null,
             productImages: item.price_data.product_data.images || [],
-            unitAmount: item.unit_amount,
+            unitAmount: item.price_data.unit_amount,
             quantity: item.quantity,
-            totalAmount: item.unit_amount * item.quantity,
+            totalAmount: item.price_data.unit_amount * item.quantity,
           }))
         }
       }
@@ -133,6 +228,8 @@ export async function POST(request: NextRequest) {
       where: { id: order.id },
       data: { stripeCheckoutSessionId: session.id }
     })
+
+    console.log(`Created secure checkout session for ${lineItems.length} validated items, total: $${validatedCartTotal/100}`)
 
     return NextResponse.json({ 
       client_secret: session.client_secret,

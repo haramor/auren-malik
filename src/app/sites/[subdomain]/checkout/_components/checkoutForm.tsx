@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import React, { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -12,16 +12,17 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { checkoutFormSchema, type CheckoutFormData } from "@/schemas/checkout"
-import { StripePayment } from "./stripePayment"
+} from "@/components/ui/select";
+import { checkoutFormSchema, type CheckoutFormData } from "@/schemas/checkout";
+import { StripePayment } from "./stripePayment";
+import type { CartItemWithDetails } from "@/types/cart";
 
 // US States for the dropdown
 const US_STATES = [
@@ -75,12 +76,18 @@ const US_STATES = [
   { value: "WV", label: "West Virginia" },
   { value: "WI", label: "Wisconsin" },
   { value: "WY", label: "Wyoming" },
-]
+];
 
-export default function CheckoutForm() {
-  const [activeTab, setActiveTab] = useState<"info" | "payment">("info")
-  const [customerInfo, setCustomerInfo] = useState<CheckoutFormData | null>(null)
-  
+interface CheckoutFormProps {
+  cartItems?: CartItemWithDetails[]; // Add validated cart items prop
+}
+
+export default function CheckoutForm({ cartItems = [] }: CheckoutFormProps) {
+  const [activeTab, setActiveTab] = useState<"info" | "payment">("info");
+  const [customerInfo, setCustomerInfo] = useState<CheckoutFormData | null>(
+    null
+  );
+
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutFormSchema),
     defaultValues: {
@@ -94,14 +101,14 @@ export default function CheckoutForm() {
       state: "",
       zipCode: "",
     },
-  })
+  });
 
   const onSubmit = (data: CheckoutFormData) => {
-    console.log("Form submitted:", data)
+    console.log("Form submitted:", data);
     // Store customer info and move to payment tab
-    setCustomerInfo(data)
-    setActiveTab("payment")
-  }
+    setCustomerInfo(data);
+    setActiveTab("payment");
+  };
 
   return (
     <div className="max-w-2xl mx-auto p-6">
@@ -134,7 +141,7 @@ export default function CheckoutForm() {
       {activeTab === "info" && (
         <div>
           <h2 className="text-2xl font-bold mb-6">Customer information</h2>
-          
+
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {/* Name Fields */}
@@ -152,7 +159,7 @@ export default function CheckoutForm() {
                     </FormItem>
                   )}
                 />
-                
+
                 <FormField
                   control={form.control}
                   name="lastName"
@@ -187,7 +194,7 @@ export default function CheckoutForm() {
                     </FormItem>
                   )}
                 />
-                
+
                 <FormField
                   control={form.control}
                   name="phone"
@@ -210,7 +217,7 @@ export default function CheckoutForm() {
               {/* Address Fields */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Shipping address</h3>
-                
+
                 <FormField
                   control={form.control}
                   name="addressLine1"
@@ -218,13 +225,16 @@ export default function CheckoutForm() {
                     <FormItem>
                       <FormLabel>Address line 1</FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter your street address" {...field} />
+                        <Input
+                          placeholder="Enter your street address"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
+
                 <FormField
                   control={form.control}
                   name="addressLine2"
@@ -232,13 +242,16 @@ export default function CheckoutForm() {
                     <FormItem>
                       <FormLabel>Address line 2 (Optional)</FormLabel>
                       <FormControl>
-                        <Input placeholder="Apartment, suite, etc." {...field} />
+                        <Input
+                          placeholder="Apartment, suite, etc."
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <FormField
                     control={form.control}
@@ -253,14 +266,17 @@ export default function CheckoutForm() {
                       </FormItem>
                     )}
                   />
-                  
+
                   <FormField
                     control={form.control}
                     name="state"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>State</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select state" />
@@ -278,7 +294,7 @@ export default function CheckoutForm() {
                       </FormItem>
                     )}
                   />
-                  
+
                   <FormField
                     control={form.control}
                     name="zipCode"
@@ -308,9 +324,9 @@ export default function CheckoutForm() {
       {activeTab === "payment" && (
         <div>
           <h2 className="text-2xl font-bold mb-6">Payment</h2>
-          
+
           {customerInfo ? (
-            <StripePayment customerInfo={customerInfo} />
+            <StripePayment customerInfo={customerInfo} cartItems={cartItems} />
           ) : (
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">
@@ -318,17 +334,14 @@ export default function CheckoutForm() {
               </p>
             </div>
           )}
-          
+
           <div className="flex justify-between pt-6">
-            <Button
-              variant="outline"
-              onClick={() => setActiveTab("info")}
-            >
+            <Button variant="outline" onClick={() => setActiveTab("info")}>
               Back to Information
             </Button>
           </div>
         </div>
       )}
     </div>
-  )
+  );
 }

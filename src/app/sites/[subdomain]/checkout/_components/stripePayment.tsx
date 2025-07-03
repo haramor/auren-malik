@@ -1,46 +1,56 @@
-"use client"
+"use client";
 
-import { loadStripe } from "@stripe/stripe-js"
+import { loadStripe } from "@stripe/stripe-js";
 import {
   EmbeddedCheckoutProvider,
   EmbeddedCheckout,
-} from "@stripe/react-stripe-js"
-import { useCallback, useEffect, useState } from "react"
-import { useParams } from "next/navigation"
-import { CheckoutFormData } from "@/schemas/checkout"
+} from "@stripe/react-stripe-js";
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { CheckoutFormData } from "@/schemas/checkout";
+import type { CartItemWithDetails, SecureCartItem } from "@/types/cart";
 
 interface StripePaymentProps {
-  customerInfo: CheckoutFormData
+  customerInfo: CheckoutFormData;
+  cartItems?: CartItemWithDetails[]; // Add validated cart items
 }
 
-export function StripePayment({ customerInfo }: StripePaymentProps) {
-  const params = useParams()
-  const subdomain = params.subdomain as string
-  const [stripePromise, setStripePromise] = useState<Promise<any> | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+export function StripePayment({
+  customerInfo,
+  cartItems = [],
+}: StripePaymentProps) {
+  const params = useParams();
+  const subdomain = params.subdomain as string;
+  const [stripePromise, setStripePromise] = useState<Promise<any> | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Load Stripe with the correct account ID for this subdomain
   useEffect(() => {
     const loadStripeForSite = async () => {
       try {
-        setIsLoading(true)
-        setError(null)
+        setIsLoading(true);
+        setError(null);
 
         // Fetch the site owner's Stripe Connect account ID
-        const response = await fetch(`/api/site-owner?subdomain=${subdomain}`)
-        
+        const response = await fetch(`/api/site-owner?subdomain=${subdomain}`);
+
         if (!response.ok) {
-          throw new Error('Failed to get site owner information')
-        }
-        
-        const { stripeConnectAccountId } = await response.json()
-        
-        if (!stripeConnectAccountId) {
-          throw new Error('Site owner has not set up payment processing')
+          throw new Error("Failed to get site owner information");
         }
 
-        console.log('Loading Stripe with account:', stripeConnectAccountId, 'for subdomain:', subdomain)
+        const { stripeConnectAccountId } = await response.json();
+
+        if (!stripeConnectAccountId) {
+          throw new Error("Site owner has not set up payment processing");
+        }
+
+        console.log(
+          "Loading Stripe with account:",
+          stripeConnectAccountId,
+          "for subdomain:",
+          subdomain
+        );
 
         // Load Stripe with the correct account ID
         const stripe = loadStripe(
@@ -48,26 +58,38 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
           {
             stripeAccount: stripeConnectAccountId,
           }
-        )
+        );
 
-        setStripePromise(stripe)
+        setStripePromise(stripe);
       } catch (err) {
-        console.error('Error loading Stripe:', err)
-        setError(err instanceof Error ? err.message : 'Failed to load payment system')
+        console.error("Error loading Stripe:", err);
+        setError(
+          err instanceof Error ? err.message : "Failed to load payment system"
+        );
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-    }
+    };
 
     if (subdomain) {
-      loadStripeForSite()
+      loadStripeForSite();
     }
-  }, [subdomain])
+  }, [subdomain]);
 
   const fetchClientSecret = useCallback(async () => {
-    // Get cart items from localStorage
-    const cartItems = JSON.parse(localStorage.getItem("cart_items") || "[]")
-    
+    // Convert validated cart items to secure format for checkout API
+    const secureCartItems: SecureCartItem[] = cartItems.map((item) => ({
+      productId: item.productId,
+      variantId: item.variantId,
+      quantity: item.quantity,
+      timestamp: item.timestamp,
+    }));
+
+    console.log(
+      "Sending validated cart items to checkout API:",
+      secureCartItems
+    );
+
     const response = await fetch("/api/stripe/checkout", {
       method: "POST",
       headers: {
@@ -75,21 +97,21 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
       },
       body: JSON.stringify({
         customerInfo,
-        cart: cartItems,
+        cartItems: secureCartItems, // Send validated cart items, not localStorage data
         subdomain,
       }),
-    })
-    
-    const data = await response.json()
-    
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to create checkout session")
-    }
-    
-    return data.client_secret
-  }, [customerInfo, subdomain])
+    });
 
-  const options = { fetchClientSecret }
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to create checkout session");
+    }
+
+    return data.client_secret;
+  }, [customerInfo, subdomain, cartItems]);
+
+  const options = { fetchClientSecret };
 
   if (isLoading) {
     return (
@@ -106,17 +128,20 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
             </div>
             {customerInfo.phone && (
               <div>
-                <span className="text-gray-600">Phone:</span> {customerInfo.phone}
+                <span className="text-gray-600">Phone:</span>{" "}
+                {customerInfo.phone}
               </div>
             )}
             <div className="col-span-2">
               <span className="text-gray-600">Address:</span>{" "}
               {customerInfo.addressLine1}
-              {customerInfo.addressLine2 && `, ${customerInfo.addressLine2}`}, {customerInfo.city}, {customerInfo.state} {customerInfo.zipCode}
+              {customerInfo.addressLine2 &&
+                `, ${customerInfo.addressLine2}`}, {customerInfo.city},{" "}
+              {customerInfo.state} {customerInfo.zipCode}
             </div>
           </div>
         </div>
-        
+
         <div className="bg-white border rounded-lg p-8">
           <div className="flex items-center justify-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
@@ -124,7 +149,7 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -142,23 +167,28 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
             </div>
             {customerInfo.phone && (
               <div>
-                <span className="text-gray-600">Phone:</span> {customerInfo.phone}
+                <span className="text-gray-600">Phone:</span>{" "}
+                {customerInfo.phone}
               </div>
             )}
             <div className="col-span-2">
               <span className="text-gray-600">Address:</span>{" "}
               {customerInfo.addressLine1}
-              {customerInfo.addressLine2 && `, ${customerInfo.addressLine2}`}, {customerInfo.city}, {customerInfo.state} {customerInfo.zipCode}
+              {customerInfo.addressLine2 &&
+                `, ${customerInfo.addressLine2}`}, {customerInfo.city},{" "}
+              {customerInfo.state} {customerInfo.zipCode}
             </div>
           </div>
         </div>
-        
+
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <h3 className="font-medium text-red-800 mb-2">Payment System Error</h3>
+          <h3 className="font-medium text-red-800 mb-2">
+            Payment System Error
+          </h3>
           <p className="text-red-700">{error}</p>
         </div>
       </div>
-    )
+    );
   }
 
   if (!stripePromise) {
@@ -176,23 +206,30 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
             </div>
             {customerInfo.phone && (
               <div>
-                <span className="text-gray-600">Phone:</span> {customerInfo.phone}
+                <span className="text-gray-600">Phone:</span>{" "}
+                {customerInfo.phone}
               </div>
             )}
             <div className="col-span-2">
               <span className="text-gray-600">Address:</span>{" "}
               {customerInfo.addressLine1}
-              {customerInfo.addressLine2 && `, ${customerInfo.addressLine2}`}, {customerInfo.city}, {customerInfo.state} {customerInfo.zipCode}
+              {customerInfo.addressLine2 &&
+                `, ${customerInfo.addressLine2}`}, {customerInfo.city},{" "}
+              {customerInfo.state} {customerInfo.zipCode}
             </div>
           </div>
         </div>
-        
+
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <h3 className="font-medium text-yellow-800 mb-2">Payment Not Available</h3>
-          <p className="text-yellow-700">Payment processing is not available for this site.</p>
+          <h3 className="font-medium text-yellow-800 mb-2">
+            Payment Not Available
+          </h3>
+          <p className="text-yellow-700">
+            Payment processing is not available for this site.
+          </p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -216,7 +253,9 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
           <div className="col-span-2">
             <span className="text-gray-600">Address:</span>{" "}
             {customerInfo.addressLine1}
-            {customerInfo.addressLine2 && `, ${customerInfo.addressLine2}`}, {customerInfo.city}, {customerInfo.state} {customerInfo.zipCode}
+            {customerInfo.addressLine2 &&
+              `, ${customerInfo.addressLine2}`}, {customerInfo.city},{" "}
+            {customerInfo.state} {customerInfo.zipCode}
           </div>
         </div>
       </div>
@@ -228,5 +267,5 @@ export function StripePayment({ customerInfo }: StripePaymentProps) {
         </EmbeddedCheckoutProvider>
       </div>
     </div>
-  )
+  );
 }
