@@ -118,12 +118,26 @@ export async function POST(request: NextRequest) {
       let variantName = ''
 
       if (cartItem.variantId && product.variants) {
-        const variant = product.variants.find((v: any) => v._key === cartItem.variantId)
+        console.log(`Looking for variant ${cartItem.variantId} in product ${cartItem.productId}:`, {
+          productVariants: product.variants.map((v: any) => ({ 
+            _key: v._key, 
+            name: v.name, 
+            price: v.price 
+          })),
+          searchingFor: cartItem.variantId,
+          variantType: typeof cartItem.variantId
+        });
+        
+        // Try matching by _key first, then by name if _key is undefined
+        const variant = product.variants.find((v: any) => 
+          v._key === cartItem.variantId || v.name === cartItem.variantId
+        )
         if (variant) {
           if (variant.price) {
             effectivePrice = variant.price
           }
           variantName = variant.name || ''
+          console.log(`Variant found: ${variant.name} with price ${variant.price}`);
         } else {
           console.warn(`Variant ${cartItem.variantId} not found for product ${cartItem.productId}`)
           continue // Skip if variant doesn't exist
@@ -157,7 +171,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Calculate application fee
-    const applicationFeeAmount = Math.round(validatedCartTotal * 0.10) // 10% fee
+    const applicationFeeAmount = Math.round(validatedCartTotal * 0.15) // 15% fee
 
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()

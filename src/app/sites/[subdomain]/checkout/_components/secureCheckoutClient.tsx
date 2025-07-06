@@ -100,21 +100,15 @@ export default function SecureCheckoutClient({
     }, 0);
   };
 
-  const getTax = (subtotal: number) => {
-    // Basic tax calculation - 8.5%
-    return Math.round(subtotal * 0.085);
-  };
-
-  // const getShipping = (subtotal: number) => {
-  //   // Free shipping over $75, otherwise $5
-  //   return 0;
+  // Remove hardcoded tax calculation - let Stripe handle it
+  // const getTax = (subtotal: number) => {
+  //   // Basic tax calculation - 8.5%
+  //   return Math.round(subtotal * 0.085);
   // };
 
   const subtotal = getSubtotal();
-  const tax = getTax(subtotal);
-  // const shipping = getShipping(subtotal);
-  // const total = subtotal + tax + shipping;
-  const total = subtotal + tax;
+  // const tax = getTax(subtotal);
+  // const total = subtotal + tax;
 
   if (isLoading) {
     return (
@@ -254,12 +248,13 @@ export default function SecureCheckoutClient({
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-sm text-gray-900 mb-1">
                         {item.product.title}
+                        {item.variantId ? ` (${item.variantId})` : ""}
                       </h3>
-                      {item.variant && (
-                        <p className="text-xs text-gray-500 mb-1">
-                          {item.variant.name}
+                      {/* {item.variantId && (
+                        <p className="text-xs text-gray-600 mb-1 font-medium">
+                          Variant ID: {item.variantId}
                         </p>
-                      )}
+                      )} */}
                       <div className="flex justify-between items-center">
                         <span className="text-xs text-gray-500">
                           Qty: {item.quantity}
@@ -285,12 +280,12 @@ export default function SecureCheckoutClient({
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Tax</span>
-                  <span>{formatPrice(tax)}</span>
+                  <span>Calculated by Stripe</span>
                 </div>
                 <div className="border-t pt-2 mt-2">
                   <div className="flex justify-between font-semibold">
                     <span>Total</span>
-                    <span>{formatPrice(total)}</span>
+                    <span>Calculated by Stripe</span>
                   </div>
                 </div>
               </div>

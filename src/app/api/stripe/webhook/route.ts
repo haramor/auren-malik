@@ -72,7 +72,13 @@ export async function POST(request: Request) {
       let taxAmount = 0
       let totalAmount = order.subtotalAmount
 
-      if (session.payment_intent) {
+      // Try to get tax amount from the checkout session first
+      if (session.total_details && session.total_details.amount_tax) {
+        taxAmount = session.total_details.amount_tax
+        totalAmount = session.amount_total || (order.subtotalAmount + taxAmount)
+        console.log(`Tax from checkout session: ${taxAmount}, Total: ${totalAmount}`)
+      } else if (session.payment_intent) {
+        // Fallback to payment intent if session doesn't have tax details
         try {
           const paymentIntent = await stripe.paymentIntents.retrieve(
             session.payment_intent as string,
@@ -85,6 +91,7 @@ export async function POST(request: Request) {
             taxAmount = paymentIntent.amount_received - order.subtotalAmount
             totalAmount = paymentIntent.amount_received
           }
+          console.log(`Tax from payment intent: ${taxAmount}, Total: ${totalAmount}`)
         } catch (error) {
           console.error("Error retrieving payment intent:", error)
         }

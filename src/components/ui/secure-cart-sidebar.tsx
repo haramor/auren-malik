@@ -192,17 +192,40 @@ export default function SecureCartSidebar({
                   <div className="flex-1 min-w-0">
                     <h3 className="font-medium text-gray-900 mb-1">
                       {item.product.title}
+                      {item.variantId ? ` (${item.variantId})` : ""}
                     </h3>
-                    <p className="text-sm text-gray-500 mb-2">
-                      {item.variant?.name && `${item.variant.name} | `}
-                      {item.product.category && `${item.product.category}`}
-                    </p>
+
+                    {/* Variant and Category Info */}
+                    <div className="text-sm text-gray-500 mb-2 space-y-1">
+                      {/* {item.variantId && (
+                        <div className="flex items-center gap-1">
+                          <span className="font-medium">Variant ID:</span>
+                          <span>{item.variantId}</span>
+                        </div>
+                      )} */}
+                      {item.product.category && (
+                        <div className="flex items-center gap-1">
+                          <span className="font-medium">Category:</span>
+                          <span className="capitalize">
+                            {item.product.category}
+                          </span>
+                        </div>
+                      )}
+                    </div>
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1">
                         <span className="font-medium text-lg">
                           {formatPrice(item.effectivePrice * item.quantity)}
                         </span>
+                        {item.variant?.price &&
+                          item.variant.price !== item.product.basePrice && (
+                            <span className="text-xs text-gray-400 line-through ml-1">
+                              {formatPrice(
+                                item.product.basePrice * item.quantity
+                              )}
+                            </span>
+                          )}
                       </div>
                     </div>
 

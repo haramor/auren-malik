@@ -178,7 +178,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     } finally {
       setIsLoading(false);
     }
-  }, [cartItems, siteId, subdomain, siteCartKey]);
+  }, [siteId, subdomain, siteCartKey]);
 
   // Add item to cart
   const addToCart = useCallback((productId: string, variantId?: string, quantity: number = 1) => {
@@ -212,6 +212,26 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     const newCount = updatedItems.reduce((total, item) => total + item.quantity, 0);
     setCartCount(newCount);
 
+    // Also update cartItemsWithDetails immediately if we have detailed items
+    if (cartItemsWithDetails.length > 0) {
+      const existingDetailedItemIndex = cartItemsWithDetails.findIndex(
+        item => item.productId === productId && item.variantId === variantId
+      );
+      
+      if (existingDetailedItemIndex !== -1) {
+        // Update existing detailed item
+        const updatedDetailedItems = cartItemsWithDetails.map((item, index) =>
+          index === existingDetailedItemIndex
+            ? { ...item, quantity: item.quantity + quantity, timestamp: new Date().toISOString() }
+            : item
+        );
+        setCartItemsWithDetails(updatedDetailedItems);
+      }
+    }
+
+    // Fetch fresh cart details to ensure accuracy
+    fetchCartDetails(updatedItems);
+
     // Dispatch custom event for other components
     window.dispatchEvent(new CustomEvent("cartUpdated", {
       detail: {
@@ -226,7 +246,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     }));
 
     return updatedItems;
-  }, [cartItems, siteCartKey, siteId, subdomain]);
+  }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain, fetchCartDetails]);
 
   // Update item quantity
   const updateQuantity = useCallback((productId: string, variantId: string | undefined, newQuantity: number) => {
@@ -366,7 +386,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       setCartItemsWithDetails([]);
       console.log('No cart items, clearing cart details');
     }
-  }, [cartItems.length, siteId, subdomain]);
+  }, [cartItems, fetchCartDetails]); // Watch cartItems array and fetchCartDetails
 
   return {
     // Cart state

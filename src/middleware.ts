@@ -50,13 +50,21 @@ export default function middleware(
   const { pathname } = req.nextUrl;
 
   // Check if this is a public API route that should bypass auth
+  // console.log("pathname", pathname);
   const isPublicApiRoute = pathname.startsWith("/api/sites/") || 
                           pathname.startsWith("/api/waitlist") ||
-                          pathname.startsWith("/api/auth");
+                          pathname.startsWith("/api/auth") ||
+                          pathname === "/api/stripe/webhook" ||
+                          pathname.startsWith("/api/orders");
 
   // For non-public API routes, apply authentication checks
   if (pathname.startsWith("/api") && !isPublicApiRoute) {
     return mainDomainAuth(req, ctx);
+  }
+
+  // For public API routes, allow through with no auth
+  if (pathname.startsWith("/api") && isPublicApiRoute) {
+    return NextResponse.next();
   }
 
   const host = req.headers.get("host") || "";

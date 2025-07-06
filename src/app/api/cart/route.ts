@@ -129,10 +129,26 @@ export async function POST(request: NextRequest) {
       let effectivePrice = product.basePrice;
 
       if (cartItem.variantId && product.variants) {
-        variant = product.variants.find((v: any) => v._key === cartItem.variantId);
+        console.log(`Looking for variant ${cartItem.variantId} in product ${product._id}:`, {
+          productVariants: product.variants.map((v: any) => ({ _key: v._key, name: v.name })),
+          searchingFor: cartItem.variantId
+        });
+        
+        // Try matching by _key first, then by name if _key is undefined
+        variant = product.variants.find((v: any) => 
+          v._key === cartItem.variantId || v.name === cartItem.variantId
+        );
+        
+        console.log(`Variant lookup result for ${cartItem.variantId}:`, {
+          found: !!variant,
+          variant: variant ? { _key: variant._key, name: variant.name, price: variant.price } : null
+        });
+        
         if (variant && variant.price) {
           effectivePrice = variant.price;
         }
+      } else if (cartItem.variantId) {
+        console.log(`Product ${product._id} has no variants but cart item has variantId: ${cartItem.variantId}`);
       }
 
       return {
