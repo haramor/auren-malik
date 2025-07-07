@@ -72,21 +72,38 @@ export async function POST(request: Request) {
       let taxAmount = 0
       let totalAmount = order.subtotalAmount
 
-      if (session.payment_intent) {
-        try {
-          const paymentIntent = await stripe.paymentIntents.retrieve(
-            session.payment_intent as string,
-            // Note: We need to use the correct Stripe account for Connect accounts
-            session.metadata?.stripeAccountId ? { stripeAccount: session.metadata.stripeAccountId } : {}
-          )
-          
-          // Calculate tax from the total amount charged vs subtotal
-          if (paymentIntent.amount_received > order.subtotalAmount) {
-            taxAmount = paymentIntent.amount_received - order.subtotalAmount
-            totalAmount = paymentIntent.amount_received
+      // Check if this order used Stripe Tax or manual tax
+      const isStripeTaxEnabled = session.metadata?.isStripeTaxEnabled === 'true'
+
+      if (isStripeTaxEnabled) {
+        // Stripe Tax was used - get tax from session details
+        if (session.total_details && session.total_details.amount_tax) {
+          taxAmount = session.total_details.amount_tax
+          totalAmount = session.amount_total || (order.subtotalAmount + taxAmount)
+          console.log(`Stripe Tax used - Tax: ${taxAmount}, Total: ${totalAmount}`)
+        } else if (session.payment_intent) {
+          // Fallback to payment intent if session doesn't have tax details
+          try {
+            const paymentIntent = await stripe.paymentIntents.retrieve(
+              session.payment_intent as string,
+              session.metadata?.stripeAccountId ? { stripeAccount: session.metadata.stripeAccountId } : {}
+            )
+            
+            if (paymentIntent.amount_received > order.subtotalAmount) {
+              taxAmount = paymentIntent.amount_received - order.subtotalAmount
+              totalAmount = paymentIntent.amount_received
+            }
+            console.log(`Stripe Tax (from payment intent) - Tax: ${taxAmount}, Total: ${totalAmount}`)
+          } catch (error) {
+            console.error("Error retrieving payment intent:", error)
           }
-        } catch (error) {
-          console.error("Error retrieving payment intent:", error)
+        }
+      } else {
+        // Manual 8% tax was used - tax is already included in the order total
+        if (session.amount_total) {
+          totalAmount = session.amount_total
+          taxAmount = totalAmount - order.subtotalAmount
+          console.log(`Manual tax used - Tax: ${taxAmount}, Total: ${totalAmount}`)
         }
       }
 

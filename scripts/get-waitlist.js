@@ -131,3 +131,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 }
 
 export { fetchWaitlist, displayWaitlist, exportToFile }; 
+//node scripts/get-waitlist.js

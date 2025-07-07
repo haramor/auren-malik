@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart } from "lucide-react";
@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ProductDetailsSection } from "@/types/builder";
+import { useSecureCart } from "@/hooks/useSecureCart";
 
 interface ProductDetailsSectionProps extends ProductDetailsSection {
   isPreview?: boolean;
@@ -34,6 +35,11 @@ export function ProductDetailsSectionComponent({
   site,
   isPreview = false,
 }: ProductDetailsSectionProps) {
+  // Use secure cart for adding items with site information
+  const { addToCart: secureAddToCart } = useSecureCart(
+    undefined, // site doesn't have _id property, use siteId from context if available
+    site?.subdomain
+  );
   const [selectedVariant, setSelectedVariant] = useState<any>(
     // Don't auto-select the first variant - let user choose
     null
@@ -85,101 +91,26 @@ export function ProductDetailsSectionComponent({
       // Get current price
       const effectivePrice = getCurrentPrice();
 
-      // Create cart item object matching the structure from the image
-      const cartItem = {
-        price_data: {
-          currency: "usd",
-          product_data: {
-            name: currentProduct.title,
-            description: currentProduct.description || "",
-            images:
-              currentProduct.images?.length > 0
-                ? [currentProduct.images[0].src]
-                : [],
-          },
-        },
-        unit_amount: effectivePrice,
-        tax_behavior: "exclusive",
-        quantity: quantity,
-        // Additional metadata for easier cart management
-        productId: currentProduct._id,
-        variantId:
-          selectedVariant?.id ||
-          selectedVariant?._key ||
-          selectedVariant?.name ||
-          undefined,
-        variantName:
-          selectedVariant?.name || selectedVariant?.option || undefined,
-        timestamp: new Date().toISOString(),
-      };
+      // Use secure cart - only store product ID, variant ID, and quantity
+      const variantId =
+        selectedVariant?.id ||
+        selectedVariant?._key ||
+        selectedVariant?.name ||
+        undefined;
 
-      // Get existing cart items from localStorage
-      const existingCart = localStorage.getItem("cart_items");
-      let cartItems = [];
+      // Add to secure cart
+      secureAddToCart(currentProduct._id, variantId, quantity);
 
-      if (existingCart) {
-        try {
-          cartItems = JSON.parse(existingCart);
-        } catch (error) {
-          console.error("Error parsing cart items from localStorage:", error);
-          cartItems = [];
-        }
-      }
+      // Show success toast
+      const variantText = selectedVariant?.name || selectedVariant?.option;
+      const message = `Added ${quantity} ${currentProduct.title}${
+        variantText ? ` (${variantText})` : ""
+      } to cart!`;
 
-      // Check if item already exists in cart (same product and variant)
-      const existingItemIndex = cartItems.findIndex(
-        (item: any) =>
-          item.productId === currentProduct._id &&
-          item.variantId ===
-            (selectedVariant?.id ||
-              selectedVariant?._key ||
-              selectedVariant?.name)
-      );
-
-      if (existingItemIndex !== -1) {
-        // Update quantity if item exists
-        cartItems[existingItemIndex].quantity += quantity;
-        cartItems[existingItemIndex].timestamp = new Date().toISOString();
-      } else {
-        // Add new item to cart
-        cartItems.push(cartItem);
-      }
-
-      // Save updated cart to localStorage
-      try {
-        localStorage.setItem("cart_items", JSON.stringify(cartItems));
-        console.log("Added to cart:", cartItem);
-
-        // Show success toast
-        const variantText = selectedVariant?.name || selectedVariant?.option;
-        const message = `Added ${quantity} ${currentProduct.title}${
-          variantText ? ` (${variantText})` : ""
-        } to cart!`;
-
-        toast.success(message, {
-          description: `Total: ${formatPrice(effectivePrice * quantity)}`,
-          duration: 3000,
-        });
-
-        // Optional: Show a success message or trigger a cart update event
-        window.dispatchEvent(
-          new CustomEvent("cartUpdated", {
-            detail: {
-              action: "add",
-              item: cartItem,
-              totalItems: cartItems.reduce(
-                (sum: number, item: any) => sum + item.quantity,
-                0
-              ),
-            },
-          })
-        );
-      } catch (error) {
-        console.error("Error saving cart to localStorage:", error);
-        toast.error("Failed to add item to cart", {
-          description: "Please try again",
-        });
-      }
+      toast.success(message, {
+        description: `Total: ${formatPrice(effectivePrice * quantity)}`,
+        duration: 3000,
+      });
     } catch (error) {
       console.error("Error adding to cart:", error);
       toast.error("Something went wrong", {

@@ -5,8 +5,9 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter, useParams } from "next/navigation";
 import { toast } from "sonner";
+import { useSecureCart } from "@/hooks/useSecureCart";
 
 export interface ProductDetailsProps {
   product: {
@@ -58,6 +59,9 @@ export default function ProductDetails({
 }: ProductDetailsProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const params = useParams();
+  const subdomain = params?.subdomain as string;
+  const { addToCart: secureAddToCart } = useSecureCart(undefined, subdomain);
   const [selectedVariant, setSelectedVariant] = useState<{
     id: string;
     option: string;
@@ -166,23 +170,29 @@ export default function ProductDetails({
     setButtonAnimation(true);
 
     try {
-      const cartItem = {
-        productId: product.id,
-        productName: product.name,
-        variantId:
-          selectedVariant?.id ||
-          selectedVariant?._key ||
-          selectedVariant?.name ||
-          undefined,
-        variantOption:
-          selectedVariant?.option || selectedVariant?.name || undefined,
-        priceInCents: currentPrice,
-        quantity,
-        imageSrc: getCurrentImage(),
-        sku: selectedVariant?.sku || product.sku || undefined,
-      };
+      // Use secure cart - only store product ID, variant ID, and quantity
+      const variantId =
+        selectedVariant?.id ||
+        selectedVariant?._key ||
+        selectedVariant?.name ||
+        undefined;
 
+      // Add to secure cart
+      secureAddToCart(product.id, variantId, quantity);
+
+      // Legacy callback support for backward compatibility
       if (onAddToCart) {
+        const cartItem = {
+          productId: product.id,
+          productName: product.name,
+          variantId,
+          variantOption:
+            selectedVariant?.option || selectedVariant?.name || undefined,
+          priceInCents: currentPrice,
+          quantity,
+          imageSrc: getCurrentImage(),
+          sku: selectedVariant?.sku || product.sku || undefined,
+        };
         onAddToCart(cartItem);
       }
 

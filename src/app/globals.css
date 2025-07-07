@@ -114,6 +114,20 @@
   --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
   --sidebar-border: oklch(0.928 0.006 264.531);
   --sidebar-ring: oklch(0.707 0.022 261.325);
+  
+  /* Aurora Background CSS Variables */
+  --white: #ffffff;
+  --black: #000000;
+  --transparent: transparent;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --indigo-300: #a5b4fc;
+  --violet-200: #ddd6fe;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --stone-200: #e4e6e7;
+  --stone-300: #d1d5d6;
 }
 
 .dark {
@@ -222,7 +236,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .aurora-container::after {
-    animation: aurora 120s linear infinite;
+    animation: aurora 240s linear infinite;
   }
 }
 
@@ -249,21 +263,7 @@
   }
 }
 
-/* Aurora Background CSS Variables */
-:root {
-  --white: #ffffff;
-  --black: #000000;
-  --transparent: transparent;
-  --blue-300: #93c5fd;
-  --blue-400: #60a5fa;
-  --blue-500: #3b82f6;
-  --indigo-300: #a5b4fc;
-  --violet-200: #ddd6fe;
-  --gray-300: #d1d5db;
-  --gray-400: #9ca3af;
-  --stone-200: #e4e6e7;
-  --stone-300: #d1d5d6;
-}
+
 
 /* Cart Button Animations */
 @keyframes cartBounce {

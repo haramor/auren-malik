@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { ShoppingCart, User, Menu, X, Search, Heart } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useCart } from "@/hooks/useCart";
-import CartSidebar from "@/components/ui/cart-sidebar";
+import { useSecureCart } from "@/hooks/useSecureCart";
+import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
 
 interface FashionHeaderProps {
@@ -39,9 +39,12 @@ export default function FashionHeader({
   className = "",
 }: FashionHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isCartOpen, cartCount, openCart, closeCart } = useCart();
   const params = useParams();
   const subdomain = params?.subdomain as string;
+  const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
+    undefined,
+    subdomain
+  );
 
   return (
     <header className={`bg-black text-white sticky top-0 z-50 ${className}`}>
@@ -186,7 +189,7 @@ export default function FashionHeader({
       </div>
 
       {/* Cart Sidebar */}
-      <CartSidebar
+      <SecureCartSidebar
         isOpen={isCartOpen}
         onClose={closeCart}
         subdomain={subdomain}
