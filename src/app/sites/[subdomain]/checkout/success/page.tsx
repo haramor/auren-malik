@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import ClearCartEffect from "./clearCartEffect";
+import { headers } from "next/headers";
 
 type Order = {
   id: string;
@@ -46,23 +47,17 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
     return null;
   }
 
-  // Use a relative path for server-side fetching to avoid DNS/network issues.
-  // The base URL is only needed for client-side calls, but this component is server-only.
-  const apiUrl = `/api/orders?session_id=${sessionId}`;
-
-  console.log(
-    `[SuccessPage] Attempting to fetch order from relative path: ${apiUrl}`
-  );
-
   try {
-    // We need the full URL for the fetch to work on the server.
-    // We can get it from the request headers or use the env var.
-    const fullApiUrl = `${process.env.NEXT_PUBLIC_APP_URL}${apiUrl}`;
-    console.log(
-      `[SuccessPage] Attempting to fetch order from absolute path: ${fullApiUrl}`
-    );
+    // Dynamically construct the full URL from request headers
+    // This is the most reliable way for a server component to call its own API.
+    const headersList = await headers();
+    const host = headersList.get("host") || "";
+    const protocol = headersList.get("x-forwarded-proto") || "http";
+    const absoluteUrl = `${protocol}://${host}/api/orders?session_id=${sessionId}`;
 
-    const response = await fetch(fullApiUrl, { cache: "no-store" });
+    console.log(`[SuccessPage] Attempting to fetch order from: ${absoluteUrl}`);
+
+    const response = await fetch(absoluteUrl, { cache: "no-store" });
 
     console.log(`[SuccessPage] API response status: ${response.status}`);
 
@@ -70,9 +65,6 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
       const errorBody = await response.text();
       console.error(
         `[SuccessPage] Failed to fetch order. Status: ${response.status}, Body: ${errorBody}`
-      );
-      console.error(
-        `[SuccessPage] The value of NEXT_PUBLIC_APP_URL is: '${process.env.NEXT_PUBLIC_APP_URL}'`
       );
       return null;
     }
@@ -84,11 +76,8 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
     return order;
   } catch (error) {
     console.error(
-      "[SuccessPage] A critical network or fetch error occurred:",
+      "[SuccessPage] A critical error occurred during fetch:",
       error
-    );
-    console.error(
-      `[SuccessPage] This might be a DNS or network issue, or the NEXT_PUBLIC_APP_URL ('${process.env.NEXT_PUBLIC_APP_URL}') might be incorrect or inaccessible from the server.`
     );
     return null;
   }
