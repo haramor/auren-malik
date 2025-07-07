@@ -43,12 +43,18 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
   try {
     const response = await fetch(
       `${
-        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+        process.env.NEXT_PUBLIC_APP_URL ?? ""
       }/api/orders?session_id=${sessionId}`,
-      {
-        cache: "no-store",
-      }
+      { cache: "no-store" }
     );
+    // Fallback to relative path if absolute request fails
+    if (!response.ok && typeof window === "undefined") {
+      const relRes = await fetch(`/api/orders?session_id=${sessionId}`, {
+        cache: "no-store",
+      });
+      if (relRes.ok) return relRes.json();
+      return null;
+    }
 
     if (!response.ok) {
       console.error("Failed to fetch order:", response.statusText);
