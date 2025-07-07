@@ -10,6 +10,38 @@ import {
 
 const { auth: nextAuthHandler } = NextAuth(authConfig);
 
+// --- Simple in-memory rate limiter (per deployment instance) ---
+// NOTE: For production scale move to Redis/Upstash.
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_MAX_REQUESTS = 10;
+
+type RateEntry = { count: number; expires: number };
+const rateLimitStore = new Map<string, RateEntry>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitStore.get(ip);
+  if (entry && entry.expires > now) {
+    if (entry.count >= RATE_LIMIT_MAX_REQUESTS) {
+      return true;
+    }
+    entry.count += 1;
+    rateLimitStore.set(ip, entry);
+    return false;
+  }
+  // new window
+  rateLimitStore.set(ip, { count: 1, expires: now + RATE_LIMIT_WINDOW_MS });
+  return false;
+}
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  // nextRequest ip field (requires middleware config in vercel edge runtime)
+  // @ts-ignore
+  return req.ip || "unknown";
+}
+
 const mainDomainAuth = nextAuthHandler((req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
@@ -48,6 +80,20 @@ export default function middleware(
   ctx: any
 ) {
   const { pathname } = req.nextUrl;
+
+  // Apply rate limiting to specific public APIs
+  if (
+    (pathname.startsWith("/api/stripe/checkout") || pathname.startsWith("/api/image-gen")) &&
+    req.method === "POST"
+  ) {
+    const ip = getClientIp(req);
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+  }
 
   // Check if this is a public API route that should bypass auth
   // console.log("pathname", pathname);
