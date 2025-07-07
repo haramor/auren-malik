@@ -217,7 +217,8 @@ export async function POST(request: NextRequest) {
     const totalWithTax = validatedCartTotal + taxAmount
 
     // Calculate application fee
-    const applicationFeeAmount = Math.round(totalWithTax * 0.15) // 15% fee
+    const applicationFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
+    const applicationFeeAmount = Math.round(totalWithTax * applicationFeeRate); // 15% or 65% fee
 
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()
@@ -267,7 +268,7 @@ export async function POST(request: NextRequest) {
       customer_email: validatedCustomerInfo.email,
       return_url: returnUrl,
       payment_intent_data: {
-        application_fee_amount: applicationFeeAmount, // 15% platform fee
+        application_fee_amount: applicationFeeAmount, // 15% or 65% platform fee
       },
       metadata: {
         subdomain,
