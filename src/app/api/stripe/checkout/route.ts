@@ -5,10 +5,13 @@ import { getSiteOwnerInfo } from "@/lib/data/site"
 import { db } from "@/lib/db"
 import { serverSanityClient } from '@/lib/sanity'
 import type { SecureCartItem } from '@/types/cart'
+import sgMail from '@sendgrid/mail'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-05-28.basil",
 })
+
+sgMail.setApiKey(process.env.SENDGRID_API_KEY!)
 
 export async function POST(request: NextRequest) {
   try {
@@ -220,6 +223,8 @@ export async function POST(request: NextRequest) {
     const applicationFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
     const applicationFeeAmount = Math.round(totalWithTax * applicationFeeRate); // 15% or 65% fee
 
+    console.log(`User ${siteOwnerInfo.userId} (${subdomain}) hasPrepaid: ${siteOwnerInfo.hasPrepaid}, fee rate: ${applicationFeeRate * 100}%, fee amount: $${applicationFeeAmount/100}`);
+
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()
 
@@ -253,6 +258,21 @@ export async function POST(request: NextRequest) {
         }
       }
     })
+
+    // Send confirmation email to the customer
+    const msg = {
+      to: validatedCustomerInfo.email, // Customer's email
+      from: process.env.SENDGRID_FROM_EMAIL || 'no-reply@yourdomain.com', // Verified sender
+      subject: `Order Confirmation - ${orderConfirmation}`,
+      text: `Thank you for your order! Your confirmation number is ${orderConfirmation}.`,
+      html: `<strong>Thank you for your order!</strong><br>Your confirmation number is <b>${orderConfirmation}</b>.`,
+    };
+    try {
+      await sgMail.send(msg);
+      console.log('Order confirmation email sent to', validatedCustomerInfo.email);
+    } catch (emailError) {
+      console.error('Error sending order confirmation email:', emailError);
+    }
 
     // Create checkout session using the site owner's Stripe Connect account
     const isProduction = process.env.NODE_ENV === "production"
