@@ -51,11 +51,25 @@ export default function middleware(
 
   // Check if this is a public API route that should bypass auth
   // console.log("pathname", pathname);
-  const isPublicApiRoute = pathname.startsWith("/api/sites/") || 
-                          pathname.startsWith("/api/waitlist") ||
-                          pathname.startsWith("/api/auth") ||
-                          pathname === "/api/stripe/webhook" ||
-                          pathname.startsWith("/api/orders");
+  const PUBLIC_API_PREFIXES = [
+    "/api/auth",
+    "/api/health",
+    "/api/sites/",
+    "/api/builder",        // includes "/api/builder/**"
+    "/api/products",
+    "/api/cart",
+    "/api/orders",
+    "/api/stripe/checkout",
+    "/api/stripe/webhook",
+    "/api/waitlist",
+    "/api/check-subdomain",
+    "/api/site-owner",
+    "/api/instagram",      // optional
+    "/api/image-gen",      // optional
+  ];
+
+  // request is public if path starts with any prefix above
+  const isPublicApiRoute = PUBLIC_API_PREFIXES.some(p => pathname.startsWith(p));
 
   // For non-public API routes, apply authentication checks
   if (pathname.startsWith("/api") && !isPublicApiRoute) {

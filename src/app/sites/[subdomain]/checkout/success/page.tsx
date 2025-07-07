@@ -160,29 +160,35 @@ function OrderDetails({ order }: { order: Order }) {
           <CardTitle>Order Items</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {order.items.map((item) => (
-            <div key={item.id} className="flex justify-between items-start">
-              <div className="flex-1">
-                <p className="font-medium">{item.productName}</p>
-                {item.productDescription && (
+          {order.items
+            .filter(
+              (item) =>
+                // Hide automatically-inserted tax line items
+                !(item.productName || "").toLowerCase().startsWith("sales tax")
+            )
+            .map((item) => (
+              <div key={item.id} className="flex justify-between items-start">
+                <div className="flex-1">
+                  <p className="font-medium">{item.productName}</p>
+                  {item.productDescription && (
+                    <p className="text-sm text-gray-500">
+                      {item.productDescription}
+                    </p>
+                  )}
                   <p className="text-sm text-gray-500">
-                    {item.productDescription}
+                    Quantity: {item.quantity}
                   </p>
-                )}
-                <p className="text-sm text-gray-500">
-                  Quantity: {item.quantity}
-                </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-medium">
+                    {formatCurrency(item.totalAmount)}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    {formatCurrency(item.unitAmount)} each
+                  </p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="font-medium">
-                  {formatCurrency(item.totalAmount)}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {formatCurrency(item.unitAmount)} each
-                </p>
-              </div>
-            </div>
-          ))}
+            ))}
 
           <Separator />
 
