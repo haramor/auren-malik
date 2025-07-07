@@ -5,10 +5,13 @@ import { getSiteOwnerInfo } from "@/lib/data/site"
 import { db } from "@/lib/db"
 import { serverSanityClient } from '@/lib/sanity'
 import type { SecureCartItem } from '@/types/cart'
+import sgMail from '@sendgrid/mail'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-05-28.basil",
 })
+
+sgMail.setApiKey(process.env.SENDGRID_API_KEY!)
 
 export async function POST(request: NextRequest) {
   try {
@@ -217,7 +220,10 @@ export async function POST(request: NextRequest) {
     const totalWithTax = validatedCartTotal + taxAmount
 
     // Calculate application fee
-    const applicationFeeAmount = Math.round(totalWithTax * 0.15) // 15% fee
+    const applicationFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
+    const applicationFeeAmount = Math.round(totalWithTax * applicationFeeRate); // 15% or 65% fee
+
+    console.log(`User ${siteOwnerInfo.userId} (${subdomain}) hasPrepaid: ${siteOwnerInfo.hasPrepaid}, fee rate: ${applicationFeeRate * 100}%, fee amount: $${applicationFeeAmount/100}`);
 
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()
@@ -253,6 +259,77 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    // Send confirmation email to the customer
+    const formatCurrency = (amount: number) => `$${(amount / 100).toFixed(2)}`;
+
+    const orderDate = new Date().toLocaleDateString('en-US');
+
+    const productRowsHtml = lineItems
+      .filter((li: any) => li.price_data.product_data.name !== 'Sales Tax (8%)')
+      .map((li: any) => {
+        const eachPrice = formatCurrency(li.price_data.unit_amount);
+        const lineTotal = formatCurrency(li.price_data.unit_amount * li.quantity);
+        return `<tr>
+                  <td style="padding:8px 0;">${li.price_data.product_data.name}<br/><small>Qty: ${li.quantity}</small></td>
+                  <td style="text-align:right;padding:8px 0;">${lineTotal}<br/><small>${eachPrice} each</small></td>
+                </tr>`;
+      })
+      .join('');
+
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; max-width:600px; margin:0 auto;">
+        <h2 style="color:#333;">Order Confirmation</h2>
+        <p>Thanks for your purchase! Here are your order details.</p>
+
+        <h3>Order Details</h3>
+        <p><strong>Order Number:</strong> ${orderConfirmation}<br/>
+           <strong>Status:</strong> Paid<br/>
+           <strong>Order Date:</strong> ${orderDate}<br/>
+           <strong>Payment:</strong> Paid</p>
+
+        <h3>Customer Information</h3>
+        <p><strong>Name:</strong> ${validatedCustomerInfo.firstName} ${validatedCustomerInfo.lastName}<br/>
+           <strong>Email:</strong> ${validatedCustomerInfo.email}</p>
+
+        <h3>Shipping Address</h3>
+        <p>${validatedCustomerInfo.addressLine1}${validatedCustomerInfo.addressLine2 ? ', ' + validatedCustomerInfo.addressLine2 : ''}<br/>
+           ${validatedCustomerInfo.city}, ${validatedCustomerInfo.state} ${validatedCustomerInfo.zipCode}</p>
+
+        <h3>Order Items</h3>
+        <table width="100%" style="border-collapse:collapse;">
+          ${productRowsHtml}
+          <tr><td colspan="2" style="border-top:1px solid #e5e5e5;"></td></tr>
+          <tr>
+            <td style="padding:8px 0;"><strong>Subtotal</strong></td>
+            <td style="text-align:right;padding:8px 0;">${formatCurrency(validatedCartTotal)}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 0;"><strong>Tax</strong></td>
+            <td style="text-align:right;padding:8px 0;">${formatCurrency(taxAmount)}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 0;"><strong>Total</strong></td>
+            <td style="text-align:right;padding:8px 0;"><strong>${formatCurrency(totalWithTax)}</strong></td>
+          </tr>
+        </table>
+
+        <p style="margin-top:24px;">If you have any questions, simply reply to this email.</p>
+      </div>
+    `;
+
+    const msg = {
+      to: validatedCustomerInfo.email, // Customer's email
+      from: process.env.SENDGRID_FROM_EMAIL || 'no-reply@yourdomain.com', // Verified sender
+      subject: `Order Confirmation - ${orderConfirmation}`,
+      html: htmlContent,
+    };
+    try {
+      await sgMail.send(msg);
+      console.log('Order confirmation email sent to', validatedCustomerInfo.email);
+    } catch (emailError) {
+      console.error('Error sending order confirmation email:', emailError);
+    }
+
     // Create checkout session using the site owner's Stripe Connect account
     const isProduction = process.env.NODE_ENV === "production"
     const returnUrl = isProduction 
@@ -267,7 +344,7 @@ export async function POST(request: NextRequest) {
       customer_email: validatedCustomerInfo.email,
       return_url: returnUrl,
       payment_intent_data: {
-        application_fee_amount: applicationFeeAmount, // 15% platform fee
+        application_fee_amount: applicationFeeAmount, // 15% or 65% platform fee
       },
       metadata: {
         subdomain,

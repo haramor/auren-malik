@@ -6,11 +6,6 @@ import { v4 as uuidv4 } from 'uuid'
 
 export async function GET(request: NextRequest) {
     try {
-        const session = await auth()
-        if (!session?.user?.id) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
         const { searchParams } = new URL(request.url)
         const siteId = searchParams.get('siteId')
         const productId = searchParams.get('productId')
@@ -18,7 +13,7 @@ export async function GET(request: NextRequest) {
         const featured = searchParams.get('featured')
 
         if (productId) {
-            // Get specific product
+            // Get specific product (no auth required)
             const product = await serverSanityClient.fetch(
                 `*[_type == "product" && _id == $productId][0] {
           _id,
@@ -55,7 +50,7 @@ export async function GET(request: NextRequest) {
         }
 
         if (siteId) {
-            // Get products for a specific site
+            // Get products for a specific site (no auth required)
             let query = `*[_type == "product" && references($siteId)]`
             const params: any = { siteId }
 
@@ -92,6 +87,12 @@ export async function GET(request: NextRequest) {
 
             const products = await serverSanityClient.fetch(query, params)
             return NextResponse.json(products || [])
+        }
+
+        // Only require auth for 'all products for the user' query
+        const session = await auth()
+        if (!session?.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
         // Get all products for the user (across all their sites)

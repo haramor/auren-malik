@@ -35,6 +35,7 @@ export async function getSiteOwnerInfo(subdomain: string) {
         name: true,
         email: true,
         stripeConnectAccountId: true,
+        hasPrepaid: true,
       },
     });
 
@@ -49,6 +50,7 @@ export async function getSiteOwnerInfo(subdomain: string) {
       userName: user.name,
       userEmail: user.email,
       stripeConnectAccountId: user.stripeConnectAccountId,
+      hasPrepaid: user.hasPrepaid,
       siteId: site._id,
       siteTitle: site.title,
     };

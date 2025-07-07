@@ -33,6 +33,7 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@radix-ui/react-toast": "^1.2.14",
     "@sanity/client": "^7.6.0",
+    "@sendgrid/mail": "^8.1.5",
     "@stripe/connect-js": "^3.3.25",
     "@stripe/react-connect-js": "^3.3.24",
     "@stripe/react-stripe-js": "^3.7.0",

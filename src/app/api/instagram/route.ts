@@ -10,6 +10,11 @@ async function analyzeInstagramProfile(username: string): Promise<string> {
       throw new Error('Perplexity API key not configured');
     }
 
+    // Validate API key format
+    if (!PERPLEXITY_API_KEY.startsWith('pplx-')) {
+      throw new Error('Invalid Perplexity API key format');
+    }
+
     const prompt = `Search for and analyze the brand personality and content style of Instagram user @${username}. Look for their public content across social media platforms, websites, or any public mentions. Focus on and be ultra specific:
 
 1. Their content themes and style
@@ -18,31 +23,78 @@ async function analyzeInstagramProfile(username: string): Promise<string> {
 4. Visual aesthetics and content strategy
 5. What makes them unique in their niche`;
 
-    const response = await axios.post(
-      'https://api.perplexity.ai/chat/completions',
-      {
-        model: 'llama-3.1-sonar-small-128k-online',
-        messages: [
-          {
-            role: 'user',
-            content: prompt
+    // Try with the primary model first
+    let response;
+    try {
+      response = await axios.post(
+        'https://api.perplexity.ai/chat/completions',
+        {
+          model: 'sonar',
+          messages: [
+            {
+              role: 'user',
+              content: prompt
+            }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7
+        },
+        {
+          headers: {
+            'Authorization': `Bearer ${PERPLEXITY_API_KEY}`,
+            'Content-Type': 'application/json'
           }
-        ],
-        max_tokens: 1000,
-        temperature: 0.7
-      },
-      {
-        headers: {
-          'Authorization': `Bearer ${PERPLEXITY_API_KEY}`,
-          'Content-Type': 'application/json'
         }
+      );
+    } catch (modelError: any) {
+      // If the first model fails, try with a fallback model
+      console.log('Primary model failed, trying fallback model...', modelError?.message || 'Unknown error');
+      try {
+        response = await axios.post(
+          'https://api.perplexity.ai/chat/completions',
+          {
+            model: 'sonar-pro',
+            messages: [
+              {
+                role: 'user',
+                content: prompt
+              }
+            ],
+            max_tokens: 1000,
+            temperature: 0.7
+          },
+          {
+            headers: {
+              'Authorization': `Bearer ${PERPLEXITY_API_KEY}`,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+      } catch (fallbackError: any) {
+        console.error('Fallback model also failed:', fallbackError?.message || 'Unknown error');
+        throw fallbackError;
       }
-    );
+    }
 
     console.log(response.data.choices[0].message.content);
     return response.data.choices[0].message.content;
   } catch (error) {
     console.error('Perplexity analysis failed:', error);
+    
+    // Log more detailed error information
+    if (axios.isAxiosError(error)) {
+      console.error('Axios error details:', {
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        config: {
+          url: error.config?.url,
+          method: error.config?.method,
+          headers: error.config?.headers
+        }
+      });
+    }
+    
     return `I couldn't analyze specific content for @${username} right now, but I can help you build a brand based on your Instagram presence. Let's start by understanding your audience and the type of content you create!`;
   }
 }

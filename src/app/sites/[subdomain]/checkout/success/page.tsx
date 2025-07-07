@@ -73,13 +73,13 @@ function OrderDetails({ order }: { order: Order }) {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
+        <CardHeader className="pt-4">
           <CardTitle className="flex items-center gap-2">
             <Package className="w-5 h-5" />
             Order Details
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pb-4">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <p className="text-gray-500">Order Number</p>
@@ -109,12 +109,12 @@ function OrderDetails({ order }: { order: Order }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 pt-4">
             <User className="w-5 h-5" />
             Customer Information
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3 text-sm">
+        <CardContent className="space-y-3 text-sm pb-4">
           <div>
             <p className="text-gray-500">Name</p>
             <p className="font-medium">
@@ -136,12 +136,12 @@ function OrderDetails({ order }: { order: Order }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 pt-4">
             <MapPin className="w-5 h-5" />
             Shipping Address
           </CardTitle>
         </CardHeader>
-        <CardContent className="text-sm">
+        <CardContent className="text-sm pb-4">
           <div className="space-y-1">
             <p className="font-medium">{order.shippingAddress.line1}</p>
             {order.shippingAddress.line2 && (
@@ -157,32 +157,38 @@ function OrderDetails({ order }: { order: Order }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Order Items</CardTitle>
+          <CardTitle className="pt-4">Order Items</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {order.items.map((item) => (
-            <div key={item.id} className="flex justify-between items-start">
-              <div className="flex-1">
-                <p className="font-medium">{item.productName}</p>
-                {item.productDescription && (
+        <CardContent className="space-y-4 pb-4">
+          {order.items
+            .filter(
+              (item) =>
+                // Hide automatically-inserted tax line items
+                !(item.productName || "").toLowerCase().startsWith("sales tax")
+            )
+            .map((item) => (
+              <div key={item.id} className="flex justify-between items-start">
+                <div className="flex-1">
+                  <p className="font-medium">{item.productName}</p>
+                  {item.productDescription && (
+                    <p className="text-sm text-gray-500">
+                      {item.productDescription}
+                    </p>
+                  )}
                   <p className="text-sm text-gray-500">
-                    {item.productDescription}
+                    Quantity: {item.quantity}
                   </p>
-                )}
-                <p className="text-sm text-gray-500">
-                  Quantity: {item.quantity}
-                </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-medium">
+                    {formatCurrency(item.totalAmount)}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    {formatCurrency(item.unitAmount)} each
+                  </p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="font-medium">
-                  {formatCurrency(item.totalAmount)}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {formatCurrency(item.unitAmount)} each
-                </p>
-              </div>
-            </div>
-          ))}
+            ))}
 
           <Separator />
 
