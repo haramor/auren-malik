@@ -40,30 +40,49 @@ type Order = {
 };
 
 async function fetchOrder(sessionId: string): Promise<Order | null> {
+  console.log(`[SuccessPage] fetchOrder called with sessionId: ${sessionId}`);
+  if (!sessionId) {
+    console.error("[SuccessPage] No session_id provided to fetchOrder.");
+    return null;
+  }
+
+  // Construct the full URL for the API request. Fallback to localhost for local dev.
+  const apiUrl = `${
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+  }/api/orders?session_id=${sessionId}`;
+
+  console.log(`[SuccessPage] Attempting to fetch order from: ${apiUrl}`);
+
   try {
-    const response = await fetch(
-      `${
-        process.env.NEXT_PUBLIC_APP_URL ?? ""
-      }/api/orders?session_id=${sessionId}`,
-      { cache: "no-store" }
-    );
-    // Fallback to relative path if absolute request fails
-    if (!response.ok && typeof window === "undefined") {
-      const relRes = await fetch(`/api/orders?session_id=${sessionId}`, {
-        cache: "no-store",
-      });
-      if (relRes.ok) return relRes.json();
-      return null;
-    }
+    const response = await fetch(apiUrl, { cache: "no-store" });
+
+    console.log(`[SuccessPage] API response status: ${response.status}`);
 
     if (!response.ok) {
-      console.error("Failed to fetch order:", response.statusText);
+      const errorBody = await response.text();
+      console.error(
+        `[SuccessPage] Failed to fetch order. Status: ${response.status}, Body: ${errorBody}`
+      );
+      // Log env var state for debugging in production
+      console.error(
+        `[SuccessPage] The value of NEXT_PUBLIC_APP_URL is: '${process.env.NEXT_PUBLIC_APP_URL}'`
+      );
       return null;
     }
 
-    return await response.json();
+    const order = await response.json();
+    console.log(
+      `[SuccessPage] Successfully fetched order data for order ID: ${order.id}`
+    );
+    return order;
   } catch (error) {
-    console.error("Error fetching order:", error);
+    console.error(
+      "[SuccessPage] A critical network or fetch error occurred:",
+      error
+    );
+    console.error(
+      `[SuccessPage] This might be a DNS or network issue, or the NEXT_PUBLIC_APP_URL ('${process.env.NEXT_PUBLIC_APP_URL}') might be incorrect or inaccessible from the server.`
+    );
     return null;
   }
 }
