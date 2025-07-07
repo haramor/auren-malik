@@ -46,15 +46,23 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
     return null;
   }
 
-  // Construct the full URL for the API request. Fallback to localhost for local dev.
-  const apiUrl = `${
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-  }/api/orders?session_id=${sessionId}`;
+  // Use a relative path for server-side fetching to avoid DNS/network issues.
+  // The base URL is only needed for client-side calls, but this component is server-only.
+  const apiUrl = `/api/orders?session_id=${sessionId}`;
 
-  console.log(`[SuccessPage] Attempting to fetch order from: ${apiUrl}`);
+  console.log(
+    `[SuccessPage] Attempting to fetch order from relative path: ${apiUrl}`
+  );
 
   try {
-    const response = await fetch(apiUrl, { cache: "no-store" });
+    // We need the full URL for the fetch to work on the server.
+    // We can get it from the request headers or use the env var.
+    const fullApiUrl = `${process.env.NEXT_PUBLIC_APP_URL}${apiUrl}`;
+    console.log(
+      `[SuccessPage] Attempting to fetch order from absolute path: ${fullApiUrl}`
+    );
+
+    const response = await fetch(fullApiUrl, { cache: "no-store" });
 
     console.log(`[SuccessPage] API response status: ${response.status}`);
 
@@ -63,7 +71,6 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
       console.error(
         `[SuccessPage] Failed to fetch order. Status: ${response.status}, Body: ${errorBody}`
       );
-      // Log env var state for debugging in production
       console.error(
         `[SuccessPage] The value of NEXT_PUBLIC_APP_URL is: '${process.env.NEXT_PUBLIC_APP_URL}'`
       );
