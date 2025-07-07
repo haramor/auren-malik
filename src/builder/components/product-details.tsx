@@ -227,7 +227,11 @@ export default function ProductDetails({
         });
       }
     } finally {
-      setIsAddingToCart(false);
+      // Keep the button disabled for 3 seconds to prevent spamming
+      setTimeout(() => {
+        setIsAddingToCart(false);
+      }, 3000);
+
       // Reset animation after a short delay
       setTimeout(() => {
         setButtonAnimation(false);

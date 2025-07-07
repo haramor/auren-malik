@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import ClearCartEffect from "./clearCartEffect";
-import { headers } from "next/headers";
 
 type Order = {
   id: string;
@@ -48,16 +47,16 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
   }
 
   try {
-    // Dynamically construct the full URL from request headers
-    // This is the most reliable way for a server component to call its own API.
-    const headersList = await headers();
-    const host = headersList.get("host") || "";
-    const protocol = headersList.get("x-forwarded-proto") || "http";
-    const absoluteUrl = `${protocol}://${host}/api/orders?session_id=${sessionId}`;
+    // When running locally, we need to use the full URL
+    const baseUrl =
+      process.env.NODE_ENV === "development" ? "http://localhost:3000" : "";
 
-    console.log(`[SuccessPage] Attempting to fetch order from: ${absoluteUrl}`);
-
-    const response = await fetch(absoluteUrl, { cache: "no-store" });
+    const response = await fetch(
+      `${baseUrl}/api/orders?session_id=${sessionId}`,
+      {
+        cache: "no-store",
+      }
+    );
 
     console.log(`[SuccessPage] API response status: ${response.status}`);
 
@@ -76,7 +75,7 @@ async function fetchOrder(sessionId: string): Promise<Order | null> {
     return order;
   } catch (error) {
     console.error(
-      "[SuccessPage] A critical error occurred during fetch:",
+      "[SuccessPage] A critical network or fetch error occurred:",
       error
     );
     return null;
