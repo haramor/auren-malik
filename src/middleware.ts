@@ -95,6 +95,24 @@ export default function middleware(
     }
   }
 
+  // Apply CSRF Origin check for checkout POSTs
+  if (pathname.startsWith("/api/stripe/checkout") && req.method === "POST") {
+    const origin = req.headers.get("origin") || "";
+    const host = req.headers.get("host") || "";
+
+    const isAllowed =
+      // Allow same-origin (including sub-domains) in production
+      origin.endsWith(`.${host}`) ||
+      origin === `https://${host}` ||
+      // Allow local dev
+      origin.startsWith("http://localhost") ||
+      origin.startsWith("http://127.0.0.1");
+
+    if (!isAllowed) {
+      return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+    }
+  }
+
   // Check if this is a public API route that should bypass auth
   // console.log("pathname", pathname);
   const PUBLIC_API_PREFIXES = [
