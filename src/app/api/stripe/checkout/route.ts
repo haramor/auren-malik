@@ -60,6 +60,32 @@ export async function POST(request: NextRequest) {
 
     console.log('Using Stripe Connect account:', siteOwnerInfo.stripeConnectAccountId, 'for subdomain:', subdomain)
 
+    // Check if Stripe Tax is enabled for this connected account
+    let isStripeTaxEnabled = false
+    try {
+      const account = await stripe.accounts.retrieve(siteOwnerInfo.stripeConnectAccountId)
+      // Check if tax capability is available (indicates Stripe Tax is set up)
+      isStripeTaxEnabled = account.capabilities?.tax_reporting_us_1099_k === 'active' || 
+                          account.capabilities?.tax_reporting_us_1099_misc === 'active' ||
+                          Boolean(account.settings?.dashboard?.display_name && account.country === 'US')
+      
+      // More reliable check: try to retrieve tax settings
+      try {
+        const taxSettings = await stripe.tax.settings.retrieve({
+          stripeAccount: siteOwnerInfo.stripeConnectAccountId
+        })
+        isStripeTaxEnabled = taxSettings.status === 'active'
+      } catch (_taxError) {
+        // If tax settings can't be retrieved, Stripe Tax is not enabled
+        isStripeTaxEnabled = false
+      }
+    } catch (error) {
+      console.warn('Could not check Stripe Tax status, defaulting to manual tax:', error)
+      isStripeTaxEnabled = false
+    }
+
+    console.log(`Stripe Tax enabled for ${subdomain}: ${isStripeTaxEnabled}`)
+
     // Fetch and validate products from database
     const productIds = [...new Set(validCartItems.map(item => item.productId))]
     
@@ -170,8 +196,28 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Add manual tax if Stripe Tax is not enabled
+    let taxAmount = 0
+    if (!isStripeTaxEnabled) {
+      taxAmount = Math.round(validatedCartTotal * 0.08) // 8% tax
+      lineItems.push({
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: 'Sales Tax (8%)',
+            description: 'State and local sales tax',
+          },
+          unit_amount: taxAmount,
+        },
+        quantity: 1,
+      })
+      console.log(`Added manual 8% tax: $${taxAmount/100}`)
+    }
+
+    const totalWithTax = validatedCartTotal + taxAmount
+
     // Calculate application fee
-    const applicationFeeAmount = Math.round(validatedCartTotal * 0.15) // 15% fee
+    const applicationFeeAmount = Math.round(totalWithTax * 0.15) // 15% fee
 
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()
@@ -182,7 +228,7 @@ export async function POST(request: NextRequest) {
         orderConfirmation,
         subtotalAmount: validatedCartTotal,
         applicationFeeAmount,
-        totalAmount: validatedCartTotal, // Will be updated with tax after payment
+        totalAmount: totalWithTax,
         customerEmail: validatedCustomerInfo.email,
         customerFirstName: validatedCustomerInfo.firstName,
         customerLastName: validatedCustomerInfo.lastName,
@@ -213,16 +259,15 @@ export async function POST(request: NextRequest) {
       ? `${request.headers.get("origin")}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
       : `${request.headers.get("origin")}/sites/${subdomain}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
     
-    const session = await stripe.checkout.sessions.create({
+    const sessionConfig: any = {
       ui_mode: "embedded",
       line_items: lineItems,
       mode: "payment",
       payment_method_types: ["card"],
       customer_email: validatedCustomerInfo.email,
       return_url: returnUrl,
-      automatic_tax: { enabled: true },
       payment_intent_data: {
-        application_fee_amount: applicationFeeAmount, // 10% platform fee
+        application_fee_amount: applicationFeeAmount, // 15% platform fee
       },
       metadata: {
         subdomain,
@@ -232,8 +277,19 @@ export async function POST(request: NextRequest) {
         customerFirstName: validatedCustomerInfo.firstName,
         customerLastName: validatedCustomerInfo.lastName,
         customerPhone: validatedCustomerInfo.phone || "",
+        isStripeTaxEnabled: isStripeTaxEnabled.toString(),
       },
-    }, {
+    }
+
+    // Only enable automatic tax if Stripe Tax is available
+    if (isStripeTaxEnabled) {
+      sessionConfig.automatic_tax = { enabled: true }
+      console.log('Using Stripe automatic tax calculation')
+    } else {
+      console.log('Using manual 8% tax calculation')
+    }
+    
+    const session = await stripe.checkout.sessions.create(sessionConfig, {
       stripeAccount: siteOwnerInfo.stripeConnectAccountId, // Use the site owner's Stripe Connect account
     })
 
@@ -243,7 +299,7 @@ export async function POST(request: NextRequest) {
       data: { stripeCheckoutSessionId: session.id }
     })
 
-    console.log(`Created secure checkout session for ${lineItems.length} validated items, total: $${validatedCartTotal/100}`)
+    console.log(`Created secure checkout session for ${lineItems.length} validated items, total: $${totalWithTax/100}`)
 
     return NextResponse.json({ 
       client_secret: session.client_secret,

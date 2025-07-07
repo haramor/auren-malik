@@ -100,15 +100,14 @@ export default function SecureCheckoutClient({
     }, 0);
   };
 
-  // Remove hardcoded tax calculation - let Stripe handle it
-  // const getTax = (subtotal: number) => {
-  //   // Basic tax calculation - 8.5%
-  //   return Math.round(subtotal * 0.085);
-  // };
+  const getTax = (subtotal: number) => {
+    // 8% manual tax (will be used if Stripe Tax is not enabled)
+    return Math.round(subtotal * 0.08);
+  };
 
   const subtotal = getSubtotal();
-  // const tax = getTax(subtotal);
-  // const total = subtotal + tax;
+  const manualTax = getTax(subtotal);
+  const totalWithManualTax = subtotal + manualTax;
 
   if (isLoading) {
     return (
@@ -280,12 +279,16 @@ export default function SecureCheckoutClient({
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Tax</span>
-                  <span>Calculated by Stripe</span>
+                  <span>{formatPrice(manualTax)}</span>
+                </div>
+                <div className="text-xs text-gray-500 mb-2">
+                  * Final tax amount may be calculated by Stripe based on your
+                  location
                 </div>
                 <div className="border-t pt-2 mt-2">
                   <div className="flex justify-between font-semibold">
-                    <span>Total</span>
-                    <span>Calculated by Stripe</span>
+                    <span>Estimated Total</span>
+                    <span>{formatPrice(totalWithManualTax)}</span>
                   </div>
                 </div>
               </div>
