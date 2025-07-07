@@ -38,7 +38,7 @@ function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0].trim();
   // nextRequest ip field (requires middleware config in vercel edge runtime)
-  // @ts-ignore
+  // @ts-expect-error -- `ip` is available in edge runtime but not typed in NextRequest
   return req.ip || "unknown";
 }
 
