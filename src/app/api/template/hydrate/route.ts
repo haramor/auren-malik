@@ -4,7 +4,7 @@ import { serverSanityClient } from '@/lib/sanity'
 // import { getServerSession } from 'next-auth/next'
 // import { authOptions } from '@/lib/auth'
 import { getTemplate, generateSubdomain, getTemplateSections } from '@/builder/utils'
-import { Site, Page } from '@/types/builder'
+import { Site, Page, Section } from '@/types/builder'
 
 export async function POST(request: NextRequest) {
     try {
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
         const site: Omit<Site, '_id' | '_createdAt' | '_updatedAt'> = {
             userId: 'demo-user', // TODO: Replace with session.user.id when auth is configured
             subdomain,
-            template: templateId as any,
+            template: templateId as Site['template'],
             title: siteTitle || template.name + ' Site',
             description: `A beautiful ${template.name.toLowerCase()} website`,
             primaryColor: '#000000',
@@ -97,7 +97,10 @@ export async function POST(request: NextRequest) {
     }
 }
 
-function hydrateSectionsWithContent(sections: any[], content: any) {
+function hydrateSectionsWithContent(
+    sections: Section[],
+    content: Record<string, unknown>
+): Section[] {
     return sections.map(section => {
         switch (section._type) {
             case 'hero':
@@ -156,7 +159,7 @@ function hydrateSectionsWithContent(sections: any[], content: any) {
             default:
                 return section
         }
-    })
+    }) as Section[]
 }
 
 export async function GET(request: NextRequest) {
