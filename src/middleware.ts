@@ -77,7 +77,7 @@ const mainDomainAuth = nextAuthHandler((req) => {
 // Main middleware function to handle subdomain routing
 export default function middleware(
   req: NextRequest,
-  ctx: any
+  ctx: unknown
 ) {
   const { pathname } = req.nextUrl;
 
@@ -137,7 +137,8 @@ export default function middleware(
 
   // For non-public API routes, apply authentication checks
   if (pathname.startsWith("/api") && !isPublicApiRoute) {
-    return mainDomainAuth(req, ctx);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mainDomainAuth(req, ctx as any);
   }
 
   // For public API routes, allow through with no auth
@@ -164,7 +165,8 @@ export default function middleware(
   }
 
   // otherwise—no subdomain—apply NextAuth
-  return mainDomainAuth(req, ctx);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return mainDomainAuth(req, ctx as any);
 }
 
 export const config = {

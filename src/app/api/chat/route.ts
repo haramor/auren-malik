@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from "@google/generative-ai"; // Import HarmBlockThreshold, HarmCategory
 import { NextResponse } from 'next/server';
+import type { SiteStructure } from '@/lib/site-generator';
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
@@ -576,10 +577,12 @@ export async function POST(request: Request) {
             currentDesignImageUrl
           );
 
-          // Create the site and product
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+          const typedSiteStructure = siteStructure as unknown as SiteStructure;
+
           const { site, product } = await createSiteWithProduct(
             currentSession.user.id,
-            siteStructure,
+            typedSiteStructure,
             currentDesignImageUrl
           );
 
@@ -597,7 +600,7 @@ export async function POST(request: Request) {
               _id: product._id,
               title: product.title,
               price: product.price,
-              url: `https://${site.subdomain}.tryelevyn.com/products/${product.slug.current}`
+              url: `https://${site.subdomain}.tryelevyn.com/products/${(product as any).slug?.current ?? ''}`
             },
             message: `Your ${site.title} website has been created! You can view it at ${site.subdomain}.tryelevyn.com`
           };

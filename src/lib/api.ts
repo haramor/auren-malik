@@ -33,7 +33,7 @@ export interface UpdateSiteData {
     isPublished?: boolean
     customDomain?: string
     productPageTemplate?: {
-        sections: any[]
+        sections: Section[]
     }
 }
 
@@ -106,7 +106,7 @@ class BuilderAPI {
         console.log('Create site response ok:', response.ok)
 
         if (!response.ok) {
-            let errorData: any = {}
+            let errorData: unknown = {}
             try {
                 errorData = await response.json()
                 console.error('Create site error response:', errorData)
@@ -115,13 +115,18 @@ class BuilderAPI {
                 errorData = { error: `HTTP ${response.status}: ${response.statusText}` }
             }
 
-            if (response.status === 400 && errorData.error?.includes('Subdomain already exists')) {
+            if (
+                response.status === 400 &&
+                typeof (errorData as { error?: string }).error === 'string' &&
+                (errorData as { error?: string }).error?.includes('Subdomain already exists')
+            ) {
                 throw new Error('Subdomain already exists')
             }
 
             if (response.status === 500) {
-                const errorMessage = errorData.details
-                    ? `Server error: ${errorData.details}`
+                const details = (errorData as { details?: string }).details;
+                const errorMessage = details
+                    ? `Server error: ${details}`
                     : 'Internal server error occurred'
                 console.error('500 error details:', errorData)
                 throw new Error(errorMessage)
@@ -131,7 +136,11 @@ class BuilderAPI {
                 throw new Error('Authentication required. Please log in again.')
             }
 
-            const errorMessage = errorData.error || errorData.details || `HTTP ${response.status}: Failed to create site`
+            const { error: errMsg, details: det } = errorData as {
+                error?: string;
+                details?: string;
+            };
+            const errorMessage = errMsg || det || `HTTP ${response.status}: Failed to create site`
             throw new Error(errorMessage)
         }
 
