@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, User, Menu, X, Search, Heart } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useSecureCart } from "@/hooks/useSecureCart";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
@@ -53,10 +54,13 @@ export default function FashionHeader({
           {/* Logo */}
           <Link href="/" className="flex items-center">
             {logo?.image ? (
-              <img
+              <Image
                 src={logo.image}
                 alt={logo.text || title}
+                width={120}
+                height={32}
                 className="h-8 w-auto"
+                priority
               />
             ) : (
               <span className="text-2xl font-bold tracking-[0.3em] text-white">

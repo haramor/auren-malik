@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { FooterSection } from "@/types/builder";
 
 interface FashionFooterProps extends Omit<FooterSection, "_type" | "_key"> {
@@ -34,12 +35,13 @@ FashionFooterProps) {
           {/* Brand Section */}
           <div className="lg:col-span-2 space-y-4">
             {logo?.src ? (
-              <img
+              <Image
                 src={logo.src}
                 alt={logo.alt || "Logo"}
                 width={logo.width || 120}
                 height={logo.height || 40}
                 className="filter invert"
+                priority
               />
             ) : (
               <div className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">

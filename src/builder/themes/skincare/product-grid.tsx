@@ -12,9 +12,9 @@ interface SkincareProductGridSectionProps extends SkincareProductGridSection {
   siteId?: string;
   primaryColor?: string;
   secondaryColor?: string;
-  products?: any[]; // Products passed from parent
+  products?: Product[]; // Products passed from parent
   site?: { subdomain: string }; // Site data with subdomain
-  currentProduct?: any; // Current product to exclude from grid (for related products)
+  currentProduct?: Product; // Current product to exclude from grid (for related products)
 }
 
 // Wrapper component that handles data fetching
@@ -26,27 +26,32 @@ export function SkincareProductGridSectionComponent({
   currentProduct,
   ...section
 }: SkincareProductGridSectionProps) {
-  const { products: fetchedProducts } = useProducts(
+  const { products: rawFetchedProducts } = useProducts(
     siteId,
     section.selectedProducts,
     isPreview
   );
 
+  // Cast fetched products to local Product type for compatibility
+  const fetchedProducts = rawFetchedProducts as unknown as Product[];
+
   // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
-  let products = passedProducts || fetchedProducts;
+  let products: Product[] = passedProducts ?? fetchedProducts;
 
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
-    const filteredProducts = passedProducts.filter((product: any) =>
-      section.selectedProducts!.includes(product._id || product.id)
+    const filteredProducts = passedProducts.filter((product: Product) =>
+      section.selectedProducts!.includes((product._id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
-      .map((id) => filteredProducts.find((p: any) => (p._id || p.id) === id))
-      .filter(Boolean);
+      .map((id) =>
+        filteredProducts.find((p: Product) => (p._id ?? p.id) === id)
+      )
+      .filter(Boolean) as Product[];
 
-    products = orderedProducts;
+    products = orderedProducts as Product[];
   }
 
   // Debug logging
@@ -64,10 +69,11 @@ export function SkincareProductGridSectionComponent({
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
     const originalCount = products.length;
-    products = products.filter(
-      (product: any) =>
-        product._id !== currentProduct._id && product.id !== currentProduct._id
-    );
+    products = products.filter((product: Product) => {
+      const currentId = currentProduct._id ?? currentProduct.id;
+      const prodId = product._id ?? product.id;
+      return prodId !== currentId;
+    });
     console.log(
       "🔍 Filtered skincare products:",
       originalCount,
@@ -97,7 +103,14 @@ interface Product {
   basePrice?: number; // Alternative price field
   images?: Array<{
     src: string;
-    alt: string;
+    alt?: string;
+    caption?: string;
+  }>;
+  hasVariants?: boolean;
+  variants?: Array<{
+    id: string;
+    option: string;
+    priceInCents: number;
   }>;
   category?: string;
   featured?: boolean;
@@ -158,15 +171,17 @@ export default function SkincareProductGrid({
 // secondaryColor,
 SkincareProductGridProps) {
   // Filter and limit products
-  let filteredProducts = products || [];
+  let filteredProducts: Product[] = products ?? [];
 
   if (showFeaturedOnly) {
-    filteredProducts = filteredProducts.filter((product) => product.featured);
+    filteredProducts = filteredProducts.filter(
+      (product: Product) => product.featured
+    );
   }
 
   if (selectedProducts.length > 0) {
-    filteredProducts = filteredProducts.filter((product) =>
-      selectedProducts.includes(product._id || product.id || "")
+    filteredProducts = filteredProducts.filter((product: Product) =>
+      selectedProducts.includes((product._id ?? product.id) as string)
     );
   }
 

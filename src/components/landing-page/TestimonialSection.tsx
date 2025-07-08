@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 
 export const TestimonialSection = () => {
   return (
@@ -28,28 +29,27 @@ export const TestimonialSection = () => {
               "https://cdn.builder.io/api/v1/image/assets/TEMP/990464288dd717ad879b1c5f9da7857c485b4127",
               "https://cdn.builder.io/api/v1/image/assets/TEMP/0b6877288a8b600e39900b2b70709c6ece866f46",
             ].map((avatar, index) => (
-              <img
+              <Image
                 key={index}
                 src={avatar}
                 alt=""
+                width={16}
+                height={16}
                 className="rounded-full"
                 style={{
-                  width: "16.2px",
-                  height: "16.2px",
                   boxShadow: "0px 2.7px 0.9px 0px rgba(31, 41, 55, 0.04)",
                 }}
               />
             ))}
           </div>
-          
+
           {/* Testimonial quote */}
           <h2
             style={{
               width: "786px",
               color: "#1F2937",
               textAlign: "center",
-              fontFamily:
-                "Inter, -apple-system, Roboto, Helvetica, sans-serif",
+              fontFamily: "Inter, -apple-system, Roboto, Helvetica, sans-serif",
               fontSize: "clamp(32px, 7vw, 58px)",
               fontWeight: "700",
               lineHeight: "clamp(40px, 7.2vw, 57px)",
@@ -66,14 +66,12 @@ export const TestimonialSection = () => {
           className="flex justify-center items-center"
           style={{ gap: "14px" }}
         >
-          <img
+          <Image
             src="https://cdn.builder.io/api/v1/image/assets/TEMP/5ec40ba07cc128ab186b55032ad62fadfae8fa8f"
             alt="Marcel Kargul"
+            width={52}
+            height={52}
             className="rounded-full"
-            style={{
-              width: "52px",
-              height: "52px",
-            }}
           />
           <div className="flex flex-col" style={{ gap: "4px" }}>
             <div
@@ -106,4 +104,4 @@ export const TestimonialSection = () => {
       </div>
     </div>
   );
-}; 
+};

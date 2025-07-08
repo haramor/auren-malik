@@ -1,7 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { builderAPI, Product } from "@/lib/api";
 
-const convertApiProduct = (apiProduct: any) => {
+// Simplified product shape returned by this hook
+export interface SimplifiedProduct {
+    id: string;
+    name: string;
+    description: string;
+    priceInCents: number;
+    images: NonNullable<Product["images"]>;
+    category: string;
+    hasVariants: boolean;
+    variants: Array<{
+        id: string;
+        option: string;
+        priceInCents: number;
+    }>;
+}
+
+const convertApiProduct = (apiProduct: Product): SimplifiedProduct => {
     // API now returns basePrice in cents, so no conversion needed
     const priceInCents = apiProduct.basePrice || 0;
 
@@ -13,7 +29,7 @@ const convertApiProduct = (apiProduct: any) => {
         images: apiProduct.images || [],
         category: apiProduct.category || "",
         hasVariants: apiProduct.hasVariants || false,
-        variants: (apiProduct.variants || []).map((v: any) => ({
+        variants: (apiProduct.variants || []).map((v) => ({
             id: v._key,
             option: v.name,
             priceInCents: v.price || priceInCents, // v.price is already in cents
@@ -26,16 +42,11 @@ export const useProducts = (
     selectedProducts?: string[],
     isPreview?: boolean
 ) => {
-    const [products, setProducts] = useState<any[]>([]);
+    const [products, setProducts] = useState<SimplifiedProduct[]>([]);
     const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
-        if (!isPreview && siteId) {
-            loadProducts();
-        }
-    }, [isPreview, siteId, selectedProducts]);
-
-    const loadProducts = async () => {
+    // Memoised loader to maintain stable reference
+    const loadProducts = useCallback(async () => {
         setLoading(true);
         try {
             if (selectedProducts?.length) {
@@ -60,7 +71,13 @@ export const useProducts = (
             setProducts([]);
         }
         setLoading(false);
-    };
+    }, [siteId, selectedProducts]);
+
+    useEffect(() => {
+        if (!isPreview && siteId) {
+            loadProducts();
+        }
+    }, [isPreview, siteId, loadProducts]);
 
     return { products, loading };
 }; 
