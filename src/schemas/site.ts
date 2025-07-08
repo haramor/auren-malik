@@ -1,4 +1,8 @@
-export default {
+interface ValidationRule {
+    required(): ValidationRule;
+}
+
+const siteSchema = {
     name: 'site',
     type: 'document',
     title: 'Site',
@@ -7,13 +11,13 @@ export default {
             name: 'userId',
             type: 'string',
             title: 'User ID',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'subdomain',
             type: 'string',
             title: 'Subdomain',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'template',
@@ -29,13 +33,13 @@ export default {
                     { title: 'Blog', value: 'blog' }
                 ]
             },
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'title',
             type: 'string',
             title: 'Site Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'description',
@@ -51,13 +55,13 @@ export default {
                     name: 'src',
                     title: 'Image URL',
                     type: 'url',
-                    validation: (Rule: any) => Rule.required()
+                    validation: (rule: ValidationRule) => rule.required()
                 },
                 {
                     name: 'alt',
                     title: 'Alt Text',
                     type: 'string',
-                    validation: (Rule: any) => Rule.required()
+                    validation: (rule: ValidationRule) => rule.required()
                 }
             ]
         },
@@ -91,4 +95,6 @@ export default {
             title: 'Custom Domain'
         }
     ]
-} 
+};
+
+export default siteSchema; 
