@@ -261,35 +261,12 @@ export function ProductDetailsSectionComponent({
               currentProduct.variants &&
               currentProduct.variants.length > 0 && (
                 <div className="w-full">
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="text-sm font-medium text-gray-700">
+                  <div className="mb-2 flex justify-center">
+                    <label className="text-sm font-medium text-gray-700 text-center">
                       Select a size
                     </label>
-                    <a
-                      href="#"
-                      className="text-xs font-medium text-gray-700 underline flex items-center gap-1"
-                    >
-                      <span className="inline-block">
-                        <svg
-                          width="16"
-                          height="16"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <rect width="24" height="24" fill="none" />
-                          <path
-                            d="M12 4v16m8-8H4"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                      Size Guide
-                    </a>
                   </div>
-                  <div className="flex gap-2 flex-wrap">
+                  <div className="flex gap-2 flex-wrap justify-center">
                     {currentProduct.variants.map(
                       (variant: any, index: number) => {
                         const isSelected =
