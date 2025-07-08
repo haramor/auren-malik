@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart } from "lucide-react";
@@ -47,6 +47,31 @@ export function ProductDetailsSectionComponent({
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [buttonAnimation, setButtonAnimation] = useState(false);
+
+  // Dots animation state
+  const [dots, setDots] = useState("");
+
+  // Confetti flag
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Cycle dots when adding to cart
+  useEffect(() => {
+    let interval: NodeJS.Timeout | undefined;
+
+    if (isAddingToCart) {
+      let count = 0;
+      interval = setInterval(() => {
+        count = (count + 1) % 4;
+        setDots(".".repeat(count));
+      }, 300);
+    } else {
+      setDots("");
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isAddingToCart]);
 
   if (!currentProduct) {
     return (
@@ -117,8 +142,17 @@ export function ProductDetailsSectionComponent({
         description: "Please try again",
       });
     } finally {
-      setIsAddingToCart(false);
-      // Reset animation after a short delay
+      const cooldown = 1000; // 1-second cooldown (as updated by user)
+
+      // After cooldown, re-enable button and show confetti
+      setTimeout(() => {
+        setIsAddingToCart(false);
+
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 1000);
+      }, cooldown);
+
+      // Reset initial click animation quickly
       setTimeout(() => {
         setButtonAnimation(false);
       }, 200);
@@ -347,13 +381,16 @@ export function ProductDetailsSectionComponent({
                   }`}
                   style={{ backgroundColor: primaryColor }}
                 >
-                  <ShoppingCart
-                    className={`w-5 h-5 mr-2 transition-all duration-200 ${
-                      isAddingToCart ? "animate-spin scale-110" : ""
-                    }`}
-                  />
+                  {/* Icon when idle */}
+                  {!isAddingToCart && !showConfetti && (
+                    <ShoppingCart className="w-5 h-5 mr-2" />
+                  )}
+
+                  {/* Button label variations */}
                   {isAddingToCart
-                    ? "Adding..."
+                    ? `Adding${dots}`
+                    : showConfetti
+                    ? "🎉"
                     : `Add to Cart - ${formatPrice(
                         getCurrentPrice() * quantity
                       )}`}

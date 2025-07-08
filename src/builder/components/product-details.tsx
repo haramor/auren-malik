@@ -80,6 +80,31 @@ export default function ProductDetails({
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [buttonAnimation, setButtonAnimation] = useState(false);
 
+  // Dots animation ("Adding.", "Adding..", "Adding...")
+  const [dots, setDots] = useState("");
+
+  // Confetti emoji flag
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Cycle the dots while adding to cart
+  useEffect(() => {
+    let interval: NodeJS.Timeout | undefined;
+
+    if (isAddingToCart) {
+      let count = 0;
+      interval = setInterval(() => {
+        count = (count + 1) % 4; // 0 – 3 dots
+        setDots(".".repeat(count));
+      }, 300);
+    } else {
+      setDots("");
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isAddingToCart]);
+
   // Check for toast parameters on component mount
   useEffect(() => {
     if (!showToastNotifications) return;
@@ -227,12 +252,18 @@ export default function ProductDetails({
         });
       }
     } finally {
-      // Keep the button disabled for 3 seconds to prevent spamming
+      const cooldown = 3000; // 3-second cooldown
+
+      // After the cooldown, re-enable the button and show brief confetti
       setTimeout(() => {
         setIsAddingToCart(false);
-      }, 3000);
 
-      // Reset animation after a short delay
+        // Show confetti emoji for a short moment
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 1000);
+      }, cooldown);
+
+      // Reset the initial click animation quickly (keeps subtle feedback)
       setTimeout(() => {
         setButtonAnimation(false);
       }, 200);
@@ -419,12 +450,17 @@ export default function ProductDetails({
                     !selectedVariant)
                 }
               >
-                <ShoppingCart
-                  className={`h-5 w-5 mr-2 transition-all duration-200 ${
-                    isAddingToCart ? "animate-spin scale-110" : ""
-                  }`}
-                />
-                {isAddingToCart ? "Adding..." : "Add to Cart"}
+                {/* Icon only when idle */}
+                {!isAddingToCart && !showConfetti && (
+                  <ShoppingCart className="h-5 w-5 mr-2" />
+                )}
+
+                {/* Button label variations */}
+                {isAddingToCart
+                  ? `Adding${dots}`
+                  : showConfetti
+                  ? "🎉"
+                  : "Add to Cart"}
               </Button>
 
               {/* {showWishlistButton && (
