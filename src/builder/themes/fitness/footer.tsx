@@ -92,7 +92,13 @@ export default function FitnessFooter({
         </div>
       </div>
       <div className="text-center text-blue-200 text-xs mt-8 opacity-70">
-        &copy; {new Date().getFullYear()} FITLIFE. All rights reserved.
+        <div className="flex items-center justify-center gap-4">
+          <span>
+            &copy; {new Date().getFullYear()} FITLIFE. All rights reserved.
+          </span>
+          <span>•</span>
+          <span className="font-medium">Domestic Sales Only</span>
+        </div>
       </div>
     </footer>
   );

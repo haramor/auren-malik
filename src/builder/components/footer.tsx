@@ -141,9 +141,15 @@ FooterProps) {
         {socialLinks && socialLinks.length > 0 && (
           <div className="mt-8 pt-8 border-t border-border">
             <div className="flex justify-between items-center">
-              <p className="text-muted-foreground text-sm">
-                © {new Date().getFullYear()} All rights reserved.
-              </p>
+              <div className="flex items-center gap-4">
+                <p className="text-muted-foreground text-sm">
+                  © {new Date().getFullYear()} All rights reserved.
+                </p>
+                <span className="text-muted-foreground text-sm">•</span>
+                <p className="text-muted-foreground text-sm font-medium">
+                  Domestic Sales Only
+                </p>
+              </div>
               <div className="flex space-x-4">
                 {socialLinks.map((social, index) => (
                   <Link
@@ -164,9 +170,15 @@ FooterProps) {
         {/* Simple copyright if no social links */}
         {(!socialLinks || socialLinks.length === 0) && (
           <div className="mt-8 pt-8 border-t border-border">
-            <p className="text-muted-foreground text-sm">
-              © {new Date().getFullYear()} All rights reserved.
-            </p>
+            <div className="flex items-center gap-4">
+              <p className="text-muted-foreground text-sm">
+                © {new Date().getFullYear()} All rights reserved.
+              </p>
+              <span className="text-muted-foreground text-sm">•</span>
+              <p className="text-muted-foreground text-sm font-medium">
+                Domestic Sales Only
+              </p>
+            </div>
           </div>
         )}
       </div>
