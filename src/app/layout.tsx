@@ -24,6 +24,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Elevyn",
   description: "Powered by Elevyn",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
   // icons: {
   //   icon: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
   //   shortcut: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
