@@ -1,3 +1,16 @@
+import type { Product } from '@/lib/api';
+
+// Generic rich text block type (e.g., Sanity Portable Text)
+export interface RichTextChild extends Record<string, unknown> {
+    text: string;
+    _type?: string;
+}
+
+export interface RichTextBlock extends Record<string, unknown> {
+    _type: string;
+    children?: RichTextChild[];
+}
+
 // Site Types
 export interface Site {
     _id: string
@@ -16,7 +29,7 @@ export interface Site {
     pageCount?: number // Optional field for dashboard display
     isPublished: boolean
     customDomain?: string
-    products?: any[] // Products associated with this site
+    products?: Product[] // Products associated with this site
     productPageSettings?: {
         theme: 'minimal' | 'modern' | 'classic' | 'bold'
         backgroundColor: string
@@ -101,7 +114,7 @@ export interface HeroSection extends BaseSection {
 export interface AboutSection extends BaseSection {
     _type: 'about'
     title: string
-    content: any[] // Rich text blocks
+    content: RichTextBlock[] // Rich text blocks
     image?: {
         src: string
         alt: string
@@ -190,7 +203,7 @@ export interface BlogSection extends BaseSection {
 export interface CustomSection extends BaseSection {
     _type: 'custom'
     title?: string
-    content: any[] // Rich text blocks
+    content: RichTextBlock[] // Rich text blocks
     backgroundColor?: string
     textColor?: string
 }
@@ -559,7 +572,7 @@ export interface FitnessProductGridSection extends BaseSection {
     // showWishlistButton?: boolean
     maxProducts?: number
     selectedProducts?: string[]
-    products?: any[]
+    products?: Product[]
     isPreview?: boolean
     primaryColor?: string
     secondaryColor?: string
@@ -636,7 +649,7 @@ export interface Template {
 export interface AICommand {
     intent: 'create_section' | 'update_section' | 'delete_section' | 'update_content' | 'change_theme'
     target?: string // section ID or type
-    data?: any
+    data?: unknown
 }
 
 export interface BuilderState {
@@ -648,7 +661,7 @@ export interface BuilderState {
 }
 
 // API Response Types
-export interface APIResponse<T = any> {
+export interface APIResponse<T = unknown> {
     success: boolean
     data?: T
     error?: string

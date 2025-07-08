@@ -3,7 +3,7 @@
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import useCurrentUser from "@/hooks/useCurrentUser";
-import { builderAPI, Product, CreateProductData } from "@/lib/api";
+import { builderAPI, Product, Site, CreateProductData } from "@/lib/api";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,7 @@ import Image from "next/image";
 import { formatPriceRange } from "@/lib/utils";
 import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 import { ImageWithMetadata } from "@/utils/image-validation";
+import { useCallback } from "react";
 
 interface ProductsPageProps {
   params: Promise<{
@@ -54,7 +55,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
   const user = useCurrentUser();
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [site, setSite] = useState<any>(null);
+  const [site, setSite] = useState<Site | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -112,13 +113,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     { value: "custom", label: "Custom" },
   ];
 
-  useEffect(() => {
-    if (user && siteId) {
-      loadData();
-    }
-  }, [user, siteId]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -134,13 +129,19 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       // Load categories
       const categoriesData = await builderAPI.getProductCategories(siteId);
       setCategories(categoriesData);
-    } catch (err) {
+    } catch (err: unknown) {
       setError("Failed to load products");
       console.error("Error loading products:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [siteId]);
+
+  useEffect(() => {
+    if (user && siteId) {
+      loadData();
+    }
+  }, [user, siteId, loadData]);
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,8 +163,8 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       setShowCreateForm(false);
       resetForm();
       await loadData();
-    } catch (err: any) {
-      setError(err.message || "Failed to create product");
+    } catch (err: unknown) {
+      setError((err as Error).message || "Failed to create product");
       console.error("Error creating product:", err);
     } finally {
       setLoading(false);
@@ -211,7 +212,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
         setLoading(true);
         await builderAPI.deleteProduct(productId);
         await loadData();
-      } catch (err) {
+      } catch (err: unknown) {
         setError("Failed to delete product");
         console.error("Error deleting product:", err);
       } finally {
@@ -227,7 +228,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     try {
       await builderAPI.updateProduct(productId, { featured: !currentFeatured });
       await loadData();
-    } catch (err) {
+    } catch (err: unknown) {
       setError("Failed to update product");
       console.error("Error updating product:", err);
     }
@@ -259,7 +260,15 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     }));
   };
 
-  const updateVariant = (index: number, field: string, value: any) => {
+  const updateVariant = (
+    index: number,
+    field: string,
+    value:
+      | string
+      | number
+      | boolean
+      | { quantity?: number; lowStockAlert?: number }
+  ) => {
     setNewProduct((prev) => ({
       ...prev,
       variants:
@@ -631,7 +640,8 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                               onValueChange={(value) =>
                                 setNewProduct({
                                   ...newProduct,
-                                  variantType: value as any,
+                                  variantType:
+                                    value as ProductFormData["variantType"],
                                 })
                               }
                             >

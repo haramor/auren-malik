@@ -467,6 +467,18 @@ export function getTemplate(templateId: string): Template | undefined {
     return templates.find(template => template.id === templateId)
 }
 
+// Simple helper to check for a non-empty string property without using `any`
+const hasNonEmptyStringProp = <T extends object, K extends PropertyKey>(
+    obj: T,
+    key: K
+): boolean => {
+    return (
+        key in obj &&
+        typeof (obj as Record<K, unknown>)[key] === 'string' &&
+        !!(obj as Record<K, string>)[key]
+    )
+}
+
 // Validate section data
 export function validateSection(section: Section): boolean {
     if (!section._type || !section._key) {
@@ -476,60 +488,35 @@ export function validateSection(section: Section): boolean {
     // Add specific validation for each section type
     switch (section._type) {
         case 'hero':
-            return !!(section as any).headline
+            return hasNonEmptyStringProp(section, 'headline')
         case 'about':
-            return !!(section as any).title
         case 'services':
-            return !!(section as any).title
         case 'portfolio':
-            return !!(section as any).title
         case 'testimonials':
-            return !!(section as any).title
         case 'contact':
-            return !!(section as any).title
         case 'blog':
-            return !!(section as any).title
-        case 'custom':
-            return true // Custom sections are always valid
         case 'ecommerceHero':
-            return !!(section as any).title
         case 'productGrid':
-            return !!(section as any).title
-        case 'categoryGrid':
-            return !!(section as any).categoryName
-        case 'productDetails':
-            return true // Product details sections are always valid
-        case 'header':
-            return true // Header sections are always valid
-        case 'footer':
-            return true // Footer sections are always valid
-        // Fashion theme validation
-        case 'fashionHeader':
-            return true // Fashion header sections are always valid
         case 'fashionEcommerceHero':
-            return !!(section as any).title
         case 'fashionProductGrid':
-            return !!(section as any).title
-        case 'fashionFooter':
-            return true // Fashion footer sections are always valid
-        // Skincare theme validation
-        case 'skincareHeader':
-            return true // Skincare header sections are always valid
         case 'skincareEcommerceHero':
-            return !!(section as any).title
         case 'skincareProductGrid':
-            return !!(section as any).title
-        case 'skincareFooter':
-            return true // Skincare footer sections are always valid
-        // Fitness theme validation
-        case 'fitnessHeader':
-            return true // Fitness header sections are always valid
         case 'fitnessEcommerceHero':
-            return !!(section as any).title
         case 'fitnessProductGrid':
-            return !!(section as any).title
+            return hasNonEmptyStringProp(section, 'title')
+        case 'categoryGrid':
+            return hasNonEmptyStringProp(section, 'categoryName')
+        case 'custom':
+        case 'productDetails':
+        case 'header':
+        case 'footer':
+        case 'fashionHeader':
+        case 'fashionFooter':
+        case 'skincareHeader':
+        case 'skincareFooter':
+        case 'fitnessHeader':
         case 'fitnessFooter':
-            return true // Fitness footer sections are always valid
+            return true // Always valid
         default:
             return false
     }

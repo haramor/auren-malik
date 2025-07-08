@@ -1,3 +1,7 @@
+interface ValidationRule {
+    required(): ValidationRule;
+}
+
 // Hero Section
 export const hero = {
     name: 'hero',
@@ -8,7 +12,7 @@ export const hero = {
             name: 'headline',
             type: 'string',
             title: 'Headline',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'subheadline',
@@ -24,13 +28,13 @@ export const hero = {
                     name: 'src',
                     title: 'Image URL',
                     type: 'url',
-                    validation: (Rule: any) => Rule.required()
+                    validation: (rule: ValidationRule) => rule.required()
                 },
                 {
                     name: 'alt',
                     title: 'Alt Text',
                     type: 'string',
-                    validation: (Rule: any) => Rule.required()
+                    validation: (rule: ValidationRule) => rule.required()
                 }
             ]
         },
@@ -70,7 +74,7 @@ export const about = {
             name: 'title',
             type: 'string',
             title: 'Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'content',
@@ -87,13 +91,13 @@ export const about = {
                     name: 'src',
                     title: 'Image URL',
                     type: 'url',
-                    validation: (Rule: any) => Rule.required()
+                    validation: (rule: ValidationRule) => rule.required()
                 },
                 {
                     name: 'alt',
                     title: 'Alt Text',
                     type: 'string',
-                    validation: (Rule: any) => Rule.required()
+                    validation: (rule: ValidationRule) => rule.required()
                 }
             ]
         },
@@ -123,7 +127,7 @@ export const services = {
             name: 'title',
             type: 'string',
             title: 'Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'description',
@@ -159,7 +163,7 @@ export const portfolio = {
             name: 'title',
             type: 'string',
             title: 'Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'description',
@@ -185,13 +189,13 @@ export const portfolio = {
                                     name: 'src',
                                     title: 'Image URL',
                                     type: 'url',
-                                    validation: (Rule: any) => Rule.required()
+                                    validation: (rule: ValidationRule) => rule.required()
                                 },
                                 {
                                     name: 'alt',
                                     title: 'Alt Text',
                                     type: 'string',
-                                    validation: (Rule: any) => Rule.required()
+                                    validation: (rule: ValidationRule) => rule.required()
                                 }
                             ]
                         },
@@ -214,7 +218,7 @@ export const testimonials = {
             name: 'title',
             type: 'string',
             title: 'Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'testimonials',
@@ -237,13 +241,13 @@ export const testimonials = {
                                     name: 'src',
                                     title: 'Image URL',
                                     type: 'url',
-                                    validation: (Rule: any) => Rule.required()
+                                    validation: (rule: ValidationRule) => rule.required()
                                 },
                                 {
                                     name: 'alt',
                                     title: 'Alt Text',
                                     type: 'string',
-                                    validation: (Rule: any) => Rule.required()
+                                    validation: (rule: ValidationRule) => rule.required()
                                 }
                             ]
                         },
@@ -265,7 +269,7 @@ export const contact = {
             name: 'title',
             type: 'string',
             title: 'Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'description',
@@ -336,7 +340,7 @@ export const blog = {
             name: 'title',
             type: 'string',
             title: 'Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'description',
@@ -362,13 +366,13 @@ export const blog = {
                                     name: 'src',
                                     title: 'Image URL',
                                     type: 'url',
-                                    validation: (Rule: any) => Rule.required()
+                                    validation: (rule: ValidationRule) => rule.required()
                                 },
                                 {
                                     name: 'alt',
                                     title: 'Alt Text',
                                     type: 'string',
-                                    validation: (Rule: any) => Rule.required()
+                                    validation: (rule: ValidationRule) => rule.required()
                                 }
                             ]
                         },

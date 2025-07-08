@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, use, useState } from "react";
+import type { Site, Product, Section } from "@/lib/api";
+import type React from "react";
 import { builderAPI } from "@/lib/api";
 import { Section as SectionComponent } from "@/builder/components/section";
 
@@ -13,8 +15,16 @@ interface ProductPageProps {
 
 export default function ProductPage({ params }: ProductPageProps) {
   const { subdomain, productSlug } = use(params);
-  const [site, setSite] = useState<any>(null);
-  const [product, setProduct] = useState<any>(null);
+
+  // Extend the Site type with optional template/settings fields used here
+  type ExtendedSite = Site & {
+    productPageTemplate?: { sections: Section[] };
+    productPageSettings?: { backgroundColor?: string };
+    products?: Product[];
+  };
+
+  const [site, setSite] = useState<ExtendedSite | null>(null);
+  const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +45,7 @@ export default function ProductPage({ params }: ProductPageProps) {
 
         // Find the product by slug
         const targetProduct = siteData.products?.find(
-          (p: any) =>
+          (p: Product) =>
             (typeof p.slug === "string" ? p.slug : p.slug?.current) ===
               productSlug || p._id === productSlug
         );
@@ -94,31 +104,28 @@ export default function ProductPage({ params }: ProductPageProps) {
 
   const sections = site.productPageTemplate?.sections || defaultSections;
 
+  // Styles with CSS custom properties – cast to React.CSSProperties to avoid `any`
+  const pageStyle: React.CSSProperties = {
+    "--primary-color": site.primaryColor,
+    "--secondary-color": site.secondaryColor,
+    backgroundColor: site.productPageSettings?.backgroundColor || "#ffffff",
+  } as React.CSSProperties;
+
   return (
-    <div
-      className="min-h-screen"
-      style={
-        {
-          "--primary-color": site.primaryColor,
-          "--secondary-color": site.secondaryColor,
-          backgroundColor:
-            site.productPageSettings?.backgroundColor || "#ffffff",
-        } as any
-      }
-    >
+    <div className="min-h-screen" style={pageStyle}>
       {/* Render the product page sections */}
       <div
         style={
           {
             "--primary-color": site.primaryColor,
             "--secondary-color": site.secondaryColor,
-          } as any
+          } as React.CSSProperties
         }
       >
-        {sections.map((section: any, index: number) => (
+        {sections.map((section, index) => (
           <SectionComponent
             key={section._key || `section-${index}`}
-            section={section}
+            section={section as Section}
             isPreview={false}
             primaryColor={site.primaryColor}
             secondaryColor={site.secondaryColor}

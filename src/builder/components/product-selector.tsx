@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { builderAPI, Product } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,11 +29,7 @@ export function ProductSelector({
   const [loading, setLoading] = useState(true);
   const [showProductList, setShowProductList] = useState(false);
 
-  useEffect(() => {
-    loadProducts();
-  }, [siteId]);
-
-  const loadProducts = async () => {
+  const loadProducts = useCallback(async () => {
     try {
       setLoading(true);
       const products = await builderAPI.getProducts(siteId);
@@ -44,7 +40,11 @@ export function ProductSelector({
     } finally {
       setLoading(false);
     }
-  };
+  }, [siteId]);
+
+  useEffect(() => {
+    loadProducts();
+  }, [siteId, loadProducts]);
 
   const selectedProducts = allProducts.filter((product) =>
     selectedProductIds.includes(product._id)

@@ -132,11 +132,12 @@ export default function DashboardPage() {
       });
       setSubdomainValidation({ checking: false, available: null, error: null });
       await loadSites();
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Handle specific subdomain conflict error
       if (
-        err.message?.includes("Subdomain already exists") ||
-        err.message?.includes("400")
+        err instanceof Error &&
+        (err.message.includes("Subdomain already exists") ||
+          err.message.includes("400"))
       ) {
         setError(
           "This subdomain is already taken. Please choose a different one."

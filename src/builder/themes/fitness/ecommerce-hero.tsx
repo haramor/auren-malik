@@ -1,6 +1,7 @@
 "use client";
 
 import { FitnessEcommerceHeroSection } from "@/types/builder";
+import Image from "next/image";
 
 export default function FitnessEcommerceHero({
   title = "Unleash Your Potential",
@@ -53,10 +54,13 @@ export default function FitnessEcommerceHero({
           </div>
         </div>
         <div className="flex-1 flex justify-center items-center">
-          <img
+          <Image
             src={heroImage?.src || "/fitness-hero.png"}
             alt={heroImage?.alt || title}
+            width={512}
+            height={768}
             className="w-full max-w-md rounded-3xl shadow-2xl border-4 border-white/20"
+            priority
           />
         </div>
       </div>

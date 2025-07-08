@@ -1,47 +1,60 @@
-'use client'
+"use client";
 
-import { useEffect, useState, use } from 'react'
-import { useRouter } from 'next/navigation'
-import useCurrentUser from '@/hooks/useCurrentUser'
-import { builderAPI } from '@/lib/api'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Plus, Edit, FileText, Trash2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import useCurrentUser from "@/hooks/useCurrentUser";
+import { builderAPI, Site, Page } from "@/lib/api";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Plus, Edit, FileText, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
-interface SiteDetailsPageProps {
-  params: Promise<{
-    siteId: string
-  }>
-}
+export default function SiteDetailsPage({
+  params,
+}: {
+  params: Promise<{ siteId: string }>;
+}) {
+  // Resolve the siteId from the promise without using React's experimental `use`.
+  const [siteId, setSiteId] = useState<string | null>(null);
 
-export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
-  const { siteId } = use(params)
-  const router = useRouter()
-  const user = useCurrentUser()
-  const [site, setSite] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-  const [_showCreatePageForm, setShowCreatePageForm] = useState(false)
-  
+  useEffect(() => {
+    let isMounted = true;
+    params.then((p) => {
+      if (isMounted) setSiteId(p.siteId);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [params]);
+
+  const router = useRouter();
+  const user = useCurrentUser();
+  const [site, setSite] = useState<Site | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [_showCreatePageForm, setShowCreatePageForm] = useState(false);
+
   const handleDeletePage = async (pageId: string, pageTitle: string) => {
-    if (!confirm(`Are you sure you want to delete "${pageTitle}"?`)) return
+    if (!confirm(`Are you sure you want to delete "${pageTitle}"?`)) return;
     // TODO: Implement page deletion
-    console.log('Delete page:', pageId)
-  }
+    console.log("Delete page:", pageId);
+  };
 
-  const loadSite = async () => {
-    if (!user || !siteId) return
-    
-    try {
-      const siteData = await builderAPI.getSite(siteId)
-      setSite(siteData)
-    } catch (error) {
-      console.error('Failed to load site:', error)
-      router.push('/dashboard')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const loadSite = useCallback(
+    async (id: string) => {
+      if (!user || !id) return;
+
+      try {
+        const siteData = await builderAPI.getSite(id);
+        setSite(siteData);
+      } catch (error) {
+        console.error("Failed to load site:", error);
+        router.push("/dashboard");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [user, router]
+  );
 
   // const handleSetHomePage = async (pageId: string) => {
   //   try {
@@ -66,15 +79,17 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
   // }
 
   useEffect(() => {
-    loadSite()
-  }, [user, siteId, router])
+    if (siteId) {
+      loadSite(siteId);
+    }
+  }, [siteId, loadSite]);
 
   if (!user) {
-    router.push('/auth/signin')
-    return null
+    router.push("/auth/signin");
+    return null;
   }
 
-  if (loading) {
+  if (loading || !siteId) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -82,7 +97,7 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
           <p>Loading site...</p>
         </div>
       </div>
-    )
+    );
   }
 
   if (!site) {
@@ -95,7 +110,7 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
           </Link>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -103,13 +118,16 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <Link href="/dashboard" className="text-blue-600 hover:underline mb-2 inline-block">
+            <Link
+              href="/dashboard"
+              className="text-blue-600 hover:underline mb-2 inline-block"
+            >
               ← Back to Dashboard
             </Link>
             <h1 className="text-3xl font-bold text-gray-900">{site.title}</h1>
             <p className="text-gray-600 mt-1">
               {site.isPublished ? (
-                <a 
+                <a
                   href={`https://${site.subdomain}.tryelevyn.com`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -118,15 +136,15 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                   {site.subdomain}.tryelevyn.com
                 </a>
               ) : (
-                <span className="text-gray-500">{site.subdomain}.tryelevyn.com</span>
+                <span className="text-gray-500">
+                  {site.subdomain}.tryelevyn.com
+                </span>
               )}
             </p>
           </div>
           <div className="flex gap-3">
-            <Link href={`/dashboard/sites/${siteId}/builder`}>
-              <Button>
-                Edit Site
-              </Button>
+            <Link href={`/dashboard/sites/${siteId!}/builder`}>
+              <Button>Edit Site</Button>
             </Link>
             {site.isPublished && (
               <a
@@ -134,14 +152,12 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Button variant="outline">
-                  View Live Site
-                </Button>
+                <Button variant="outline">View Live Site</Button>
               </a>
             )}
           </div>
         </div>
-        
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow p-6 mb-6">
@@ -163,7 +179,9 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Created</p>
-                  <p className="font-medium">{new Date(site.createdAt).toLocaleDateString()}</p>
+                  <p className="font-medium">
+                    {new Date(site._createdAt).toLocaleDateString()}
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Pages</p>
@@ -177,23 +195,29 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                 </div>
               )}
             </div>
-            
+
             <div className="bg-white rounded-lg shadow-sm border p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold">Pages</h2>
                 <Button onClick={() => setShowCreatePageForm(true)} size="sm">
                   <Plus className="w-4 h-4 mr-2" />
-                    Add Page
-                  </Button>
+                  Add Page
+                </Button>
               </div>
-              
+
               <div className="mb-6 p-4 border border-dashed border-gray-300 rounded-lg bg-gray-50">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-medium text-gray-900">Product Page Template</h3>
-                    <p className="text-sm text-gray-600">Customize how all product pages look</p>
+                    <h3 className="font-medium text-gray-900">
+                      Product Page Template
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      Customize how all product pages look
+                    </p>
                   </div>
-                  <Link href={`/dashboard/sites/${siteId}/product-page-builder`}>
+                  <Link
+                    href={`/dashboard/sites/${siteId!}/product-page-builder`}
+                  >
                     <Button variant="outline" size="sm">
                       <Edit className="w-4 h-4 mr-2" />
                       Edit Template
@@ -202,40 +226,54 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
                 </div>
               </div>
 
-                {site.pages && site.pages.length === 0 ? (
-                  <p className="text-gray-500 text-center py-8">No pages yet. Create your first page to get started.</p>
-                ) : (
+              {site.pages && site.pages.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">
+                  No pages yet. Create your first page to get started.
+                </p>
+              ) : (
                 <div className="space-y-3">
-                    {site.pages?.map((page: any) => (
-                      <div key={page._id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <FileText className="w-4 h-4 text-blue-600" />
-                          </div>
-                          <div>
-                            <h3 className="font-medium">{page.title}</h3>
-                            <p className="text-sm text-gray-500">/{page.slug?.current || page.slug}</p>
-                          </div>
-                          {page.isHomePage && (
-                            <Badge variant="secondary">Home</Badge>
-                          )}
+                  {site.pages?.map((page: Page) => (
+                    <div
+                      key={page._id}
+                      className="flex items-center justify-between p-4 border rounded-lg"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                          <FileText className="w-4 h-4 text-blue-600" />
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Link href={`/dashboard/sites/${siteId}/builder?pageId=${page._id}`}>
-                            <Button variant="outline" size="sm">
-                              <Edit className="w-4 h-4 mr-1" />
-                              Edit
-                            </Button>
-                          </Link>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDeletePage(page._id, page.title)}
-                            disabled={loading}
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="w-4 h-4" />
+                        <div>
+                          <h3 className="font-medium">{page.title}</h3>
+                          <p className="text-sm text-gray-500">
+                            /
+                            {typeof page.slug === "string"
+                              ? page.slug
+                              : page.slug?.current}
+                          </p>
+                        </div>
+                        {page.isHomePage && (
+                          <Badge variant="secondary">Home</Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/dashboard/sites/${siteId!}/builder?pageId=${
+                            page._id
+                          }`}
+                        >
+                          <Button variant="outline" size="sm">
+                            <Edit className="w-4 h-4 mr-1" />
+                            Edit
                           </Button>
+                        </Link>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeletePage(page._id, page.title)}
+                          disabled={loading}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -243,17 +281,23 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
               )}
             </div>
           </div>
-          
+
           <div>
             <div className="bg-white rounded-lg shadow p-6">
               <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
               <div className="space-y-3">
-                <Link href={`/dashboard/sites/${siteId}/builder`} className="block">
+                <Link
+                  href={`/dashboard/sites/${siteId!}/builder`}
+                  className="block"
+                >
                   <Button className="w-full justify-start">
                     🎨 Edit Design
                   </Button>
                 </Link>
-                <Link href={`/dashboard/sites/${siteId}/products`} className="block">
+                <Link
+                  href={`/dashboard/sites/${siteId!}/products`}
+                  className="block"
+                >
                   <Button variant="outline" className="w-full justify-start">
                     📦 Manage Products
                   </Button>
@@ -282,5 +326,5 @@ export default function SiteDetailsPage({ params }: SiteDetailsPageProps) {
         </div>
       </div>
     </div>
-  )
-} 
+  );
+}

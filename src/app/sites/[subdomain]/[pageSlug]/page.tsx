@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, use, useState } from "react";
-import { builderAPI } from "@/lib/api";
+import { builderAPI, type Site, type Page, type Section } from "@/lib/api";
+import type React from "react";
 import { Section as SectionComponent } from "@/builder/components/section";
 
 interface PublicPageProps {
@@ -13,8 +14,11 @@ interface PublicPageProps {
 
 export default function PublicPage({ params }: PublicPageProps) {
   const { subdomain, pageSlug } = use(params);
-  const [site, setSite] = useState<any>(null);
-  const [page, setPage] = useState<any>(null);
+
+  type ExtendedSite = Site & { products?: unknown };
+
+  const [site, setSite] = useState<ExtendedSite | null>(null);
+  const [page, setPage] = useState<Page | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,9 +38,11 @@ export default function PublicPage({ params }: PublicPageProps) {
         setSite(siteData);
 
         // Find the page by slug
-        const targetPage = siteData.pages?.find(
-          (p: any) => p.slug === pageSlug
-        );
+        const targetPage = siteData.pages?.find((p: Page) => {
+          const slugValue =
+            typeof p.slug === "string" ? p.slug : p.slug?.current;
+          return slugValue === pageSlug;
+        });
         if (!targetPage) {
           setError("Page not found");
           return;
@@ -87,18 +93,19 @@ export default function PublicPage({ params }: PublicPageProps) {
   return (
     <div className="min-h-screen bg-white">
       {/* Render the page sections */}
+      {/* Apply CSS custom properties with proper typing */}
       <div
         style={
           {
             "--primary-color": site.primaryColor,
             "--secondary-color": site.secondaryColor,
-          } as any
+          } as React.CSSProperties
         }
       >
-        {page.sections?.map((section: any) => (
+        {page.sections?.map((section: Section) => (
           <SectionComponent
             key={section._key}
-            section={section}
+            section={section as Section}
             isPreview={false}
             primaryColor={site.primaryColor}
             secondaryColor={site.secondaryColor}

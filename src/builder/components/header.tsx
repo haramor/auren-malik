@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Search, Menu, ExternalLink } from "lucide-react";
@@ -70,13 +70,8 @@ HeaderProps) {
     }>
   >([]);
 
-  useEffect(() => {
-    if (!isPreview && siteId) {
-      loadCategories();
-    }
-  }, [isPreview, siteId]);
-
-  const loadCategories = async () => {
+  // Fetch categories from API when not in preview mode
+  const loadCategories = useCallback(async () => {
     try {
       if (!siteId) return;
       const apiCategories = await builderAPI.getProductCategories(siteId);
@@ -86,7 +81,13 @@ HeaderProps) {
       // Fallback to default categories on error
       setDynamicCategories([]);
     }
-  };
+  }, [siteId]);
+
+  useEffect(() => {
+    if (!isPreview && siteId) {
+      loadCategories();
+    }
+  }, [isPreview, siteId, loadCategories]);
 
   const handleOpenCart = () => {
     if (isPreview) {

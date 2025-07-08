@@ -23,19 +23,20 @@ export async function POST(request: Request) {
     return new NextResponse("Webhook Error", { status: 400 });
   }
 
-  const data = event.data.object as any;
+  const data = event.data.object;
 
   // https://docs.stripe.com/api/checkout/sessions
 
   switch (event.type) {
     case "account.updated": {
-      if (data.details_submitted) {
+      const account = data as Stripe.Account;
+      if (account.details_submitted && account.metadata?.userId) {
         await db.user.update({
           where: {
-            id: data.metadata.userId,
+            id: account.metadata.userId,
           },
           data: {
-            stripeConnectAccountId: data.id,
+            stripeConnectAccountId: account.id,
           },
         });
       }

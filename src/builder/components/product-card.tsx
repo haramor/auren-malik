@@ -5,29 +5,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPriceRange } from "@/lib/utils";
 
-export interface ProductCardProps {
-  product: {
+type DisplayProduct = {
+  _id?: string;
+  id?: string;
+  title?: string;
+  name?: string;
+  description?: string | null;
+  priceInCents?: number | null;
+  basePrice?: number;
+  price?: number;
+  sku?: string | null;
+  images?: Array<{ src: string; alt?: string; caption?: string }>;
+  category?: string | null;
+  hasVariants?: boolean;
+  slug?: { current: string } | string;
+  variants?: Array<{
     id?: string;
-    _id?: string; // Alternative ID field from Sanity
+    _key?: string;
+    option?: string;
     name?: string;
-    title?: string; // Sanity uses 'title' instead of 'name'
-    description?: string | null;
     priceInCents?: number | null;
-    basePrice?: number; // Now consistently in cents
-    sku?: string | null;
-    images?: any[];
-    category?: string | null;
-    hasVariants?: boolean;
-    slug?: { current: string } | string; // Product slug for URL
-    variants?: Array<{
-      id?: string;
-      _key?: string; // Sanity uses _key
-      option?: string;
-      name?: string; // Alternative name field
-      priceInCents?: number | null;
-      price?: number; // Now consistently in cents
-    }>;
-  };
+    price?: number;
+  }>;
+};
+
+export interface ProductCardProps {
+  product: DisplayProduct;
   showCategory?: boolean;
   currentCategorySlug?: string;
   className?: string;
@@ -51,7 +54,7 @@ export default function ProductCard({
     ? `/products/${productSlug || productId}`
     : `/products/${productId}`;
 
-  const hasSecondImage = product.images && product.images.length > 1;
+  const hasSecondImage = !!product.images && product.images.length > 1;
 
   return (
     <Link key={productId} href={productLink} className={className}>
@@ -63,11 +66,8 @@ export default function ProductCard({
                 <>
                   {/* First image - always visible */}
                   <Image
-                    src={
-                      (product.images[0] as any)?.src ||
-                      "/api/placeholder/400/400"
-                    }
-                    alt={(product.images[0] as any)?.altText || productName}
+                    src={product.images[0]?.src || "/api/placeholder/400/400"}
+                    alt={product.images[0]?.alt || productName}
                     width={400}
                     height={400}
                     className={`w-full h-full object-cover transition-opacity duration-300 ${
@@ -77,11 +77,8 @@ export default function ProductCard({
                   {/* Second image - only visible on hover if it exists */}
                   {hasSecondImage && (
                     <Image
-                      src={
-                        (product.images[1] as any)?.src ||
-                        "/api/placeholder/400/400"
-                      }
-                      alt={(product.images[1] as any)?.altText || productName}
+                      src={product.images[1]?.src || "/api/placeholder/400/400"}
+                      alt={product.images[1]?.alt || productName}
                       width={400}
                       height={400}
                       className="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"

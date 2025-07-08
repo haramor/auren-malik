@@ -1,4 +1,9 @@
-export const imageUrl = {
+// Minimal validation rule interface for Sanity schemas
+interface ValidationRule {
+  required(): ValidationRule;
+}
+
+const imageUrlSchema = {
     name: 'imageUrl',
     title: 'Image URL',
     type: 'object',
@@ -7,13 +12,13 @@ export const imageUrl = {
             name: 'src',
             title: 'Image URL',
             type: 'url',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'alt',
             title: 'Alt Text',
             type: 'string',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'caption',
@@ -26,7 +31,7 @@ export const imageUrl = {
             imageUrl: 'src',
             title: 'alt'
         },
-        prepare(selection: any) {
+        prepare(selection: { imageUrl?: string; title?: string }) {
             const { imageUrl, title } = selection
             return {
                 title: title || 'Image',
@@ -37,4 +42,4 @@ export const imageUrl = {
     }
 }
 
-export default imageUrl 
+export default imageUrlSchema; 

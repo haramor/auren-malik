@@ -1,4 +1,14 @@
-export default {
+// Lightweight type for Sanity validation chain – extends as needed
+interface ValidationRule {
+  required(): ValidationRule;
+  min(n: number): ValidationRule;
+  max(n: number): ValidationRule;
+  custom<T = unknown>(
+    fn: (value: T, context: { document?: Record<string, unknown> }) => true | string
+  ): ValidationRule;
+}
+
+const productSchema = {
     name: 'product',
     title: 'Product',
     type: 'document',
@@ -7,7 +17,7 @@ export default {
             name: 'title',
             title: 'Title',
             type: 'string',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'slug',
@@ -17,7 +27,7 @@ export default {
                 source: 'title',
                 maxLength: 96
             },
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'shortDescription',
@@ -35,7 +45,7 @@ export default {
             name: 'basePrice',
             title: 'Base Price (in cents)',
             type: 'number',
-            validation: (Rule: any) => Rule.min(0).required(),
+            validation: (rule: ValidationRule) => rule.min(0).required(),
             description: 'Starting price - will be overridden by variant prices if variants exist'
         },
         {
@@ -50,13 +60,13 @@ export default {
                             name: 'src',
                             title: 'Image URL',
                             type: 'url',
-                            validation: (Rule: any) => Rule.required()
+                            validation: (rule: ValidationRule) => rule.required()
                         },
                         {
                             name: 'alt',
                             title: 'Alt Text',
                             type: 'string',
-                            validation: (Rule: any) => Rule.required()
+                            validation: (rule: ValidationRule) => rule.required()
                         },
                         {
                             name: 'caption',
@@ -69,7 +79,7 @@ export default {
                             imageUrl: 'src',
                             title: 'alt'
                         },
-                        prepare(selection: any) {
+                        prepare(selection: { [key: string]: unknown }) {
                             const { imageUrl, title } = selection
                             return {
                                 title: title || 'Image',
@@ -80,7 +90,7 @@ export default {
                     }
                 }
             ],
-            validation: (Rule: any) => Rule.min(1).max(10).required(),
+            validation: (rule: ValidationRule) => rule.min(1).max(10).required(),
             description: 'Add multiple product images - first image will be the main image'
         },
         {
@@ -101,7 +111,7 @@ export default {
                     { title: 'Other', value: 'other' }
                 ]
             },
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'sku',
@@ -130,16 +140,16 @@ export default {
                     name: 'quantity',
                     title: 'Stock Quantity',
                     type: 'number',
-                    validation: (Rule: any) => Rule.min(0),
-                    hidden: ({ parent }: any) => !parent?.trackQuantity,
+                    validation: (rule: ValidationRule) => rule.min(0),
+                    hidden: ({ parent }: { parent?: Record<string, unknown> }) => !parent?.trackQuantity,
                     initialValue: 0
                 },
                 {
                     name: 'lowStockAlert',
                     title: 'Low Stock Alert Threshold',
                     type: 'number',
-                    validation: (Rule: any) => Rule.min(0),
-                    hidden: ({ parent }: any) => !parent?.trackQuantity,
+                    validation: (rule: ValidationRule) => rule.min(0),
+                    hidden: ({ parent }: { parent?: Record<string, unknown> }) => !parent?.trackQuantity,
                     initialValue: 5
                 }
             ]
@@ -163,8 +173,8 @@ export default {
                     { title: 'Custom', value: 'custom' }
                 ]
             },
-            hidden: ({ document }: any) => !document?.hasVariants,
-            validation: (Rule: any) => Rule.custom((variantType: string, context: any) => {
+            hidden: ({ document }: { document?: Record<string, unknown> }) => !document?.hasVariants,
+            validation: (rule: ValidationRule) => rule.custom((variantType: string, context: { document?: Record<string, unknown> }) => {
                 const hasVariants = context.document?.hasVariants
                 if (hasVariants && !variantType) {
                     return 'Variant type is required when product has variants'
@@ -176,8 +186,8 @@ export default {
             name: 'variantName',
             title: 'Custom Variant Name',
             type: 'string',
-            hidden: ({ document }: any) => !document?.hasVariants || document?.variantType !== 'custom',
-            validation: (Rule: any) => Rule.custom((variantName: string, context: any) => {
+            hidden: ({ document }: { document?: Record<string, unknown> }) => !document?.hasVariants || document?.variantType !== 'custom',
+            validation: (rule: ValidationRule) => rule.custom((variantName: string, context: { document?: Record<string, unknown> }) => {
                 const hasVariants = context.document?.hasVariants
                 const variantType = context.document?.variantType
                 if (hasVariants && variantType === 'custom' && !variantName) {
@@ -198,14 +208,14 @@ export default {
                             name: 'name',
                             title: 'Variant Name',
                             type: 'string',
-                            validation: (Rule: any) => Rule.required(),
+                            validation: (rule: ValidationRule) => rule.required(),
                             description: 'e.g., Small, Medium, Large or Red, Blue, Green'
                         },
                         {
                             name: 'price',
                             title: 'Price (in cents)',
                             type: 'number',
-                            validation: (Rule: any) => Rule.min(0),
+                            validation: (rule: ValidationRule) => rule.min(0),
                             description: 'Leave empty to use base price'
                         },
                         {
@@ -229,14 +239,14 @@ export default {
                                     name: 'quantity',
                                     title: 'Stock Quantity',
                                     type: 'number',
-                                    validation: (Rule: any) => Rule.min(0),
+                                    validation: (rule: ValidationRule) => rule.min(0),
                                     initialValue: 0
                                 },
                                 {
                                     name: 'lowStockAlert',
                                     title: 'Low Stock Alert',
                                     type: 'number',
-                                    validation: (Rule: any) => Rule.min(0),
+                                    validation: (rule: ValidationRule) => rule.min(0),
                                     initialValue: 5
                                 }
                             ]
@@ -248,7 +258,7 @@ export default {
                             price: 'price',
                             available: 'available'
                         },
-                        prepare({ name, price, available }: any) {
+                        prepare({ name, price, available }: { name?: string; price?: number; available?: boolean }) {
                             return {
                                 title: name,
                                 subtitle: `${price ? `$${(price / 100).toFixed(2)}` : 'Base price'} - ${available ? 'Available' : 'Unavailable'}`
@@ -257,8 +267,8 @@ export default {
                     }
                 }
             ],
-            hidden: ({ document }: any) => !document?.hasVariants,
-            validation: (Rule: any) => Rule.custom((variants: any[], context: any) => {
+            hidden: ({ document }: { document?: Record<string, unknown> }) => !document?.hasVariants,
+            validation: (rule: ValidationRule) => rule.custom<unknown[]>((variants, context) => {
                 const hasVariants = context.document?.hasVariants
                 if (hasVariants && (!variants || variants.length === 0)) {
                     return 'At least one variant is required when product has variants'
@@ -278,13 +288,13 @@ export default {
                             name: 'name',
                             title: 'Specification Name',
                             type: 'string',
-                            validation: (Rule: any) => Rule.required()
+                            validation: (rule: ValidationRule) => rule.required()
                         },
                         {
                             name: 'value',
                             title: 'Value',
                             type: 'string',
-                            validation: (Rule: any) => Rule.required()
+                            validation: (rule: ValidationRule) => rule.required()
                         }
                     ],
                     preview: {
@@ -292,7 +302,7 @@ export default {
                             name: 'name',
                             value: 'value'
                         },
-                        prepare({ name, value }: any) {
+                        prepare({ name, value }: { name?: string; value?: string }) {
                             return {
                                 title: name,
                                 subtitle: value
@@ -308,7 +318,7 @@ export default {
             title: 'Site',
             type: 'reference',
             to: [{ type: 'site' }],
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'featured',
@@ -330,14 +340,14 @@ export default {
             name: 'seoTitle',
             title: 'SEO Title',
             type: 'string',
-            validation: (Rule: any) => Rule.max(60),
+            validation: (rule: ValidationRule) => rule.max(60),
             description: 'Optimized title for search engines (max 60 characters)'
         },
         {
             name: 'seoDescription',
             title: 'SEO Description',
             type: 'text',
-            validation: (Rule: any) => Rule.max(160),
+            validation: (rule: ValidationRule) => rule.max(160),
             description: 'Meta description for search engines (max 160 characters)'
         }
     ],
@@ -349,7 +359,7 @@ export default {
             category: 'category',
             available: 'available'
         },
-        prepare(selection: any) {
+        prepare(selection: { title?: string; media?: unknown; price?: number; category?: string; available?: boolean }) {
             const { title, media, price, category, available } = selection
             return {
                 title: `${title} ${!available ? '(Unavailable)' : ''}`,
@@ -358,4 +368,6 @@ export default {
             }
         }
     }
-} 
+}
+
+export default productSchema; 

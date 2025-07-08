@@ -1,17 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import type { Product } from "@/lib/api";
 import { FashionProductGridSection } from "@/types/builder";
 import { useProducts } from "@/hooks/useProducts";
+
+type DisplayProduct = Product & {
+  id?: string;
+  name?: string;
+  priceInCents?: number;
+};
 
 interface FashionProductGridSectionProps extends FashionProductGridSection {
   isPreview?: boolean;
   siteId?: string;
   primaryColor?: string;
   secondaryColor?: string;
-  products?: any[]; // Products passed from parent
-  site?: { subdomain: string }; // Site data with subdomain
-  currentProduct?: any; // Current product to exclude from grid (for related products)
+  products?: DisplayProduct[];
+  site?: { subdomain: string };
+  currentProduct?: DisplayProduct;
 }
 
 // Wrapper component that handles data fetching
@@ -23,27 +31,31 @@ export function FashionProductGridSectionComponent({
   currentProduct,
   ...section
 }: FashionProductGridSectionProps) {
-  const { products: fetchedProducts } = useProducts(
+  const { products: rawFetchedProducts } = useProducts(
     siteId,
     section.selectedProducts,
     isPreview
   );
 
+  const fetchedProducts = rawFetchedProducts as unknown as DisplayProduct[];
+
   // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
-  let products = passedProducts || fetchedProducts;
+  let products: DisplayProduct[] = passedProducts ?? fetchedProducts;
 
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
-    const filteredProducts = passedProducts.filter((product: any) =>
-      section.selectedProducts!.includes(product._id || product.id)
+    const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
+      section.selectedProducts!.includes((product._id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
-      .map((id) => filteredProducts.find((p: any) => (p._id || p.id) === id))
-      .filter(Boolean);
+      .map((id) =>
+        filteredProducts.find((p: DisplayProduct) => (p._id ?? p.id) === id)
+      )
+      .filter(Boolean) as DisplayProduct[];
 
-    products = orderedProducts;
+    products = orderedProducts as DisplayProduct[];
   }
 
   // Debug logging
@@ -61,10 +73,11 @@ export function FashionProductGridSectionComponent({
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
     const originalCount = products.length;
-    products = products.filter(
-      (product: any) =>
-        product._id !== currentProduct._id && product.id !== currentProduct._id
-    );
+    products = products.filter((product: DisplayProduct) => {
+      const currentId = currentProduct._id ?? currentProduct.id;
+      const prodId = product._id ?? product.id;
+      return prodId !== currentId;
+    });
     console.log(
       "🔍 Filtered fashion products:",
       originalCount,
@@ -88,7 +101,7 @@ interface FashionProductGridProps
   extends Omit<FashionProductGridSection, "_type" | "_key"> {
   _type?: string;
   _key?: string;
-  products?: any[];
+  products?: DisplayProduct[];
   isPreview?: boolean;
   primaryColor?: string;
   secondaryColor?: string;
@@ -115,7 +128,7 @@ export default function FashionProductGrid({
   site,
 }: FashionProductGridProps) {
   // Filter and limit products
-  const displayProducts = products.slice(0, maxProducts || 8);
+  const displayProducts: DisplayProduct[] = products.slice(0, maxProducts || 8);
 
   // Debug logging for image structure
   console.log("🔍 FashionProductGrid Debug:", {
@@ -173,25 +186,18 @@ export default function FashionProductGrid({
                       return null;
                     })()}
                     {product.images && product.images[0] ? (
-                      <img
+                      <Image
                         src={product.images[0].src}
                         alt={
-                          product.images[0].alt || product.title || product.name
+                          product.images[0].alt ||
+                          product.title ||
+                          product.name ||
+                          "Product"
                         }
+                        width={400}
+                        height={533}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          console.error("🚨 Fashion Image Load Error:", {
-                            productTitle: product.title || product.name,
-                            imageUrl: product.images[0].src,
-                            error: e,
-                          });
-                        }}
-                        onLoad={() => {
-                          console.log("✅ Fashion Image Loaded Successfully:", {
-                            productTitle: product.title || product.name,
-                            imageUrl: product.images[0].src,
-                          });
-                        }}
+                        priority={index < 4}
                       />
                     ) : (
                       <div className="w-full h-full bg-gray-200 flex items-center justify-center">
