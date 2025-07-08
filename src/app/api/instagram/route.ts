@@ -46,9 +46,10 @@ async function analyzeInstagramProfile(username: string): Promise<string> {
           }
         }
       );
-    } catch (modelError: any) {
+    } catch (modelError) {
       // If the first model fails, try with a fallback model
-      console.log('Primary model failed, trying fallback model...', modelError?.message || 'Unknown error');
+      const primaryErrMsg = modelError instanceof Error ? modelError.message : 'Unknown error';
+      console.log('Primary model failed, trying fallback model...', primaryErrMsg);
       try {
         response = await axios.post(
           'https://api.perplexity.ai/chat/completions',
@@ -70,8 +71,9 @@ async function analyzeInstagramProfile(username: string): Promise<string> {
             }
           }
         );
-      } catch (fallbackError: any) {
-        console.error('Fallback model also failed:', fallbackError?.message || 'Unknown error');
+      } catch (fallbackError) {
+        const fallbackErrMsg = fallbackError instanceof Error ? fallbackError.message : 'Unknown error';
+        console.error('Fallback model also failed:', fallbackErrMsg);
         throw fallbackError;
       }
     }

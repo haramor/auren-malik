@@ -18,7 +18,7 @@ export async function POST(request: Request) {
             triggerPoint
         }: {
             conversationHistory: Array<{ role: string; content: string }>;
-            productImageJson?: any;
+            productImageJson?: Record<string, unknown>;
             productImageUrl?: string;
             triggerPoint: 'storefront-preview' | 'final-launch' | 'manual';
         } = await request.json();
@@ -42,8 +42,7 @@ export async function POST(request: Request) {
             productImageUrl
         );
 
-        // Cast through unknown to bypass structural mismatch warnings
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // Cast through unknown to bypass structural mismatch warnings safely
         const typedSiteStructure = siteStructure as unknown as SiteStructure;
 
         const { site, product } = await createSiteWithProduct(
@@ -66,7 +65,7 @@ export async function POST(request: Request) {
                 _id: product._id,
                 title: product.title,
                 price: product.price,
-                url: `https://${site.subdomain}.tryelevyn.com/products/${(product as any).slug?.current ?? ''}`
+                url: `https://${site.subdomain}.tryelevyn.com/products/${(product as { slug?: { current: string } }).slug?.current ?? ''}`
             },
             siteStructure,
             message: `Your ${site.title} website has been created! You can view it at ${site.subdomain}.tryelevyn.com`

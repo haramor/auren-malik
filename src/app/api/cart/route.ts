@@ -2,6 +2,25 @@ import { NextRequest, NextResponse } from 'next/server';
 import { serverSanityClient } from '@/lib/sanity';
 import type { SecureCartItem, CartItemWithDetails } from '@/types/cart';
 
+interface ProductVariant {
+  _key?: string;
+  name?: string;
+  price?: number;
+}
+
+interface FetchedProduct {
+  _id: string;
+  title: string;
+  description?: string;
+  basePrice: number;
+  images?: Array<{ src?: string; alt?: string; caption?: string }>;
+  category?: string;
+  sku?: string;
+  available?: boolean;
+  hasVariants?: boolean;
+  variants?: ProductVariant[];
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -26,7 +45,7 @@ export async function POST(request: NextRequest) {
     const productIds = [...new Set(cartItems.map(item => item.productId))];
 
     let query: string;
-    const params: any = { productIds };
+    const params: Record<string, unknown> = { productIds };
 
     if (siteId) {
       // Filter by siteId reference
@@ -98,26 +117,26 @@ export async function POST(request: NextRequest) {
       }`;
     }
 
-    const products = await serverSanityClient.fetch(query, params);
+    const products: FetchedProduct[] = await serverSanityClient.fetch(query, params);
 
     // Log for debugging
     const requestedCount = productIds.length;
     const foundCount = products.length;
     console.log(`Cart API: Requested ${requestedCount} products, found ${foundCount} valid products for site ${siteId || subdomain || 'global'}`, {
       requestedIds: productIds,
-      foundIds: products.map((p: any) => p._id),
+      foundIds: products.map((p) => p._id),
       query,
       params
     });
 
     if (requestedCount !== foundCount) {
-      const missingIds = productIds.filter(id => !products.find((p: any) => p._id === id));
+      const missingIds = productIds.filter(id => !products.find((p) => p._id === id));
       console.log(`Missing product IDs:`, missingIds);
     }
 
     // Map cart items to detailed cart items
     const cartItemsWithDetails: CartItemWithDetails[] = cartItems.map(cartItem => {
-      const product = products.find((p: any) => p._id === cartItem.productId);
+      const product = products.find((p) => p._id === cartItem.productId);
       
       if (!product) {
         // Product not found or doesn't belong to this site
@@ -130,12 +149,12 @@ export async function POST(request: NextRequest) {
 
       if (cartItem.variantId && product.variants) {
         console.log(`Looking for variant ${cartItem.variantId} in product ${product._id}:`, {
-          productVariants: product.variants.map((v: any) => ({ _key: v._key, name: v.name })),
+          productVariants: product.variants.map((v) => ({ _key: v._key, name: v.name })),
           searchingFor: cartItem.variantId
         });
         
         // Try matching by _key first, then by name if _key is undefined
-        variant = product.variants.find((v: any) => 
+        variant = product.variants.find((v) => 
           v._key === cartItem.variantId || v.name === cartItem.variantId
         );
         

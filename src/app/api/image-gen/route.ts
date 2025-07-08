@@ -18,7 +18,11 @@ const MASTER_PROMPT = `A highly detailed, cinematic photograph, 8K, extremely re
  * Uses Gemini 1.5 Flash to analyze conversation history and parse product context
  * into a structured JSON format for image generation.
  */
-async function analyzeConversationHistory(conversationHistory: Array<{ role: string; content: string }>): Promise<any> {
+type ProductDescription = Record<string, unknown>;
+
+async function analyzeConversationHistory(
+  conversationHistory: Array<{ role: string; content: string }>
+): Promise<ProductDescription> {
   const systemInstruction = `You are an expert at analyzing conversation history to extract detailed product information for image generation. 
 
 Analyze the conversation history and extract as much context as possible about the product being discussed. Format your response as a JSON object with the following structure:
@@ -125,9 +129,9 @@ Only respond with valid JSON - no additional text or explanation.`;
  * Uses Gemini 1.5 Flash to modify existing product description JSON based on user feedback
  */
 async function modifyProductDescription(
-  previousJson: any,
+  previousJson: ProductDescription,
   userFeedback: string
-): Promise<any> {
+): Promise<ProductDescription> {
   const systemInstruction = `You are an expert at modifying product image descriptions based on user feedback. 
 
 You will receive a JSON structure describing a product image and user feedback about what they want to change. Modify the JSON structure according to the user's feedback while keeping the same format.
@@ -328,7 +332,7 @@ export async function POST(request: Request) {
       prompt?: string;
       image?: string;
       conversationHistory?: Array<{ role: string; content: string }>;
-      previousImageJson?: any; // The JSON structure from a previous generation
+      previousImageJson?: ProductDescription; // The JSON structure from a previous generation
       shouldCreateSite?: boolean; // Whether to create a site automatically
       triggerPoint?: 'storefront-preview' | 'final-launch' | 'manual';
     } = await request.json();
@@ -339,7 +343,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    let productDescription: any;
+    let productDescription: ProductDescription;
     // let effectivePrompt: string;
 
     // If we have previous JSON and user feedback, modify the existing JSON
@@ -369,7 +373,11 @@ export async function POST(request: Request) {
     console.log('Sending JSON as text prompt:', effectivePrompt);
 
     // Build the payload - single instance only
-    const payload: any = {
+    interface ImageGenInstance {
+      prompt: string;
+      image_input?: { bytesBase64Encoded: string };
+    }
+    const payload: { instances: ImageGenInstance[]; parameters: { sampleCount: number } } = {
       instances: [
         {
           prompt: effectivePrompt
