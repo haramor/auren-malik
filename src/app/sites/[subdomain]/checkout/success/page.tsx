@@ -144,12 +144,12 @@ async function fetchEmailMetadata(
         ? "http://localhost:3000"
         : process.env.NEXTAUTH_URL;
 
-    const response = await fetch(
-      `${baseUrl}/api/orders?session_id=${sessionId}&format=email`,
-      {
-        cache: "no-store",
-      }
-    );
+    const apiUrl = `${baseUrl}/api/orders?session_id=${sessionId}&format=email`;
+    console.log(`[SuccessPage] Making API call to: ${apiUrl}`);
+
+    const response = await fetch(apiUrl, {
+      cache: "no-store",
+    });
 
     console.log(
       `[SuccessPage] Email metadata API response status: ${response.status}`
@@ -464,9 +464,15 @@ async function SuccessContent({
   subdomain: string;
 }) {
   const sessionId = searchParams.session_id;
+  console.log(`[SuccessPage] SuccessContent received sessionId: ${sessionId}`);
+  console.log(`[SuccessPage] Full searchParams:`, searchParams);
 
   // Fetch email metadata which contains all the metadata used in the email
   const emailData = sessionId ? await fetchEmailMetadata(sessionId) : null;
+  console.log(
+    `[SuccessPage] Email data result:`,
+    emailData ? "Success" : "Failed"
+  );
 
   return (
     <div className="min-h-screen bg-background">

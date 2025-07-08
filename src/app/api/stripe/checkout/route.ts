@@ -331,10 +331,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create checkout session using the site owner's Stripe Connect account
-    const isProduction = process.env.NODE_ENV === "production"
-    const returnUrl = isProduction 
-      ? `${request.headers.get("origin")}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
-      : `${request.headers.get("origin")}/sites/${subdomain}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
+    const returnUrl = `${request.headers.get("origin")}/sites/${subdomain}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
     
     const sessionConfig: any = {
       ui_mode: "embedded",
