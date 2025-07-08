@@ -20,7 +20,7 @@ export interface CategoryGridProps {
     description?: string | null;
     priceInCents?: number | null;
     sku?: string | null;
-    images?: any[];
+    images?: Array<{ src: string; alt?: string; caption?: string }>;
     category?: string | null;
     hasVariants?: boolean;
     variants?: Array<{

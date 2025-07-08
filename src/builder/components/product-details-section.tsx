@@ -8,13 +8,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ProductDetailsSection } from "@/types/builder";
+import type { Product } from "@/lib/api";
 import { useSecureCart } from "@/hooks/useSecureCart";
+
+type DisplayProduct = Product & {
+  id?: string;
+  name?: string;
+  priceInCents?: number;
+  images?: Array<{ src: string; alt?: string; caption?: string }>;
+};
+
+type Variant = NonNullable<DisplayProduct["variants"]>[number] & {
+  id?: string;
+  option?: string;
+};
+
+// Add a specific Specification type to remove remaining `any` usages
+// representing a single product specification object.
+// A DisplayProduct's specifications array item already contains `_key`, `name`, and `value`.
+// This helper type makes those shape details explicit for downstream typing.
+type Specification = NonNullable<DisplayProduct["specifications"]>[number];
 
 interface ProductDetailsSectionProps extends ProductDetailsSection {
   isPreview?: boolean;
   primaryColor?: string;
   secondaryColor?: string;
-  currentProduct?: any;
+  currentProduct?: DisplayProduct;
   site?: { subdomain: string };
 }
 
@@ -39,7 +58,7 @@ export function ProductDetailsSectionComponent({
     undefined, // site doesn't have _id property, use siteId from context if available
     site?.subdomain
   );
-  const [selectedVariant, setSelectedVariant] = useState<any>(
+  const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
     // Don't auto-select the first variant - let user choose
     null
   );
@@ -238,7 +257,7 @@ export function ProductDetailsSectionComponent({
             {/* Additional Images */}
             {currentProduct.images && currentProduct.images.length > 1 && (
               <div className="flex gap-2 justify-center mt-4">
-                {currentProduct.images.map((image: any, index: number) => (
+                {currentProduct.images.map((image, index: number) => (
                   <div
                     key={index}
                     className={`aspect-square bg-gray-100 rounded-lg overflow-hidden cursor-pointer w-16 h-16 border transition-all duration-150 ${
@@ -306,7 +325,7 @@ export function ProductDetailsSectionComponent({
                   </div>
                   <div className="flex gap-2 flex-wrap justify-center">
                     {currentProduct.variants.map(
-                      (variant: any, index: number) => {
+                      (variant: Variant, index: number) => {
                         const isSelected =
                           selectedVariant &&
                           ((selectedVariant.id &&
@@ -437,15 +456,17 @@ export function ProductDetailsSectionComponent({
                     Specifications
                   </h3>
                   <div className="space-y-2">
-                    {currentProduct.specifications.map((spec: any) => (
-                      <div
-                        key={spec._key}
-                        className="flex justify-between py-2 border-b border-gray-100"
-                      >
-                        <span className="font-medium">{spec.name}</span>
-                        <span className="text-gray-600">{spec.value}</span>
-                      </div>
-                    ))}
+                    {currentProduct.specifications.map(
+                      (spec: Specification) => (
+                        <div
+                          key={spec._key}
+                          className="flex justify-between py-2 border-b border-gray-100"
+                        >
+                          <span className="font-medium">{spec.name}</span>
+                          <span className="text-gray-600">{spec.value}</span>
+                        </div>
+                      )
+                    )}
                   </div>
                 </div>
               )}
