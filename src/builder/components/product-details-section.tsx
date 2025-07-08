@@ -47,6 +47,7 @@ export function ProductDetailsSectionComponent({
   const [descOpen, setDescOpen] = useState(false);
   const [lastAddTime, setLastAddTime] = useState(0);
   const [addAnimStep, setAddAnimStep] = useState(0);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0); // NEW: Track selected image
 
   if (!currentProduct) {
     return (
@@ -161,14 +162,11 @@ export function ProductDetailsSectionComponent({
       {showBreadcrumbs && site && (
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <div className="flex items-center space-x-2 text-sm">
-            <Link href="/" className="text-gray-500 hover:text-gray-700">
+            <Link href="/" className="text-gray-500">
               Home
             </Link>
             <span className="text-gray-300">/</span>
-            <Link
-              href="/products"
-              className="text-gray-500 hover:text-gray-700"
-            >
+            <Link href="/products" className="text-gray-500">
               Products
             </Link>
             <span className="text-gray-300">/</span>
@@ -185,9 +183,13 @@ export function ProductDetailsSectionComponent({
               {currentProduct.images && currentProduct.images.length > 0 ? (
                 <Image
                   src={
-                    currentProduct.images[0].src || "/api/placeholder/600/600"
+                    currentProduct.images[selectedImageIndex]?.src ||
+                    "/api/placeholder/600/600"
                   }
-                  alt={currentProduct.images[0].alt || currentProduct.title}
+                  alt={
+                    currentProduct.images[selectedImageIndex]?.alt ||
+                    currentProduct.title
+                  }
                   width={800}
                   height={800}
                   className="w-full h-full object-cover"
@@ -201,24 +203,25 @@ export function ProductDetailsSectionComponent({
             {/* Additional Images */}
             {currentProduct.images && currentProduct.images.length > 1 && (
               <div className="flex gap-2 justify-center mt-4">
-                {currentProduct.images
-                  .slice(1, 5)
-                  .map((image: any, index: number) => (
-                    <div
-                      key={index}
-                      className="aspect-square bg-gray-100 rounded-lg overflow-hidden cursor-pointer w-16 h-16 border border-gray-200"
-                    >
-                      <Image
-                        src={image.src || "/api/placeholder/150/150"}
-                        alt={
-                          image.alt || `${currentProduct.title} ${index + 2}`
-                        }
-                        width={150}
-                        height={150}
-                        className="w-full h-full object-cover transition-transform"
-                      />
-                    </div>
-                  ))}
+                {currentProduct.images.map((image: any, index: number) => (
+                  <div
+                    key={index}
+                    className={`aspect-square bg-gray-100 rounded-lg overflow-hidden cursor-pointer w-16 h-16 border transition-all duration-150 ${
+                      selectedImageIndex === index
+                        ? "border-black ring-2 ring-black"
+                        : "border-gray-200"
+                    }`}
+                    onClick={() => setSelectedImageIndex(index)}
+                  >
+                    <Image
+                      src={image.src || "/api/placeholder/150/150"}
+                      alt={image.alt || `${currentProduct.title} ${index + 1}`}
+                      width={150}
+                      height={150}
+                      className="w-full h-full object-cover transition-transform"
+                    />
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -246,7 +249,7 @@ export function ProductDetailsSectionComponent({
                   <Heart className="w-5 h-5 text-gray-700" />
                 </button> */}
                 <button
-                  className="rounded-full bg-gray-100 p-3 shadow-sm hover:bg-gray-200 transition"
+                  className="rounded-full bg-gray-100 p-3 shadow-sm hover:cursor-pointer"
                   onClick={handleShare}
                   type="button"
                 >
@@ -292,7 +295,7 @@ export function ProductDetailsSectionComponent({
                             className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
                               isSelected
                                 ? "border-black bg-black text-white"
-                                : "border-gray-300 bg-white text-gray-700 hover:border-black"
+                                : "border-gray-300 bg-white text-gray-700"
                             }`}
                           >
                             {variant.name || variant.option}
@@ -314,7 +317,7 @@ export function ProductDetailsSectionComponent({
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={isPreview}
-                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:bg-gray-50 disabled:opacity-50"
+                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:cursor-pointer disabled:opacity-50"
                   >
                     -
                   </button>
@@ -324,7 +327,7 @@ export function ProductDetailsSectionComponent({
                   <button
                     onClick={() => setQuantity(quantity + 1)}
                     disabled={isPreview}
-                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:bg-gray-50 disabled:opacity-50"
+                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:cursor-pointer disabled:opacity-50"
                   >
                     +
                   </button>
@@ -345,7 +348,7 @@ export function ProductDetailsSectionComponent({
                       currentProduct.variants.length > 0 &&
                       !selectedVariant)
                   }
-                  className="w-full h-14 text-lg rounded-full font-bold tracking-wide shadow-lg hover:shadow-md"
+                  className="w-full h-14 text-lg rounded-full font-bold tracking-wide shadow-lg"
                   style={{ backgroundColor: primaryColor || "#111" }}
                 >
                   {isAddingToCart && addAnimStep > 0
@@ -359,7 +362,7 @@ export function ProductDetailsSectionComponent({
             {showDescription && currentProduct.description && (
               <div className="w-full">
                 <button
-                  className="flex items-center justify-between w-full py-3 px-0 border-b border-gray-200 text-left group"
+                  className="flex items-center justify-between w-full py-3 px-0 border-b border-gray-200 text-left group hover:cursor-pointer"
                   onClick={() => setDescOpen((open) => !open)}
                   type="button"
                 >

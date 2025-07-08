@@ -172,7 +172,7 @@ export function Section({
 
   return (
     <div
-      className={`relative ${!isPreview ? "cursor-pointer" : ""} ${
+      className={`relative ${!isPreview && onSelect ? "cursor-pointer" : ""} ${
         isSelected ? "ring-2 ring-blue-500" : ""
       }`}
       onClick={handleClick}

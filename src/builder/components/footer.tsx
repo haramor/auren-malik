@@ -88,7 +88,7 @@ FooterProps) {
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-muted-foreground"
                     >
                       {link.name}
                     </Link>
@@ -107,7 +107,7 @@ FooterProps) {
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-muted-foreground"
                     >
                       {link.name}
                     </Link>
@@ -126,7 +126,7 @@ FooterProps) {
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-muted-foreground"
                     >
                       {link.name}
                     </Link>
@@ -155,7 +155,7 @@ FooterProps) {
                   <Link
                     key={index}
                     href={isPreview ? "#" : social.href}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-muted-foreground"
                   >
                     <span className="sr-only">{social.name}</span>
                     {/* You can replace this with actual icons */}
