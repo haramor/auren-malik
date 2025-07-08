@@ -134,7 +134,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       // Load categories
       const categoriesData = await builderAPI.getProductCategories(siteId);
       setCategories(categoriesData);
-    } catch (err) {
+    } catch (err: unknown) {
       setError("Failed to load products");
       console.error("Error loading products:", err);
     } finally {
@@ -162,8 +162,8 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       setShowCreateForm(false);
       resetForm();
       await loadData();
-    } catch (err: any) {
-      setError(err.message || "Failed to create product");
+    } catch (err: unknown) {
+      setError((err as Error).message || "Failed to create product");
       console.error("Error creating product:", err);
     } finally {
       setLoading(false);
@@ -211,7 +211,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
         setLoading(true);
         await builderAPI.deleteProduct(productId);
         await loadData();
-      } catch (err) {
+      } catch (err: unknown) {
         setError("Failed to delete product");
         console.error("Error deleting product:", err);
       } finally {
@@ -227,7 +227,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     try {
       await builderAPI.updateProduct(productId, { featured: !currentFeatured });
       await loadData();
-    } catch (err) {
+    } catch (err: unknown) {
       setError("Failed to update product");
       console.error("Error updating product:", err);
     }

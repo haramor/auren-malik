@@ -49,6 +49,7 @@ import {
 } from "@dnd-kit/sortable";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { Page, Section } from "@/types/builder";
 
 interface BuilderPageProps {
   params: Promise<{
@@ -64,7 +65,7 @@ function SortableSectionItem({
   onDuplicate,
   onDelete,
 }: {
-  section: any;
+  section: Section;
   isSelected: boolean;
   onSelect: (key: string) => void;
   onDuplicate: (key: string) => void;
@@ -175,7 +176,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const availableSections = currentTemplate ? currentTemplate.sections : [];
 
   // Function to fix duplicate section keys
-  const fixDuplicateKeys = (sections: any[]) => {
+  const fixDuplicateKeys = (sections: Section[]) => {
     const usedKeys = new Set<string>();
     return sections.map((section) => {
       if (usedKeys.has(section._key)) {
@@ -208,10 +209,10 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // Deep clone sections of each page to avoid shared references (e.g., selectedProducts arrays)
       // Also fix any duplicate section keys
       if (site.pages && Array.isArray(site.pages)) {
-        site.pages = site.pages.map((page: any) => ({
+        site.pages = site.pages.map((page: Page) => ({
           ...page,
           sections: fixDuplicateKeys(
-            (page.sections || []).map((sec: any) =>
+            (page.sections || []).map((sec: Section) =>
               JSON.parse(JSON.stringify(sec))
             )
           ),
