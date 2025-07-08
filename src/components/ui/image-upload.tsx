@@ -136,17 +136,19 @@ export function ImageUpload({
           onClick={handleUploadClick}
         >
           {isUploading ? (
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-600 mx-auto mb-2"></div>
+            <div className="flex flex-col items-center justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-600 mb-2"></div>
               <p className="text-sm text-gray-600">Uploading...</p>
             </div>
           ) : (
-            <div className="text-center">
-              <ImageIcon className="w-12 h-12 text-gray-400 mb-2" />
-              <p className="text-sm text-gray-600 mb-1">
+            <div className="flex flex-col items-center justify-center">
+              <ImageIcon className={`text-gray-400 ${heightClass === 'h-12' ? 'w-6 h-6 mb-1' : 'w-12 h-12 mb-2'}`} />
+              <p className={`text-gray-600 text-center ${heightClass === 'h-12' ? 'text-xs mb-0' : 'text-sm mb-1'}`}>
                 Click to upload image
               </p>
-              <p className="text-xs text-gray-500">Max size: {maxSizeMB}MB</p>
+              {heightClass !== 'h-12' && (
+                <p className="text-xs text-gray-500 text-center">Max size: {maxSizeMB}MB</p>
+              )}
             </div>
           )}
         </div>

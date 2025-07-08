@@ -769,9 +769,6 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo
-              </Label>
               <ImageUpload
                 value={headerSection.logo?.src || ""}
                 onChange={(url) =>
@@ -784,7 +781,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -940,9 +937,6 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo
-              </Label>
               <ImageUpload
                 value={footerSection.logo?.src || ""}
                 onChange={(url) =>
@@ -955,7 +949,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -1201,9 +1195,6 @@ export function SectionEditor({
             </div>
 
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Image (optional)
-              </Label>
               <ImageUpload
                 value={fashionHeaderSection.logo?.image || ""}
                 onChange={(url) =>
@@ -1215,7 +1206,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo Image (optional)"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -1744,9 +1735,6 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo
-              </Label>
               <ImageUpload
                 value={fashionFooterSection.logo?.src || ""}
                 onChange={(url) =>
@@ -1759,7 +1747,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -2003,9 +1991,6 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Image (optional)
-              </Label>
               <ImageUpload
                 value={fitnessHeaderSection.logo?.image || ""}
                 onChange={(url) =>
@@ -2017,7 +2002,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo Image (optional)"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -2557,9 +2542,6 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Image (optional)
-              </Label>
               <ImageUpload
                 value={fitnessFooterSection.logo?.image || ""}
                 onChange={(url) =>
@@ -2571,7 +2553,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo Image (optional)"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
