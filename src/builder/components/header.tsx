@@ -138,7 +138,7 @@ HeaderProps) {
             <Link
               key={index}
               href={isPreview ? "#" : `/categories/${category.slug}`}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm font-medium text-muted-foreground"
             >
               {category.name}
             </Link>
@@ -148,7 +148,7 @@ HeaderProps) {
               key={index}
               href={isPreview ? "#" : link.href}
               target={link.external && !isPreview ? "_blank" : undefined}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5"
+              className="text-sm font-medium text-muted-foreground flex items-center gap-1.5"
             >
               {link.name}{" "}
               {link.external && <ExternalLink className="size-3.5" />}

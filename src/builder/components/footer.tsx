@@ -35,10 +35,10 @@ export interface FooterProps {
 
 export default function Footer({
   logo = {
-    src: '/next.svg',
-    alt: 'Logo',
+    src: "/next.svg",
+    alt: "Logo",
     width: 110,
-    height: 110
+    height: 110,
   },
   description = "Store powered by Elevyn.",
   socialLinks = [],
@@ -46,9 +46,9 @@ export default function Footer({
   supportLinks = [],
   legalLinks = [],
   isPreview = false,
-  // primaryColor,
-  // secondaryColor,
-}: FooterProps) {
+}: // primaryColor,
+// secondaryColor,
+FooterProps) {
   return (
     <footer className="bg-background border-t py-12">
       <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32">
@@ -63,20 +63,20 @@ export default function Footer({
                   height={logo.height || 110}
                 />
               ) : (
-                <div 
+                <div
                   className="flex items-center justify-center bg-gray-100 rounded"
-                  style={{ 
-                    width: logo.width || 110, 
-                    height: logo.height || 40 
+                  style={{
+                    width: logo.width || 110,
+                    height: logo.height || 40,
                   }}
                 >
-                  <span className="text-sm font-medium text-gray-500">Logo</span>
+                  <span className="text-sm font-medium text-gray-500">
+                    Logo
+                  </span>
                 </div>
               )}
             </Link>
-            <p className="mt-3 text-muted-foreground">
-              {description}
-            </p>
+            <p className="mt-3 text-muted-foreground">{description}</p>
           </div>
 
           {/* Company Links */}
@@ -88,7 +88,7 @@ export default function Footer({
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-muted-foreground"
                     >
                       {link.name}
                     </Link>
@@ -107,7 +107,7 @@ export default function Footer({
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-muted-foreground"
                     >
                       {link.name}
                     </Link>
@@ -126,7 +126,7 @@ export default function Footer({
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-muted-foreground"
                     >
                       {link.name}
                     </Link>
@@ -141,15 +141,21 @@ export default function Footer({
         {socialLinks && socialLinks.length > 0 && (
           <div className="mt-8 pt-8 border-t border-border">
             <div className="flex justify-between items-center">
-              <p className="text-muted-foreground text-sm">
-                © {new Date().getFullYear()} All rights reserved.
-              </p>
+              <div className="flex items-center gap-4">
+                <p className="text-muted-foreground text-sm">
+                  © {new Date().getFullYear()} All rights reserved.
+                </p>
+                <span className="text-muted-foreground text-sm">•</span>
+                <p className="text-muted-foreground text-sm font-medium">
+                  Domestic Sales Only
+                </p>
+              </div>
               <div className="flex space-x-4">
                 {socialLinks.map((social, index) => (
                   <Link
                     key={index}
                     href={isPreview ? "#" : social.href}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-muted-foreground"
                   >
                     <span className="sr-only">{social.name}</span>
                     {/* You can replace this with actual icons */}
@@ -164,12 +170,18 @@ export default function Footer({
         {/* Simple copyright if no social links */}
         {(!socialLinks || socialLinks.length === 0) && (
           <div className="mt-8 pt-8 border-t border-border">
-            <p className="text-muted-foreground text-sm">
-              © {new Date().getFullYear()} All rights reserved.
-            </p>
+            <div className="flex items-center gap-4">
+              <p className="text-muted-foreground text-sm">
+                © {new Date().getFullYear()} All rights reserved.
+              </p>
+              <span className="text-muted-foreground text-sm">•</span>
+              <p className="text-muted-foreground text-sm font-medium">
+                Domestic Sales Only
+              </p>
+            </div>
           </div>
         )}
       </div>
     </footer>
   );
-} 
+}

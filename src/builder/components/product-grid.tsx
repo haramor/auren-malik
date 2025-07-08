@@ -56,7 +56,7 @@ export default function ProductGrid({
   showTitle = true,
   showDescription = true,
   showViewAllButton = true,
-  viewAllLink = "/categories/all",
+  viewAllLink = "/products",
   viewAllText = "View all",
   gridCols = 4,
   showCategory = true,

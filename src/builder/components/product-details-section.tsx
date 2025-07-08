@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Share2, ChevronDown, ChevronUp } from "lucide-react";
 import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,7 +19,6 @@ interface ProductDetailsSectionProps extends ProductDetailsSection {
 }
 
 export function ProductDetailsSectionComponent({
-  layout = "side-by-side",
   showQuantitySelector = true,
   // showWishlistButton = true,
   showAddToCartButton = true,
@@ -46,7 +45,10 @@ export function ProductDetailsSectionComponent({
   );
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
-  const [buttonAnimation, setButtonAnimation] = useState(false);
+  const [descOpen, setDescOpen] = useState(false);
+  const [lastAddTime, setLastAddTime] = useState(0);
+  const [addAnimStep, setAddAnimStep] = useState(0);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0); // NEW: Track selected image
 
   // Dots animation state
   const [dots, setDots] = useState("");
@@ -98,6 +100,14 @@ export function ProductDetailsSectionComponent({
   const addToCart = async () => {
     if (isPreview) return;
 
+    // Rate limiting: 2 seconds between add-to-cart actions
+    const now = Date.now();
+    if (now - lastAddTime < 2000) {
+      toast.error("Please wait a moment before adding again.");
+      return;
+    }
+    setLastAddTime(now);
+
     // Require variant selection if product has variants
     if (
       currentProduct?.hasVariants &&
@@ -110,28 +120,43 @@ export function ProductDetailsSectionComponent({
     }
 
     setIsAddingToCart(true);
-    setButtonAnimation(true);
+    setAddAnimStep(1);
+
+    // Animation: cycle through '.', '..', '...', '🎉', then finish
+    let step = 1;
+    const animSteps = [".", "..", "...", "🎉", "Added!"];
+    const nextStep = () => {
+      step++;
+      setAddAnimStep(step);
+      if (step === 4) {
+        // Confetti step
+        setTimeout(() => {
+          nextStep(); // Move to 'Added!'
+        }, 900);
+      } else if (step === animSteps.length) {
+        setTimeout(() => {
+          setAddAnimStep(0);
+          setIsAddingToCart(false);
+        }, 800);
+      } else {
+        setTimeout(nextStep, 350);
+      }
+    };
+    setTimeout(nextStep, 350);
 
     try {
       // Get current price
       const effectivePrice = getCurrentPrice();
-
-      // Use secure cart - only store product ID, variant ID, and quantity
       const variantId =
         selectedVariant?.id ||
         selectedVariant?._key ||
         selectedVariant?.name ||
         undefined;
-
-      // Add to secure cart
       secureAddToCart(currentProduct._id, variantId, quantity);
-
-      // Show success toast
       const variantText = selectedVariant?.name || selectedVariant?.option;
       const message = `Added ${quantity} ${currentProduct.title}${
         variantText ? ` (${variantText})` : ""
       } to cart!`;
-
       toast.success(message, {
         description: `Total: ${formatPrice(effectivePrice * quantity)}`,
         duration: 3000,
@@ -153,18 +178,16 @@ export function ProductDetailsSectionComponent({
       }, cooldown);
 
       // Reset initial click animation quickly
-      setTimeout(() => {
-        setButtonAnimation(false);
-      }, 200);
+      // (Remove setButtonAnimation, as it's not defined in this file)
     }
   };
 
-  const gridClass =
-    layout === "side-by-side"
-      ? "grid grid-cols-1 lg:grid-cols-2 gap-12"
-      : layout === "stacked"
-      ? "space-y-8"
-      : "grid grid-cols-1 gap-8";
+  const handleShare = () => {
+    if (typeof window !== "undefined") {
+      navigator.clipboard.writeText(window.location.href);
+      toast.success("Product link copied!");
+    }
+  };
 
   return (
     <div
@@ -178,14 +201,11 @@ export function ProductDetailsSectionComponent({
       {showBreadcrumbs && site && (
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <div className="flex items-center space-x-2 text-sm">
-            <Link href="/" className="text-gray-500 hover:text-gray-700">
+            <Link href="/" className="text-gray-500">
               Home
             </Link>
             <span className="text-gray-300">/</span>
-            <Link
-              href="/products"
-              className="text-gray-500 hover:text-gray-700"
-            >
+            <Link href="/products" className="text-gray-500">
               Products
             </Link>
             <span className="text-gray-300">/</span>
@@ -195,18 +215,22 @@ export function ProductDetailsSectionComponent({
       )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={gridClass}>
-          {/* Product Images */}
-          <div className="space-y-4">
-            <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+        <div className="flex flex-col lg:flex-row gap-12 items-start">
+          {/* Product Images (Left) */}
+          <div className="w-full lg:w-1/2 flex flex-col items-center">
+            <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden w-72 h-72 lg:w-full lg:h-[32rem] flex items-center justify-center">
               {currentProduct.images && currentProduct.images.length > 0 ? (
                 <Image
                   src={
-                    currentProduct.images[0].src || "/api/placeholder/600/600"
+                    currentProduct.images[selectedImageIndex]?.src ||
+                    "/api/placeholder/600/600"
                   }
-                  alt={currentProduct.images[0].alt || currentProduct.title}
-                  width={600}
-                  height={600}
+                  alt={
+                    currentProduct.images[selectedImageIndex]?.alt ||
+                    currentProduct.title
+                  }
+                  width={800}
+                  height={800}
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -215,75 +239,78 @@ export function ProductDetailsSectionComponent({
                 </div>
               )}
             </div>
-
             {/* Additional Images */}
             {currentProduct.images && currentProduct.images.length > 1 && (
-              <div className="grid grid-cols-4 gap-4">
-                {currentProduct.images
-                  .slice(1, 5)
-                  .map((image: any, index: number) => (
-                    <div
-                      key={index}
-                      className="aspect-square bg-gray-100 rounded-lg overflow-hidden cursor-pointer"
-                    >
-                      <Image
-                        src={image.src || "/api/placeholder/150/150"}
-                        alt={
-                          image.alt || `${currentProduct.title} ${index + 2}`
-                        }
-                        width={150}
-                        height={150}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform"
-                      />
-                    </div>
-                  ))}
+              <div className="flex gap-2 justify-center mt-4">
+                {currentProduct.images.map((image: any, index: number) => (
+                  <div
+                    key={index}
+                    className={`aspect-square bg-gray-100 rounded-lg overflow-hidden cursor-pointer w-16 h-16 border transition-all duration-150 ${
+                      selectedImageIndex === index
+                        ? "border-black ring-2 ring-black"
+                        : "border-gray-200"
+                    }`}
+                    onClick={() => setSelectedImageIndex(index)}
+                  >
+                    <Image
+                      src={image.src || "/api/placeholder/150/150"}
+                      alt={image.alt || `${currentProduct.title} ${index + 1}`}
+                      width={150}
+                      height={150}
+                      className="w-full h-full object-cover transition-transform"
+                    />
+                  </div>
+                ))}
               </div>
             )}
           </div>
 
-          {/* Product Info */}
-          <div className="space-y-6">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">
+          {/* Product Info (Right) */}
+          <div className="w-full lg:w-1/2 space-y-6">
+            <div className="flex flex-col items-center gap-2">
+              <span className="inline-block bg-gray-100 text-xs text-gray-700 font-semibold rounded px-2 py-1 mb-2 uppercase tracking-wider">
+                NEW
+              </span>
+              <h1 className="text-2xl font-bold text-center mb-1">
                 {currentProduct.title}
               </h1>
-
-              {currentProduct.category && (
-                <Badge variant="secondary" className="mb-4">
-                  {currentProduct.category}
-                </Badge>
-              )}
-
-              <div className="flex items-center gap-4 mb-4">
-                <span className="text-3xl font-bold">
-                  {formatPrice(getCurrentPrice())}
-                </span>
-                {currentProduct.basePrice &&
-                  selectedVariant?.price &&
-                  selectedVariant.price !== currentProduct.basePrice && (
-                    <span className="text-lg text-gray-500 line-through">
-                      {formatPrice(currentProduct.basePrice)}
-                    </span>
-                  )}
+              <div className="text-gray-500 text-base mb-1">
+                {currentProduct.category
+                  ? currentProduct.category.charAt(0).toUpperCase() +
+                    currentProduct.category.slice(1).replace(/-/g, " ")
+                  : "Product"}
+              </div>
+              <div className="text-xl font-semibold mb-2">
+                {formatPrice(getCurrentPrice())}
+              </div>
+              <div className="flex gap-3 mb-2">
+                {/* <button className="rounded-full bg-gray-100 p-3 shadow-sm hover:bg-gray-200 transition">
+                  <Heart className="w-5 h-5 text-gray-700" />
+                </button> */}
+                <button
+                  className="rounded-full bg-gray-100 p-3 shadow-sm hover:cursor-pointer"
+                  onClick={handleShare}
+                  type="button"
+                >
+                  <Share2 className="w-5 h-5 text-gray-700" />
+                </button>
               </div>
             </div>
 
-            {/* Variants */}
+            {/* Variants / Size Selector */}
             {showVariantSelector &&
               currentProduct.hasVariants &&
               currentProduct.variants &&
               currentProduct.variants.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-medium mb-3">
-                    {currentProduct.variantName || "Options"}
-                    {/* {!selectedVariant && (
-                      <span className="text-red-500 ml-1">*</span>
-                    )} */}
-                  </h3>
-                  <div className="grid grid-cols-3 gap-3">
+                <div className="w-full">
+                  <div className="mb-2 flex justify-center">
+                    <label className="text-sm font-medium text-gray-700 text-center">
+                      Select a size
+                    </label>
+                  </div>
+                  <div className="flex gap-2 flex-wrap justify-center">
                     {currentProduct.variants.map(
                       (variant: any, index: number) => {
-                        // Check if this variant is selected using multiple fallback properties
                         const isSelected =
                           selectedVariant &&
                           ((selectedVariant.id &&
@@ -294,7 +321,6 @@ export function ProductDetailsSectionComponent({
                               selectedVariant.name === variant.name) ||
                             (selectedVariant.option &&
                               selectedVariant.option === variant.option));
-
                         return (
                           <button
                             key={
@@ -305,55 +331,42 @@ export function ProductDetailsSectionComponent({
                             }
                             onClick={() => setSelectedVariant(variant)}
                             disabled={isPreview}
-                            className={`p-3 border rounded-lg text-center transition-colors ${
+                            className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
                               isSelected
-                                ? "border-blue-500 bg-blue-50"
-                                : "border-gray-300 hover:border-gray-400"
+                                ? "border-black bg-black text-white"
+                                : "border-gray-300 bg-white text-gray-700"
                             }`}
                           >
-                            <div className="font-medium">
-                              {variant.name || variant.option}
-                            </div>
-                            {variant.price &&
-                              variant.price !== currentProduct.basePrice && (
-                                <div className="text-sm text-gray-600">
-                                  {formatPrice(variant.price)}
-                                </div>
-                              )}
+                            {variant.name || variant.option}
                           </button>
                         );
                       }
                     )}
                   </div>
-                  {/* {!selectedVariant && (
-                    <p className="text-sm text-red-500 mt-2">
-                      Please select an option
-                    </p>
-                  )} */}
                 </div>
               )}
 
             {/* Quantity */}
             {showQuantitySelector && (
-              <div>
-                <label className="block text-lg font-medium mb-3">
+              <div className="w-full flex flex-col items-center">
+                <label className="block text-sm font-medium text-gray-700 mb-2 text-center">
                   Quantity
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 justify-center">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={isPreview}
-                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:bg-gray-50 disabled:opacity-50"
+                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:cursor-pointer disabled:opacity-50"
                   >
                     -
                   </button>
-                  <span className="w-16 text-center text-lg font-medium">
+                  <span className="w-10 text-center text-base font-medium">
                     {quantity}
                   </span>
                   <button
                     onClick={() => setQuantity(quantity + 1)}
                     disabled={isPreview}
-                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:bg-gray-50 disabled:opacity-50"
+                    className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:cursor-pointer disabled:opacity-50"
                   >
                     +
                   </button>
@@ -362,7 +375,7 @@ export function ProductDetailsSectionComponent({
             )}
 
             {/* Actions */}
-            <div className="space-y-3">
+            <div className="w-full">
               {showAddToCartButton && (
                 <Button
                   onClick={addToCart}
@@ -374,12 +387,8 @@ export function ProductDetailsSectionComponent({
                       currentProduct.variants.length > 0 &&
                       !selectedVariant)
                   }
-                  className={`w-full h-12 text-lg button-scale ${
-                    buttonAnimation
-                      ? "animate-cart-success shadow-lg"
-                      : "hover:shadow-md"
-                  }`}
-                  style={{ backgroundColor: primaryColor }}
+                  className="w-full h-14 text-lg rounded-full font-bold tracking-wide shadow-lg"
+                  style={{ backgroundColor: primaryColor || "#111" }}
                 >
                   {/* Icon when idle */}
                   {!isAddingToCart && !showConfetti && (
@@ -396,26 +405,30 @@ export function ProductDetailsSectionComponent({
                       )}`}
                 </Button>
               )}
-
-              {/* {showWishlistButton && (
-                <Button
-                  variant="outline"
-                  className="w-full h-12"
-                  disabled={isPreview}
-                >
-                  <Heart className="w-5 h-5 mr-2" />
-                  Add to Wishlist
-                </Button>
-              )} */}
             </div>
 
-            {/* Product Description */}
+            {/* Collapsible Product Description */}
             {showDescription && currentProduct.description && (
-              <div>
-                <h3 className="text-lg font-medium mb-3">Description</h3>
-                <div className="prose prose-sm max-w-none text-gray-600">
-                  {currentProduct.description}
-                </div>
+              <div className="w-full">
+                <button
+                  className="flex items-center justify-between w-full py-3 px-0 border-b border-gray-200 text-left group hover:cursor-pointer"
+                  onClick={() => setDescOpen((open) => !open)}
+                  type="button"
+                >
+                  <span className="text-base font-semibold text-gray-900">
+                    Description
+                  </span>
+                  {descOpen ? (
+                    <ChevronUp className="w-5 h-5 text-gray-500 transition-transform group-hover:rotate-180" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-gray-500 transition-transform" />
+                  )}
+                </button>
+                {descOpen && (
+                  <div className="prose prose-sm max-w-none text-gray-600 mt-2 animate-fade-in">
+                    {currentProduct.description}
+                  </div>
+                )}
               </div>
             )}
 
@@ -423,8 +436,10 @@ export function ProductDetailsSectionComponent({
             {showSpecifications &&
               currentProduct.specifications &&
               currentProduct.specifications.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-medium mb-3">Specifications</h3>
+                <div className="w-full">
+                  <h3 className="text-base font-semibold mb-3">
+                    Specifications
+                  </h3>
                   <div className="space-y-2">
                     {currentProduct.specifications.map((spec: any) => (
                       <div
