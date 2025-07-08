@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Share2, ChevronDown, ChevronUp } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -48,6 +49,31 @@ export function ProductDetailsSectionComponent({
   const [lastAddTime, setLastAddTime] = useState(0);
   const [addAnimStep, setAddAnimStep] = useState(0);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0); // NEW: Track selected image
+
+  // Dots animation state
+  const [dots, setDots] = useState("");
+
+  // Confetti flag
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Cycle dots when adding to cart
+  useEffect(() => {
+    let interval: NodeJS.Timeout | undefined;
+
+    if (isAddingToCart) {
+      let count = 0;
+      interval = setInterval(() => {
+        count = (count + 1) % 4;
+        setDots(".".repeat(count));
+      }, 300);
+    } else {
+      setDots("");
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isAddingToCart]);
 
   if (!currentProduct) {
     return (
@@ -140,6 +166,19 @@ export function ProductDetailsSectionComponent({
       toast.error("Something went wrong", {
         description: "Please try again",
       });
+    } finally {
+      const cooldown = 1000; // 1-second cooldown (as updated by user)
+
+      // After cooldown, re-enable button and show confetti
+      setTimeout(() => {
+        setIsAddingToCart(false);
+
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 1000);
+      }, cooldown);
+
+      // Reset initial click animation quickly
+      // (Remove setButtonAnimation, as it's not defined in this file)
     }
   };
 
@@ -351,9 +390,19 @@ export function ProductDetailsSectionComponent({
                   className="w-full h-14 text-lg rounded-full font-bold tracking-wide shadow-lg"
                   style={{ backgroundColor: primaryColor || "#111" }}
                 >
-                  {isAddingToCart && addAnimStep > 0
-                    ? [".", "..", "...", "🎉", "Added!"][addAnimStep - 1]
-                    : "ADD TO BAG"}
+                  {/* Icon when idle */}
+                  {!isAddingToCart && !showConfetti && (
+                    <ShoppingCart className="w-5 h-5 mr-2" />
+                  )}
+
+                  {/* Button label variations */}
+                  {isAddingToCart
+                    ? `Adding${dots}`
+                    : showConfetti
+                    ? "🎉"
+                    : `Add to Cart - ${formatPrice(
+                        getCurrentPrice() * quantity
+                      )}`}
                 </Button>
               )}
             </div>

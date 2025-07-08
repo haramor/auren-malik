@@ -99,7 +99,7 @@ const Index = () => {
             </h1>
 
             {/* Compact Waitlist Card */}
-            <div className="w-[320px] mx-auto animate-scale-in pt-2">
+            <div className="w-[340px] mx-auto animate-scale-in pt-2">
               <Card className="bg-white/40 backdrop-blur-xl shadow-lg shadow-stone-200/15 border-stone-200/30">
                 <CardContent className="p-3">
                   <h2 className="text-base font-inter font-medium text-black mb-2 tracking-tight">
@@ -107,8 +107,9 @@ const Index = () => {
                   </h2>
 
                   <p className="text-xs text-gray-600 mb-1 leading-relaxed tracking-wide max-w-xs mx-auto font-normal not-italic">
-                    The first AI team that designs, produces, & ships your
-                    product + creates a website
+                    The only platform combining expert product teams, AI, and
+                    premium manufacturing — to create, produce, and deliver your
+                    products at scale.
                   </p>
 
                   <p className="text-xs text-gray-600 mb-3 tracking-wide font-normal not-italic">

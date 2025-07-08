@@ -6,19 +6,49 @@ import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import ClearCartEffect from "./clearCartEffect";
 
-type Order = {
-  id: string;
+// type Order = {
+//   id: string;
+//   orderConfirmation: string;
+//   status: string;
+//   fulfillmentStatus: string;
+//   subtotalAmount: number;
+//   taxAmount: number | null;
+//   totalAmount: number;
+//   applicationFeeAmount: number;
+//   customerFirstName: string;
+//   customerLastName: string;
+//   customerEmail: string;
+//   customerPhone: string | null;
+//   shippingAddress: {
+//     line1: string;
+//     line2: string | null;
+//     city: string;
+//     state: string;
+//     zipCode: string;
+//   };
+//   items: Array<{
+//     id: string;
+//     productName: string;
+//     productDescription: string | null;
+//     productImages: string[];
+//     unitAmount: number;
+//     quantity: number;
+//     totalAmount: number;
+//   }>;
+//   createdAt: string;
+//   paidAt: string | null;
+// };
+
+type EmailMetadata = {
   orderConfirmation: string;
+  orderDate: string;
   status: string;
-  fulfillmentStatus: string;
-  subtotalAmount: number;
-  taxAmount: number | null;
-  totalAmount: number;
-  applicationFeeAmount: number;
-  customerFirstName: string;
-  customerLastName: string;
-  customerEmail: string;
-  customerPhone: string | null;
+  customerInfo: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string | null;
+  };
   shippingAddress: {
     line1: string;
     line2: string | null;
@@ -26,50 +56,280 @@ type Order = {
     state: string;
     zipCode: string;
   };
+  amounts: {
+    subtotal: string;
+    tax: string;
+    total: string;
+    subtotalRaw: number;
+    taxRaw: number;
+    totalRaw: number;
+  };
   items: Array<{
     id: string;
-    productName: string;
-    productDescription: string | null;
-    productImages: string[];
-    unitAmount: number;
+    name: string;
+    description: string | null;
+    images: string[];
     quantity: number;
-    totalAmount: number;
+    unitPrice: string;
+    lineTotal: string;
+    unitPriceRaw: number;
+    lineTotalRaw: number;
   }>;
-  createdAt: string;
-  paidAt: string | null;
+  productRowsHtml: string;
+  htmlContent: string;
 };
 
-async function fetchOrder(sessionId: string): Promise<Order | null> {
+// async function fetchOrder(sessionId: string): Promise<Order | null> {
+//   console.log(`[SuccessPage] fetchOrder called with sessionId: ${sessionId}`);
+//   if (!sessionId) {
+//     console.error("[SuccessPage] No session_id provided to fetchOrder.");
+//     return null;
+//   }
+
+//   try {
+//     // When running locally, we need to use the full URL
+//     const baseUrl =
+//       process.env.NODE_ENV === "development"
+//         ? "http://localhost:3000"
+//         : process.env.NEXTAUTH_URL;
+
+//     const response = await fetch(
+//       `${baseUrl}/api/orders?session_id=${sessionId}`,
+//       {
+//         cache: "no-store",
+//       }
+//     );
+
+//     console.log(`[SuccessPage] API response status: ${response.status}`);
+
+//     if (!response.ok) {
+//       const errorBody = await response.text();
+//       console.error(
+//         `[SuccessPage] Failed to fetch order. Status: ${response.status}, Body: ${errorBody}`
+//       );
+//       return null;
+//     }
+
+//     const order = await response.json();
+//     console.log(
+//       `[SuccessPage] Successfully fetched order data for order ID: ${order.id}`
+//     );
+//     return order;
+//   } catch (error) {
+//     console.error(
+//       "[SuccessPage] A critical network or fetch error occurred:",
+//       error
+//     );
+//     return null;
+//   }
+// }
+
+async function fetchEmailMetadata(
+  sessionId: string
+): Promise<EmailMetadata | null> {
+  console.log(
+    `[SuccessPage] fetchEmailMetadata called with sessionId: ${sessionId}`
+  );
+  if (!sessionId) {
+    console.error(
+      "[SuccessPage] No session_id provided to fetchEmailMetadata."
+    );
+    return null;
+  }
+
   try {
-    const response = await fetch(
-      `${
-        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-      }/api/orders?session_id=${sessionId}`,
-      {
-        cache: "no-store",
-      }
+    // When running locally, we need to use the full URL
+    const baseUrl =
+      process.env.NODE_ENV === "development"
+        ? "http://localhost:3000"
+        : process.env.NEXTAUTH_URL;
+
+    const apiUrl = `${baseUrl}/api/orders?session_id=${sessionId}&format=email`;
+    console.log(`[SuccessPage] Making API call to: ${apiUrl}`);
+
+    const response = await fetch(apiUrl, {
+      cache: "no-store",
+    });
+
+    console.log(
+      `[SuccessPage] Email metadata API response status: ${response.status}`
     );
 
     if (!response.ok) {
-      console.error("Failed to fetch order:", response.statusText);
+      const errorBody = await response.text();
+      console.error(
+        `[SuccessPage] Failed to fetch email metadata. Status: ${response.status}, Body: ${errorBody}`
+      );
       return null;
     }
 
-    return await response.json();
+    const emailData = await response.json();
+    console.log(
+      `[SuccessPage] Successfully fetched email metadata for order: ${emailData.orderConfirmation}`
+    );
+    return emailData;
   } catch (error) {
-    console.error("Error fetching order:", error);
+    console.error(
+      "[SuccessPage] A critical network or fetch error occurred:",
+      error
+    );
     return null;
   }
 }
 
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(amount / 100);
-}
+// function formatCurrency(amount: number) {
+//   return new Intl.NumberFormat("en-US", {
+//     style: "currency",
+//     currency: "USD",
+//   }).format(amount / 100);
+// }
 
-function OrderDetails({ order }: { order: Order }) {
+// function OrderDetails({ order }: { order: Order }) {
+//   return (
+//     <div className="space-y-6">
+//       <Card>
+//         <CardHeader className="pt-4">
+//           <CardTitle className="flex items-center gap-2">
+//             <Package className="w-5 h-5" />
+//             Order Details
+//           </CardTitle>
+//         </CardHeader>
+//         <CardContent className="space-y-4 pb-4">
+//           <div className="grid grid-cols-2 gap-4 text-sm">
+//             <div>
+//               <p className="text-gray-500">Order Number</p>
+//               <p className="font-medium">{order.orderConfirmation}</p>
+//             </div>
+//             <div>
+//               <p className="text-gray-500">Status</p>
+//               <p className="font-medium capitalize">
+//                 {order.status.toLowerCase()}
+//               </p>
+//             </div>
+//             <div>
+//               <p className="text-gray-500">Order Date</p>
+//               <p className="font-medium">
+//                 {new Date(order.createdAt).toLocaleDateString()}
+//               </p>
+//             </div>
+//             <div>
+//               <p className="text-gray-500">Payment</p>
+//               <p className="font-medium text-green-600">
+//                 {order.paidAt ? "Paid" : "Pending"}
+//               </p>
+//             </div>
+//           </div>
+//         </CardContent>
+//       </Card>
+
+//       <Card>
+//         <CardHeader>
+//           <CardTitle className="flex items-center gap-2 pt-4">
+//             <User className="w-5 h-5" />
+//             Customer Information
+//           </CardTitle>
+//         </CardHeader>
+//         <CardContent className="space-y-3 text-sm pb-4">
+//           <div>
+//             <p className="text-gray-500">Name</p>
+//             <p className="font-medium">
+//               {order.customerFirstName} {order.customerLastName}
+//             </p>
+//           </div>
+//           <div>
+//             <p className="text-gray-500">Email</p>
+//             <p className="font-medium">{order.customerEmail}</p>
+//           </div>
+//           {order.customerPhone && (
+//             <div>
+//               <p className="text-gray-500">Phone</p>
+//               <p className="font-medium">{order.customerPhone}</p>
+//             </div>
+//           )}
+//         </CardContent>
+//       </Card>
+
+//       <Card>
+//         <CardHeader>
+//           <CardTitle className="flex items-center gap-2 pt-4">
+//             <MapPin className="w-5 h-5" />
+//             Shipping Address
+//           </CardTitle>
+//         </CardHeader>
+//         <CardContent className="text-sm pb-4">
+//           <div className="space-y-1">
+//             <p className="font-medium">{order.shippingAddress.line1}</p>
+//             {order.shippingAddress.line2 && (
+//               <p>{order.shippingAddress.line2}</p>
+//             )}
+//             <p>
+//               {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
+//               {order.shippingAddress.zipCode}
+//             </p>
+//           </div>
+//         </CardContent>
+//       </Card>
+
+//       <Card>
+//         <CardHeader>
+//           <CardTitle className="pt-4">Order Items</CardTitle>
+//         </CardHeader>
+//         <CardContent className="space-y-4 pb-4">
+//           {order.items
+//             .filter(
+//               (item) =>
+//                 // Hide automatically-inserted tax line items
+//                 !(item.productName || "").toLowerCase().startsWith("sales tax")
+//             )
+//             .map((item) => (
+//               <div key={item.id} className="flex justify-between items-start">
+//                 <div className="flex-1">
+//                   <p className="font-medium">{item.productName}</p>
+//                   {item.productDescription && (
+//                     <p className="text-sm text-gray-500">
+//                       {item.productDescription}
+//                     </p>
+//                   )}
+//                   <p className="text-sm text-gray-500">
+//                     Quantity: {item.quantity}
+//                   </p>
+//                 </div>
+//                 <div className="text-right">
+//                   <p className="font-medium">
+//                     {formatCurrency(item.totalAmount)}
+//                   </p>
+//                   <p className="text-sm text-gray-500">
+//                     {formatCurrency(item.unitAmount)} each
+//                   </p>
+//                 </div>
+//               </div>
+//             ))}
+
+//           <Separator />
+
+//           <div className="space-y-2">
+//             <div className="flex justify-between text-sm">
+//               <span>Subtotal</span>
+//               <span>{formatCurrency(order.subtotalAmount)}</span>
+//             </div>
+//             {order.taxAmount && (
+//               <div className="flex justify-between text-sm">
+//                 <span>Tax</span>
+//                 <span>{formatCurrency(order.taxAmount)}</span>
+//               </div>
+//             )}
+//             <div className="flex justify-between font-medium">
+//               <span>Total</span>
+//               <span>{formatCurrency(order.totalAmount)}</span>
+//             </div>
+//           </div>
+//         </CardContent>
+//       </Card>
+//     </div>
+//   );
+// }
+
+function EmailMetadataDetails({ emailData }: { emailData: EmailMetadata }) {
   return (
     <div className="space-y-6">
       <Card>
@@ -83,25 +343,19 @@ function OrderDetails({ order }: { order: Order }) {
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <p className="text-gray-500">Order Number</p>
-              <p className="font-medium">{order.orderConfirmation}</p>
+              <p className="font-medium">{emailData.orderConfirmation}</p>
             </div>
             <div>
               <p className="text-gray-500">Status</p>
-              <p className="font-medium capitalize">
-                {order.status.toLowerCase()}
-              </p>
+              <p className="font-medium">{emailData.status}</p>
             </div>
             <div>
               <p className="text-gray-500">Order Date</p>
-              <p className="font-medium">
-                {new Date(order.createdAt).toLocaleDateString()}
-              </p>
+              <p className="font-medium">{emailData.orderDate}</p>
             </div>
             <div>
               <p className="text-gray-500">Payment</p>
-              <p className="font-medium text-green-600">
-                {order.paidAt ? "Paid" : "Pending"}
-              </p>
+              <p className="font-medium text-green-600">Paid</p>
             </div>
           </div>
         </CardContent>
@@ -118,17 +372,18 @@ function OrderDetails({ order }: { order: Order }) {
           <div>
             <p className="text-gray-500">Name</p>
             <p className="font-medium">
-              {order.customerFirstName} {order.customerLastName}
+              {emailData.customerInfo.firstName}{" "}
+              {emailData.customerInfo.lastName}
             </p>
           </div>
           <div>
             <p className="text-gray-500">Email</p>
-            <p className="font-medium">{order.customerEmail}</p>
+            <p className="font-medium">{emailData.customerInfo.email}</p>
           </div>
-          {order.customerPhone && (
+          {emailData.customerInfo.phone && (
             <div>
               <p className="text-gray-500">Phone</p>
-              <p className="font-medium">{order.customerPhone}</p>
+              <p className="font-medium">{emailData.customerInfo.phone}</p>
             </div>
           )}
         </CardContent>
@@ -143,13 +398,14 @@ function OrderDetails({ order }: { order: Order }) {
         </CardHeader>
         <CardContent className="text-sm pb-4">
           <div className="space-y-1">
-            <p className="font-medium">{order.shippingAddress.line1}</p>
-            {order.shippingAddress.line2 && (
-              <p>{order.shippingAddress.line2}</p>
+            <p className="font-medium">{emailData.shippingAddress.line1}</p>
+            {emailData.shippingAddress.line2 && (
+              <p>{emailData.shippingAddress.line2}</p>
             )}
             <p>
-              {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
-              {order.shippingAddress.zipCode}
+              {emailData.shippingAddress.city},{" "}
+              {emailData.shippingAddress.state}{" "}
+              {emailData.shippingAddress.zipCode}
             </p>
           </div>
         </CardContent>
@@ -160,52 +416,38 @@ function OrderDetails({ order }: { order: Order }) {
           <CardTitle className="pt-4">Order Items</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 pb-4">
-          {order.items
-            .filter(
-              (item) =>
-                // Hide automatically-inserted tax line items
-                !(item.productName || "").toLowerCase().startsWith("sales tax")
-            )
-            .map((item) => (
-              <div key={item.id} className="flex justify-between items-start">
-                <div className="flex-1">
-                  <p className="font-medium">{item.productName}</p>
-                  {item.productDescription && (
-                    <p className="text-sm text-gray-500">
-                      {item.productDescription}
-                    </p>
-                  )}
-                  <p className="text-sm text-gray-500">
-                    Quantity: {item.quantity}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-medium">
-                    {formatCurrency(item.totalAmount)}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    {formatCurrency(item.unitAmount)} each
-                  </p>
-                </div>
+          {emailData.items.map((item) => (
+            <div key={item.id} className="flex justify-between items-start">
+              <div className="flex-1">
+                <p className="font-medium">{item.name}</p>
+                {item.description && (
+                  <p className="text-sm text-gray-500">{item.description}</p>
+                )}
+                <p className="text-sm text-gray-500">
+                  Quantity: {item.quantity}
+                </p>
               </div>
-            ))}
+              <div className="text-right">
+                <p className="font-medium">{item.lineTotal}</p>
+                <p className="text-sm text-gray-500">{item.unitPrice} each</p>
+              </div>
+            </div>
+          ))}
 
           <Separator />
 
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span>Subtotal</span>
-              <span>{formatCurrency(order.subtotalAmount)}</span>
+              <span>{emailData.amounts.subtotal}</span>
             </div>
-            {order.taxAmount && (
-              <div className="flex justify-between text-sm">
-                <span>Tax</span>
-                <span>{formatCurrency(order.taxAmount)}</span>
-              </div>
-            )}
+            <div className="flex justify-between text-sm">
+              <span>Tax</span>
+              <span>{emailData.amounts.tax}</span>
+            </div>
             <div className="flex justify-between font-medium">
               <span>Total</span>
-              <span>{formatCurrency(order.totalAmount)}</span>
+              <span>{emailData.amounts.total}</span>
             </div>
           </div>
         </CardContent>
@@ -222,7 +464,15 @@ async function SuccessContent({
   subdomain: string;
 }) {
   const sessionId = searchParams.session_id;
-  const order = sessionId ? await fetchOrder(sessionId) : null;
+  console.log(`[SuccessPage] SuccessContent received sessionId: ${sessionId}`);
+  console.log(`[SuccessPage] Full searchParams:`, searchParams);
+
+  // Fetch email metadata which contains all the metadata used in the email
+  const emailData = sessionId ? await fetchEmailMetadata(sessionId) : null;
+  console.log(
+    `[SuccessPage] Email data result:`,
+    emailData ? "Success" : "Failed"
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -243,8 +493,8 @@ async function SuccessContent({
           </p>
         </div>
 
-        {order ? (
-          <OrderDetails order={order} />
+        {emailData ? (
+          <EmailMetadataDetails emailData={emailData} />
         ) : (
           <Card>
             <CardContent className="text-center py-8">
