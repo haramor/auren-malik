@@ -47,7 +47,6 @@ export function ProductDetailsSectionComponent({
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
   const [lastAddTime, setLastAddTime] = useState(0);
-  const [addAnimStep, setAddAnimStep] = useState(0);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0); // NEW: Track selected image
 
   // Dots animation state
@@ -120,14 +119,12 @@ export function ProductDetailsSectionComponent({
     }
 
     setIsAddingToCart(true);
-    setAddAnimStep(1);
 
     // Animation: cycle through '.', '..', '...', '🎉', then finish
     let step = 1;
     const animSteps = [".", "..", "...", "🎉", "Added!"];
     const nextStep = () => {
       step++;
-      setAddAnimStep(step);
       if (step === 4) {
         // Confetti step
         setTimeout(() => {
@@ -135,7 +132,6 @@ export function ProductDetailsSectionComponent({
         }, 900);
       } else if (step === animSteps.length) {
         setTimeout(() => {
-          setAddAnimStep(0);
           setIsAddingToCart(false);
         }, 800);
       } else {
