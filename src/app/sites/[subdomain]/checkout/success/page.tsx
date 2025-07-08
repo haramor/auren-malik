@@ -6,39 +6,6 @@ import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import ClearCartEffect from "./clearCartEffect";
 
-// type Order = {
-//   id: string;
-//   orderConfirmation: string;
-//   status: string;
-//   fulfillmentStatus: string;
-//   subtotalAmount: number;
-//   taxAmount: number | null;
-//   totalAmount: number;
-//   applicationFeeAmount: number;
-//   customerFirstName: string;
-//   customerLastName: string;
-//   customerEmail: string;
-//   customerPhone: string | null;
-//   shippingAddress: {
-//     line1: string;
-//     line2: string | null;
-//     city: string;
-//     state: string;
-//     zipCode: string;
-//   };
-//   items: Array<{
-//     id: string;
-//     productName: string;
-//     productDescription: string | null;
-//     productImages: string[];
-//     unitAmount: number;
-//     quantity: number;
-//     totalAmount: number;
-//   }>;
-//   createdAt: string;
-//   paidAt: string | null;
-// };
-
 type EmailMetadata = {
   orderConfirmation: string;
   orderDate: string;
@@ -78,51 +45,6 @@ type EmailMetadata = {
   productRowsHtml: string;
   htmlContent: string;
 };
-
-// async function fetchOrder(sessionId: string): Promise<Order | null> {
-//   console.log(`[SuccessPage] fetchOrder called with sessionId: ${sessionId}`);
-//   if (!sessionId) {
-//     console.error("[SuccessPage] No session_id provided to fetchOrder.");
-//     return null;
-//   }
-
-//   try {
-//     // When running locally, we need to use the full URL
-//     const baseUrl =
-//       process.env.NODE_ENV === "development"
-//         ? "http://localhost:3000"
-//         : process.env.NEXTAUTH_URL;
-
-//     const response = await fetch(
-//       `${baseUrl}/api/orders?session_id=${sessionId}`,
-//       {
-//         cache: "no-store",
-//       }
-//     );
-
-//     console.log(`[SuccessPage] API response status: ${response.status}`);
-
-//     if (!response.ok) {
-//       const errorBody = await response.text();
-//       console.error(
-//         `[SuccessPage] Failed to fetch order. Status: ${response.status}, Body: ${errorBody}`
-//       );
-//       return null;
-//     }
-
-//     const order = await response.json();
-//     console.log(
-//       `[SuccessPage] Successfully fetched order data for order ID: ${order.id}`
-//     );
-//     return order;
-//   } catch (error) {
-//     console.error(
-//       "[SuccessPage] A critical network or fetch error occurred:",
-//       error
-//     );
-//     return null;
-//   }
-// }
 
 async function fetchEmailMetadata(
   sessionId: string
@@ -176,158 +98,6 @@ async function fetchEmailMetadata(
     return null;
   }
 }
-
-// function formatCurrency(amount: number) {
-//   return new Intl.NumberFormat("en-US", {
-//     style: "currency",
-//     currency: "USD",
-//   }).format(amount / 100);
-// }
-
-// function OrderDetails({ order }: { order: Order }) {
-//   return (
-//     <div className="space-y-6">
-//       <Card>
-//         <CardHeader className="pt-4">
-//           <CardTitle className="flex items-center gap-2">
-//             <Package className="w-5 h-5" />
-//             Order Details
-//           </CardTitle>
-//         </CardHeader>
-//         <CardContent className="space-y-4 pb-4">
-//           <div className="grid grid-cols-2 gap-4 text-sm">
-//             <div>
-//               <p className="text-gray-500">Order Number</p>
-//               <p className="font-medium">{order.orderConfirmation}</p>
-//             </div>
-//             <div>
-//               <p className="text-gray-500">Status</p>
-//               <p className="font-medium capitalize">
-//                 {order.status.toLowerCase()}
-//               </p>
-//             </div>
-//             <div>
-//               <p className="text-gray-500">Order Date</p>
-//               <p className="font-medium">
-//                 {new Date(order.createdAt).toLocaleDateString()}
-//               </p>
-//             </div>
-//             <div>
-//               <p className="text-gray-500">Payment</p>
-//               <p className="font-medium text-green-600">
-//                 {order.paidAt ? "Paid" : "Pending"}
-//               </p>
-//             </div>
-//           </div>
-//         </CardContent>
-//       </Card>
-
-//       <Card>
-//         <CardHeader>
-//           <CardTitle className="flex items-center gap-2 pt-4">
-//             <User className="w-5 h-5" />
-//             Customer Information
-//           </CardTitle>
-//         </CardHeader>
-//         <CardContent className="space-y-3 text-sm pb-4">
-//           <div>
-//             <p className="text-gray-500">Name</p>
-//             <p className="font-medium">
-//               {order.customerFirstName} {order.customerLastName}
-//             </p>
-//           </div>
-//           <div>
-//             <p className="text-gray-500">Email</p>
-//             <p className="font-medium">{order.customerEmail}</p>
-//           </div>
-//           {order.customerPhone && (
-//             <div>
-//               <p className="text-gray-500">Phone</p>
-//               <p className="font-medium">{order.customerPhone}</p>
-//             </div>
-//           )}
-//         </CardContent>
-//       </Card>
-
-//       <Card>
-//         <CardHeader>
-//           <CardTitle className="flex items-center gap-2 pt-4">
-//             <MapPin className="w-5 h-5" />
-//             Shipping Address
-//           </CardTitle>
-//         </CardHeader>
-//         <CardContent className="text-sm pb-4">
-//           <div className="space-y-1">
-//             <p className="font-medium">{order.shippingAddress.line1}</p>
-//             {order.shippingAddress.line2 && (
-//               <p>{order.shippingAddress.line2}</p>
-//             )}
-//             <p>
-//               {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
-//               {order.shippingAddress.zipCode}
-//             </p>
-//           </div>
-//         </CardContent>
-//       </Card>
-
-//       <Card>
-//         <CardHeader>
-//           <CardTitle className="pt-4">Order Items</CardTitle>
-//         </CardHeader>
-//         <CardContent className="space-y-4 pb-4">
-//           {order.items
-//             .filter(
-//               (item) =>
-//                 // Hide automatically-inserted tax line items
-//                 !(item.productName || "").toLowerCase().startsWith("sales tax")
-//             )
-//             .map((item) => (
-//               <div key={item.id} className="flex justify-between items-start">
-//                 <div className="flex-1">
-//                   <p className="font-medium">{item.productName}</p>
-//                   {item.productDescription && (
-//                     <p className="text-sm text-gray-500">
-//                       {item.productDescription}
-//                     </p>
-//                   )}
-//                   <p className="text-sm text-gray-500">
-//                     Quantity: {item.quantity}
-//                   </p>
-//                 </div>
-//                 <div className="text-right">
-//                   <p className="font-medium">
-//                     {formatCurrency(item.totalAmount)}
-//                   </p>
-//                   <p className="text-sm text-gray-500">
-//                     {formatCurrency(item.unitAmount)} each
-//                   </p>
-//                 </div>
-//               </div>
-//             ))}
-
-//           <Separator />
-
-//           <div className="space-y-2">
-//             <div className="flex justify-between text-sm">
-//               <span>Subtotal</span>
-//               <span>{formatCurrency(order.subtotalAmount)}</span>
-//             </div>
-//             {order.taxAmount && (
-//               <div className="flex justify-between text-sm">
-//                 <span>Tax</span>
-//                 <span>{formatCurrency(order.taxAmount)}</span>
-//               </div>
-//             )}
-//             <div className="flex justify-between font-medium">
-//               <span>Total</span>
-//               <span>{formatCurrency(order.totalAmount)}</span>
-//             </div>
-//           </div>
-//         </CardContent>
-//       </Card>
-//     </div>
-//   );
-// }
 
 function EmailMetadataDetails({ emailData }: { emailData: EmailMetadata }) {
   return (
@@ -530,7 +300,13 @@ export default async function SuccessPage({
   const searchParamsData = await searchParams;
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen w-full">
+          <div>Loading...</div>
+        </div>
+      }
+    >
       <SuccessContent searchParams={searchParamsData} subdomain={subdomain} />
     </Suspense>
   );
