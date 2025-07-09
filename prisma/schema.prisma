@@ -88,6 +88,12 @@ model Order {
   shippingCity            String
   shippingState           String
   shippingZipCode         String
+  billingAddressLine1     String?
+  billingAddressLine2     String?
+  billingCity             String?
+  billingState            String?
+  billingZipCode          String?
+  billingCountry          String?
   subdomain               String
   siteOwnerId             String
   createdAt               DateTime          @default(now())

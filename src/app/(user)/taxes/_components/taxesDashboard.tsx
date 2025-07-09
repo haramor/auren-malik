@@ -4,9 +4,9 @@ import {
   ConnectNotificationBanner,
   ConnectComponentsProvider,
 } from "@stripe/react-connect-js";
-import { useState } from "react";
-import { NotificationCount } from "@stripe/connect-js";
-import { Skeleton } from "@/components/ui/skeleton";
+// import { useState } from "react";
+// import { NotificationCount } from "@stripe/connect-js";
+// import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Info } from "lucide-react";
 
@@ -18,15 +18,15 @@ export default function TaxesDashboard() {
   );
 
   // 0 = no notifications, 1 = notifications, 2 = notifications dismissed
-  const [notificationDisplayState, setNotificationDisplayState] = useState(0);
+  // const [notificationDisplayState, setNotificationDisplayState] = useState(0);
 
-  const handleNotificationsChange = ({ total }: NotificationCount) => {
-    if (total > 0) {
-      setNotificationDisplayState(1);
-    } else {
-      setNotificationDisplayState(2);
-    }
-  };
+  // const handleNotificationsChange = ({ total }: NotificationCount) => {
+  //   if (total > 0) {
+  //     setNotificationDisplayState(1);
+  //   } else {
+  //     setNotificationDisplayState(2);
+  //   }
+  // };
 
   // Early return if no user ID or stripe connect instance
   if (!user?.stripeConnectAccountId || !stripeConnectInstance) {
@@ -37,7 +37,7 @@ export default function TaxesDashboard() {
     <>
       <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
         <div className="space-y-4">
-          {notificationDisplayState < 2 && (
+          {/* {notificationDisplayState < 2 && (
             <div className={notificationDisplayState === 1 ? "mb-8" : ""}>
               <ConnectNotificationBanner
                 collectionOptions={{
@@ -47,16 +47,16 @@ export default function TaxesDashboard() {
                 onNotificationsChange={handleNotificationsChange}
               />
             </div>
-          )}
+          )} */}
 
           <Card>
-            <CardHeader>
+            <CardHeader className="pt-4">
               <CardTitle className="flex items-center gap-2">
                 <Info className="h-5 w-5" />
                 Tax Management
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pb-4">
               <div className="space-y-4">
                 <p className="text-sm text-gray-600">
                   Sales tax is now automatically calculated and collected by our
