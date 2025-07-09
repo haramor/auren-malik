@@ -1,0 +1,199 @@
+"use client";
+
+import { TaviProductGridSection } from "@/types/builder";
+import { Button } from "@/components/ui/button";
+import { useProducts } from "@/hooks/useProducts";
+import { useMemo } from "react";
+import Link from "next/link";
+
+interface TaviProductGridProps extends TaviProductGridSection {
+  products?: any[];
+  isPreview?: boolean;
+  primaryColor?: string;
+  secondaryColor?: string;
+  siteId?: string;
+  site?: { subdomain: string };
+  currentProduct?: any;
+}
+
+function TaviProductGrid({
+  title = "Featured Products",
+  description = "Discover our curated selection of elegant pieces",
+  showTitle = true,
+  showDescription = true,
+  showViewAllButton = true,
+  viewAllLink = "/products",
+  viewAllText = "View All",
+  gridCols = 3,
+  showCategory = true,
+  emptyStateMessage = "No products available yet.",
+  maxProducts = 6,
+  selectedProducts = [],
+  showFeaturedOnly = false,
+  products,
+  site,
+}: TaviProductGridProps) {
+  
+  const filteredProducts = useMemo(() => {
+    if (!products || !Array.isArray(products)) return [];
+    
+    let filtered = products;
+    
+    if (showFeaturedOnly) {
+      filtered = filtered.filter(product => product.featured);
+    }
+    
+    if (maxProducts) {
+      filtered = filtered.slice(0, maxProducts);
+    }
+    
+    return filtered;
+  }, [products, showFeaturedOnly, maxProducts]);
+
+  const baseUrl = site?.subdomain ? `https://${site.subdomain}.tryelevyn.com` : '';
+
+  return (
+    <section className="py-16 px-6 bg-white">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-12">
+          {showTitle && (
+            <h2 className="text-3xl md:text-4xl font-light tracking-wide text-gray-900 mb-4">
+              {title}
+            </h2>
+          )}
+          {showDescription && description && (
+            <p className="text-lg font-light text-gray-600 max-w-2xl mx-auto leading-relaxed">
+              {description}
+            </p>
+          )}
+        </div>
+
+        {/* Products Grid */}
+        {filteredProducts.length > 0 ? (
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-${gridCols} gap-8 mb-12`}>
+            {filteredProducts.map((product, index) => (
+              <Link
+                key={product._id || index}
+                href={`${baseUrl}/product/${product.slug?.current || product._id}`}
+                className="group block"
+              >
+                <div className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-slate-300">
+                  {/* Product Image */}
+                  <div className="aspect-square bg-gradient-to-br from-slate-50 to-gray-50 overflow-hidden relative">
+                    {product.images && product.images[0] ? (
+                      <img
+                        src={product.images[0]}
+                        alt={product.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <svg className="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                          </div>
+                          <p className="text-slate-600 font-light text-sm tracking-wider uppercase">
+                            Product Image
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Quick Shop Overlay */}
+                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <Button className="bg-white text-gray-900 hover:bg-slate-50 font-light tracking-wider uppercase text-sm px-6 py-2 rounded-none shadow-lg">
+                        Quick Shop
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  {/* Product Info */}
+                  <div className="p-6">
+                    {showCategory && product.category && (
+                      <p className="text-xs font-light text-slate-500 uppercase tracking-widest mb-2">
+                        {product.category}
+                      </p>
+                    )}
+                    
+                    <h3 className="text-lg font-light text-gray-900 mb-2 group-hover:text-slate-700 transition-colors duration-300">
+                      {product.name}
+                    </h3>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-light text-gray-700">
+                        ${product.price}
+                      </span>
+                      
+                      {product.originalPrice && product.originalPrice > product.price && (
+                        <span className="text-sm font-light text-gray-400 line-through">
+                          ${product.originalPrice}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg className="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+              </svg>
+            </div>
+            <p className="text-gray-500 font-light text-lg mb-4">
+              {emptyStateMessage}
+            </p>
+            <p className="text-gray-400 font-light text-sm">
+              Add some products to showcase them here
+            </p>
+          </div>
+        )}
+
+        {/* View All Button */}
+        {showViewAllButton && filteredProducts.length > 0 && (
+          <div className="text-center">
+            <Link href={viewAllLink}>
+              <Button 
+                variant="outline" 
+                size="lg"
+                className="border-slate-300 text-slate-700 hover:bg-slate-50 font-light tracking-wider uppercase text-sm px-8 py-3 rounded-none shadow-md hover:shadow-lg transition-all duration-300"
+              >
+                {viewAllText}
+              </Button>
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// Wrapper component with proper data fetching
+export function TaviProductGridSectionComponent({
+  isPreview = false,
+  siteId,
+  products: passedProducts,
+  site,
+  currentProduct,
+  ...section
+}: TaviProductGridProps) {
+  const { products: fetchedProducts } = useProducts(siteId);
+  
+  const products = passedProducts || fetchedProducts || [];
+  
+  return (
+    <TaviProductGrid
+      {...section}
+      products={products}
+      site={site}
+      isPreview={isPreview}
+    />
+  );
+}
+
+export default TaviProductGrid;

@@ -455,6 +455,83 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             { name: 'Privacy Policy', href: '/privacy' },
             { name: 'Terms of Service', href: '/terms' }
         ]
+    },
+    // Tavi theme defaults
+    taviHeader: {
+        _type: 'taviHeader',
+        title: 'Lazy Rani',
+        logo: {
+            text: 'Lazy Rani'
+        },
+        navigation: [
+            { name: 'New In', href: '/new' },
+            { name: 'Dresses', href: '/dresses' },
+            { name: 'Tops', href: '/tops' },
+            { name: 'Bottoms', href: '/bottoms' },
+            { name: 'Sale', href: '/sale' }
+        ],
+        showCart: true,
+        showAccount: true,
+        showSearch: true
+    },
+    taviEcommerceHero: {
+        _type: 'taviEcommerceHero',
+        title: 'Summer Staples',
+        subtitle: 'Effortless elegance for every occasion',
+        description: 'Discover our curated collection of feminine pieces that blend comfort with sophisticated style.',
+        showBadge: true,
+        badge: {
+            text: 'New Collection',
+            color: 'slate-100'
+        },
+        primaryButton: {
+            text: 'Shop Now',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'View Lookbook',
+            href: '/lookbook'
+        },
+        layout: 'centered',
+        showGlowEffects: false,
+        backgroundColor: 'bg-white',
+        textColor: 'text-gray-900'
+    },
+    taviProductGrid: {
+        _type: 'taviProductGrid',
+        title: 'Featured Products',
+        description: 'Discover our curated selection of elegant pieces',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'View All',
+        gridCols: 3,
+        showCategory: true,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 6,
+        selectedProducts: [],
+        showFeaturedOnly: false
+    },
+    taviFooter: {
+        _type: 'taviFooter',
+        logo: {
+            text: 'Lazy Rani'
+        },
+        description: 'Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style.',
+        socialLinks: [],
+        companyLinks: [
+            { name: 'About Us', href: '/about' },
+            { name: 'Contact Us', href: '/contact' }
+        ],
+        supportLinks: [
+            { name: 'Help Center', href: '/help' },
+            { name: 'Size Guide', href: '/size-guide' }
+        ],
+        legalLinks: [
+            { name: 'Privacy Policy', href: '/privacy' },
+            { name: 'Terms of Service', href: '/terms' }
+        ]
     }
 }
 
@@ -533,6 +610,14 @@ export const templates: Template[] = [
         description: 'Athletic performance styling with bold black and white design for high-performance brands',
         preview: '/templates/performance-preview.jpg',
         sections: ['performanceHeader', 'performanceEcommerceHero', 'performanceProductGrid', 'performanceFooter'],
+        defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'tavi',
+        name: 'Tavi',
+        description: 'Soft, feminine aesthetic with cool pink tones and elegant typography for modern fashion brands',
+        preview: '/templates/tavi-preview.jpg',
+        sections: ['taviHeader', 'taviEcommerceHero', 'taviProductGrid', 'taviFooter'],
         defaultSections: [] // Will be generated on demand
     }
 ]
@@ -622,6 +707,15 @@ export function validateSection(section: Section): boolean {
             return !!(section as any).title
         case 'performanceFooter':
             return true // Performance footer sections are always valid
+        // Tavi theme validation
+        case 'taviHeader':
+            return true // Tavi header sections are always valid
+        case 'taviEcommerceHero':
+            return !!(section as any).title
+        case 'taviProductGrid':
+            return !!(section as any).title
+        case 'taviFooter':
+            return true // Tavi footer sections are always valid
         default:
             return false
     }

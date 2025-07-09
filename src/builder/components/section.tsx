@@ -31,6 +31,10 @@ import PerformanceHeader from "@/builder/themes/performance/header";
 import PerformanceEcommerceHero from "@/builder/themes/performance/ecommerce-hero";
 import { PerformanceProductGridSectionComponent } from "@/builder/themes/performance/product-grid";
 import PerformanceFooter from "@/builder/themes/performance/footer";
+import TaviHeader from "@/builder/themes/tavi/header";
+import TaviEcommerceHero from "@/builder/themes/tavi/ecommerce-hero";
+import { TaviProductGridSectionComponent } from "@/builder/themes/tavi/product-grid";
+import TaviFooter from "@/builder/themes/tavi/footer";
 
 interface SectionProps {
   section: SectionType;
@@ -179,6 +183,22 @@ export function Section({
         );
       case "performanceFooter":
         return <PerformanceFooter {...section} {...baseProps} />;
+      // Tavi theme cases
+      case "taviHeader":
+        return <TaviHeader {...section} {...baseProps} />;
+      case "taviEcommerceHero":
+        return <TaviEcommerceHero {...section} {...baseProps} />;
+      case "taviProductGrid":
+        return (
+          <TaviProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "taviFooter":
+        return <TaviFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">

@@ -3,7 +3,7 @@ export interface Site {
     _id: string
     userId: string
     subdomain: string
-    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance'
+    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi'
     title: string
     description?: string
     logo?: {
@@ -83,6 +83,10 @@ export type SectionType =
     | 'performanceEcommerceHero'
     | 'performanceProductGrid'
     | 'performanceFooter'
+    | 'taviHeader'
+    | 'taviEcommerceHero'
+    | 'taviProductGrid'
+    | 'taviFooter'
 
 export interface BaseSection {
     _type: SectionType
@@ -690,6 +694,99 @@ export interface PerformanceFooterSection extends BaseSection {
     }>
 }
 
+// Tavi Theme Section Types
+export interface TaviHeaderSection extends BaseSection {
+    _type: 'taviHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+    showSearch?: boolean
+}
+
+export interface TaviEcommerceHeroSection extends BaseSection {
+    _type: 'taviEcommerceHero'
+    showBadge?: boolean
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split"
+    showGlowEffects?: boolean
+}
+
+export interface TaviProductGridSection extends BaseSection {
+    _type: 'taviProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+    showFeaturedOnly?: boolean
+}
+
+export interface TaviFooterSection extends BaseSection {
+    _type: 'taviFooter'
+    logo?: {
+        text?: string
+        image?: string
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
 export type Section =
     | HeroSection
     | AboutSection
@@ -721,6 +818,10 @@ export type Section =
     | PerformanceEcommerceHeroSection
     | PerformanceProductGridSection
     | PerformanceFooterSection
+    | TaviHeaderSection
+    | TaviEcommerceHeroSection
+    | TaviProductGridSection
+    | TaviFooterSection
 
 // Template Types
 export interface Template {
@@ -755,7 +856,7 @@ export interface APIResponse<T = any> {
 }
 
 export interface SiteCreateRequest {
-    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi'
     title: string
     subdomain: string
 }

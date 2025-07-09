@@ -3477,6 +3477,442 @@ export function SectionEditor({
           </div>
         );
 
+      // Tavi Theme Cases
+      case "taviHeader":
+        const taviHeaderSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={taviHeaderSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeaderSection,
+                    logo: {
+                      ...taviHeaderSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Lazy Rani"
+              />
+            </div>
+            <div>
+              <ImageUpload
+                value={taviHeaderSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...taviHeaderSection,
+                    logo: {
+                      ...taviHeaderSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                label="Logo Image (optional)"
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviHeaderSection.showCart !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeaderSection,
+                      showCart: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Cart
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviHeaderSection.showAccount !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeaderSection,
+                      showAccount: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Account
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviHeaderSection.showSearch !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeaderSection,
+                      showSearch: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Search
+              </label>
+            </div>
+          </div>
+        );
+
+      case "taviEcommerceHero":
+        const taviHeroSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={taviHeroSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Summer Staples"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={taviHeroSection.subtitle || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    subtitle: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Effortless elegance for every occasion"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={taviHeroSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Discover our curated collection of feminine pieces that blend comfort with sophisticated style."
+              />
+            </div>
+            <div>
+              <label className="flex items-center mb-4">
+                <input
+                  type="checkbox"
+                  checked={taviHeroSection.showBadge !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      showBadge: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Badge
+              </label>
+              {taviHeroSection.showBadge !== false && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Badge Text
+                  </label>
+                  <input
+                    type="text"
+                    value={taviHeroSection.badge?.text || ""}
+                    onChange={(e) =>
+                      setLocalSection({
+                        ...taviHeroSection,
+                        badge: {
+                          ...taviHeroSection.badge,
+                          text: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="New Collection"
+                  />
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.primaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      primaryButton: {
+                        ...taviHeroSection.primaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="Shop Now"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.primaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      primaryButton: {
+                        ...taviHeroSection.primaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/products"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.secondaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      secondaryButton: {
+                        ...taviHeroSection.secondaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="View Lookbook"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.secondaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      secondaryButton: {
+                        ...taviHeroSection.secondaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/lookbook"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layout
+              </label>
+              <select
+                value={taviHeroSection.layout || "centered"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    layout: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="centered">Centered</option>
+                <option value="split">Split</option>
+              </select>
+            </div>
+          </div>
+        );
+
+      case "taviProductGrid":
+        const taviGridSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={taviGridSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Featured Products"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={taviGridSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Discover our curated selection of elegant pieces"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={taviGridSection.gridCols || 3}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    gridCols: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviGridSection.showTitle !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviGridSection,
+                      showTitle: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Title
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviGridSection.showDescription !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviGridSection,
+                      showDescription: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Description
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviGridSection.showViewAllButton !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviGridSection,
+                      showViewAllButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show View All Button
+              </label>
+            </div>
+          </div>
+        );
+
+      case "taviFooter":
+        const taviFooterSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={taviFooterSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviFooterSection,
+                    logo: {
+                      ...taviFooterSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Lazy Rani"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={taviFooterSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviFooterSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style."
+              />
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="text-center py-8 text-gray-500">
