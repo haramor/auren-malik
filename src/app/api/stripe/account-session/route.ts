@@ -32,12 +32,7 @@ export async function POST(req: NextRequest) {
         notification_banner: {
           enabled: true,
         },
-        tax_settings: {
-          enabled: true,
-        },
-        tax_registrations: {
-          enabled: true,
-        },
+
         account_management: {
           enabled: true,
         },

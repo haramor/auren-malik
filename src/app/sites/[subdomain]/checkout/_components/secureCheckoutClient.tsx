@@ -285,7 +285,7 @@ export default function SecureCheckoutClient({
                   <span>{formatPrice(manualTax)}</span>
                 </div>
                 <div className="text-xs text-gray-500 mb-2">
-                  * Final tax amount may be calculated by Stripe based on your
+                  * Final tax amount is calculated by Stripe based on your
                   location
                 </div>
                 <div className="border-t pt-2 mt-2">
