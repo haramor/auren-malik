@@ -229,7 +229,7 @@ export async function POST(request: NextRequest) {
                 console.log('Site created successfully:', site._id)
 
                 // Handle template-specific setup
-                if (site && ['ecomm', 'fashion', 'skincare', 'fitness'].includes(siteData.template)) {
+                if (site && ['ecomm', 'fashion', 'skincare', 'fitness', 'performance'].includes(siteData.template)) {
                     // Define sections based on template
                     let mainPageSections, productsPageSections, productPageSections;
 
@@ -300,6 +300,23 @@ export async function POST(request: NextRequest) {
                             { _type: 'fitnessHeader', _key: 'product-header' },
                             { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
                             { _type: 'fitnessFooter', _key: 'product-footer' }
+                        ];
+                    } else if (siteData.template === 'performance') {
+                        mainPageSections = [
+                            { _type: 'performanceHeader', _key: 'main-header' },
+                            { _type: 'performanceEcommerceHero', _key: 'main-hero' },
+                            { _type: 'performanceProductGrid', _key: 'main-grid' },
+                            { _type: 'performanceFooter', _key: 'main-footer' }
+                        ];
+                        productsPageSections = [
+                            { _type: 'performanceHeader', _key: 'products-header' },
+                            { _type: 'performanceProductGrid', _key: 'products-grid' },
+                            { _type: 'performanceFooter', _key: 'products-footer' }
+                        ];
+                        productPageSections = [
+                            { _type: 'performanceHeader', _key: 'product-header' },
+                            { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                            { _type: 'performanceFooter', _key: 'product-footer' }
                         ];
                     }
 

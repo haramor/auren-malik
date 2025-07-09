@@ -2883,6 +2883,600 @@ export function SectionEditor({
           </div>
         );
 
+      // Performance Theme Cases
+      case "performanceHeader":
+        const performanceHeaderSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={performanceHeaderSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeaderSection,
+                    logo: {
+                      ...performanceHeaderSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="yourbrand"
+              />
+            </div>
+            <div>
+              <ImageUpload
+                value={performanceHeaderSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...performanceHeaderSection,
+                    logo: {
+                      ...performanceHeaderSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                label="Logo Image (optional)"
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Navigation Menu
+              </label>
+              <div className="space-y-2">
+                {(performanceHeaderSection.navigation || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(performanceHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...performanceHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Menu item (e.g., WOMEN)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(performanceHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...performanceHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/women"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            performanceHeaderSection.navigation || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...performanceHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="px-3 py-2 text-red-600 hover:text-red-800"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newLinks = [
+                      ...(performanceHeaderSection.navigation || []),
+                      { name: "", href: "" },
+                    ];
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      navigation: newLinks,
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-800"
+                >
+                  + Add Menu Item
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceHeaderSection.showCart !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      showCart: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Cart
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceHeaderSection.showAccount !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      showAccount: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Account
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceHeaderSection.showSearch !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      showSearch: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Search
+              </label>
+            </div>
+          </div>
+        );
+
+      case "performanceEcommerceHero":
+        const performanceHeroSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={performanceHeroSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="UNLOCK YOUR POTENTIAL"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={performanceHeroSection.subtitle || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    subtitle: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Performance Apparel"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={performanceHeroSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Elevate your training with premium athletic wear designed for peak performance."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={performanceHeroSection.badge?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    badge: {
+                      ...performanceHeroSection.badge,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="NEW COLLECTION"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.primaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      primaryButton: {
+                        ...performanceHeroSection.primaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="SHOP NOW"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.primaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      primaryButton: {
+                        ...performanceHeroSection.primaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/products"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.secondaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      secondaryButton: {
+                        ...performanceHeroSection.secondaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="EXPLORE"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.secondaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      secondaryButton: {
+                        ...performanceHeroSection.secondaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/collections"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layout
+              </label>
+              <select
+                value={performanceHeroSection.layout || "split"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    layout: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="split">Split Layout</option>
+                <option value="centered">Centered Layout</option>
+              </select>
+            </div>
+          </div>
+        );
+
+      case "performanceProductGrid":
+        const performanceGridSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={performanceGridSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="FEATURED PRODUCTS"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={performanceGridSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={2}
+                placeholder="Discover our latest high-performance athletic wear"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={performanceGridSection.gridCols || 4}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    gridCols: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Max Products
+              </label>
+              <input
+                type="number"
+                value={performanceGridSection.maxProducts || 8}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    maxProducts: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                min="1"
+                max="20"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  View All Button Text
+                </label>
+                <input
+                  type="text"
+                  value={performanceGridSection.viewAllText || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      viewAllText: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="VIEW ALL"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  View All Link
+                </label>
+                <input
+                  type="text"
+                  value={performanceGridSection.viewAllLink || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      viewAllLink: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/products"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showTitle !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showTitle: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Title
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showDescription !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showDescription: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Description
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showViewAllButton !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showViewAllButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show View All Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showCategory !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showCategory: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Category
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showFeaturedOnly === true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showFeaturedOnly: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Featured Products Only
+              </label>
+            </div>
+          </div>
+        );
+
+      case "performanceFooter":
+        const performanceFooterSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={performanceFooterSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceFooterSection,
+                    logo: {
+                      ...performanceFooterSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="yourbrand"
+              />
+            </div>
+            <div>
+              <ImageUpload
+                value={performanceFooterSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...performanceFooterSection,
+                    logo: {
+                      ...performanceFooterSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                label="Logo Image (optional)"
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={performanceFooterSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceFooterSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Unlock your potential with premium athletic wear designed for peak performance."
+              />
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="text-center py-8 text-gray-500">

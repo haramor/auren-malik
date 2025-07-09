@@ -380,6 +380,81 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         companyLinks: [],
         supportLinks: [],
         legalLinks: []
+    },
+    // Performance theme defaults
+    performanceHeader: {
+        _type: 'performanceHeader',
+        title: 'yourbrand',
+        logo: {
+            text: 'yourbrand'
+        },
+        navigation: [
+            { name: 'WOMEN', href: '/women' },
+            { name: 'MEN', href: '/men' },
+            { name: 'ACCESSORIES', href: '/accessories' },
+            { name: 'SALE', href: '/sale' }
+        ],
+        showCart: true,
+        showAccount: true,
+        showSearch: true
+    },
+    performanceEcommerceHero: {
+        _type: 'performanceEcommerceHero',
+        title: 'UNLOCK YOUR POTENTIAL',
+        subtitle: 'Performance Apparel',
+        description: 'Elevate your training with premium athletic wear designed for peak performance.',
+        badge: {
+            text: 'NEW COLLECTION',
+            color: 'white'
+        },
+        primaryButton: {
+            text: 'SHOP NOW',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'EXPLORE',
+            href: '/collections'
+        },
+        layout: 'split',
+        showGlowEffects: false,
+        backgroundColor: 'bg-black',
+        textColor: 'text-white'
+    },
+    performanceProductGrid: {
+        _type: 'performanceProductGrid',
+        title: 'FEATURED PRODUCTS',
+        description: 'Discover our latest high-performance athletic wear',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'VIEW ALL',
+        gridCols: 4,
+        showCategory: true,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 8,
+        selectedProducts: [],
+        showFeaturedOnly: false
+    },
+    performanceFooter: {
+        _type: 'performanceFooter',
+        logo: {
+            text: 'yourbrand'
+        },
+        description: 'Unlock your potential with premium athletic wear designed for peak performance.',
+        socialLinks: [],
+        companyLinks: [
+            { name: 'About Us', href: '/about' },
+            { name: 'Contact Us', href: '/contact' }
+        ],
+        supportLinks: [
+            { name: 'Help Center', href: '/help' },
+            { name: 'Size Guide', href: '/size-guide' }
+        ],
+        legalLinks: [
+            { name: 'Privacy Policy', href: '/privacy' },
+            { name: 'Terms of Service', href: '/terms' }
+        ]
     }
 }
 
@@ -450,6 +525,14 @@ export const templates: Template[] = [
         description: 'Energetic, bold design for fitness brands and stores',
         preview: '/templates/fitness-preview.jpg',
         sections: ['fitnessHeader', 'fitnessEcommerceHero', 'fitnessProductGrid', 'fitnessFooter'],
+        defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'performance',
+        name: 'Performance',
+        description: 'Athletic performance styling with bold black and white design for high-performance brands',
+        preview: '/templates/performance-preview.jpg',
+        sections: ['performanceHeader', 'performanceEcommerceHero', 'performanceProductGrid', 'performanceFooter'],
         defaultSections: [] // Will be generated on demand
     }
 ]
@@ -530,6 +613,15 @@ export function validateSection(section: Section): boolean {
             return !!(section as any).title
         case 'fitnessFooter':
             return true // Fitness footer sections are always valid
+        // Performance theme validation
+        case 'performanceHeader':
+            return true // Performance header sections are always valid
+        case 'performanceEcommerceHero':
+            return !!(section as any).title
+        case 'performanceProductGrid':
+            return !!(section as any).title
+        case 'performanceFooter':
+            return true // Performance footer sections are always valid
         default:
             return false
     }

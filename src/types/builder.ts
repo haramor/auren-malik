@@ -3,7 +3,7 @@ export interface Site {
     _id: string
     userId: string
     subdomain: string
-    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare'
+    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance'
     title: string
     description?: string
     logo?: {
@@ -79,6 +79,10 @@ export type SectionType =
     | 'fitnessEcommerceHero'
     | 'fitnessProductGrid'
     | 'fitnessFooter'
+    | 'performanceHeader'
+    | 'performanceEcommerceHero'
+    | 'performanceProductGrid'
+    | 'performanceFooter'
 
 export interface BaseSection {
     _type: SectionType
@@ -594,6 +598,98 @@ export interface FitnessFooterSection extends BaseSection {
     }>
 }
 
+// Performance Theme Section Types
+export interface PerformanceHeaderSection extends BaseSection {
+    _type: 'performanceHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+    showSearch?: boolean
+}
+
+export interface PerformanceEcommerceHeroSection extends BaseSection {
+    _type: 'performanceEcommerceHero'
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split"
+    showGlowEffects?: boolean
+}
+
+export interface PerformanceProductGridSection extends BaseSection {
+    _type: 'performanceProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+    showFeaturedOnly?: boolean
+}
+
+export interface PerformanceFooterSection extends BaseSection {
+    _type: 'performanceFooter'
+    logo?: {
+        text?: string
+        image?: string
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
 export type Section =
     | HeroSection
     | AboutSection
@@ -621,6 +717,10 @@ export type Section =
     | FitnessEcommerceHeroSection
     | FitnessProductGridSection
     | FitnessFooterSection
+    | PerformanceHeaderSection
+    | PerformanceEcommerceHeroSection
+    | PerformanceProductGridSection
+    | PerformanceFooterSection
 
 // Template Types
 export interface Template {
@@ -655,7 +755,7 @@ export interface APIResponse<T = any> {
 }
 
 export interface SiteCreateRequest {
-    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance'
     title: string
     subdomain: string
 }
