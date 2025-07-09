@@ -85,8 +85,7 @@ export async function POST(request: Request) {
         // Fallback to payment intent if session doesn't have tax details
         try {
           const paymentIntent = await stripe.paymentIntents.retrieve(
-            session.payment_intent as string,
-            session.metadata?.stripeAccountId ? { stripeAccount: session.metadata.stripeAccountId } : {}
+            session.payment_intent as string
           )
           
           if (paymentIntent.amount_received > order.subtotalAmount) {

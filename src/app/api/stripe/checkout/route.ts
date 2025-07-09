@@ -253,7 +253,7 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    // Create customer with pre-filled shipping address to work with automatic tax
+    // Create the customer **on the platform account** (no stripeAccount param)
     const customer = await stripe.customers.create({
       email: validatedCustomerInfo.email,
       name: `${validatedCustomerInfo.firstName} ${validatedCustomerInfo.lastName}`,
@@ -266,15 +266,13 @@ export async function POST(request: NextRequest) {
           city: validatedCustomerInfo.city,
           state: validatedCustomerInfo.state,
           postal_code: validatedCustomerInfo.zipCode,
-          country: 'US', // Can be made dynamic: validatedCustomerInfo.country || 'US'
+          country: 'US', // TODO: Make dynamic if multi-country shipping is supported
         },
       },
       metadata: {
         orderId: order.id,
         subdomain,
       },
-    }, {
-      stripeAccount: siteOwnerInfo.stripeConnectAccountId,
     })
 
     // Create checkout session using the site owner's Stripe Connect account
@@ -287,7 +285,13 @@ export async function POST(request: NextRequest) {
       payment_method_types: ["card"],
       return_url: returnUrl,
       payment_intent_data: {
+        // Run the charge on behalf of the seller but keep it on the platform account
+        on_behalf_of: siteOwnerInfo.stripeConnectAccountId,
         application_fee_amount: applicationFeeAmount, // 15% or 65% platform fee
+        // Transfer net proceeds to the seller’s connected account
+        transfer_data: {
+          destination: siteOwnerInfo.stripeConnectAccountId,
+        },
         // Remove shipping from here to allow automatic tax
       },
       // Use the created customer with pre-filled shipping
@@ -304,6 +308,7 @@ export async function POST(request: NextRequest) {
               currency: 'usd',
             },
             display_name: 'Free shipping',
+            tax_behavior: 'exclusive',
             // delivery_estimate: {
             //   minimum: {
             //     unit: 'business_day',
@@ -331,15 +336,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Enable automatic tax on platform account
-    sessionConfig.automatic_tax = { enabled: true }
+    sessionConfig.automatic_tax = { enabled: true, liability: { type: 'self' } }
     console.log('Using Stripe automatic tax calculation on platform account')
     
     // After sessionConfig is built, log it:
     console.log('Stripe Checkout Session Config:', JSON.stringify(sessionConfig, null, 2));
 
-    const session = await stripe.checkout.sessions.create(sessionConfig, {
-      stripeAccount: siteOwnerInfo.stripeConnectAccountId, // Use the site owner's Stripe Connect account
-    })
+    // Create the Checkout Session on the PLATFORM account; no stripeAccount param is passed.
+    const session = await stripe.checkout.sessions.create(sessionConfig)
 
     // Update order with Stripe session ID
     await db.order.update({
