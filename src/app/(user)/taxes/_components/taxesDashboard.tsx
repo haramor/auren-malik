@@ -1,9 +1,6 @@
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useStripeConnect from "@/hooks/useStripeConnect";
-import {
-  ConnectNotificationBanner,
-  ConnectComponentsProvider,
-} from "@stripe/react-connect-js";
+import { ConnectComponentsProvider } from "@stripe/react-connect-js";
 // import { useState } from "react";
 // import { NotificationCount } from "@stripe/connect-js";
 // import { Skeleton } from "@/components/ui/skeleton";

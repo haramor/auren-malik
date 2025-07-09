@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -80,13 +80,24 @@ const US_STATES = [
 
 interface CheckoutFormProps {
   cartItems?: CartItemWithDetails[]; // Add validated cart items prop
+  onTabChange?: (tab: "info" | "payment") => void;
 }
 
-export default function CheckoutForm({ cartItems = [] }: CheckoutFormProps) {
+export default function CheckoutForm({
+  cartItems = [],
+  onTabChange,
+}: CheckoutFormProps) {
   const [activeTab, setActiveTab] = useState<"info" | "payment">("info");
   const [customerInfo, setCustomerInfo] = useState<CheckoutFormData | null>(
     null
   );
+
+  // Notify parent when activeTab changes
+  useEffect(() => {
+    if (onTabChange) {
+      onTabChange(activeTab);
+    }
+  }, [activeTab, onTabChange]);
 
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutFormSchema),

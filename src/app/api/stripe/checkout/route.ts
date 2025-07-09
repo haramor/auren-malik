@@ -253,7 +253,29 @@ export async function POST(request: NextRequest) {
       }
     })
 
-
+    // Create customer with pre-filled shipping address to work with automatic tax
+    const customer = await stripe.customers.create({
+      email: validatedCustomerInfo.email,
+      name: `${validatedCustomerInfo.firstName} ${validatedCustomerInfo.lastName}`,
+      phone: validatedCustomerInfo.phone || undefined,
+      shipping: {
+        name: `${validatedCustomerInfo.firstName} ${validatedCustomerInfo.lastName}`,
+        address: {
+          line1: validatedCustomerInfo.addressLine1,
+          line2: validatedCustomerInfo.addressLine2 || undefined,
+          city: validatedCustomerInfo.city,
+          state: validatedCustomerInfo.state,
+          postal_code: validatedCustomerInfo.zipCode,
+          country: 'US', // Can be made dynamic: validatedCustomerInfo.country || 'US'
+        },
+      },
+      metadata: {
+        orderId: order.id,
+        subdomain,
+      },
+    }, {
+      stripeAccount: siteOwnerInfo.stripeConnectAccountId,
+    })
 
     // Create checkout session using the site owner's Stripe Connect account
     const returnUrl = `${request.headers.get("origin")}/sites/${subdomain}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
@@ -266,14 +288,35 @@ export async function POST(request: NextRequest) {
       return_url: returnUrl,
       payment_intent_data: {
         application_fee_amount: applicationFeeAmount, // 15% or 65% platform fee
+        // Remove shipping from here to allow automatic tax
       },
-      // Customer email for tax calculation
-      customer_email: validatedCustomerInfo.email,
-      // Customer address collection for tax purposes
+      // Use the created customer with pre-filled shipping
+      customer: customer.id,
+      // Keep billing address collection so users can still choose "billing same as shipping"
       billing_address_collection: 'required',
-      shipping_address_collection: {
-        allowed_countries: ['US', 'CA'], // Add countries you ship to
-      },
+      // Add shipping options but don't collect shipping address since it's pre-populated in customer
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: {
+              amount: 0, // Free shipping
+              currency: 'usd',
+            },
+            display_name: 'Free shipping',
+            // delivery_estimate: {
+            //   minimum: {
+            //     unit: 'business_day',
+            //     value: 5,
+            //   },
+            //   maximum: {
+            //     unit: 'business_day',
+            //     value: 7,
+            //   },
+            // },
+          },
+        },
+      ],
       metadata: {
         subdomain,
         orderConfirmation,
@@ -283,6 +326,7 @@ export async function POST(request: NextRequest) {
         customerLastName: validatedCustomerInfo.lastName,
         customerPhone: validatedCustomerInfo.phone || "",
         isStripeTaxEnabled: isStripeTaxEnabled.toString(),
+        customerId: customer.id, // Store customer ID for reference
       },
     }
 

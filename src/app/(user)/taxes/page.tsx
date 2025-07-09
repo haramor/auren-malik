@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import TaxesDashboard from "./_components/taxesDashboard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, BookOpen, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 export default function Connect() {
   const user = useCurrentUser();
