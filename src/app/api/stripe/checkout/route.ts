@@ -296,6 +296,9 @@ export async function POST(request: NextRequest) {
       },
       // Use the created customer with pre-filled shipping
       customer: customer.id,
+      customer_update: {
+        shipping: 'auto',
+      },
       // Keep billing address collection so users can still choose "billing same as shipping"
       billing_address_collection: 'required',
       // Add shipping options but don't collect shipping address since it's pre-populated in customer
@@ -332,6 +335,9 @@ export async function POST(request: NextRequest) {
         customerPhone: validatedCustomerInfo.phone || "",
         isStripeTaxEnabled: isStripeTaxEnabled.toString(),
         customerId: customer.id, // Store customer ID for reference
+      },
+      shipping_address_collection: {
+        allowed_countries: ['US'],
       },
     }
 
