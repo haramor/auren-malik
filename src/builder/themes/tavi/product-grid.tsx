@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useProducts } from "@/hooks/useProducts";
 import { useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface TaviProductGridProps extends TaviProductGridSection {
   products?: any[];
@@ -24,7 +25,7 @@ function TaviProductGrid({
   showViewAllButton = true,
   viewAllLink = "/products",
   viewAllText = "View All",
-  gridCols = 3,
+  gridCols = 4,
   showCategory = true,
   emptyStateMessage = "No products available yet.",
   maxProducts = 6,
@@ -39,6 +40,20 @@ function TaviProductGrid({
     
     let filtered = products;
     
+    // Filter by selected products if specified
+    if (selectedProducts && selectedProducts.length > 0) {
+      const filteredBySelection = filtered.filter((product) =>
+        selectedProducts.includes(product._id || product.id || "")
+      );
+      
+      // Maintain the order specified in selectedProducts
+      const orderedProducts = selectedProducts
+        .map((id) => filteredBySelection.find((p: any) => (p._id || p.id) === id))
+        .filter(Boolean);
+      
+      filtered = orderedProducts;
+    }
+    
     if (showFeaturedOnly) {
       filtered = filtered.filter(product => product.featured);
     }
@@ -48,12 +63,12 @@ function TaviProductGrid({
     }
     
     return filtered;
-  }, [products, showFeaturedOnly, maxProducts]);
+  }, [products, selectedProducts, showFeaturedOnly, maxProducts]);
 
   const baseUrl = site?.subdomain ? `https://${site.subdomain}.tryelevyn.com` : '';
 
   return (
-    <section className="py-16 px-6 bg-white">
+    <section className="py-16 px-4 bg-white">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
@@ -71,21 +86,22 @@ function TaviProductGrid({
 
         {/* Products Grid */}
         {filteredProducts.length > 0 ? (
-          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-${gridCols} gap-8 mb-12`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-${gridCols} gap-6 mb-12`}>
             {filteredProducts.map((product, index) => (
               <Link
                 key={product._id || index}
                 href={`${baseUrl}/product/${product.slug?.current || product._id}`}
                 className="group block"
               >
-                <div className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-slate-300">
-                  {/* Product Image */}
-                  <div className="aspect-square bg-gradient-to-br from-slate-50 to-gray-50 overflow-hidden relative">
+                <div className="space-y-4">
+                  {/* Product Image - No box, even larger */}
+                  <div className="aspect-[3/4] bg-gradient-to-br from-slate-50 to-gray-50 overflow-hidden relative">
                     {product.images && product.images[0] ? (
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      <Image
+                        src={product.images[0].src || product.images[0]}
+                        alt={product.images[0].alt || product.title || ""}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
@@ -110,26 +126,30 @@ function TaviProductGrid({
                     </div>
                   </div>
                   
-                  {/* Product Info */}
-                  <div className="p-6">
-                    {showCategory && product.category && (
-                      <p className="text-xs font-light text-slate-500 uppercase tracking-widest mb-2">
-                        {product.category}
+                  {/* Product Info - Left aligned, no box */}
+                  <div className="text-left space-y-2">
+                    <h3 className="text-lg font-light text-gray-900 group-hover:text-slate-700 transition-colors duration-300">
+                      {product.title}
+                    </h3>
+                    
+                    {(product.shortDescription || product.description) && (
+                      <p className="text-sm font-light text-gray-600 leading-relaxed">
+                        {product.shortDescription || product.description}
                       </p>
                     )}
                     
-                    <h3 className="text-lg font-light text-gray-900 mb-2 group-hover:text-slate-700 transition-colors duration-300">
-                      {product.name}
-                    </h3>
-                    
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-light text-gray-700">
-                        ${product.price}
+                    <div className="flex items-center gap-3">
+                      <span className="text-lg font-light text-gray-900">
+                        {(() => {
+                          // Prices are now consistently in cents
+                          const price = product.priceInCents || product.basePrice || product.price || 0;
+                          return `$${(price / 100).toFixed(2)}`;
+                        })()}
                       </span>
                       
-                      {product.originalPrice && product.originalPrice > product.price && (
+                      {product.originalPrice && product.originalPrice > (product.priceInCents || product.basePrice || product.price || 0) && (
                         <span className="text-sm font-light text-gray-400 line-through">
-                          ${product.originalPrice}
+                          ${(product.originalPrice / 100).toFixed(2)}
                         </span>
                       )}
                     </div>
@@ -182,9 +202,36 @@ export function TaviProductGridSectionComponent({
   currentProduct,
   ...section
 }: TaviProductGridProps) {
-  const { products: fetchedProducts } = useProducts(siteId);
-  
-  const products = passedProducts || fetchedProducts || [];
+  const { products: fetchedProducts } = useProducts(
+    siteId,
+    section.selectedProducts,
+    isPreview
+  );
+
+  // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
+  let products = passedProducts || fetchedProducts;
+
+  // Filter products by selectedProducts if we have selectedProducts and passedProducts
+  if (passedProducts && section.selectedProducts?.length) {
+    const filteredProducts = passedProducts.filter((product: any) =>
+      section.selectedProducts!.includes(product._id || product.id)
+    );
+
+    // Maintain the order specified in selectedProducts
+    const orderedProducts = section.selectedProducts
+      .map((id) => filteredProducts.find((p: any) => (p._id || p.id) === id))
+      .filter(Boolean);
+
+    products = orderedProducts;
+  }
+
+  // If we're on a product page, filter out the current product from related products
+  if (currentProduct && products) {
+    products = products.filter(
+      (product: any) =>
+        product._id !== currentProduct._id && product.id !== currentProduct._id
+    );
+  }
   
   return (
     <TaviProductGrid

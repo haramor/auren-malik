@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
           _id,
           title,
           slug,
+          shortDescription,
           description,
           basePrice,
           "images": images[]{
@@ -67,6 +68,7 @@ export async function GET(request: NextRequest) {
         _id,
         title,
         slug,
+        shortDescription,
         description,
         basePrice,
         "images": images[]{
@@ -101,6 +103,7 @@ export async function GET(request: NextRequest) {
         _id,
         title,
         slug,
+        shortDescription,
         description,
         basePrice,
         "images": images[]{
@@ -139,7 +142,7 @@ export async function POST(request: NextRequest) {
 
         const body = await request.json()
         console.log('🔍 API: Product creation request body:', { price: body.price, basePrice: body.basePrice, title: body.title })
-        const { siteId, title, description, price, basePrice, category, sku, available, hasVariants, variants, variantName, images, featured, seoTitle, seoDescription } = body
+        const { siteId, title, shortDescription, description, price, basePrice, category, sku, available, hasVariants, variants, variantName, images, featured, seoTitle, seoDescription } = body
 
         // Verify the user owns the site
         const site = await serverSanityClient.fetch(
@@ -166,6 +169,7 @@ export async function POST(request: NextRequest) {
                 current: slug,
                 _type: 'slug'
             },
+            shortDescription: shortDescription || '',
             description: description || '',
             basePrice: basePrice || price || 0,
             category: category || 'other',
