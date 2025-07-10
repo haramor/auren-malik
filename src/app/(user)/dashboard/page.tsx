@@ -36,6 +36,9 @@ export default function DashboardPage() {
       | "ecomm"
       | "fashion"
       | "skincare"
+      | "fitness"
+      | "performance"
+      | "tavi"
       | "portfolio"
       | "business"
       | "blog",
@@ -123,6 +126,9 @@ export default function DashboardPage() {
           | "ecomm"
           | "fashion"
           | "skincare"
+          | "fitness"
+          | "performance"
+          | "tavi"
           | "portfolio"
           | "business"
           | "blog",
@@ -356,6 +362,9 @@ export default function DashboardPage() {
                         | "ecomm"
                         | "fashion"
                         | "skincare"
+                        | "fitness"
+                        | "performance"
+                        | "tavi"
                         | "portfolio"
                         | "business"
                         | "blog",
@@ -369,6 +378,8 @@ export default function DashboardPage() {
                     <option value="fashion">Fashion Store</option>
                     <option value="skincare">Beauty & Wellness</option>
                     <option value="fitness">Fitness Store</option>
+                    <option value="performance">Performance</option>
+                    <option value="tavi">Tavi</option>
                   </optgroup>
                   <optgroup label="Business Templates">
                     <option value="portfolio">Portfolio</option>

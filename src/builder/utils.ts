@@ -380,6 +380,162 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         companyLinks: [],
         supportLinks: [],
         legalLinks: []
+    },
+    // Performance theme defaults
+    performanceHeader: {
+        _type: 'performanceHeader',
+        title: 'yourbrand',
+        logo: {
+            text: 'yourbrand'
+        },
+        navigation: [
+            { name: 'WOMEN', href: '/women' },
+            { name: 'MEN', href: '/men' },
+            { name: 'ACCESSORIES', href: '/accessories' },
+            { name: 'SALE', href: '/sale' }
+        ],
+        showCart: true,
+        showAccount: true,
+        showSearch: true
+    },
+    performanceEcommerceHero: {
+        _type: 'performanceEcommerceHero',
+        title: 'UNLOCK YOUR POTENTIAL',
+        subtitle: 'Performance Apparel',
+        description: 'Elevate your training with premium athletic wear designed for peak performance.',
+        badge: {
+            text: 'NEW COLLECTION',
+            color: 'white'
+        },
+        primaryButton: {
+            text: 'SHOP NOW',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'EXPLORE',
+            href: '/collections'
+        },
+        layout: 'split',
+        showGlowEffects: false,
+        backgroundColor: 'bg-black',
+        textColor: 'text-white'
+    },
+    performanceProductGrid: {
+        _type: 'performanceProductGrid',
+        title: 'FEATURED PRODUCTS',
+        description: 'Discover our latest high-performance athletic wear',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'VIEW ALL',
+        gridCols: 4,
+        showCategory: true,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 8,
+        selectedProducts: [],
+        showFeaturedOnly: false
+    },
+    performanceFooter: {
+        _type: 'performanceFooter',
+        logo: {
+            text: 'yourbrand'
+        },
+        description: 'Unlock your potential with premium athletic wear designed for peak performance.',
+        socialLinks: [],
+        companyLinks: [
+            { name: 'About Us', href: '/about' },
+            { name: 'Contact Us', href: '/contact' }
+        ],
+        supportLinks: [
+            { name: 'Help Center', href: '/help' },
+            { name: 'Size Guide', href: '/size-guide' }
+        ],
+        legalLinks: [
+            { name: 'Privacy Policy', href: '/privacy' },
+            { name: 'Terms of Service', href: '/terms' }
+        ]
+    },
+    // Tavi theme defaults
+    taviHeader: {
+        _type: 'taviHeader',
+        title: 'Lazy Rani',
+        logo: {
+            text: 'Lazy Rani'
+        },
+        navigation: [
+            { name: 'New In', href: '/new' },
+            { name: 'Dresses', href: '/dresses' },
+            { name: 'Tops', href: '/tops' },
+            { name: 'Bottoms', href: '/bottoms' }
+        ],
+        showCart: true,
+        showAccount: true,
+        showSearch: true
+    },
+    taviEcommerceHero: {
+        _type: 'taviEcommerceHero',
+        title: 'Summer Staples',
+        subtitle: 'Effortless elegance for every occasion',
+        description: 'Discover our curated collection of feminine pieces that blend comfort with sophisticated style.',
+        showBadge: false,
+        badge: {
+            text: 'New Collection',
+            color: 'slate-100'
+        },
+        primaryButton: {
+            text: 'Shop Now',
+            href: '/products'
+        },
+        secondaryButton: {
+            text: 'View Lookbook',
+            href: '/lookbook'
+        },
+        layout: 'centered',
+        showGlowEffects: false,
+        backgroundColor: 'bg-white',
+        textColor: 'text-gray-900'
+    },
+    taviProductGrid: {
+        _type: 'taviProductGrid',
+        title: 'Featured Products',
+        description: 'Discover our curated selection of elegant pieces',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/products',
+        viewAllText: 'View All',
+        gridCols: 4,
+        showCategory: true,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 8,
+        selectedProducts: [],
+        showFeaturedOnly: false
+    },
+    taviFooter: {
+        _type: 'taviFooter',
+        logo: {
+            text: 'Lazy Rani'
+        },
+        description: 'Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style.',
+        socialLinks: [],
+        showCompanySection: true,
+        companyTitle: 'Company',
+        companyLinks: [
+            { name: 'About Us', href: '/about' },
+            { name: 'Contact Us', href: '/contact' }
+        ],
+        showSupportSection: true,
+        supportTitle: 'Support',
+        supportLinks: [
+            { name: 'Help Center', href: '/help' },
+            { name: 'Size Guide', href: '/size-guide' }
+        ],
+        showLegalSection: true,
+        legalLinks: [
+            { name: 'Privacy Policy', href: '/privacy' },
+            { name: 'Terms of Service', href: '/terms' }
+        ]
     }
 }
 
@@ -451,6 +607,22 @@ export const templates: Template[] = [
         preview: '/templates/fitness-preview.jpg',
         sections: ['fitnessHeader', 'fitnessEcommerceHero', 'fitnessProductGrid', 'fitnessFooter'],
         defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'performance',
+        name: 'Performance',
+        description: 'Athletic performance styling with bold black and white design for high-performance brands',
+        preview: '/templates/performance-preview.jpg',
+        sections: ['performanceHeader', 'performanceEcommerceHero', 'performanceProductGrid', 'performanceFooter'],
+        defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'tavi',
+        name: 'Tavi',
+        description: 'Soft, feminine aesthetic with cool pink tones and elegant typography for modern fashion brands',
+        preview: '/templates/tavi-preview.jpg',
+        sections: ['taviHeader', 'taviEcommerceHero', 'taviProductGrid', 'taviFooter'],
+        defaultSections: [] // Will be generated on demand
     }
 ]
 
@@ -503,6 +675,10 @@ export function validateSection(section: Section): boolean {
         case 'skincareProductGrid':
         case 'fitnessEcommerceHero':
         case 'fitnessProductGrid':
+        case 'performanceEcommerceHero':
+        case 'performanceProductGrid':
+        case 'taviEcommerceHero':
+        case 'taviProductGrid':
             return hasNonEmptyStringProp(section, 'title')
         case 'categoryGrid':
             return hasNonEmptyStringProp(section, 'categoryName')
@@ -516,6 +692,10 @@ export function validateSection(section: Section): boolean {
         case 'skincareFooter':
         case 'fitnessHeader':
         case 'fitnessFooter':
+        case 'performanceFooter':
+        case 'performanceHeader':
+        case 'taviHeader':
+        case 'taviFooter':
             return true // Always valid
         default:
             return false

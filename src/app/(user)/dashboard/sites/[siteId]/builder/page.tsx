@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, use } from "react";
+import { useState, useEffect, useCallback, use, useMemo } from "react";
 import { BuilderState } from "@/types/builder";
 import { Section as SectionComponent } from "@/builder/components/section";
 import { SectionEditor } from "@/builder/components/section-editor";
@@ -157,6 +157,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const user = useCurrentUser();
   const router = useRouter();
 
+  // Memoize router functions to prevent unnecessary re-renders
+  const navigate = useMemo(() => ({
+    toSignIn: () => router.push("/auth/signin"),
+    toDashboard: () => router.push("/dashboard"),
+  }), [router]);
+
   const [builderState, setBuilderState] = useState<BuilderState>({
     site: null,
     currentPage: null,
@@ -290,17 +296,17 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   // Load site data
   useEffect(() => {
     if (!user) {
-      router.push("/auth/signin");
+      navigate.toSignIn();
       return;
     }
 
     if (!siteId) {
-      router.push("/dashboard");
+      navigate.toDashboard();
       return;
     }
 
     loadSiteData();
-  }, [user, siteId, loadSiteData, router]);
+  }, [user, siteId, loadSiteData, navigate]);
 
   const handleSectionSelect = (sectionId: string) => {
     setBuilderState({

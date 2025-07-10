@@ -770,9 +770,6 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo
-              </Label>
               <ImageUpload
                 value={headerSection.logo?.src || ""}
                 onChange={(url) =>
@@ -785,7 +782,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -941,9 +938,6 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo
-              </Label>
               <ImageUpload
                 value={footerSection.logo?.src || ""}
                 onChange={(url) =>
@@ -956,7 +950,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -1202,9 +1196,6 @@ export function SectionEditor({
             </div>
 
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Image (optional)
-              </Label>
               <ImageUpload
                 value={fashionHeaderSection.logo?.image || ""}
                 onChange={(url) =>
@@ -1216,7 +1207,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo Image (optional)"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -1745,9 +1736,6 @@ export function SectionEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo
-              </Label>
               <ImageUpload
                 value={fashionFooterSection.logo?.src || ""}
                 onChange={(url) =>
@@ -1760,7 +1748,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -2004,9 +1992,6 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Image (optional)
-              </Label>
               <ImageUpload
                 value={fitnessHeaderSection.logo?.image || ""}
                 onChange={(url) =>
@@ -2018,7 +2003,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo Image (optional)"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -2558,9 +2543,6 @@ export function SectionEditor({
               />
             </div>
             <div>
-              <Label className="block text-sm font-medium text-gray-700 mb-1">
-                Logo Image (optional)
-              </Label>
               <ImageUpload
                 value={fitnessFooterSection.logo?.image || ""}
                 onChange={(url) =>
@@ -2572,7 +2554,7 @@ export function SectionEditor({
                     },
                   })
                 }
-                label=""
+                label="Logo Image (optional)"
                 className="h-16"
                 heightClass="h-12"
                 maxSizeMB={5}
@@ -2898,6 +2880,1424 @@ export function SectionEditor({
                   + Add Legal Link
                 </button>
               </div>
+            </div>
+          </div>
+        );
+
+      // Performance Theme Cases
+      case "performanceHeader":
+        const performanceHeaderSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={performanceHeaderSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeaderSection,
+                    logo: {
+                      ...performanceHeaderSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="yourbrand"
+              />
+            </div>
+            <div>
+              <ImageUpload
+                value={performanceHeaderSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...performanceHeaderSection,
+                    logo: {
+                      ...performanceHeaderSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                label="Logo Image (optional)"
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Navigation Menu
+              </label>
+              <div className="space-y-2">
+                {(performanceHeaderSection.navigation || []).map(
+                  (link: any, index: number) => (
+                    <div key={index} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={link.name || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(performanceHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, name: e.target.value };
+                          setLocalSection({
+                            ...performanceHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Menu item (e.g., WOMEN)"
+                      />
+                      <input
+                        type="text"
+                        value={link.href || ""}
+                        onChange={(e) => {
+                          const newLinks = [
+                            ...(performanceHeaderSection.navigation || []),
+                          ];
+                          newLinks[index] = { ...link, href: e.target.value };
+                          setLocalSection({
+                            ...performanceHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/women"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newLinks = (
+                            performanceHeaderSection.navigation || []
+                          ).filter((_: any, i: number) => i !== index);
+                          setLocalSection({
+                            ...performanceHeaderSection,
+                            navigation: newLinks,
+                          });
+                        }}
+                        className="px-3 py-2 text-red-600 hover:text-red-800"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newLinks = [
+                      ...(performanceHeaderSection.navigation || []),
+                      { name: "", href: "" },
+                    ];
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      navigation: newLinks,
+                    });
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-800"
+                >
+                  + Add Menu Item
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceHeaderSection.showCart !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      showCart: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Cart
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceHeaderSection.showAccount !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      showAccount: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Account
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceHeaderSection.showSearch !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeaderSection,
+                      showSearch: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Search
+              </label>
+            </div>
+          </div>
+        );
+
+      case "performanceEcommerceHero":
+        const performanceHeroSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={performanceHeroSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="UNLOCK YOUR POTENTIAL"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={performanceHeroSection.subtitle || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    subtitle: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Performance Apparel"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={performanceHeroSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Elevate your training with premium athletic wear designed for peak performance."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={performanceHeroSection.badge?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    badge: {
+                      ...performanceHeroSection.badge,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="NEW COLLECTION"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.primaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      primaryButton: {
+                        ...performanceHeroSection.primaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="SHOP NOW"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.primaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      primaryButton: {
+                        ...performanceHeroSection.primaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/products"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.secondaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      secondaryButton: {
+                        ...performanceHeroSection.secondaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="EXPLORE"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={performanceHeroSection.secondaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceHeroSection,
+                      secondaryButton: {
+                        ...performanceHeroSection.secondaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/collections"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layout
+              </label>
+              <select
+                value={performanceHeroSection.layout || "split"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceHeroSection,
+                    layout: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="split">Split Layout</option>
+                <option value="centered">Centered Layout</option>
+              </select>
+            </div>
+          </div>
+        );
+
+      case "performanceProductGrid":
+        const performanceGridSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={performanceGridSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="FEATURED PRODUCTS"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={performanceGridSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={2}
+                placeholder="Discover our latest high-performance athletic wear"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={performanceGridSection.gridCols || 4}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    gridCols: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Max Products
+              </label>
+              <input
+                type="number"
+                value={performanceGridSection.maxProducts || 8}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceGridSection,
+                    maxProducts: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                min="1"
+                max="20"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  View All Button Text
+                </label>
+                <input
+                  type="text"
+                  value={performanceGridSection.viewAllText || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      viewAllText: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="VIEW ALL"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  View All Link
+                </label>
+                <input
+                  type="text"
+                  value={performanceGridSection.viewAllLink || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      viewAllLink: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/products"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showTitle !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showTitle: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Title
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showDescription !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showDescription: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Description
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showViewAllButton !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showViewAllButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show View All Button
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showCategory !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showCategory: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Category
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={performanceGridSection.showFeaturedOnly === true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...performanceGridSection,
+                      showFeaturedOnly: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Featured Products Only
+              </label>
+            </div>
+          </div>
+        );
+
+      case "performanceFooter":
+        const performanceFooterSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={performanceFooterSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceFooterSection,
+                    logo: {
+                      ...performanceFooterSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="yourbrand"
+              />
+            </div>
+            <div>
+              <ImageUpload
+                value={performanceFooterSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...performanceFooterSection,
+                    logo: {
+                      ...performanceFooterSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                label="Logo Image (optional)"
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={performanceFooterSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...performanceFooterSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Unlock your potential with premium athletic wear designed for peak performance."
+              />
+            </div>
+          </div>
+        );
+
+      // Tavi Theme Cases
+      case "taviHeader":
+        const taviHeaderSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={taviHeaderSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeaderSection,
+                    logo: {
+                      ...taviHeaderSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Lazy Rani"
+              />
+            </div>
+            <div>
+              <ImageUpload
+                value={taviHeaderSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...taviHeaderSection,
+                    logo: {
+                      ...taviHeaderSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                label="Logo Image (optional)"
+                className="h-16"
+                heightClass="h-12"
+                maxSizeMB={5}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviHeaderSection.showCart !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeaderSection,
+                      showCart: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Cart
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviHeaderSection.showAccount !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeaderSection,
+                      showAccount: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Account
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviHeaderSection.showSearch !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeaderSection,
+                      showSearch: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Search
+              </label>
+            </div>
+          </div>
+        );
+
+      case "taviEcommerceHero":
+        const taviHeroSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={taviHeroSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Summer Staples"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                type="text"
+                value={taviHeroSection.subtitle || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    subtitle: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Effortless elegance for every occasion"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={taviHeroSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Discover our curated collection of feminine pieces that blend comfort with sophisticated style."
+              />
+            </div>
+            <div>
+              <label className="flex items-center mb-4">
+                <input
+                  type="checkbox"
+                  checked={taviHeroSection.showBadge !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      showBadge: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Badge
+              </label>
+              {taviHeroSection.showBadge !== false && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Badge Text
+                  </label>
+                  <input
+                    type="text"
+                    value={taviHeroSection.badge?.text || ""}
+                    onChange={(e) =>
+                      setLocalSection({
+                        ...taviHeroSection,
+                        badge: {
+                          ...taviHeroSection.badge,
+                          text: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="New Collection"
+                  />
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.primaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      primaryButton: {
+                        ...taviHeroSection.primaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="Shop Now"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Primary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.primaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      primaryButton: {
+                        ...taviHeroSection.primaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/products"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Text
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.secondaryButton?.text || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      secondaryButton: {
+                        ...taviHeroSection.secondaryButton,
+                        text: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="View Lookbook"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Secondary Button Link
+                </label>
+                <input
+                  type="text"
+                  value={taviHeroSection.secondaryButton?.href || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviHeroSection,
+                      secondaryButton: {
+                        ...taviHeroSection.secondaryButton,
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/lookbook"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layout
+              </label>
+              <select
+                value={taviHeroSection.layout || "centered"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviHeroSection,
+                    layout: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="centered">Centered</option>
+                <option value="split">Split</option>
+              </select>
+            </div>
+          </div>
+        );
+
+      case "taviProductGrid":
+        const taviGridSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                value={taviGridSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Featured Products"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={taviGridSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Discover our curated selection of elegant pieces"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={taviGridSection.gridCols || 4}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    gridCols: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns</option>
+              </select>
+            </div>
+            {/* Manual Product Selection */}
+            {siteId && (
+              <ProductSelector
+                siteId={siteId}
+                selectedProductIds={
+                  taviGridSection.selectedProducts || []
+                }
+                onProductsChange={(productIds) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    selectedProducts: productIds,
+                  })
+                }
+              />
+            )}
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviGridSection.showTitle !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviGridSection,
+                      showTitle: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Title
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviGridSection.showDescription !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviGridSection,
+                      showDescription: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Description
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={taviGridSection.showViewAllButton !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviGridSection,
+                      showViewAllButton: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show View All Button
+              </label>
+            </div>
+          </div>
+        );
+
+      case "taviFooter":
+        const taviFooterSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={taviFooterSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviFooterSection,
+                    logo: {
+                      ...taviFooterSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Lazy Rani"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={taviFooterSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...taviFooterSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={3}
+                placeholder="Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style."
+              />
+            </div>
+            
+            {/* Company Section */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="showCompanySection"
+                  checked={taviFooterSection.showCompanySection !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviFooterSection,
+                      showCompanySection: e.target.checked,
+                    })
+                  }
+                  className="rounded border-gray-300"
+                />
+                <label htmlFor="showCompanySection" className="text-sm font-medium text-gray-700">
+                  Show Company Section
+                </label>
+              </div>
+              {taviFooterSection.showCompanySection !== false && (
+                <div className="ml-6 space-y-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Company Section Title
+                    </label>
+                    <input
+                      type="text"
+                      value={taviFooterSection.companyTitle || "Company"}
+                      onChange={(e) =>
+                        setLocalSection({
+                          ...taviFooterSection,
+                          companyTitle: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Company"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Company Links
+                    </label>
+                    <div className="space-y-3">
+                      {(taviFooterSection.companyLinks || [
+                        { name: 'About Us', href: '/about' },
+                        { name: 'Contact Us', href: '/contact' }
+                      ]).map((link: any, index: number) => (
+                        <div key={index} className="flex gap-2 items-start">
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.name || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.companyLinks || [
+                                  { name: 'About Us', href: '/about' },
+                                  { name: 'Contact Us', href: '/contact' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  companyLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="Link name"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.href || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.companyLinks || [
+                                  { name: 'About Us', href: '/about' },
+                                  { name: 'Contact Us', href: '/contact' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  companyLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="/about"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const currentLinks = taviFooterSection.companyLinks || [
+                                { name: 'About Us', href: '/about' },
+                                { name: 'Contact Us', href: '/contact' }
+                              ];
+                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              setLocalSection({
+                                ...taviFooterSection,
+                                companyLinks: newLinks,
+                              });
+                            }}
+                            className="px-2 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentLinks = taviFooterSection.companyLinks || [
+                            { name: 'About Us', href: '/about' },
+                            { name: 'Contact Us', href: '/contact' }
+                          ];
+                          const newLinks = [...currentLinks, { name: "", href: "" }];
+                          setLocalSection({
+                            ...taviFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-dashed border-gray-300 rounded-md text-sm text-gray-600 hover:text-gray-800 hover:border-gray-400 transition-colors"
+                      >
+                        + Add Link
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Support Section */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="showSupportSection"
+                  checked={taviFooterSection.showSupportSection !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviFooterSection,
+                      showSupportSection: e.target.checked,
+                    })
+                  }
+                  className="rounded border-gray-300"
+                />
+                <label htmlFor="showSupportSection" className="text-sm font-medium text-gray-700">
+                  Show Support Section
+                </label>
+              </div>
+              {taviFooterSection.showSupportSection !== false && (
+                <div className="ml-6 space-y-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Support Section Title
+                    </label>
+                    <input
+                      type="text"
+                      value={taviFooterSection.supportTitle || "Support"}
+                      onChange={(e) =>
+                        setLocalSection({
+                          ...taviFooterSection,
+                          supportTitle: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Support"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Support Links
+                    </label>
+                    <div className="space-y-3">
+                      {(taviFooterSection.supportLinks || [
+                        { name: 'Help Center', href: '/help' },
+                        { name: 'Size Guide', href: '/size-guide' }
+                      ]).map((link: any, index: number) => (
+                        <div key={index} className="flex gap-2 items-start">
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.name || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.supportLinks || [
+                                  { name: 'Help Center', href: '/help' },
+                                  { name: 'Size Guide', href: '/size-guide' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  supportLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="Link name"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.href || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.supportLinks || [
+                                  { name: 'Help Center', href: '/help' },
+                                  { name: 'Size Guide', href: '/size-guide' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  supportLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="/help"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const currentLinks = taviFooterSection.supportLinks || [
+                                { name: 'Help Center', href: '/help' },
+                                { name: 'Size Guide', href: '/size-guide' }
+                              ];
+                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              setLocalSection({
+                                ...taviFooterSection,
+                                supportLinks: newLinks,
+                              });
+                            }}
+                            className="px-2 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentLinks = taviFooterSection.supportLinks || [
+                            { name: 'Help Center', href: '/help' },
+                            { name: 'Size Guide', href: '/size-guide' }
+                          ];
+                          const newLinks = [...currentLinks, { name: "", href: "" }];
+                          setLocalSection({
+                            ...taviFooterSection,
+                            supportLinks: newLinks,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-dashed border-gray-300 rounded-md text-sm text-gray-600 hover:text-gray-800 hover:border-gray-400 transition-colors"
+                      >
+                        + Add Link
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Legal Section */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="showLegalSection"
+                  checked={taviFooterSection.showLegalSection !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviFooterSection,
+                      showLegalSection: e.target.checked,
+                    })
+                  }
+                  className="rounded border-gray-300"
+                />
+                <label htmlFor="showLegalSection" className="text-sm font-medium text-gray-700">
+                  Show Legal Section (Privacy Policy & Terms)
+                </label>
+              </div>
+              {taviFooterSection.showLegalSection !== false && (
+                <div className="ml-6 space-y-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Legal Links
+                    </label>
+                    <div className="space-y-3">
+                      {(taviFooterSection.legalLinks || [
+                        { name: 'Privacy Policy', href: '/privacy' },
+                        { name: 'Terms of Service', href: '/terms' }
+                      ]).map((link: any, index: number) => (
+                        <div key={index} className="flex gap-2 items-start">
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.name || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.legalLinks || [
+                                  { name: 'Privacy Policy', href: '/privacy' },
+                                  { name: 'Terms of Service', href: '/terms' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  legalLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="Link name"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.href || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.legalLinks || [
+                                  { name: 'Privacy Policy', href: '/privacy' },
+                                  { name: 'Terms of Service', href: '/terms' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  legalLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="/privacy"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const currentLinks = taviFooterSection.legalLinks || [
+                                { name: 'Privacy Policy', href: '/privacy' },
+                                { name: 'Terms of Service', href: '/terms' }
+                              ];
+                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              setLocalSection({
+                                ...taviFooterSection,
+                                legalLinks: newLinks,
+                              });
+                            }}
+                            className="px-2 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentLinks = taviFooterSection.legalLinks || [
+                            { name: 'Privacy Policy', href: '/privacy' },
+                            { name: 'Terms of Service', href: '/terms' }
+                          ];
+                          const newLinks = [...currentLinks, { name: "", href: "" }];
+                          setLocalSection({
+                            ...taviFooterSection,
+                            legalLinks: newLinks,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-dashed border-gray-300 rounded-md text-sm text-gray-600 hover:text-gray-800 hover:border-gray-400 transition-colors"
+                      >
+                        + Add Link
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         );
