@@ -13,7 +13,6 @@ export default function TaviHeader({
     { name: "Dresses", href: "/dresses" },
     { name: "Tops", href: "/tops" },
     { name: "Bottoms", href: "/bottoms" },
-    { name: "Sale", href: "/sale" },
   ],
   showCart = true,
   showAccount = true,

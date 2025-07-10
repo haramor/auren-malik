@@ -8,7 +8,7 @@ export default function TaviEcommerceHero({
   title = "Summer Staples",
   subtitle = "Effortless elegance for every occasion",
   description = "Discover our curated collection of feminine pieces that blend comfort with sophisticated style.",
-  showBadge = true,
+  showBadge = false,
   badge = {
     text: "New Collection",
     color: "slate-100"

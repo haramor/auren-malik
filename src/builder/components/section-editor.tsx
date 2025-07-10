@@ -3808,7 +3808,7 @@ export function SectionEditor({
                 Grid Columns
               </label>
               <select
-                value={taviGridSection.gridCols || 3}
+                value={taviGridSection.gridCols || 4}
                 onChange={(e) =>
                   setLocalSection({
                     ...taviGridSection,
@@ -3822,6 +3822,21 @@ export function SectionEditor({
                 <option value={4}>4 Columns</option>
               </select>
             </div>
+            {/* Manual Product Selection */}
+            {siteId && (
+              <ProductSelector
+                siteId={siteId}
+                selectedProductIds={
+                  taviGridSection.selectedProducts || []
+                }
+                onProductsChange={(productIds) =>
+                  setLocalSection({
+                    ...taviGridSection,
+                    selectedProducts: productIds,
+                  })
+                }
+              />
+            )}
             <div className="space-y-2">
               <label className="flex items-center">
                 <input
@@ -3909,6 +3924,379 @@ export function SectionEditor({
                 rows={3}
                 placeholder="Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style."
               />
+            </div>
+            
+            {/* Company Section */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="showCompanySection"
+                  checked={taviFooterSection.showCompanySection !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviFooterSection,
+                      showCompanySection: e.target.checked,
+                    })
+                  }
+                  className="rounded border-gray-300"
+                />
+                <label htmlFor="showCompanySection" className="text-sm font-medium text-gray-700">
+                  Show Company Section
+                </label>
+              </div>
+              {taviFooterSection.showCompanySection !== false && (
+                <div className="ml-6 space-y-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Company Section Title
+                    </label>
+                    <input
+                      type="text"
+                      value={taviFooterSection.companyTitle || "Company"}
+                      onChange={(e) =>
+                        setLocalSection({
+                          ...taviFooterSection,
+                          companyTitle: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Company"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Company Links
+                    </label>
+                    <div className="space-y-3">
+                      {(taviFooterSection.companyLinks || [
+                        { name: 'About Us', href: '/about' },
+                        { name: 'Contact Us', href: '/contact' }
+                      ]).map((link: any, index: number) => (
+                        <div key={index} className="flex gap-2 items-start">
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.name || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.companyLinks || [
+                                  { name: 'About Us', href: '/about' },
+                                  { name: 'Contact Us', href: '/contact' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  companyLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="Link name"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.href || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.companyLinks || [
+                                  { name: 'About Us', href: '/about' },
+                                  { name: 'Contact Us', href: '/contact' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  companyLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="/about"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const currentLinks = taviFooterSection.companyLinks || [
+                                { name: 'About Us', href: '/about' },
+                                { name: 'Contact Us', href: '/contact' }
+                              ];
+                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              setLocalSection({
+                                ...taviFooterSection,
+                                companyLinks: newLinks,
+                              });
+                            }}
+                            className="px-2 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentLinks = taviFooterSection.companyLinks || [
+                            { name: 'About Us', href: '/about' },
+                            { name: 'Contact Us', href: '/contact' }
+                          ];
+                          const newLinks = [...currentLinks, { name: "", href: "" }];
+                          setLocalSection({
+                            ...taviFooterSection,
+                            companyLinks: newLinks,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-dashed border-gray-300 rounded-md text-sm text-gray-600 hover:text-gray-800 hover:border-gray-400 transition-colors"
+                      >
+                        + Add Link
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Support Section */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="showSupportSection"
+                  checked={taviFooterSection.showSupportSection !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviFooterSection,
+                      showSupportSection: e.target.checked,
+                    })
+                  }
+                  className="rounded border-gray-300"
+                />
+                <label htmlFor="showSupportSection" className="text-sm font-medium text-gray-700">
+                  Show Support Section
+                </label>
+              </div>
+              {taviFooterSection.showSupportSection !== false && (
+                <div className="ml-6 space-y-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Support Section Title
+                    </label>
+                    <input
+                      type="text"
+                      value={taviFooterSection.supportTitle || "Support"}
+                      onChange={(e) =>
+                        setLocalSection({
+                          ...taviFooterSection,
+                          supportTitle: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Support"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Support Links
+                    </label>
+                    <div className="space-y-3">
+                      {(taviFooterSection.supportLinks || [
+                        { name: 'Help Center', href: '/help' },
+                        { name: 'Size Guide', href: '/size-guide' }
+                      ]).map((link: any, index: number) => (
+                        <div key={index} className="flex gap-2 items-start">
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.name || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.supportLinks || [
+                                  { name: 'Help Center', href: '/help' },
+                                  { name: 'Size Guide', href: '/size-guide' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  supportLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="Link name"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.href || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.supportLinks || [
+                                  { name: 'Help Center', href: '/help' },
+                                  { name: 'Size Guide', href: '/size-guide' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  supportLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="/help"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const currentLinks = taviFooterSection.supportLinks || [
+                                { name: 'Help Center', href: '/help' },
+                                { name: 'Size Guide', href: '/size-guide' }
+                              ];
+                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              setLocalSection({
+                                ...taviFooterSection,
+                                supportLinks: newLinks,
+                              });
+                            }}
+                            className="px-2 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentLinks = taviFooterSection.supportLinks || [
+                            { name: 'Help Center', href: '/help' },
+                            { name: 'Size Guide', href: '/size-guide' }
+                          ];
+                          const newLinks = [...currentLinks, { name: "", href: "" }];
+                          setLocalSection({
+                            ...taviFooterSection,
+                            supportLinks: newLinks,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-dashed border-gray-300 rounded-md text-sm text-gray-600 hover:text-gray-800 hover:border-gray-400 transition-colors"
+                      >
+                        + Add Link
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Legal Section */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="showLegalSection"
+                  checked={taviFooterSection.showLegalSection !== false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...taviFooterSection,
+                      showLegalSection: e.target.checked,
+                    })
+                  }
+                  className="rounded border-gray-300"
+                />
+                <label htmlFor="showLegalSection" className="text-sm font-medium text-gray-700">
+                  Show Legal Section (Privacy Policy & Terms)
+                </label>
+              </div>
+              {taviFooterSection.showLegalSection !== false && (
+                <div className="ml-6 space-y-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Legal Links
+                    </label>
+                    <div className="space-y-3">
+                      {(taviFooterSection.legalLinks || [
+                        { name: 'Privacy Policy', href: '/privacy' },
+                        { name: 'Terms of Service', href: '/terms' }
+                      ]).map((link: any, index: number) => (
+                        <div key={index} className="flex gap-2 items-start">
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.name || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.legalLinks || [
+                                  { name: 'Privacy Policy', href: '/privacy' },
+                                  { name: 'Terms of Service', href: '/terms' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  legalLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="Link name"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <input
+                              type="text"
+                              value={link.href || ""}
+                              onChange={(e) => {
+                                const currentLinks = taviFooterSection.legalLinks || [
+                                  { name: 'Privacy Policy', href: '/privacy' },
+                                  { name: 'Terms of Service', href: '/terms' }
+                                ];
+                                const newLinks = [...currentLinks];
+                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                setLocalSection({
+                                  ...taviFooterSection,
+                                  legalLinks: newLinks,
+                                });
+                              }}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                              placeholder="/privacy"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const currentLinks = taviFooterSection.legalLinks || [
+                                { name: 'Privacy Policy', href: '/privacy' },
+                                { name: 'Terms of Service', href: '/terms' }
+                              ];
+                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              setLocalSection({
+                                ...taviFooterSection,
+                                legalLinks: newLinks,
+                              });
+                            }}
+                            className="px-2 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentLinks = taviFooterSection.legalLinks || [
+                            { name: 'Privacy Policy', href: '/privacy' },
+                            { name: 'Terms of Service', href: '/terms' }
+                          ];
+                          const newLinks = [...currentLinks, { name: "", href: "" }];
+                          setLocalSection({
+                            ...taviFooterSection,
+                            legalLinks: newLinks,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-dashed border-gray-300 rounded-md text-sm text-gray-600 hover:text-gray-800 hover:border-gray-400 transition-colors"
+                      >
+                        + Add Link
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         );

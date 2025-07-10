@@ -467,8 +467,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             { name: 'New In', href: '/new' },
             { name: 'Dresses', href: '/dresses' },
             { name: 'Tops', href: '/tops' },
-            { name: 'Bottoms', href: '/bottoms' },
-            { name: 'Sale', href: '/sale' }
+            { name: 'Bottoms', href: '/bottoms' }
         ],
         showCart: true,
         showAccount: true,
@@ -479,7 +478,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         title: 'Summer Staples',
         subtitle: 'Effortless elegance for every occasion',
         description: 'Discover our curated collection of feminine pieces that blend comfort with sophisticated style.',
-        showBadge: true,
+        showBadge: false,
         badge: {
             text: 'New Collection',
             color: 'slate-100'
@@ -506,10 +505,10 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         showViewAllButton: true,
         viewAllLink: '/products',
         viewAllText: 'View All',
-        gridCols: 3,
+        gridCols: 4,
         showCategory: true,
         emptyStateMessage: 'No products available yet.',
-        maxProducts: 6,
+        maxProducts: 8,
         selectedProducts: [],
         showFeaturedOnly: false
     },
@@ -520,14 +519,19 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         },
         description: 'Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style.',
         socialLinks: [],
+        showCompanySection: true,
+        companyTitle: 'Company',
         companyLinks: [
             { name: 'About Us', href: '/about' },
             { name: 'Contact Us', href: '/contact' }
         ],
+        showSupportSection: true,
+        supportTitle: 'Support',
         supportLinks: [
             { name: 'Help Center', href: '/help' },
             { name: 'Size Guide', href: '/size-guide' }
         ],
+        showLegalSection: true,
         legalLinks: [
             { name: 'Privacy Policy', href: '/privacy' },
             { name: 'Terms of Service', href: '/terms' }

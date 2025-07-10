@@ -773,14 +773,22 @@ export interface TaviFooterSection extends BaseSection {
         href: string
         icon: string
     }>
+    // Company section controls
+    showCompanySection?: boolean
+    companyTitle?: string
     companyLinks?: Array<{
         name: string
         href: string
     }>
+    // Support section controls
+    showSupportSection?: boolean
+    supportTitle?: string
     supportLinks?: Array<{
         name: string
         href: string
     }>
+    // Legal section controls
+    showLegalSection?: boolean
     legalLinks?: Array<{
         name: string
         href: string

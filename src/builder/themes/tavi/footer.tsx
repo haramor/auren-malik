@@ -8,14 +8,19 @@ export default function TaviFooter({
   },
   description = "Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style.",
   socialLinks = [],
+  showCompanySection = true,
+  companyTitle = "Company",
   companyLinks = [
     { name: "About Us", href: "/about" },
     { name: "Contact Us", href: "/contact" }
   ],
+  showSupportSection = true,
+  supportTitle = "Support",
   supportLinks = [
     { name: "Help Center", href: "/help" },
     { name: "Size Guide", href: "/size-guide" }
   ],
+  showLegalSection = true,
   legalLinks = [
     { name: "Privacy Policy", href: "/privacy" },
     { name: "Terms of Service", href: "/terms" }
@@ -25,7 +30,14 @@ export default function TaviFooter({
   return (
     <footer className="bg-gradient-to-br from-slate-50 to-gray-50 pt-16 pb-8 border-t border-slate-200">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${
+          // Calculate grid columns based on which sections are shown
+          [showCompanySection, showSupportSection].filter(Boolean).length === 0 
+            ? 'lg:grid-cols-1' 
+            : [showCompanySection, showSupportSection].filter(Boolean).length === 1
+            ? 'lg:grid-cols-3'
+            : 'lg:grid-cols-4'
+        } gap-8 mb-12`}>
           {/* Brand Section */}
           <div className="lg:col-span-2">
             <div className="mb-6">
@@ -56,42 +68,46 @@ export default function TaviFooter({
           </div>
 
           {/* Company Links */}
-          <div>
-            <h4 className="text-lg font-light text-gray-900 mb-6 tracking-wide">
-              Company
-            </h4>
-            <ul className="space-y-3">
-              {companyLinks.map((link, index) => (
-                <li key={index}>
-                  <a
-                    href={link.href}
-                    className="text-gray-600 hover:text-slate-700 transition-colors duration-300 font-light"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {showCompanySection && companyLinks.length > 0 && (
+            <div>
+              <h4 className="text-lg font-light text-gray-900 mb-6 tracking-wide">
+                {companyTitle}
+              </h4>
+              <ul className="space-y-3">
+                {companyLinks.map((link, index) => (
+                  <li key={index}>
+                    <a
+                      href={link.href}
+                      className="text-gray-600 hover:text-slate-700 transition-colors duration-300 font-light"
+                    >
+                      {link.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Support Links */}
-          <div>
-            <h4 className="text-lg font-light text-gray-900 mb-6 tracking-wide">
-              Support
-            </h4>
-            <ul className="space-y-3">
-              {supportLinks.map((link, index) => (
-                <li key={index}>
-                  <a
-                    href={link.href}
-                    className="text-gray-600 hover:text-slate-700 transition-colors duration-300 font-light"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {showSupportSection && supportLinks.length > 0 && (
+            <div>
+              <h4 className="text-lg font-light text-gray-900 mb-6 tracking-wide">
+                {supportTitle}
+              </h4>
+              <ul className="space-y-3">
+                {supportLinks.map((link, index) => (
+                  <li key={index}>
+                    <a
+                      href={link.href}
+                      className="text-gray-600 hover:text-slate-700 transition-colors duration-300 font-light"
+                    >
+                      {link.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         {/* Newsletter Section */}
@@ -125,17 +141,19 @@ export default function TaviFooter({
             </p>
 
             {/* Legal Links */}
-            <div className="flex flex-wrap gap-6">
-              {legalLinks.map((link, index) => (
-                <a
-                  key={index}
-                  href={link.href}
-                  className="text-gray-600 hover:text-slate-700 text-sm transition-colors duration-300 font-light"
-                >
-                  {link.name}
-                </a>
-              ))}
-            </div>
+            {showLegalSection && legalLinks.length > 0 && (
+              <div className="flex flex-wrap gap-6">
+                {legalLinks.map((link, index) => (
+                  <a
+                    key={index}
+                    href={link.href}
+                    className="text-gray-600 hover:text-slate-700 text-sm transition-colors duration-300 font-light"
+                  >
+                    {link.name}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -129,7 +129,7 @@ function TaviProductGrid({
                   {/* Product Info - Left aligned, no box */}
                   <div className="text-left space-y-2">
                     <h3 className="text-lg font-light text-gray-900 group-hover:text-slate-700 transition-colors duration-300">
-                      {product.title}
+                      {product.title || product.name}
                     </h3>
                     
                     {(product.shortDescription || product.description) && (
