@@ -14,6 +14,8 @@ import { ProductDetailsSectionComponent } from "@/builder/components/product-det
 import HeaderSectionComponent from "@/builder/components/sections/header-section";
 import FooterSectionComponent from "@/builder/components/sections/footer-section";
 
+type _Unused = unknown;
+
 // Theme-specific imports
 import FashionHeader from "@/builder/themes/fashion/header";
 import FashionEcommerceHero from "@/builder/themes/fashion/ecommerce-hero";
@@ -44,9 +46,11 @@ interface SectionProps {
   isSelected?: boolean;
   onSelect?: (sectionId: string) => void;
   siteId?: string;
-  products?: any[]; // Products to pass to product-related sections
-  site?: { subdomain: string }; // Site data for linking
-  currentProduct?: any; // Current product being viewed (for product pages)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  products?: any[];
+  site?: { subdomain: string };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  currentProduct?: any;
 }
 
 export function Section({
@@ -212,7 +216,7 @@ export function Section({
 
   return (
     <div
-      className={`relative ${!isPreview ? "cursor-pointer" : ""} ${
+      className={`relative ${!isPreview && onSelect ? "cursor-pointer" : ""} ${
         isSelected ? "ring-2 ring-blue-500" : ""
       }`}
       onClick={handleClick}

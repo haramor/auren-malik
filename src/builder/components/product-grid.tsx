@@ -22,7 +22,7 @@ export interface ProductGridProps {
     price?: number; // Sanity stores price as dollars, not cents
     basePrice?: number; // Alternative price field
     sku?: string | null;
-    images?: any[];
+    images?: Array<{ src: string; alt?: string; caption?: string }>;
     category?: string | null;
     hasVariants?: boolean;
     slug?: { current: string } | string; // Product slug for URL
@@ -56,7 +56,7 @@ export default function ProductGrid({
   showTitle = true,
   showDescription = true,
   showViewAllButton = true,
-  viewAllLink = "/categories/all",
+  viewAllLink = "/products",
   viewAllText = "View all",
   gridCols = 4,
   showCategory = true,

@@ -1,4 +1,8 @@
-export default {
+interface ValidationRule {
+  required(): ValidationRule;
+}
+
+const pageSchema = {
     name: 'page',
     type: 'document',
     title: 'Page',
@@ -7,7 +11,7 @@ export default {
             name: 'title',
             type: 'string',
             title: 'Page Title',
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'slug',
@@ -17,7 +21,7 @@ export default {
                 source: 'title',
                 maxLength: 96
             },
-            validation: (Rule: any) => Rule.required()
+            validation: (rule: ValidationRule) => rule.required()
         },
         {
             name: 'description',
@@ -56,4 +60,6 @@ export default {
             initialValue: false
         }
     ]
-} 
+}
+
+export default pageSchema; 

@@ -1,14 +1,22 @@
-"use client"
+"use client";
 
-import { Mail, Phone, MapPin, Instagram, Facebook, Twitter, Leaf } from "lucide-react"
-import Link from "next/link"
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Instagram,
+  Facebook,
+  Twitter,
+  Leaf,
+} from "lucide-react";
+import Link from "next/link";
 
 interface SkincareFooterProps {
-  companyName?: string
-  description?: string
-  showSocial?: boolean
-  showNewsletter?: boolean
-  className?: string
+  companyName?: string;
+  description?: string;
+  showSocial?: boolean;
+  showNewsletter?: boolean;
+  className?: string;
 }
 
 export default function SkincareFooter({
@@ -16,10 +24,12 @@ export default function SkincareFooter({
   description = "Nurturing your skin with nature's finest ingredients. Experience the gentle power of botanical skincare.",
   showSocial = true,
   showNewsletter = true,
-  className = ""
+  className = "",
 }: SkincareFooterProps) {
   return (
-    <footer className={`bg-gradient-to-br from-green-50 via-white to-emerald-50 border-t border-green-100 ${className}`}>
+    <footer
+      className={`bg-gradient-to-br from-green-50 via-white to-emerald-50 border-t border-green-100 ${className}`}
+    >
       <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand Column */}
@@ -35,7 +45,7 @@ export default function SkincareFooter({
             <p className="text-gray-600 leading-relaxed font-light max-w-md mb-8">
               {description}
             </p>
-            
+
             {showSocial && (
               <div className="flex space-x-4">
                 <a
@@ -62,14 +72,16 @@ export default function SkincareFooter({
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-lg font-serif font-medium text-gray-800 mb-6">Quick Links</h3>
+            <h3 className="text-lg font-serif font-medium text-gray-800 mb-6">
+              Quick Links
+            </h3>
             <ul className="space-y-4">
               {[
                 { name: "About Us", href: "/about" },
                 { name: "Products", href: "/products" },
                 { name: "Ingredients", href: "/ingredients" },
                 { name: "Skincare Guide", href: "/guide" },
-                { name: "Reviews", href: "/reviews" }
+                { name: "Reviews", href: "/reviews" },
               ].map((link) => (
                 <li key={link.name}>
                   <Link
@@ -85,14 +97,16 @@ export default function SkincareFooter({
 
           {/* Customer Care */}
           <div>
-            <h3 className="text-lg font-serif font-medium text-gray-800 mb-6">Customer Care</h3>
+            <h3 className="text-lg font-serif font-medium text-gray-800 mb-6">
+              Customer Care
+            </h3>
             <ul className="space-y-4">
               {[
                 { name: "Contact Us", href: "/contact" },
                 { name: "Shipping Info", href: "/shipping" },
                 { name: "Returns", href: "/returns" },
                 { name: "Size Guide", href: "/size-guide" },
-                { name: "FAQ", href: "/faq" }
+                { name: "FAQ", href: "/faq" },
               ].map((link) => (
                 <li key={link.name}>
                   <Link
@@ -115,7 +129,8 @@ export default function SkincareFooter({
                 Join Our Wellness Community
               </h3>
               <p className="text-gray-600 font-light mb-8">
-                Get exclusive skincare tips, product launches, and wellness insights delivered to your inbox.
+                Get exclusive skincare tips, product launches, and wellness
+                insights delivered to your inbox.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
                 <input
@@ -140,7 +155,9 @@ export default function SkincareFooter({
               </div>
               <div>
                 <p className="text-sm text-gray-500 font-light">Email us</p>
-                <p className="text-gray-800 font-medium">hello@glowbeauty.com</p>
+                <p className="text-gray-800 font-medium">
+                  hello@glowbeauty.com
+                </p>
               </div>
             </div>
 
@@ -168,22 +185,37 @@ export default function SkincareFooter({
 
         {/* Bottom Bar */}
         <div className="mt-16 pt-8 border-t border-green-200 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-          <p className="text-sm text-gray-500 font-light">
-            © 2024 {companyName}. All rights reserved.
-          </p>
+          <div className="flex items-center gap-4">
+            <p className="text-sm text-gray-500 font-light">
+              © 2024 {companyName}. All rights reserved.
+            </p>
+            <span className="text-sm text-gray-500 font-light">•</span>
+            <p className="text-sm text-gray-500 font-medium">
+              Domestic Sales Only
+            </p>
+          </div>
           <div className="flex space-x-6">
-            <Link href="/privacy" className="text-sm text-gray-500 hover:text-green-600 font-light transition-colors">
+            <Link
+              href="/privacy"
+              className="text-sm text-gray-500 hover:text-green-600 font-light transition-colors"
+            >
               Privacy Policy
             </Link>
-            <Link href="/terms" className="text-sm text-gray-500 hover:text-green-600 font-light transition-colors">
+            <Link
+              href="/terms"
+              className="text-sm text-gray-500 hover:text-green-600 font-light transition-colors"
+            >
               Terms of Service
             </Link>
-            <Link href="/cookies" className="text-sm text-gray-500 hover:text-green-600 font-light transition-colors">
+            <Link
+              href="/cookies"
+              className="text-sm text-gray-500 hover:text-green-600 font-light transition-colors"
+            >
               Cookie Policy
             </Link>
           </div>
         </div>
       </div>
     </footer>
-  )
-} 
+  );
+}

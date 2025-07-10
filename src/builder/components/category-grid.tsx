@@ -20,7 +20,7 @@ export interface CategoryGridProps {
     description?: string | null;
     priceInCents?: number | null;
     sku?: string | null;
-    images?: any[];
+    images?: Array<{ src: string; alt?: string; caption?: string }>;
     category?: string | null;
     hasVariants?: boolean;
     variants?: Array<{
@@ -75,9 +75,7 @@ export default function CategoryGrid({
             found
           </p>
           {category?.description && (
-            <p className="text-muted-foreground mt-2">
-              {category.description}
-            </p>
+            <p className="text-muted-foreground mt-2">{category.description}</p>
           )}
         </div>
 
@@ -132,7 +130,9 @@ export default function CategoryGrid({
             <div className="flex flex-wrap gap-2">
               <Link href="/categories/all">
                 <Button
-                  variant={currentCategorySlug === "all" ? "default" : "outline"}
+                  variant={
+                    currentCategorySlug === "all" ? "default" : "outline"
+                  }
                   size="sm"
                 >
                   All products
@@ -142,9 +142,7 @@ export default function CategoryGrid({
                 <Link key={cat.slug} href={`/categories/${cat.slug}`}>
                   <Button
                     variant={
-                      currentCategorySlug === cat.slug
-                        ? "default"
-                        : "outline"
+                      currentCategorySlug === cat.slug ? "default" : "outline"
                     }
                     size="sm"
                     className="capitalize"
@@ -160,4 +158,4 @@ export default function CategoryGrid({
       </div>
     </div>
   );
-} 
+}

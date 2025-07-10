@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Search, Menu, ExternalLink } from "lucide-react";
@@ -70,13 +70,8 @@ HeaderProps) {
     }>
   >([]);
 
-  useEffect(() => {
-    if (!isPreview && siteId) {
-      loadCategories();
-    }
-  }, [isPreview, siteId]);
-
-  const loadCategories = async () => {
+  // Fetch categories from API when not in preview mode
+  const loadCategories = useCallback(async () => {
     try {
       if (!siteId) return;
       const apiCategories = await builderAPI.getProductCategories(siteId);
@@ -86,7 +81,13 @@ HeaderProps) {
       // Fallback to default categories on error
       setDynamicCategories([]);
     }
-  };
+  }, [siteId]);
+
+  useEffect(() => {
+    if (!isPreview && siteId) {
+      loadCategories();
+    }
+  }, [isPreview, siteId, loadCategories]);
 
   const handleOpenCart = () => {
     if (isPreview) {
@@ -138,7 +139,7 @@ HeaderProps) {
             <Link
               key={index}
               href={isPreview ? "#" : `/categories/${category.slug}`}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm font-medium text-muted-foreground"
             >
               {category.name}
             </Link>
@@ -148,7 +149,7 @@ HeaderProps) {
               key={index}
               href={isPreview ? "#" : link.href}
               target={link.external && !isPreview ? "_blank" : undefined}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5"
+              className="text-sm font-medium text-muted-foreground flex items-center gap-1.5"
             >
               {link.name}{" "}
               {link.external && <ExternalLink className="size-3.5" />}

@@ -77,7 +77,7 @@ const mainDomainAuth = nextAuthHandler((req) => {
 // Main middleware function to handle subdomain routing
 export default function middleware(
   req: NextRequest,
-  ctx: any
+  ctx: unknown
 ) {
   const { pathname } = req.nextUrl;
 
@@ -92,6 +92,24 @@ export default function middleware(
         { error: "Too many requests. Please try again later." },
         { status: 429 }
       );
+    }
+  }
+
+  // Apply CSRF Origin check for checkout POSTs
+  if (pathname.startsWith("/api/stripe/checkout") && req.method === "POST") {
+    const origin = req.headers.get("origin") || "";
+    const host = req.headers.get("host") || "";
+
+    const isAllowed =
+      // Allow same-origin (including sub-domains) in production
+      origin.endsWith(`.${host}`) ||
+      origin === `https://${host}` ||
+      // Allow local dev
+      origin.startsWith("http://localhost") ||
+      origin.startsWith("http://127.0.0.1");
+
+    if (!isAllowed) {
+      return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
     }
   }
 
@@ -119,7 +137,8 @@ export default function middleware(
 
   // For non-public API routes, apply authentication checks
   if (pathname.startsWith("/api") && !isPublicApiRoute) {
-    return mainDomainAuth(req, ctx);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mainDomainAuth(req, ctx as any);
   }
 
   // For public API routes, allow through with no auth
@@ -146,7 +165,8 @@ export default function middleware(
   }
 
   // otherwise—no subdomain—apply NextAuth
-  return mainDomainAuth(req, ctx);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return mainDomainAuth(req, ctx as any);
 }
 
 export const config = {

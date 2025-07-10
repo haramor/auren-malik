@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, User, Menu, X } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useSecureCart } from "@/hooks/useSecureCart";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
@@ -53,10 +54,13 @@ export default function SkincareHeader({
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-3">
             {logo?.image ? (
-              <img
+              <Image
                 src={logo.image}
                 alt={logo.text || title}
+                width={160}
+                height={40}
                 className="h-10 w-auto"
+                priority
               />
             ) : (
               <div className="flex items-center space-x-2">

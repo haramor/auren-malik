@@ -5,15 +5,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { FitnessProductGridSection } from "@/types/builder";
 import { useProducts } from "@/hooks/useProducts";
+import type { Product } from "@/lib/api";
+
+// Local extension of Product to include converted-field aliases used in the grid code
+type DisplayProduct = Product & {
+  id?: string; // alias of _id after conversion
+  name?: string; // alias of title after conversion
+  priceInCents?: number; // ensured cents pricing
+};
 
 interface FitnessProductGridSectionProps extends FitnessProductGridSection {
   isPreview?: boolean;
   siteId?: string;
   primaryColor?: string;
   secondaryColor?: string;
-  products?: any[]; // Products passed from parent
+  products?: DisplayProduct[]; // Products passed from parent
   site?: { subdomain: string }; // Site data with subdomain
-  currentProduct?: any; // Current product to exclude from grid (for related products)
+  currentProduct?: DisplayProduct; // Current product to exclude from grid (for related products)
 }
 
 // Wrapper component that handles data fetching
@@ -25,27 +33,31 @@ export function FitnessProductGridSectionComponent({
   currentProduct,
   ...section
 }: FitnessProductGridSectionProps) {
-  const { products: fetchedProducts } = useProducts(
+  const { products: rawFetchedProducts } = useProducts(
     siteId,
     section.selectedProducts,
     isPreview
   );
 
+  const fetchedProducts = rawFetchedProducts as unknown as DisplayProduct[];
+
   // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
-  let products = passedProducts || fetchedProducts;
+  let products: DisplayProduct[] = passedProducts ?? fetchedProducts;
 
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
-    const filteredProducts = passedProducts.filter((product: any) =>
-      section.selectedProducts!.includes(product._id || product.id)
+    const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
+      section.selectedProducts!.includes((product._id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
-      .map((id) => filteredProducts.find((p: any) => (p._id || p.id) === id))
-      .filter(Boolean);
+      .map((id) =>
+        filteredProducts.find((p: DisplayProduct) => (p._id ?? p.id) === id)
+      )
+      .filter(Boolean) as DisplayProduct[];
 
-    products = orderedProducts;
+    products = orderedProducts as DisplayProduct[];
   }
 
   // Debug logging
@@ -63,10 +75,11 @@ export function FitnessProductGridSectionComponent({
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
     const originalCount = products.length;
-    products = products.filter(
-      (product: any) =>
-        product._id !== currentProduct._id && product.id !== currentProduct._id
-    );
+    products = products.filter((product: DisplayProduct) => {
+      const currentId = currentProduct._id ?? currentProduct.id;
+      const prodId = product._id ?? product.id;
+      return prodId !== currentId;
+    });
     console.log(
       "🔍 Filtered fitness products:",
       originalCount,
@@ -86,33 +99,10 @@ export function FitnessProductGridSectionComponent({
   );
 }
 
-interface Product {
-  _id?: string;
-  id?: string; // Converted format
-  title?: string;
-  name?: string; // Converted format
-  price?: number;
-  priceInCents?: number; // Converted format
-  basePrice?: number; // Alternative price field
-  images?: Array<{
-    src: string;
-    alt: string;
-  }>;
-  category?: string;
-  featured?: boolean;
-  slug?:
-    | {
-        current: string;
-      }
-    | string; // Can be object or string
-  description?: string; // For converted format
-  shortDescription?: string; // Alternative description field
-}
-
 interface FitnessProductGridProps {
   title?: string;
   description?: string;
-  products?: Product[];
+  products?: DisplayProduct[];
   showTitle?: boolean;
   showDescription?: boolean;
   showViewAllButton?: boolean;
@@ -157,15 +147,17 @@ export default function FitnessProductGrid({
 }: // secondaryColor,
 FitnessProductGridProps) {
   // Filter and limit products
-  let filteredProducts = products || [];
+  let filteredProducts: DisplayProduct[] = products ?? [];
 
   if (showFeaturedOnly) {
-    filteredProducts = filteredProducts.filter((product) => product.featured);
+    filteredProducts = filteredProducts.filter(
+      (product: DisplayProduct) => product.featured
+    );
   }
 
   if (selectedProducts.length > 0) {
-    filteredProducts = filteredProducts.filter((product) =>
-      selectedProducts.includes(product._id || product.id || "")
+    filteredProducts = filteredProducts.filter((product: DisplayProduct) =>
+      selectedProducts.includes((product._id ?? product.id) as string)
     );
   }
 

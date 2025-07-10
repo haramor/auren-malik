@@ -2,6 +2,32 @@ import { serverSanityClient } from '@/lib/sanity';
 import { v4 as uuidv4 } from 'uuid';
 import { processProductImageUrl } from '@/lib/image-helpers';
 
+export interface SiteStructure {
+    siteData: {
+        subdomain: string;
+        title: string;
+        description?: string;
+        primaryColor?: string;
+        secondaryColor?: string;
+    };
+    marketingContent: {
+        heroHeadline: string;
+        heroSubtext: string;
+    };
+    productData: {
+        title: string;
+        shortDescription?: string;
+        description?: string;
+        basePrice: number;
+        category: string;
+        sku?: string;
+        seoTitle?: string;
+        seoDescription?: string;
+        specifications?: Array<{ name: string; value: string }>;
+        tags?: string[];
+    };
+}
+
 const API_KEY = process.env.GEMINI_API_KEY || '';
 const PREPROCESSOR_MODEL_NAME = 'gemini-1.5-flash-latest';
 const PREPROCESSOR_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${PREPROCESSOR_MODEL_NAME}:generateContent?key=${API_KEY}`;
@@ -11,9 +37,9 @@ const PREPROCESSOR_API_URL = `https://generativelanguage.googleapis.com/v1beta/m
  */
 export async function generateSiteFromConversation(
     conversationHistory: Array<{ role: string; content: string }>,
-    productImageJson?: any,
+    productImageJson?: unknown,
     _productImageUrl?: string
-): Promise<any> {
+): Promise<Record<string, unknown>> {
     const systemInstruction = `You are an expert e-commerce site generator. Analyze the conversation history and product information to create a comprehensive online store.
 
 Generate a JSON response with the following structure:
@@ -136,9 +162,9 @@ Only respond with valid JSON - no additional text.`;
  */
 export async function createSiteWithProduct(
     userId: string,
-    siteStructure: any,
+    siteStructure: SiteStructure,
     productImageUrl?: string
-): Promise<{ site: any; product: any }> {
+): Promise<{ site: Record<string, unknown>; product: Record<string, unknown> }> {
     try {
         // Check if subdomain is available, generate alternative if not
         let subdomain = siteStructure.siteData.subdomain;

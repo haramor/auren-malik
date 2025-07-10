@@ -7,6 +7,21 @@ import { serverSanityClient } from '@/lib/sanity'
 import type { SecureCartItem } from '@/types/cart'
 import sgMail from '@sendgrid/mail'
 
+// Local line item type reflecting the structure we build for Stripe
+type LocalLineItem = {
+  price_data: {
+    currency: string
+    product_data: {
+      name: string
+      description?: string
+      images?: string[]
+    }
+    unit_amount: number
+    tax_behavior: 'exclusive'
+  }
+  quantity: number
+}
+
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-05-28.basil",
 })
@@ -30,15 +45,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate that cart items have the expected structure (SecureCartItem)
-    const validCartItems: SecureCartItem[] = cartItems.map((item: any) => {
+    const validCartItems: SecureCartItem[] = cartItems.map((item: Record<string, unknown>) => {
       if (!item.productId || typeof item.quantity !== 'number' || item.quantity <= 0) {
         throw new Error(`Invalid cart item: ${JSON.stringify(item)}`)
       }
       return {
-        productId: item.productId,
-        variantId: item.variantId || undefined,
-        quantity: item.quantity,
-        timestamp: item.timestamp || new Date().toISOString(),
+        productId: item.productId as string,
+        variantId: (item.variantId as string | undefined) || undefined,
+        quantity: item.quantity as number,
+        timestamp: (item.timestamp as string | undefined) || new Date().toISOString(),
       }
     })
 
@@ -126,11 +141,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Build validated line items using server-side product data
-    const lineItems: any[] = []
+    const lineItems: LocalLineItem[] = []
     let validatedCartTotal = 0
 
     for (const cartItem of validCartItems) {
-      const product = products.find((p: any) => p._id === cartItem.productId)
+      const product = products.find((p: { _id: string }) => p._id === cartItem.productId)
       
       if (!product) {
         console.warn(`Product ${cartItem.productId} not found or doesn't belong to site ${subdomain}`)
@@ -148,7 +163,7 @@ export async function POST(request: NextRequest) {
 
       if (cartItem.variantId && product.variants) {
         console.log(`Looking for variant ${cartItem.variantId} in product ${cartItem.productId}:`, {
-          productVariants: product.variants.map((v: any) => ({ 
+          productVariants: product.variants.map((v: { _key?: string; name?: string; price?: number }) => ({ 
             _key: v._key, 
             name: v.name, 
             price: v.price 
@@ -158,7 +173,7 @@ export async function POST(request: NextRequest) {
         });
         
         // Try matching by _key first, then by name if _key is undefined
-        const variant = product.variants.find((v: any) => 
+        const variant = product.variants.find((v: { _key?: string; name?: string; price?: number }) => 
           v._key === cartItem.variantId || v.name === cartItem.variantId
         )
         if (variant) {
@@ -180,7 +195,7 @@ export async function POST(request: NextRequest) {
           product_data: {
             name: product.title + (variantName ? ` - ${variantName}` : ''),
             description: product.description || undefined,
-            images: product.images?.map((img: any) => img.src).filter(Boolean) || [],
+            images: product.images?.map((img: { src?: string }) => img.src as string).filter(Boolean) || [],
           },
           unit_amount: effectivePrice, // Use server-side price
           tax_behavior: 'exclusive' as const,
@@ -211,9 +226,10 @@ export async function POST(request: NextRequest) {
             description: 'State and local sales tax',
           },
           unit_amount: taxAmount,
+          tax_behavior: 'exclusive',
         },
         quantity: 1,
-      })
+      } as LocalLineItem)
       console.log(`Added manual 8% tax: $${taxAmount/100}`)
     }
 
@@ -247,7 +263,7 @@ export async function POST(request: NextRequest) {
         subdomain,
         siteOwnerId: siteOwnerInfo.userId,
         items: {
-          create: lineItems.map((item: any) => ({
+          create: lineItems.map((item) => ({
             productName: item.price_data.product_data.name,
             productDescription: item.price_data.product_data.description || null,
             productImages: item.price_data.product_data.images || [],
@@ -265,8 +281,8 @@ export async function POST(request: NextRequest) {
     const orderDate = new Date().toLocaleDateString('en-US');
 
     const productRowsHtml = lineItems
-      .filter((li: any) => li.price_data.product_data.name !== 'Sales Tax (8%)')
-      .map((li: any) => {
+      .filter((li) => li.price_data.product_data.name !== 'Sales Tax (8%)')
+      .map((li) => {
         const eachPrice = formatCurrency(li.price_data.unit_amount);
         const lineTotal = formatCurrency(li.price_data.unit_amount * li.quantity);
         return `<tr>
@@ -333,7 +349,7 @@ export async function POST(request: NextRequest) {
     // Create checkout session using the site owner's Stripe Connect account
     const returnUrl = `${request.headers.get("origin")}/sites/${subdomain}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
     
-    const sessionConfig: any = {
+    const sessionConfig: Record<string, unknown> = {
       ui_mode: "embedded",
       line_items: lineItems,
       mode: "payment",

@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
         if (siteId) {
             // Get products for a specific site (no auth required)
             let query = `*[_type == "product" && references($siteId)]`
-            const params: any = { siteId }
+            const params: Record<string, string> = { siteId }
 
             if (category && category !== 'all') {
                 query += ` && category == $category`

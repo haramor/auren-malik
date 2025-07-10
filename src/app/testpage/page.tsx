@@ -42,7 +42,10 @@ export default function TestPage() {
   ]);
 
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
-  const [currentImageJson, setCurrentImageJson] = useState<any>(null); // Store JSON for modifications
+  type ImageJson = Record<string, unknown>;
+  const [currentImageJson, setCurrentImageJson] = useState<ImageJson | null>(
+    null
+  ); // Store JSON for modifications
   const [isLoading, setIsLoading] = useState(false);
   const [_error, setError] = useState<string | null>(null);
 
@@ -68,7 +71,7 @@ export default function TestPage() {
       ];
 
       // Prepare request body - use existing JSON for modifications if available
-      const requestBody: any = {};
+      const requestBody: Record<string, unknown> = {};
 
       if (currentImageJson) {
         // If we have existing JSON, modify it based on user feedback
@@ -103,7 +106,6 @@ export default function TestPage() {
         throw new Error("No image URL received");
       }
     } catch (err) {
-      // eslint-disable-next-line no-console
       console.error("Error generating image:", err);
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {

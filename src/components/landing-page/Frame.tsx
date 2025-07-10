@@ -5,72 +5,90 @@ import Image from "next/image";
 // import loadingAnimated from "./loading-animated.svg";
 
 export const FrameOne = ({ className = "" }: { className?: string }) => (
-    <div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
-      {/* Gradient "04" heading */}
-      <div className="relative w-[79px] h-[57px] flex items-center justify-center">
-        <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">01</span>
-      </div>
-  
-      <div className="inline-flex items-center justify-center gap-8">
-        <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
-          Tell Us Your Vision
-        </h2>
-      </div>
-  
-      {/* Image mockup */}
-      <Image
-        src="/1-min.png"
-        alt="Promote and Profit"
-        width={822}
-        height={387}
-        className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
-        priority
-      />
+  <div
+    className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}
+  >
+    {/* Gradient "04" heading */}
+    <div className="relative w-[79px] h-[57px] flex items-center justify-center">
+      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">
+        01
+      </span>
     </div>
-  );
+
+    <div className="inline-flex items-center justify-center gap-8">
+      <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
+        Tell Us Your Vision
+      </h2>
+    </div>
+
+    {/* Image mockup */}
+    <Image
+      src="/1-min.png"
+      alt="Promote and Profit"
+      width={822}
+      height={387}
+      className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+      priority
+    />
+  </div>
+);
 
 export const FrameTwo = ({ className = "" }: { className?: string }) => (
-<div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
+  <div
+    className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}
+  >
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
-    <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">02</span>
+      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">
+        02
+      </span>
     </div>
 
     <div className="inline-flex items-center justify-center gap-8">
-    <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
+      <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
         We Handle Production
-    </h2>
+      </h2>
     </div>
 
     {/* Image mockup */}
-    <img
-    src="/2-min.png"
-    alt="Promote and Profit"
-    className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+    <Image
+      src="/2-min.png"
+      alt="Promote and Profit"
+      width={822}
+      height={387}
+      className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+      priority
     />
-</div>
+  </div>
 );
-  
+
 export const FrameThree = ({ className = "" }: { className?: string }) => (
-<div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
+  <div
+    className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}
+  >
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
-    <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">03</span>
+      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">
+        03
+      </span>
     </div>
 
     <div className="inline-flex items-center justify-center gap-8">
-    <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
+      <h2 className="w-[474px] font-semibold text-gray-800 text-5xl text-center tracking-[-1.92px] leading-[57px]">
         Your Website Is Live
-    </h2>
+      </h2>
     </div>
 
     {/* Image mockup */}
-    <img
-    src="/3-min.png"
-    alt="Promote and Profit"
-    className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+    <Image
+      src="/3-min.png"
+      alt="Promote and Profit"
+      width={822}
+      height={387}
+      className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+      priority
     />
-</div>
+  </div>
 );
 
 // export const FrameTwo = () => {
@@ -249,7 +267,7 @@ export const FrameThree = ({ className = "" }: { className?: string }) => (
 //       </div>
 //     </div>
 //   );
-// }; 
+// };
 
 // import React from "react";
 // import cf41959C4654C84A4623Af1Ec0Ade341 from "./6cf41959-c465-4c84-a462-3af1ec0ade34-1.png";
@@ -311,17 +329,7 @@ export const ProductCard1 = () => {
       </div>
 
       <div className="absolute w-[206px] h-[264px] top-0 left-[47px]">
-        <img
-          className="absolute w-[158px] h-[237px] top-0 left-0 object-cover"
-          alt="Element"
-        //   src={cf41959C4654C84A4623Af1Ec0Ade341}
-        />
-
-        <img
-          className="absolute w-[206px] h-[264px] top-0 left-0 object-cover"
-          alt="Screenshot"
-        //   src={screenshot20250625At94602Pm1}
-        />
+        {/* Placeholder images removed to comply with Next.js image rules */}
       </div>
     </div>
   );
@@ -334,7 +342,11 @@ export const Facebook = Placeholder;
 export const Facebook1 = Placeholder;
 export const Facebook2 = Placeholder;
 export const Facebook3 = Placeholder;
-export const FacebookWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const FacebookWrapper = ({
+  children,
+}: {
+  children?: React.ReactNode;
+}) => <>{children}</>;
 export const IconComponentNode = Placeholder;
 export const Instagram = Placeholder;
 export const Instagram1 = Placeholder;
@@ -342,22 +354,40 @@ export const Instagram2 = Placeholder;
 export const Instagram3 = Placeholder;
 export const Instagram4 = Placeholder;
 export const Instagram5 = Placeholder;
-export const InstagramWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const InstagramWrapper = ({
+  children,
+}: {
+  children?: React.ReactNode;
+}) => <>{children}</>;
 export const Tiktok = Placeholder;
 export const Tiktok1 = Placeholder;
-export const TiktokWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const TiktokWrapper = ({ children }: { children?: React.ReactNode }) => (
+  <>{children}</>
+);
 export const Twitter = Placeholder;
 export const Twitter1 = Placeholder;
-export const TwitterWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
-export const TypeSelectorWrapper = ({children}:{children?:React.ReactNode}) => <>{children}</>;
+export const TwitterWrapper = ({
+  children,
+}: {
+  children?: React.ReactNode;
+}) => <>{children}</>;
+export const TypeSelectorWrapper = ({
+  children,
+}: {
+  children?: React.ReactNode;
+}) => <>{children}</>;
 
 // ---------------- FRAME FOUR (04) ----------------
 
 export const FrameFour = ({ className = "" }: { className?: string }) => (
-  <div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
+  <div
+    className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}
+  >
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
-      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">04</span>
+      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">
+        04
+      </span>
     </div>
 
     <div className="inline-flex items-center justify-center gap-8">
@@ -367,19 +397,26 @@ export const FrameFour = ({ className = "" }: { className?: string }) => (
     </div>
 
     {/* Image mockup */}
-    <img
+    <Image
       src="/4-min.png"
       alt="Promote and Profit"
+      width={822}
+      height={387}
       className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+      priority
     />
   </div>
 );
 
 export const FrameFive = ({ className = "" }: { className?: string }) => (
-  <div className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}>
+  <div
+    className={`flex flex-col h-[623px] items-center gap-[17px] pt relative mx-auto ${className}`}
+  >
     {/* Gradient "04" heading */}
     <div className="relative w-[79px] h-[57px] flex items-center justify-center">
-      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">05</span>
+      <span className="text-[56px] font-bold leading-none bg-gradient-to-b from-blue-300 to-purple-300 text-transparent bg-clip-text select-none">
+        05
+      </span>
     </div>
 
     <div className="inline-flex items-center justify-center gap-8">
@@ -389,10 +426,13 @@ export const FrameFive = ({ className = "" }: { className?: string }) => (
     </div>
 
     {/* Image mockup */}
-    <img
+    <Image
       src="/5-min.png"
       alt="Promote and Profit"
+      width={822}
+      height={387}
       className="w-[822px] h-[387px] rounded-3xl object-cover shadow-md"
+      priority
     />
   </div>
 );

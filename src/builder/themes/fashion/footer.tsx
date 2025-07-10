@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { FooterSection } from "@/types/builder";
 
 interface FashionFooterProps extends Omit<FooterSection, "_type" | "_key"> {
@@ -34,12 +35,13 @@ FashionFooterProps) {
           {/* Brand Section */}
           <div className="lg:col-span-2 space-y-4">
             {logo?.src ? (
-              <img
+              <Image
                 src={logo.src}
                 alt={logo.alt || "Logo"}
                 width={logo.width || 120}
                 height={logo.height || 40}
                 className="filter invert"
+                priority
               />
             ) : (
               <div className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
@@ -145,8 +147,14 @@ FashionFooterProps) {
       <div className="border-t border-gray-800 bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="text-gray-400 text-sm">
-              © {currentYear} Fashion Store. All rights reserved.
+            <div className="flex items-center gap-4">
+              <div className="text-gray-400 text-sm">
+                © {currentYear} Fashion Store. All rights reserved.
+              </div>
+              <span className="text-gray-400 text-sm">•</span>
+              <div className="text-gray-400 text-sm font-medium">
+                Domestic Sales Only
+              </div>
             </div>
 
             {/* Legal Links */}

@@ -1,22 +1,15 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import type { SecureCartItem, CartItemWithDetails, LegacyCartItem } from "@/types/cart";
+import type { SecureCartItem, CartItemWithDetails } from "@/types/cart";
 
 const CART_STORAGE_KEY = "secure_cart_items";
-const LEGACY_CART_STORAGE_KEY = "cart_items";
 
 // Generate site-specific storage key
 const getSiteCartKey = (siteId?: string, subdomain?: string) => {
   if (siteId) return `${CART_STORAGE_KEY}_${siteId}`;
   if (subdomain) return `${CART_STORAGE_KEY}_${subdomain}`;
   return CART_STORAGE_KEY; // Fallback for global cart
-};
-
-const getSiteLegacyCartKey = (siteId?: string, subdomain?: string) => {
-  if (siteId) return `${LEGACY_CART_STORAGE_KEY}_${siteId}`;
-  if (subdomain) return `${LEGACY_CART_STORAGE_KEY}_${subdomain}`;
-  return LEGACY_CART_STORAGE_KEY; // Fallback for global cart
 };
 
 export function useSecureCart(siteId?: string, subdomain?: string) {
@@ -27,9 +20,8 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Get site-specific storage keys
+  // Get site-specific storage key
   const siteCartKey = getSiteCartKey(siteId, subdomain);
-  const siteLegacyCartKey = getSiteLegacyCartKey(siteId, subdomain);
 
   // Load secure cart items from localStorage
   const loadCartItems = useCallback(() => {
@@ -46,71 +38,17 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
           0
         );
         setCartCount(totalCount);
-        
-        // Note: We'll validate cart items after fetchCartDetails is defined
       } else {
-        // Check for legacy cart and migrate
-        migrateLegacyCart();
+        // No cart yet
+        setCartItems([]);
+        setCartCount(0);
       }
     } catch (error) {
       console.error("Error loading cart items:", error);
       setCartItems([]);
       setCartCount(0);
     }
-  }, [siteCartKey, siteLegacyCartKey]);
-
-  // Migrate legacy cart to secure cart format for this specific site
-  const migrateLegacyCart = useCallback(() => {
-    try {
-      // First try site-specific legacy cart
-      let legacyCart = localStorage.getItem(siteLegacyCartKey);
-      let isGlobalMigration = false;
-      
-      // If no site-specific legacy cart, try global legacy cart
-      if (!legacyCart && (siteId || subdomain)) {
-        legacyCart = localStorage.getItem(LEGACY_CART_STORAGE_KEY);
-        isGlobalMigration = true;
-      }
-      
-      if (legacyCart) {
-        const legacyItems: LegacyCartItem[] = JSON.parse(legacyCart);
-        const secureItems: SecureCartItem[] = legacyItems.map(item => ({
-          productId: item.productId,
-          variantId: item.variantId,
-          quantity: item.quantity,
-          timestamp: item.timestamp,
-        }));
-        
-        // Save in new site-specific format
-        localStorage.setItem(siteCartKey, JSON.stringify(secureItems));
-        setCartItems(secureItems);
-        
-        // Calculate count
-        const totalCount = secureItems.reduce(
-          (total: number, item: SecureCartItem) => total + item.quantity, 
-          0
-        );
-        setCartCount(totalCount);
-        
-        // Remove legacy cart (only if it was site-specific or we're migrating global)
-        if (!isGlobalMigration) {
-          localStorage.removeItem(siteLegacyCartKey);
-        } else if (siteId || subdomain) {
-          // For global migration, we'll leave the global legacy cart for other sites to migrate
-          console.log("Migrated global legacy cart to site-specific format");
-        }
-        
-        console.log(`Migrated ${legacyItems.length} legacy cart items to secure format for site`);
-      } else {
-        setCartItems([]);
-        setCartCount(0);
-      }
-    } catch (error) {
-      console.error("Error migrating legacy cart:", error);
-      setCartItems([]);
-      setCartCount(0);
-    }
-  }, [siteCartKey, siteLegacyCartKey, siteId, subdomain]);
+  }, [siteCartKey]);
 
   // Fetch product details for cart items and sync cart count
   const fetchCartDetails = useCallback(async (items: SecureCartItem[] = cartItems) => {
@@ -178,7 +116,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     } finally {
       setIsLoading(false);
     }
-  }, [siteId, subdomain, siteCartKey]);
+  }, [siteId, subdomain, siteCartKey, cartItems]);
 
   // Add item to cart
   const addToCart = useCallback((productId: string, variantId?: string, quantity: number = 1) => {
@@ -248,6 +186,29 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     return updatedItems;
   }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain, fetchCartDetails]);
 
+  // Remove item from cart
+  const removeItem = useCallback((productId: string, variantId: string | undefined) => {
+    const updatedItems = cartItems.filter(
+      item => !(item.productId === productId && item.variantId === variantId)
+    );
+
+    // Also update the detailed cart items immediately for UI reactivity
+    const updatedDetailedItems = cartItemsWithDetails.filter(
+      item => !(item.productId === productId && item.variantId === variantId)
+    );
+
+    setCartItems(updatedItems);
+    setCartItemsWithDetails(updatedDetailedItems);
+    localStorage.setItem(siteCartKey, JSON.stringify(updatedItems));
+    
+    const newCount = updatedItems.reduce((total, item) => total + item.quantity, 0);
+    setCartCount(newCount);
+
+    window.dispatchEvent(new CustomEvent("cartUpdated", {
+      detail: { siteId, subdomain }
+    }));
+  }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain]);
+
   // Update item quantity
   const updateQuantity = useCallback((productId: string, variantId: string | undefined, newQuantity: number) => {
     if (newQuantity <= 0) {
@@ -278,30 +239,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     window.dispatchEvent(new CustomEvent("cartUpdated", {
       detail: { siteId, subdomain }
     }));
-  }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain]);
-
-  // Remove item from cart
-  const removeItem = useCallback((productId: string, variantId: string | undefined) => {
-    const updatedItems = cartItems.filter(
-      item => !(item.productId === productId && item.variantId === variantId)
-    );
-
-    // Also update the detailed cart items immediately for UI reactivity
-    const updatedDetailedItems = cartItemsWithDetails.filter(
-      item => !(item.productId === productId && item.variantId === variantId)
-    );
-
-    setCartItems(updatedItems);
-    setCartItemsWithDetails(updatedDetailedItems);
-    localStorage.setItem(siteCartKey, JSON.stringify(updatedItems));
-    
-    const newCount = updatedItems.reduce((total, item) => total + item.quantity, 0);
-    setCartCount(newCount);
-
-    window.dispatchEvent(new CustomEvent("cartUpdated", {
-      detail: { siteId, subdomain }
-    }));
-  }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain]);
+  }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain, removeItem]);
 
   // Clear entire cart
   const clearCart = useCallback(() => {

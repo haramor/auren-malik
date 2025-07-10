@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
         hostname: process.env.CLOUDFRONT_DOMAIN || "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.builder.io",
+        pathname: "/**",
+      },
     ],
   },
 };
