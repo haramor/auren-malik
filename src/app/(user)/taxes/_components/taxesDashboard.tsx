@@ -1,15 +1,11 @@
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useStripeConnect from "@/hooks/useStripeConnect";
-import {
-  ConnectNotificationBanner,
-  ConnectComponentsProvider,
-  ConnectTaxSettings,
-  ConnectTaxRegistrations,
-  ConnectDocuments,
-} from "@stripe/react-connect-js";
-import { useState } from "react";
-import { NotificationCount } from "@stripe/connect-js";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ConnectComponentsProvider } from "@stripe/react-connect-js";
+// import { useState } from "react";
+// import { NotificationCount } from "@stripe/connect-js";
+// import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Info } from "lucide-react";
 
 export default function TaxesDashboard() {
   const user = useCurrentUser();
@@ -19,19 +15,15 @@ export default function TaxesDashboard() {
   );
 
   // 0 = no notifications, 1 = notifications, 2 = notifications dismissed
-  const [notificationDisplayState, setNotificationDisplayState] = useState(0);
+  // const [notificationDisplayState, setNotificationDisplayState] = useState(0);
 
-  const handleNotificationsChange = ({ total }: NotificationCount) => {
-    if (total > 0) {
-      setNotificationDisplayState(1);
-    } else {
-      setNotificationDisplayState(2);
-    }
-  };
-
-  const [taxSettingsLoading, setTaxSettingsLoading] = useState(true);
-  const [taxRegistrationsLoading, setTaxRegistrationsLoading] = useState(true);
-  const [taxInvoicesLoading, setTaxInvoicesLoading] = useState(true);
+  // const handleNotificationsChange = ({ total }: NotificationCount) => {
+  //   if (total > 0) {
+  //     setNotificationDisplayState(1);
+  //   } else {
+  //     setNotificationDisplayState(2);
+  //   }
+  // };
 
   // Early return if no user ID or stripe connect instance
   if (!user?.stripeConnectAccountId || !stripeConnectInstance) {
@@ -42,7 +34,7 @@ export default function TaxesDashboard() {
     <>
       <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
         <div className="space-y-4">
-          {notificationDisplayState < 2 && (
+          {/* {notificationDisplayState < 2 && (
             <div className={notificationDisplayState === 1 ? "mb-8" : ""}>
               <ConnectNotificationBanner
                 collectionOptions={{
@@ -52,62 +44,39 @@ export default function TaxesDashboard() {
                 onNotificationsChange={handleNotificationsChange}
               />
             </div>
-          )}
+          )} */}
 
-          <div className="!mb-12">
-            {taxSettingsLoading && (
+          <Card>
+            <CardHeader className="pt-4">
+              <CardTitle className="flex items-center gap-2">
+                <Info className="h-5 w-5" />
+                Tax Management
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pb-4">
               <div className="space-y-4">
-                <Skeleton className="h-12" />
-                <Skeleton className="h-28" />
-                <Skeleton className="h-12" />
-              </div>
-            )}
-            <ConnectTaxSettings
-              onLoaderStart={() => {
-                setTaxSettingsLoading(false);
-              }}
-            />
-          </div>
-        </div>
-
-        <div>
-          <div className="!mb-12">
-            {taxRegistrationsLoading && (
-              <div className="space-y-4 mt-4">
-                <div className="flex justify-between items-center">
-                  <div className="flex gap-4">
-                    <Skeleton className="w-24 h-10" />
-                    <Skeleton className="w-24 h-10" />
-                    <Skeleton className="w-24 h-10" />
-                  </div>
-                  <Skeleton className="w-24 h-6" />
+                <p className="text-sm text-gray-600">
+                  Sales tax is now automatically calculated and collected by our
+                  platform using Stripe Tax. This ensures accurate tax
+                  calculation based on your customer's location and current tax
+                  rates.
+                </p>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h4 className="font-medium text-blue-900 mb-2">
+                    What this means for you:
+                  </h4>
+                  <ul className="text-sm text-blue-800 space-y-1">
+                    <li>
+                      • Automatic tax calculation based on customer location
+                    </li>
+                    <li>• Real-time tax rate updates</li>
+                    <li>• Proper tax reporting and compliance</li>
+                    <li>• No manual tax configuration required</li>
+                  </ul>
                 </div>
-                {[...Array(3)].map((_, index) => (
-                  <Skeleton key={index} className="w-full h-8" />
-                ))}
               </div>
-            )}
-            <ConnectTaxRegistrations
-              onLoaderStart={() => {
-                setTaxRegistrationsLoading(false);
-              }}
-            />
-          </div>
-        </div>
-
-        <div>
-          {taxInvoicesLoading && (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, index) => (
-                <Skeleton key={index} className="w-full h-8" />
-              ))}
-            </div>
-          )}
-          <ConnectDocuments
-            onLoaderStart={() => {
-              setTaxInvoicesLoading(false);
-            }}
-          />
+            </CardContent>
+          </Card>
         </div>
       </ConnectComponentsProvider>
     </>

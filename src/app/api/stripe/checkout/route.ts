@@ -22,6 +22,19 @@ type LocalLineItem = {
   quantity: number
 }
 
+const CATEGORY_TAX_CODE_MAP: Record<string, string> = {
+  apparel: 'txcd_92010001',        // General - Clothing
+  accessories: 'txcd_62010001',    // General - Accessories
+  electronics: 'txcd_20030000',    // General - Electronics
+  'home-garden': 'txcd_35010000',  // General - Home & Garden
+  'sports-fitness': 'txcd_20080000', // General - Sporting Goods
+  'books-media': 'txcd_10000000',  // General - Books
+  'art-crafts': 'txcd_21010000',   // General - Art & Craft Supplies
+  'beauty-health': 'txcd_31010000',// General - Beauty & Health
+  'toys-games': 'txcd_40010000',   // General - Toys & Games
+  other: 'txcd_99999999',          // General - Tangible Goods
+};
+
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-05-28.basil",
 })
@@ -78,31 +91,9 @@ export async function POST(request: NextRequest) {
 
     console.log('Using Stripe Connect account:', siteOwnerInfo.stripeConnectAccountId, 'for subdomain:', subdomain)
 
-    // Check if Stripe Tax is enabled for this connected account
-    let isStripeTaxEnabled = false
-    try {
-      const account = await stripe.accounts.retrieve(siteOwnerInfo.stripeConnectAccountId)
-      // Check if tax capability is available (indicates Stripe Tax is set up)
-      isStripeTaxEnabled = account.capabilities?.tax_reporting_us_1099_k === 'active' || 
-                          account.capabilities?.tax_reporting_us_1099_misc === 'active' ||
-                          Boolean(account.settings?.dashboard?.display_name && account.country === 'US')
-      
-      // More reliable check: try to retrieve tax settings
-      try {
-        const taxSettings = await stripe.tax.settings.retrieve({
-          stripeAccount: siteOwnerInfo.stripeConnectAccountId
-        })
-        isStripeTaxEnabled = taxSettings.status === 'active'
-      } catch (_taxError) {
-        // If tax settings can't be retrieved, Stripe Tax is not enabled
-        isStripeTaxEnabled = false
-      }
-    } catch (error) {
-      console.warn('Could not check Stripe Tax status, defaulting to manual tax:', error)
-      isStripeTaxEnabled = false
-    }
-
-    console.log(`Stripe Tax enabled for ${subdomain}: ${isStripeTaxEnabled}`)
+    // Stripe Tax is now enabled on the platform account level
+    const isStripeTaxEnabled = true
+    console.log(`Stripe Tax enabled on platform account for ${subdomain}: ${isStripeTaxEnabled}`)
 
     // Fetch and validate products from database
     const productIds = [...new Set(validCartItems.map(item => item.productId))]
@@ -196,6 +187,7 @@ export async function POST(request: NextRequest) {
             name: product.title + (variantName ? ` - ${variantName}` : ''),
             description: product.description || undefined,
             images: product.images?.map((img: { src?: string }) => img.src as string).filter(Boolean) || [],
+            tax_code: CATEGORY_TAX_CODE_MAP[product.category] || 'txcd_99999999',
           },
           unit_amount: effectivePrice, // Use server-side price
           tax_behavior: 'exclusive' as const,
@@ -207,6 +199,9 @@ export async function POST(request: NextRequest) {
       validatedCartTotal += effectivePrice * cartItem.quantity
     }
 
+    // Log the line items being sent to Stripe
+    console.log('Line items for Stripe Checkout:', JSON.stringify(lineItems, null, 2));
+
     if (lineItems.length === 0) {
       return NextResponse.json(
         { error: "No valid cart items found" },
@@ -214,26 +209,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Add manual tax if Stripe Tax is not enabled
-    let taxAmount = 0
-    if (!isStripeTaxEnabled) {
-      taxAmount = Math.round(validatedCartTotal * 0.08) // 8% tax
-      lineItems.push({
-        price_data: {
-          currency: 'usd',
-          product_data: {
-            name: 'Sales Tax (8%)',
-            description: 'State and local sales tax',
-          },
-          unit_amount: taxAmount,
-          tax_behavior: 'exclusive',
-        },
-        quantity: 1,
-      } as LocalLineItem)
-      console.log(`Added manual 8% tax: $${taxAmount/100}`)
-    }
-
-    const totalWithTax = validatedCartTotal + taxAmount
+    // Stripe Tax is handled automatically by the platform account
+    // const taxAmount = 0 // Will be calculated by Stripe Tax
+    const totalWithTax = validatedCartTotal // Will be updated by Stripe Tax
 
     // Calculate application fee
     const applicationFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
@@ -275,76 +253,27 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    // Send confirmation email to the customer
-    const formatCurrency = (amount: number) => `$${(amount / 100).toFixed(2)}`;
-
-    const orderDate = new Date().toLocaleDateString('en-US');
-
-    const productRowsHtml = lineItems
-      .filter((li) => li.price_data.product_data.name !== 'Sales Tax (8%)')
-      .map((li) => {
-        const eachPrice = formatCurrency(li.price_data.unit_amount);
-        const lineTotal = formatCurrency(li.price_data.unit_amount * li.quantity);
-        return `<tr>
-                  <td style="padding:8px 0;">${li.price_data.product_data.name}<br/><small>Qty: ${li.quantity}</small></td>
-                  <td style="text-align:right;padding:8px 0;">${lineTotal}<br/><small>${eachPrice} each</small></td>
-                </tr>`;
-      })
-      .join('');
-
-    const htmlContent = `
-      <div style="font-family: Arial, sans-serif; max-width:600px; margin:0 auto;">
-        <h2 style="color:#333;">Order Confirmation</h2>
-        <p>Thanks for your purchase! Here are your order details.</p>
-
-        <h3>Order Details</h3>
-        <p><strong>Order Number:</strong> ${orderConfirmation}<br/>
-           <strong>Status:</strong> Paid<br/>
-           <strong>Order Date:</strong> ${orderDate}<br/>
-           <strong>Payment:</strong> Paid</p>
-
-        <h3>Customer Information</h3>
-        <p><strong>Name:</strong> ${validatedCustomerInfo.firstName} ${validatedCustomerInfo.lastName}<br/>
-           <strong>Email:</strong> ${validatedCustomerInfo.email}</p>
-
-        <h3>Shipping Address</h3>
-        <p>${validatedCustomerInfo.addressLine1}${validatedCustomerInfo.addressLine2 ? ', ' + validatedCustomerInfo.addressLine2 : ''}<br/>
-           ${validatedCustomerInfo.city}, ${validatedCustomerInfo.state} ${validatedCustomerInfo.zipCode}</p>
-
-        <h3>Order Items</h3>
-        <table width="100%" style="border-collapse:collapse;">
-          ${productRowsHtml}
-          <tr><td colspan="2" style="border-top:1px solid #e5e5e5;"></td></tr>
-          <tr>
-            <td style="padding:8px 0;"><strong>Subtotal</strong></td>
-            <td style="text-align:right;padding:8px 0;">${formatCurrency(validatedCartTotal)}</td>
-          </tr>
-          <tr>
-            <td style="padding:8px 0;"><strong>Tax</strong></td>
-            <td style="text-align:right;padding:8px 0;">${formatCurrency(taxAmount)}</td>
-          </tr>
-          <tr>
-            <td style="padding:8px 0;"><strong>Total</strong></td>
-            <td style="text-align:right;padding:8px 0;"><strong>${formatCurrency(totalWithTax)}</strong></td>
-          </tr>
-        </table>
-
-        <p style="margin-top:24px;">If you have any questions, simply reply to this email.</p>
-      </div>
-    `;
-
-    const msg = {
-      to: validatedCustomerInfo.email, // Customer's email
-      from: process.env.SENDGRID_FROM_EMAIL || 'no-reply@yourdomain.com', // Verified sender
-      subject: `Order Confirmation - ${orderConfirmation}`,
-      html: htmlContent,
-    };
-    try {
-      await sgMail.send(msg);
-      console.log('Order confirmation email sent to', validatedCustomerInfo.email);
-    } catch (emailError) {
-      console.error('Error sending order confirmation email:', emailError);
-    }
+    // Create the customer **on the platform account** (no stripeAccount param)
+    const customer = await stripe.customers.create({
+      email: validatedCustomerInfo.email,
+      name: `${validatedCustomerInfo.firstName} ${validatedCustomerInfo.lastName}`,
+      phone: validatedCustomerInfo.phone || undefined,
+      shipping: {
+        name: `${validatedCustomerInfo.firstName} ${validatedCustomerInfo.lastName}`,
+        address: {
+          line1: validatedCustomerInfo.addressLine1,
+          line2: validatedCustomerInfo.addressLine2 || undefined,
+          city: validatedCustomerInfo.city,
+          state: validatedCustomerInfo.state,
+          postal_code: validatedCustomerInfo.zipCode,
+          country: 'US', // TODO: Make dynamic if multi-country shipping is supported
+        },
+      },
+      metadata: {
+        orderId: order.id,
+        subdomain,
+      },
+    })
 
     // Create checkout session using the site owner's Stripe Connect account
     const returnUrl = `${request.headers.get("origin")}/sites/${subdomain}/checkout/success?session_id={CHECKOUT_SESSION_ID}`
@@ -354,11 +283,48 @@ export async function POST(request: NextRequest) {
       line_items: lineItems,
       mode: "payment",
       payment_method_types: ["card"],
-      customer_email: validatedCustomerInfo.email,
       return_url: returnUrl,
       payment_intent_data: {
+        // Run the charge on behalf of the seller but keep it on the platform account
+        on_behalf_of: siteOwnerInfo.stripeConnectAccountId,
         application_fee_amount: applicationFeeAmount, // 15% or 65% platform fee
+        // Transfer net proceeds to the seller’s connected account
+        transfer_data: {
+          destination: siteOwnerInfo.stripeConnectAccountId,
+        },
+        // Remove shipping from here to allow automatic tax
       },
+      // Use the created customer with pre-filled shipping
+      customer: customer.id,
+      customer_update: {
+        shipping: 'auto',
+      },
+      // Keep billing address collection so users can still choose "billing same as shipping"
+      billing_address_collection: 'required',
+      // Add shipping options but don't collect shipping address since it's pre-populated in customer
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: {
+              amount: 0, // Free shipping
+              currency: 'usd',
+            },
+            display_name: 'Free shipping',
+            tax_behavior: 'exclusive',
+            // delivery_estimate: {
+            //   minimum: {
+            //     unit: 'business_day',
+            //     value: 5,
+            //   },
+            //   maximum: {
+            //     unit: 'business_day',
+            //     value: 7,
+            //   },
+            // },
+          },
+        },
+      ],
       metadata: {
         subdomain,
         orderConfirmation,
@@ -368,20 +334,22 @@ export async function POST(request: NextRequest) {
         customerLastName: validatedCustomerInfo.lastName,
         customerPhone: validatedCustomerInfo.phone || "",
         isStripeTaxEnabled: isStripeTaxEnabled.toString(),
+        customerId: customer.id, // Store customer ID for reference
+      },
+      shipping_address_collection: {
+        allowed_countries: ['US'],
       },
     }
 
-    // Only enable automatic tax if Stripe Tax is available
-    if (isStripeTaxEnabled) {
-      sessionConfig.automatic_tax = { enabled: true }
-      console.log('Using Stripe automatic tax calculation')
-    } else {
-      console.log('Using manual 8% tax calculation')
-    }
+    // Enable automatic tax on platform account
+    sessionConfig.automatic_tax = { enabled: true, liability: { type: 'self' } }
+    console.log('Using Stripe automatic tax calculation on platform account')
     
-    const session = await stripe.checkout.sessions.create(sessionConfig, {
-      stripeAccount: siteOwnerInfo.stripeConnectAccountId, // Use the site owner's Stripe Connect account
-    })
+    // After sessionConfig is built, log it:
+    console.log('Stripe Checkout Session Config:', JSON.stringify(sessionConfig, null, 2));
+
+    // Create the Checkout Session on the PLATFORM account; no stripeAccount param is passed.
+    const session = await stripe.checkout.sessions.create(sessionConfig)
 
     // Update order with Stripe session ID
     await db.order.update({

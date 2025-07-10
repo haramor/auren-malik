@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
+import { stripe } from "@/lib/stripe"
 
 export async function GET(request: NextRequest) {
   console.log(`[API /orders] GET request received for URL: ${request.url}`);
@@ -46,6 +47,63 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // --------------------------------------------------------------------
+    // Fallback: If the order has no tax amount recorded yet, attempt to
+    // retrieve the Checkout Session directly from Stripe (using the
+    // provided session_id) to capture the tax and total amounts. This
+    // scenario typically occurs when the success page is loaded before the
+    // asynchronous `checkout.session.completed` webhook has finished
+    // updating the database. By pulling the details here we can provide an
+    // accurate summary immediately without waiting for the webhook.
+    // --------------------------------------------------------------------
+
+    let liveOrder = order;
+
+    if ((order.taxAmount === null || order.taxAmount === 0) && sessionId) {
+      try {
+        const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+        // Strategy: Prefer the explicit tax breakdown, otherwise infer from
+        // the difference between `amount_total` and `amount_subtotal`.
+        const stripeTaxAmount = session.total_details?.amount_tax ??
+          (typeof session.amount_total === "number" && typeof session.amount_subtotal === "number"
+            ? session.amount_total - session.amount_subtotal
+            : 0);
+
+        if (stripeTaxAmount > 0) {
+          const stripeTotalAmount = session.amount_total as number;
+
+          // Persist the newly discovered values so subsequent requests don't
+          // need to hit Stripe again.
+          liveOrder = await db.order.update({
+            where: { id: order.id },
+            data: {
+              taxAmount: stripeTaxAmount,
+              totalAmount: stripeTotalAmount,
+            },
+            include: {
+              items: true,
+              siteOwner: {
+                select: {
+                  name: true,
+                  email: true,
+                },
+              },
+            },
+          });
+
+          console.log(
+            `[API /orders] Updated order ${order.id} with tax=${stripeTaxAmount} total=${stripeTotalAmount} from live Stripe session.`
+          );
+        }
+      } catch (stripeErr) {
+        console.error(
+          `[API /orders] Failed to retrieve Stripe session ${sessionId} for tax fallback:`,
+          stripeErr
+        );
+      }
+    }
+
     console.log(`[API /orders] Found order ${order.id}. Preparing and returning success response.`);
 
     // Helper function to format currency (same as in checkout route)
@@ -53,10 +111,10 @@ export async function GET(request: NextRequest) {
 
     // If email format is requested, return data structure matching the email template
     if (format === "email") {
-      const orderDate = new Date(order.createdAt).toLocaleDateString('en-US');
+      const orderDate = new Date(liveOrder.createdAt).toLocaleDateString('en-US');
       
       // Filter out tax line items for products display
-      const productItems = order.items.filter(
+      const productItems = liveOrder.items.filter(
         item => !(item.productName || "").toLowerCase().startsWith("sales tax")
       );
 
@@ -72,35 +130,35 @@ export async function GET(request: NextRequest) {
 
       const emailMetadata = {
         // Order details
-        orderConfirmation: order.orderConfirmation,
+        orderConfirmation: liveOrder.orderConfirmation,
         orderDate,
         status: "Paid",
         
         // Customer information
         customerInfo: {
-          firstName: order.customerFirstName,
-          lastName: order.customerLastName,
-          email: order.customerEmail,
-          phone: order.customerPhone
+          firstName: liveOrder.customerFirstName,
+          lastName: liveOrder.customerLastName,
+          email: liveOrder.customerEmail,
+          phone: liveOrder.customerPhone
         },
         
         // Shipping address
         shippingAddress: {
-          line1: order.shippingAddressLine1,
-          line2: order.shippingAddressLine2,
-          city: order.shippingCity,
-          state: order.shippingState,
-          zipCode: order.shippingZipCode
+          line1: liveOrder.shippingAddressLine1,
+          line2: liveOrder.shippingAddressLine2,
+          city: liveOrder.shippingCity,
+          state: liveOrder.shippingState,
+          zipCode: liveOrder.shippingZipCode
         },
         
         // Financial details (formatted)
         amounts: {
-          subtotal: formatCurrency(order.subtotalAmount),
-          tax: formatCurrency(order.taxAmount || 0),
-          total: formatCurrency(order.totalAmount),
-          subtotalRaw: order.subtotalAmount,
-          taxRaw: order.taxAmount || 0,
-          totalRaw: order.totalAmount
+          subtotal: formatCurrency(liveOrder.subtotalAmount),
+          tax: formatCurrency(liveOrder.taxAmount || 0),
+          total: formatCurrency(liveOrder.totalAmount),
+          subtotalRaw: liveOrder.subtotalAmount,
+          taxRaw: liveOrder.taxAmount || 0,
+          totalRaw: liveOrder.totalAmount
         },
         
         // Product items
@@ -126,18 +184,18 @@ export async function GET(request: NextRequest) {
             <p>Thanks for your purchase! Here are your order details.</p>
 
             <h3>Order Details</h3>
-            <p><strong>Order Number:</strong> ${order.orderConfirmation}<br/>
+            <p><strong>Order Number:</strong> ${liveOrder.orderConfirmation}<br/>
                <strong>Status:</strong> Paid<br/>
                <strong>Order Date:</strong> ${orderDate}<br/>
                <strong>Payment:</strong> Paid</p>
 
             <h3>Customer Information</h3>
-            <p><strong>Name:</strong> ${order.customerFirstName} ${order.customerLastName}<br/>
-               <strong>Email:</strong> ${order.customerEmail}</p>
+            <p><strong>Name:</strong> ${liveOrder.customerFirstName} ${liveOrder.customerLastName}<br/>
+               <strong>Email:</strong> ${liveOrder.customerEmail}</p>
 
             <h3>Shipping Address</h3>
-            <p>${order.shippingAddressLine1}${order.shippingAddressLine2 ? ', ' + order.shippingAddressLine2 : ''}<br/>
-               ${order.shippingCity}, ${order.shippingState} ${order.shippingZipCode}</p>
+            <p>${liveOrder.shippingAddressLine1}${liveOrder.shippingAddressLine2 ? ', ' + liveOrder.shippingAddressLine2 : ''}<br/>
+               ${liveOrder.shippingCity}, ${liveOrder.shippingState} ${liveOrder.shippingZipCode}</p>
 
             <h3>Order Items</h3>
             <table width="100%" style="border-collapse:collapse;">
@@ -145,15 +203,15 @@ export async function GET(request: NextRequest) {
               <tr><td colspan="2" style="border-top:1px solid #e5e5e5;"></td></tr>
               <tr>
                 <td style="padding:8px 0;"><strong>Subtotal</strong></td>
-                <td style="text-align:right;padding:8px 0;">${formatCurrency(order.subtotalAmount)}</td>
+                <td style="text-align:right;padding:8px 0;">${formatCurrency(liveOrder.subtotalAmount)}</td>
               </tr>
               <tr>
                 <td style="padding:8px 0;"><strong>Tax</strong></td>
-                <td style="text-align:right;padding:8px 0;">${formatCurrency(order.taxAmount || 0)}</td>
+                <td style="text-align:right;padding:8px 0;">${formatCurrency(liveOrder.taxAmount || 0)}</td>
               </tr>
               <tr>
                 <td style="padding:8px 0;"><strong>Total</strong></td>
-                <td style="text-align:right;padding:8px 0;"><strong>${formatCurrency(order.totalAmount)}</strong></td>
+                <td style="text-align:right;padding:8px 0;"><strong>${formatCurrency(liveOrder.totalAmount)}</strong></td>
               </tr>
             </table>
 
@@ -167,26 +225,26 @@ export async function GET(request: NextRequest) {
 
     // Default format (existing structure)
     const response = {
-      id: order.id,
-      orderConfirmation: order.orderConfirmation,
-      status: order.status,
-      fulfillmentStatus: order.fulfillmentStatus,
-      subtotalAmount: order.subtotalAmount,
-      taxAmount: order.taxAmount,
-      totalAmount: order.totalAmount,
-      applicationFeeAmount: order.applicationFeeAmount,
-      customerEmail: order.customerEmail,
-      customerFirstName: order.customerFirstName,
-      customerLastName: order.customerLastName,
-      customerPhone: order.customerPhone,
+      id: liveOrder.id,
+      orderConfirmation: liveOrder.orderConfirmation,
+      status: liveOrder.status,
+      fulfillmentStatus: liveOrder.fulfillmentStatus,
+      subtotalAmount: liveOrder.subtotalAmount,
+      taxAmount: liveOrder.taxAmount,
+      totalAmount: liveOrder.totalAmount,
+      applicationFeeAmount: liveOrder.applicationFeeAmount,
+      customerEmail: liveOrder.customerEmail,
+      customerFirstName: liveOrder.customerFirstName,
+      customerLastName: liveOrder.customerLastName,
+      customerPhone: liveOrder.customerPhone,
       shippingAddress: {
-        line1: order.shippingAddressLine1,
-        line2: order.shippingAddressLine2,
-        city: order.shippingCity,
-        state: order.shippingState,
-        zipCode: order.shippingZipCode,
+        line1: liveOrder.shippingAddressLine1,
+        line2: liveOrder.shippingAddressLine2,
+        city: liveOrder.shippingCity,
+        state: liveOrder.shippingState,
+        zipCode: liveOrder.shippingZipCode,
       },
-      items: order.items.map(item => ({
+      items: liveOrder.items.map(item => ({
         id: item.id,
         productName: item.productName,
         productDescription: item.productDescription,
@@ -195,12 +253,12 @@ export async function GET(request: NextRequest) {
         quantity: item.quantity,
         totalAmount: item.totalAmount,
       })),
-      siteOwner: order.siteOwner,
-      createdAt: order.createdAt,
-      updatedAt: order.updatedAt,
-      paidAt: order.paidAt,
-      shippedAt: order.shippedAt,
-      deliveredAt: order.deliveredAt,
+      siteOwner: liveOrder.siteOwner,
+      createdAt: liveOrder.createdAt,
+      updatedAt: liveOrder.updatedAt,
+      paidAt: liveOrder.paidAt,
+      shippedAt: liveOrder.shippedAt,
+      deliveredAt: liveOrder.deliveredAt,
     }
 
     return NextResponse.json(response)

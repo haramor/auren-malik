@@ -19,6 +19,8 @@ export default function SecureCheckoutClient({
   const [cartItemsWithDetails, setCartItemsWithDetails] = useState<
     CartItemWithDetails[]
   >([]);
+  // Track which checkout tab is active (info or payment)
+  const [activeTab, setActiveTab] = useState<"info" | "payment">("info");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -204,99 +206,110 @@ export default function SecureCheckoutClient({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Checkout Form */}
-          <div className="lg:col-span-2">
-            <CheckoutForm cartItems={cartItemsWithDetails} />
+          <div
+            className={
+              activeTab === "payment" ? "lg:col-span-3" : "lg:col-span-2"
+            }
+          >
+            <CheckoutForm
+              cartItems={cartItemsWithDetails}
+              onTabChange={setActiveTab}
+            />
           </div>
 
-          {/* Order Summary */}
-          <div className="lg:col-span-1">
-            <div className="bg-white border rounded-lg p-6 sticky top-8">
-              <h2 className="text-lg font-semibold mb-4">Order Summary</h2>
+          {/* Order Summary (hidden on payment tab) */}
+          {activeTab !== "payment" && (
+            <div className="lg:col-span-1">
+              <div className="bg-white border rounded-lg p-6 sticky top-8">
+                <h2 className="text-lg font-semibold mb-4">Order Summary</h2>
 
-              {/* Cart Items */}
-              <div className="space-y-4 mb-6">
-                {cartItemsWithDetails.map((item) => (
-                  <div
-                    key={`${item.productId}-${item.variantId || "no-variant"}`}
-                    className="flex gap-3"
-                  >
-                    <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                      {item.product.images?.[0]?.src ? (
-                        <Image
-                          src={item.product.images[0].src}
-                          alt={item.product.title}
-                          width={64}
-                          height={64}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                          <svg
-                            className="w-6 h-6 text-gray-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19"
-                            />
-                          </svg>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-sm text-gray-900 mb-1">
-                        {item.product.title}
-                        {item.variantId ? ` (${item.variantId})` : ""}
-                      </h3>
-                      {/* {item.variantId && (
+                {/* Cart Items */}
+                <div className="space-y-4 mb-6">
+                  {cartItemsWithDetails.map((item) => (
+                    <div
+                      key={`${item.productId}-${
+                        item.variantId || "no-variant"
+                      }`}
+                      className="flex gap-3"
+                    >
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                        {item.product.images?.[0]?.src ? (
+                          <Image
+                            src={item.product.images[0].src}
+                            alt={item.product.title}
+                            width={64}
+                            height={64}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                            <svg
+                              className="w-6 h-6 text-gray-400"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19"
+                              />
+                            </svg>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium text-sm text-gray-900 mb-1">
+                          {item.product.title}
+                          {item.variantId ? ` (${item.variantId})` : ""}
+                        </h3>
+                        {/* {item.variantId && (
                         <p className="text-xs text-gray-600 mb-1 font-medium">
                           Variant ID: {item.variantId}
                         </p>
                       )} */}
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs text-gray-500">
-                          Qty: {item.quantity}
-                        </span>
-                        <span className="text-sm font-medium">
-                          {formatPrice(item.effectivePrice * item.quantity)}
-                        </span>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-gray-500">
+                            Qty: {item.quantity}
+                          </span>
+                          <span className="text-sm font-medium">
+                            {formatPrice(item.effectivePrice * item.quantity)}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
 
-              {/* Totals */}
-              <div className="border-t pt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Subtotal</span>
-                  <span>{formatPrice(subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Shipping</span>
-                  <span>Free</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Tax</span>
-                  <span>{formatPrice(manualTax)}</span>
-                </div>
-                <div className="text-xs text-gray-500 mb-2">
-                  * Final tax amount may be calculated by Stripe based on your
-                  location
-                </div>
-                <div className="border-t pt-2 mt-2">
-                  <div className="flex justify-between font-semibold">
-                    <span>Estimated Total</span>
-                    <span>{formatPrice(totalWithManualTax)}</span>
+                {/* Totals */}
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Subtotal</span>
+                    <span>{formatPrice(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Shipping</span>
+                    <span>Free</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Tax</span>
+                    <span>{formatPrice(manualTax)}</span>
+                  </div>
+                  <div className="text-xs text-gray-500 mb-2">
+                    * Final tax amount is calculated by Stripe based on your
+                    location
+                  </div>
+                  <div className="border-t pt-2 mt-2">
+                    <div className="flex justify-between font-semibold">
+                      <span>Estimated Total</span>
+                      <span>{formatPrice(totalWithManualTax)}</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
