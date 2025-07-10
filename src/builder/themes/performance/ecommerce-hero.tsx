@@ -9,29 +9,32 @@ export default function PerformanceEcommerceHero({
   description = "Elevate your training with premium athletic wear designed for peak performance.",
   badge = {
     text: "NEW COLLECTION",
-    color: "white"
+    color: "white",
   },
   primaryButton = {
     text: "SHOP NOW",
-    href: "/products"
+    href: "/products",
   },
   secondaryButton = {
     text: "EXPLORE",
-    href: "/collections"
+    href: "/collections",
   },
   layout = "split",
-  showGlowEffects = false,
   backgroundColor = "bg-black",
-  textColor = "text-white"
+  textColor = "text-white",
 }: PerformanceEcommerceHeroSection) {
-  
   return (
-    <section className={`${backgroundColor} ${textColor} py-20 px-6 relative overflow-hidden`}>
+    <section
+      className={`${backgroundColor} ${textColor} py-20 px-6 relative overflow-hidden`}
+    >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}></div>
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}
+        ></div>
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
@@ -65,13 +68,13 @@ export default function PerformanceEcommerceHero({
 
               {/* Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <Button 
+                <Button
                   asChild
                   className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
                 >
                   <a href={primaryButton.href}>{primaryButton.text}</a>
                 </Button>
-                <Button 
+                <Button
                   asChild
                   variant="outline"
                   className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"
@@ -85,8 +88,12 @@ export default function PerformanceEcommerceHero({
             <div className="relative">
               <div className="aspect-square bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg flex items-center justify-center">
                 <div className="text-center text-gray-400">
-                  <svg className="w-24 h-24 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                  <svg
+                    className="w-24 h-24 mx-auto mb-4"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                   </svg>
                   <p className="text-sm uppercase tracking-wide">Hero Image</p>
                 </div>
@@ -121,13 +128,13 @@ export default function PerformanceEcommerceHero({
 
             {/* Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-              <Button 
+              <Button
                 asChild
                 className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
               >
                 <a href={primaryButton.href}>{primaryButton.text}</a>
               </Button>
-              <Button 
+              <Button
                 asChild
                 variant="outline"
                 className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"

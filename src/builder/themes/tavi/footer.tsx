@@ -4,7 +4,7 @@ import { TaviFooterSection } from "@/types/builder";
 
 export default function TaviFooter({
   logo = {
-    text: "Lazy Rani"
+    text: "Lazy Rani",
   },
   description = "Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style.",
   socialLinks = [],
@@ -12,32 +12,35 @@ export default function TaviFooter({
   companyTitle = "Company",
   companyLinks = [
     { name: "About Us", href: "/about" },
-    { name: "Contact Us", href: "/contact" }
+    { name: "Contact Us", href: "/contact" },
   ],
   showSupportSection = true,
   supportTitle = "Support",
   supportLinks = [
     { name: "Help Center", href: "/help" },
-    { name: "Size Guide", href: "/size-guide" }
+    { name: "Size Guide", href: "/size-guide" },
   ],
   showLegalSection = true,
   legalLinks = [
     { name: "Privacy Policy", href: "/privacy" },
-    { name: "Terms of Service", href: "/terms" }
-  ]
+    { name: "Terms of Service", href: "/terms" },
+  ],
 }: TaviFooterSection) {
-  
   return (
     <footer className="bg-gradient-to-br from-slate-50 to-gray-50 pt-16 pb-8 border-t border-slate-200">
       <div className="max-w-7xl mx-auto px-6">
-        <div className={`grid grid-cols-1 md:grid-cols-2 ${
-          // Calculate grid columns based on which sections are shown
-          [showCompanySection, showSupportSection].filter(Boolean).length === 0 
-            ? 'lg:grid-cols-1' 
-            : [showCompanySection, showSupportSection].filter(Boolean).length === 1
-            ? 'lg:grid-cols-3'
-            : 'lg:grid-cols-4'
-        } gap-8 mb-12`}>
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 ${
+            // Calculate grid columns based on which sections are shown
+            [showCompanySection, showSupportSection].filter(Boolean).length ===
+            0
+              ? "lg:grid-cols-1"
+              : [showCompanySection, showSupportSection].filter(Boolean)
+                  .length === 1
+              ? "lg:grid-cols-3"
+              : "lg:grid-cols-4"
+          } gap-8 mb-12`}
+        >
           {/* Brand Section */}
           <div className="lg:col-span-2">
             <div className="mb-6">
@@ -111,13 +114,14 @@ export default function TaviFooter({
         </div>
 
         {/* Newsletter Section */}
-        <div className="bg-white rounded-2xl p-8 mb-12 shadow-lg border border-slate-200">
+        {/* <div className="bg-white rounded-2xl p-8 mb-12 shadow-lg border border-slate-200">
           <div className="text-center max-w-2xl mx-auto">
             <h4 className="text-2xl font-light text-gray-900 mb-4 tracking-wide">
               Stay in Touch
             </h4>
             <p className="text-gray-600 font-light mb-6 leading-relaxed">
-              Subscribe to our newsletter for the latest updates, exclusive offers, and style inspiration.
+              Subscribe to our newsletter for the latest updates, exclusive
+              offers, and style inspiration.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <input
@@ -130,7 +134,7 @@ export default function TaviFooter({
               </button>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Bottom Section */}
         <div className="border-t border-slate-200 pt-8">

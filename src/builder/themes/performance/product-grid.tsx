@@ -1,19 +1,52 @@
 "use client";
 
 import { PerformanceProductGridSection } from "@/types/builder";
-import { useProducts } from "@/hooks/useProducts";
+import { useProducts, SimplifiedProduct } from "@/hooks/useProducts";
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
 import OptimizedImage from "@/components/OptimizedImage";
+import type { Product } from "@/lib/api";
 
-interface PerformanceProductGridSectionProps extends PerformanceProductGridSection {
+// Union type for products that can come from different sources
+type DisplayProduct = Product | SimplifiedProduct;
+
+// Helper function to get product ID consistently
+const getProductId = (product: DisplayProduct): string => {
+  return "_id" in product ? product._id : product.id;
+};
+
+// Helper function to get product title consistently
+const getProductTitle = (product: DisplayProduct): string => {
+  return "title" in product ? product.title : product.name;
+};
+
+// Helper function to get product price consistently
+const getProductPrice = (product: DisplayProduct): number => {
+  return "basePrice" in product ? product.basePrice : product.priceInCents;
+};
+
+// Helper function to check if product is featured
+const isProductFeatured = (product: DisplayProduct): boolean => {
+  return "featured" in product ? product.featured : false;
+};
+
+// Helper function to get product slug consistently
+const getProductSlug = (product: DisplayProduct): string => {
+  if ("slug" in product && product.slug?.current) {
+    return product.slug.current;
+  }
+  return getProductId(product); // fallback to ID for SimplifiedProduct
+};
+
+interface PerformanceProductGridSectionProps
+  extends PerformanceProductGridSection {
   isPreview?: boolean;
   siteId?: string;
   primaryColor?: string;
   secondaryColor?: string;
-  products?: any[]; // Products passed from parent
+  products?: DisplayProduct[]; // Products passed from parent
   site?: { subdomain: string }; // Site data with subdomain
-  currentProduct?: any; // Current product to exclude from grid (for related products)
+  currentProduct?: DisplayProduct; // Current product to exclude from grid (for related products)
 }
 
 // Wrapper component that handles data fetching
@@ -36,28 +69,33 @@ export function PerformanceProductGridSectionComponent({
 
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
-    const filteredProducts = passedProducts.filter((product: any) =>
-      section.selectedProducts!.includes(product._id || product.id)
+    const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
+      section.selectedProducts!.includes(getProductId(product))
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
-      .map((id) => filteredProducts.find((p: any) => (p._id || p.id) === id))
+      .map((id) =>
+        filteredProducts.find((p: DisplayProduct) => getProductId(p) === id)
+      )
       .filter(Boolean);
 
-    products = orderedProducts;
+    products = orderedProducts as DisplayProduct[];
   }
 
   // Filter out current product if specified (for related products sections)
   if (currentProduct) {
     products = products.filter(
-      (product: any) => product._id !== currentProduct._id
+      (product: DisplayProduct) =>
+        getProductId(product) !== getProductId(currentProduct)
     );
   }
 
   // Apply showFeaturedOnly filter
   if (section.showFeaturedOnly) {
-    products = products.filter((product: any) => product.featured);
+    products = products.filter((product: DisplayProduct) =>
+      isProductFeatured(product)
+    );
   }
 
   // Limit to maxProducts
@@ -65,7 +103,9 @@ export function PerformanceProductGridSectionComponent({
     products = products.slice(0, section.maxProducts);
   }
 
-  return <PerformanceProductGrid {...section} products={products} site={site} />;
+  return (
+    <PerformanceProductGrid {...section} products={products} site={site} />
+  );
 }
 
 // Pure UI component
@@ -80,22 +120,25 @@ export default function PerformanceProductGrid({
   gridCols = 4,
   showCategory = true,
   emptyStateMessage = "No products available yet.",
-  maxProducts = 8,
   products = [],
-  site
+  site,
 }: PerformanceProductGridSection & {
-  products?: any[];
+  products?: DisplayProduct[];
   site?: { subdomain: string };
 }) {
   const params = useParams();
-  const subdomain = site?.subdomain || (params?.subdomain as string);
+  const _subdomain = site?.subdomain || (params?.subdomain as string);
 
   const getGridCols = () => {
     switch (gridCols) {
-      case 2: return "grid-cols-1 md:grid-cols-2";
-      case 3: return "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
-      case 4: return "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
-      default: return "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
+      case 2:
+        return "grid-cols-1 md:grid-cols-2";
+      case 3:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+      case 4:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
+      default:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
     }
   };
 
@@ -123,26 +166,33 @@ export default function PerformanceProductGrid({
         {/* Products Grid */}
         {displayProducts.length > 0 ? (
           <div className={`grid ${getGridCols()} gap-6 mb-12`}>
-            {displayProducts.map((product) => (
-              <div key={product._id} className="group cursor-pointer">
-                <a href={`/products/${product.slug?.current}`} className="block">
+            {displayProducts.map((product: DisplayProduct) => (
+              <div key={getProductId(product)} className="group cursor-pointer">
+                <a
+                  href={`/products/${getProductSlug(product)}`}
+                  className="block"
+                >
                   {/* Product Image */}
                   <div className="relative aspect-square mb-4 overflow-hidden bg-gray-100 rounded-lg">
                     {product.images && product.images.length > 0 ? (
                       <OptimizedImage
                         src={product.images[0].src}
-                        alt={product.images[0].alt || product.title}
+                        alt={product.images[0].alt || getProductTitle(product)}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                        <svg
+                          className="w-16 h-16"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
                         </svg>
                       </div>
                     )}
-                    
+
                     {/* Quick add to cart overlay */}
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                       <Button className="bg-white text-black hover:bg-gray-200 font-bold uppercase tracking-wide">
@@ -159,10 +209,10 @@ export default function PerformanceProductGrid({
                       </p>
                     )}
                     <h3 className="font-bold text-black uppercase tracking-wide group-hover:text-gray-600 transition-colors">
-                      {product.title}
+                      {getProductTitle(product)}
                     </h3>
                     <p className="text-lg font-bold text-black">
-                      ${(product.price / 100).toFixed(2)}
+                      ${(getProductPrice(product) / 100).toFixed(2)}
                     </p>
                   </div>
                 </a>
@@ -172,8 +222,12 @@ export default function PerformanceProductGrid({
         ) : (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
-              <svg className="w-16 h-16 mx-auto" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zM10 6a2 2 0 0 1 4 0v1h-4V6zm8 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9h2v1a1 1 0 0 0 2 0V9h4v1a1 1 0 0 0 2 0V9h2v10z"/>
+              <svg
+                className="w-16 h-16 mx-auto"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zM10 6a2 2 0 0 1 4 0v1h-4V6zm8 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9h2v1a1 1 0 0 0 2 0V9h4v1a1 1 0 0 0 2 0V9h2v10z" />
               </svg>
             </div>
             <p className="text-gray-600 text-lg uppercase tracking-wide">
@@ -185,7 +239,7 @@ export default function PerformanceProductGrid({
         {/* View All Button */}
         {showViewAllButton && displayProducts.length > 0 && (
           <div className="text-center">
-            <Button 
+            <Button
               asChild
               variant="outline"
               className="border-black text-black hover:bg-black hover:text-white font-bold py-4 px-8 text-lg uppercase tracking-wide"

@@ -11,67 +11,71 @@ export default function TaviEcommerceHero({
   showBadge = false,
   badge = {
     text: "New Collection",
-    color: "slate-100"
+    color: "slate-100",
   },
   primaryButton = {
     text: "Shop Now",
-    href: "/products"
+    href: "/products",
   },
   secondaryButton = {
     text: "View Lookbook",
-    href: "/lookbook"
+    href: "/lookbook",
   },
   layout = "centered",
-  showGlowEffects = false,
   backgroundColor = "bg-white",
-  textColor = "text-gray-900"
+  textColor = "text-gray-900",
 }: TaviEcommerceHeroSection) {
-  
   return (
     <section className={`${backgroundColor} ${textColor} py-20 px-6`}>
       <div className="max-w-7xl mx-auto">
-        <div className={`${layout === 'split' ? 'grid grid-cols-1 lg:grid-cols-2 gap-12 items-center' : 'text-center'}`}>
+        <div
+          className={`${
+            layout === "split"
+              ? "grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
+              : "text-center"
+          }`}
+        >
           {/* Content */}
-          <div className={`${layout === 'split' ? '' : 'max-w-3xl mx-auto'}`}>
+          <div className={`${layout === "split" ? "" : "max-w-3xl mx-auto"}`}>
             {showBadge && badge && (
-              <Badge 
-                variant="outline" 
+              <Badge
+                variant="outline"
                 className="mb-6 bg-slate-50 border-slate-300 text-slate-700 font-light tracking-wider uppercase text-xs"
               >
                 {badge.text}
               </Badge>
             )}
-            
+
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-light tracking-wide mb-6 leading-tight">
               {title}
             </h1>
-            
+
             {subtitle && (
               <p className="text-xl md:text-2xl font-light text-gray-600 mb-6 italic">
                 {subtitle}
               </p>
             )}
-            
+
             {description && (
               <p className="text-lg font-light text-gray-700 mb-8 leading-relaxed">
                 {description}
               </p>
             )}
-            
+
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               {primaryButton && (
-                <Button 
-                  size="lg" 
+                <Button
+                  size="lg"
                   className="bg-slate-800 hover:bg-slate-900 text-white font-light tracking-wide uppercase text-sm px-8 py-3 rounded-none border-none shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                   {primaryButton.text}
                 </Button>
               )}
-              
+
               {secondaryButton && (
-                <Button 
-                  size="lg" 
-                  variant="outline" 
+                <Button
+                  size="lg"
+                  variant="outline"
                   className="border-slate-300 text-slate-700 hover:bg-slate-50 font-light tracking-wide uppercase text-sm px-8 py-3 rounded-none shadow-md hover:shadow-lg transition-all duration-300"
                 >
                   {secondaryButton.text}
@@ -79,16 +83,26 @@ export default function TaviEcommerceHero({
               )}
             </div>
           </div>
-          
+
           {/* Image/Visual Element */}
-          {layout === 'split' && (
+          {layout === "split" && (
             <div className="relative">
               <div className="aspect-square bg-gradient-to-br from-slate-100 to-gray-100 rounded-2xl shadow-2xl overflow-hidden">
                 <div className="w-full h-full flex items-center justify-center">
                   <div className="text-center">
                     <div className="w-24 h-24 bg-white/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <svg className="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                      <svg
+                        className="w-12 h-12 text-slate-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.5}
+                          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                        />
                       </svg>
                     </div>
                     <p className="text-slate-700 font-light tracking-wider uppercase text-sm">
@@ -97,7 +111,7 @@ export default function TaviEcommerceHero({
                   </div>
                 </div>
               </div>
-              
+
               {/* Decorative elements */}
               <div className="absolute -top-4 -right-4 w-20 h-20 bg-slate-300/30 rounded-full blur-xl"></div>
               <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-gray-300/20 rounded-full blur-xl"></div>

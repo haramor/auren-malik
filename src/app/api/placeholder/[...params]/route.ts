@@ -1,20 +1,22 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: { params: string[] } }
+  request: Request,
+  { params }: { params: Promise<{ params: string[] }> }
 ) {
-  const [width, height] = params.params;
-  
+  // Await the params Promise to get the actual segments
+  const { params: segments } = await params;
+  const [width, height] = segments;
+
   // Parse dimensions
   const w = parseInt(width) || 400;
   const h = parseInt(height) || 400;
-  
+
   // Limit dimensions for security
   const maxDimension = 2000;
   const finalWidth = Math.min(w, maxDimension);
   const finalHeight = Math.min(h, maxDimension);
-  
+
   // Generate SVG placeholder
   const svg = `<svg width="${finalWidth}" height="${finalHeight}" xmlns="http://www.w3.org/2000/svg">
     <rect width="100%" height="100%" fill="#f3f4f6"/>
