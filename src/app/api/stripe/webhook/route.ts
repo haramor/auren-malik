@@ -49,6 +49,15 @@ export async function POST(request: Request) {
     case "checkout.session.completed": {
       const session = data as Stripe.Checkout.Session
       
+      // Extract connected account ID from metadata (set during checkout session creation)
+      const connectedAccountId = session.metadata?.stripeAccountId;
+      if (connectedAccountId) {
+        console.log(`Connected account for this session: ${connectedAccountId}`);
+        // Use connectedAccountId for any business logic that needs to know the destination account
+      } else {
+        console.warn("No connected account ID found in session metadata");
+      }
+      
       console.log("Checkout session completed:", session.id)
       
       // Get the order confirmation from metadata
@@ -196,6 +205,15 @@ export async function POST(request: Request) {
 
     case "payment_intent.succeeded": {
       const paymentIntent = data as Stripe.PaymentIntent
+      
+      // Extract connected account ID from on_behalf_of or transfer_data.destination
+      const connectedAccountId = paymentIntent.on_behalf_of || paymentIntent.transfer_data?.destination;
+      if (connectedAccountId) {
+        console.log(`Connected account for this payment intent: ${connectedAccountId}`);
+        // Use connectedAccountId for any business logic that needs to know the destination account
+      } else {
+        console.warn("No connected account ID found in payment intent");
+      }
       
       console.log("Payment intent succeeded:", paymentIntent.id)
       
