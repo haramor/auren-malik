@@ -119,9 +119,24 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
   }, [siteId, subdomain, siteCartKey, cartItems]);
 
   // Add item to cart
-  const addToCart = useCallback((productId: string, variantId?: string, quantity: number = 1) => {
+  const addToCart = useCallback((productId: string, selectedOptions?: Record<string, string>, variantId?: string, quantity: number = 1) => {
+    // Helper function to match cart items
+    const matchesCartItem = (item: SecureCartItem) => {
+      if (selectedOptions && Object.keys(selectedOptions).length > 0) {
+        // New multi-variant system - match by selectedOptions
+        if (!item.selectedOptions) return false;
+        const itemOptionsKeys = Object.keys(item.selectedOptions).sort();
+        const newOptionsKeys = Object.keys(selectedOptions).sort();
+        if (itemOptionsKeys.length !== newOptionsKeys.length) return false;
+        return itemOptionsKeys.every(key => item.selectedOptions![key] === selectedOptions[key]);
+      } else {
+        // Legacy system - match by variantId
+        return item.productId === productId && item.variantId === variantId;
+      }
+    };
+
     const existingItemIndex = cartItems.findIndex(
-      item => item.productId === productId && item.variantId === variantId
+      item => item.productId === productId && matchesCartItem(item)
     );
 
     let updatedItems: SecureCartItem[];
@@ -137,7 +152,8 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       // Add new item
       const newItem: SecureCartItem = {
         productId,
-        variantId,
+        selectedOptions: selectedOptions && Object.keys(selectedOptions).length > 0 ? selectedOptions : undefined,
+        variantId: !selectedOptions || Object.keys(selectedOptions).length === 0 ? variantId : undefined,
         quantity,
         timestamp: new Date().toISOString(),
       };
@@ -153,7 +169,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     // Also update cartItemsWithDetails immediately if we have detailed items
     if (cartItemsWithDetails.length > 0) {
       const existingDetailedItemIndex = cartItemsWithDetails.findIndex(
-        item => item.productId === productId && item.variantId === variantId
+        item => item.productId === productId && matchesCartItem(item)
       );
       
       if (existingDetailedItemIndex !== -1) {
@@ -175,6 +191,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       detail: {
         action: "add",
         productId,
+        selectedOptions,
         variantId,
         quantity,
         totalItems: newCount,
@@ -187,15 +204,28 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
   }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain, fetchCartDetails]);
 
   // Remove item from cart
-  const removeItem = useCallback((productId: string, variantId: string | undefined) => {
-    const updatedItems = cartItems.filter(
-      item => !(item.productId === productId && item.variantId === variantId)
-    );
+  const removeItem = useCallback((productId: string, selectedOptions?: Record<string, string>, variantId?: string) => {
+    // Helper function to match cart items for removal
+    const shouldRemove = (item: SecureCartItem) => {
+      if (item.productId !== productId) return false;
+      
+      if (selectedOptions && Object.keys(selectedOptions).length > 0) {
+        // New multi-variant system - match by selectedOptions
+        if (!item.selectedOptions) return false;
+        const itemOptionsKeys = Object.keys(item.selectedOptions).sort();
+        const removeOptionsKeys = Object.keys(selectedOptions).sort();
+        if (itemOptionsKeys.length !== removeOptionsKeys.length) return false;
+        return itemOptionsKeys.every(key => item.selectedOptions![key] === selectedOptions[key]);
+      } else {
+        // Legacy system - match by variantId
+        return item.variantId === variantId;
+      }
+    };
+
+    const updatedItems = cartItems.filter(item => !shouldRemove(item));
 
     // Also update the detailed cart items immediately for UI reactivity
-    const updatedDetailedItems = cartItemsWithDetails.filter(
-      item => !(item.productId === productId && item.variantId === variantId)
-    );
+    const updatedDetailedItems = cartItemsWithDetails.filter(item => !shouldRemove(item));
 
     setCartItems(updatedItems);
     setCartItemsWithDetails(updatedDetailedItems);
@@ -210,21 +240,38 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
   }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain]);
 
   // Update item quantity
-  const updateQuantity = useCallback((productId: string, variantId: string | undefined, newQuantity: number) => {
+  const updateQuantity = useCallback((productId: string, newQuantity: number, selectedOptions?: Record<string, string>, variantId?: string) => {
     if (newQuantity <= 0) {
-      removeItem(productId, variantId);
+      removeItem(productId, selectedOptions, variantId);
       return;
     }
 
+    // Helper function to match cart items for update
+    const shouldUpdate = (item: SecureCartItem) => {
+      if (item.productId !== productId) return false;
+      
+      if (selectedOptions && Object.keys(selectedOptions).length > 0) {
+        // New multi-variant system - match by selectedOptions
+        if (!item.selectedOptions) return false;
+        const itemOptionsKeys = Object.keys(item.selectedOptions).sort();
+        const updateOptionsKeys = Object.keys(selectedOptions).sort();
+        if (itemOptionsKeys.length !== updateOptionsKeys.length) return false;
+        return itemOptionsKeys.every(key => item.selectedOptions![key] === selectedOptions[key]);
+      } else {
+        // Legacy system - match by variantId
+        return item.variantId === variantId;
+      }
+    };
+
     const updatedItems = cartItems.map(item =>
-      item.productId === productId && item.variantId === variantId
+      shouldUpdate(item)
         ? { ...item, quantity: newQuantity, timestamp: new Date().toISOString() }
         : item
     );
 
     // Also update the detailed cart items immediately for UI reactivity
     const updatedDetailedItems = cartItemsWithDetails.map(item =>
-      item.productId === productId && item.variantId === variantId
+      shouldUpdate(item)
         ? { ...item, quantity: newQuantity }
         : item
     );

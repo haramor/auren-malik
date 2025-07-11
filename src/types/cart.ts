@@ -1,7 +1,8 @@
 // Secure cart item - only stores IDs and quantity
 export interface SecureCartItem {
   productId: string;
-  variantId?: string;
+  variantId?: string; // Legacy field for backward compatibility
+  selectedOptions?: Record<string, string>; // New multi-variant field: {Size: "Medium", Color: "Orange"}
   quantity: number;
   timestamp: string;
 }
@@ -22,9 +23,14 @@ export interface CartItemWithDetails extends SecureCartItem {
     sku?: string;
     available: boolean;
     hasVariants: boolean;
+    variantDimensions?: Array<{
+      name: string;
+      options: string[];
+    }>;
     variants?: Array<{
       _key: string;
       name: string;
+      dimensions?: Record<string, string>; // New multi-variant structure
       price?: number;
       sku?: string;
       available?: boolean;
@@ -33,11 +39,13 @@ export interface CartItemWithDetails extends SecureCartItem {
   variant?: {
     _key: string;
     name: string;
+    dimensions?: Record<string, string>; // New multi-variant structure
     price?: number;
     sku?: string;
     available?: boolean;
   };
   effectivePrice: number; // The actual price to use (variant price or base price)
+  variantDisplayName?: string; // Human-readable display name for selected options
 }
 
 // Legacy cart item interface for backward compatibility

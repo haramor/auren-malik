@@ -161,40 +161,52 @@ const productSchema = {
             initialValue: false
         },
         {
-            name: 'variantType',
-            title: 'Variant Type',
-            type: 'string',
-            options: {
-                list: [
-                    { title: 'Size', value: 'size' },
-                    { title: 'Color', value: 'color' },
-                    { title: 'Material', value: 'material' },
-                    { title: 'Style', value: 'style' },
-                    { title: 'Custom', value: 'custom' }
-                ]
-            },
+            name: 'variantDimensions',
+            title: 'Variant Dimensions',
+            type: 'array',
+            of: [
+                {
+                    type: 'object',
+                    fields: [
+                        {
+                            name: 'name',
+                            title: 'Dimension Name',
+                            type: 'string',
+                            validation: (rule: ValidationRule) => rule.required(),
+                            description: 'e.g., Size, Color, Material'
+                        },
+                        {
+                            name: 'options',
+                            title: 'Available Options',
+                            type: 'array',
+                            of: [{ type: 'string' }],
+                            validation: (rule: ValidationRule) => rule.min(1).required(),
+                            description: 'e.g., Small, Medium, Large or Red, Blue, Green'
+                        }
+                    ],
+                    preview: {
+                        select: {
+                            name: 'name',
+                            options: 'options'
+                        },
+                        prepare({ name, options }: { name?: string; options?: string[] }) {
+                            return {
+                                title: name,
+                                subtitle: options ? options.join(', ') : 'No options'
+                            }
+                        }
+                    }
+                }
+            ],
             hidden: ({ document }: { document?: Record<string, unknown> }) => !document?.hasVariants,
-            validation: (rule: ValidationRule) => rule.custom((variantType: string, context: { document?: Record<string, unknown> }) => {
+            validation: (rule: ValidationRule) => rule.custom<unknown[]>((dimensions, context) => {
                 const hasVariants = context.document?.hasVariants
-                if (hasVariants && !variantType) {
-                    return 'Variant type is required when product has variants'
+                if (hasVariants && (!dimensions || dimensions.length === 0)) {
+                    return 'At least one variant dimension is required when product has variants'
                 }
                 return true
-            })
-        },
-        {
-            name: 'variantName',
-            title: 'Custom Variant Name',
-            type: 'string',
-            hidden: ({ document }: { document?: Record<string, unknown> }) => !document?.hasVariants || document?.variantType !== 'custom',
-            validation: (rule: ValidationRule) => rule.custom((variantName: string, context: { document?: Record<string, unknown> }) => {
-                const hasVariants = context.document?.hasVariants
-                const variantType = context.document?.variantType
-                if (hasVariants && variantType === 'custom' && !variantName) {
-                    return 'Custom variant name is required'
-                }
-                return true
-            })
+            }),
+            description: 'Define the different types of variants (e.g., Size and Color)'
         },
         {
             name: 'variants',
@@ -209,7 +221,13 @@ const productSchema = {
                             title: 'Variant Name',
                             type: 'string',
                             validation: (rule: ValidationRule) => rule.required(),
-                            description: 'e.g., Small, Medium, Large or Red, Blue, Green'
+                            description: 'e.g., Small-Red, Medium-Blue'
+                        },
+                        {
+                            name: 'dimensions',
+                            title: 'Variant Dimensions',
+                            type: 'object',
+                            description: 'The specific values for each dimension (e.g., size: "Small", color: "Red")'
                         },
                         {
                             name: 'price',
@@ -229,6 +247,31 @@ const productSchema = {
                             title: 'Available',
                             type: 'boolean',
                             initialValue: true
+                        },
+                        {
+                            name: 'images',
+                            title: 'Variant Images',
+                            type: 'array',
+                            of: [
+                                {
+                                    type: 'object',
+                                    fields: [
+                                        {
+                                            name: 'src',
+                                            title: 'Image URL',
+                                            type: 'url',
+                                            validation: (rule: ValidationRule) => rule.required()
+                                        },
+                                        {
+                                            name: 'alt',
+                                            title: 'Alt Text',
+                                            type: 'string',
+                                            validation: (rule: ValidationRule) => rule.required()
+                                        }
+                                    ]
+                                }
+                            ],
+                            description: 'Specific images for this variant (optional)'
                         },
                         {
                             name: 'inventory',

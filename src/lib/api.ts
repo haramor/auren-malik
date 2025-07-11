@@ -371,14 +371,21 @@ export interface Product {
         lowStockAlert?: number
     }
     hasVariants: boolean
-    variantType?: 'size' | 'color' | 'material' | 'style' | 'custom'
-    variantName?: string
+    variantDimensions?: Array<{
+        name: string
+        options: string[]
+    }>
     variants?: Array<{
         _key: string
         name: string
+        dimensions: Record<string, string>
         price?: number // Now consistently in cents
         sku?: string
         available?: boolean
+        images?: Array<{
+            src: string
+            alt?: string
+        }>
         inventory?: {
             quantity: number
             lowStockAlert: number
@@ -413,13 +420,20 @@ export interface CreateProductData {
         lowStockAlert?: number
     }
     hasVariants?: boolean
-    variantType?: 'size' | 'color' | 'material' | 'style' | 'custom'
-    variantName?: string
+    variantDimensions?: Array<{
+        name: string
+        options: string[]
+    }>
     variants?: Array<{
         name: string
+        dimensions: Record<string, string>
         price?: number // Now consistently in cents
         sku?: string
         available?: boolean
+        images?: Array<{
+            src: string
+            alt?: string
+        }>
         inventory?: {
             quantity: number
             lowStockAlert: number
@@ -454,13 +468,20 @@ export interface UpdateProductData {
         lowStockAlert?: number
     }
     hasVariants?: boolean
-    variantType?: 'size' | 'color' | 'material' | 'style' | 'custom'
-    variantName?: string
+    variantDimensions?: Array<{
+        name: string
+        options: string[]
+    }>
     variants?: Array<{
         name: string
+        dimensions: Record<string, string>
         price?: number // Now consistently in cents
         sku?: string
         available?: boolean
+        images?: Array<{
+            src: string
+            alt?: string
+        }>
         inventory?: {
             quantity: number
             lowStockAlert: number

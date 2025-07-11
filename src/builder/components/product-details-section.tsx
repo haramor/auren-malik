@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { ProductDetailsSection } from "@/types/builder";
 import type { Product } from "@/lib/api";
 import { useSecureCart } from "@/hooks/useSecureCart";
+// import { getVariantByDimensions } from "@/lib/utils";
 
 type DisplayProduct = Product & {
   id?: string;
@@ -18,10 +19,11 @@ type DisplayProduct = Product & {
   images?: Array<{ src: string; alt?: string; caption?: string }>;
 };
 
-type Variant = NonNullable<DisplayProduct["variants"]>[number] & {
-  id?: string;
-  option?: string;
-};
+// type Variant = NonNullable<DisplayProduct["variants"]>[number] & {
+//   id?: string;
+//   option?: string;
+//   dimensions?: Record<string, string>;
+// };
 
 // Add a specific Specification type to remove remaining `any` usages
 // representing a single product specification object.
@@ -58,10 +60,13 @@ export function ProductDetailsSectionComponent({
     undefined, // site doesn't have _id property, use siteId from context if available
     site?.subdomain
   );
-  const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
-    // Don't auto-select the first variant - let user choose
-    null
-  );
+  // const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
+  //   // Don't auto-select the first variant - let user choose
+  //   null
+  // );
+  const [selectedDimensions, setSelectedDimensions] = useState<
+    Record<string, string>
+  >({});
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
@@ -73,6 +78,21 @@ export function ProductDetailsSectionComponent({
 
   // Confetti flag
   const [showConfetti, setShowConfetti] = useState(false);
+
+  // Initialize dimensions when product loads
+  useEffect(() => {
+    const initialDimensions: Record<string, string> = {};
+
+    const dimensions = currentProduct?.variantDimensions;
+    if (dimensions && dimensions.length > 0) {
+      dimensions.forEach((dimension) => {
+        if (dimension.options.length > 0) {
+          initialDimensions[dimension.name] = dimension.options[0];
+        }
+      });
+      setSelectedDimensions(initialDimensions);
+    }
+  }, [currentProduct?.variantDimensions]);
 
   // Cycle dots when adding to cart
   useEffect(() => {
@@ -109,12 +129,32 @@ export function ProductDetailsSectionComponent({
   };
 
   const getCurrentPrice = () => {
-    if (selectedVariant && selectedVariant.price) {
-      return selectedVariant.price; // Already in cents
-    }
+    // if (selectedVariant && selectedVariant.price) {
+    //   return selectedVariant.price; // Already in cents
+    // }
     return currentProduct?.basePrice || 0; // Already in cents
   };
 
+  // Handle dimension selection for multi-variant products
+  // const handleDimensionChange = (dimensionName: string, value: string) => {
+  //   const newDimensions = {
+  //     ...selectedDimensions,
+  //     [dimensionName]: value,
+  //   };
+  //   setSelectedDimensions(newDimensions);
+
+  //   // Find the variant that matches the selected dimensions
+  //   if (currentProduct.variants && currentProduct.variants.length > 0) {
+  //     const matchingVariant = currentProduct.variants.find((variant) => {
+  //       return Object.keys(newDimensions).every(
+  //         (key) => variant.dimensions?.[key] === newDimensions[key]
+  //       );
+  //     });
+  //     // setSelectedVariant(matchingVariant || null);
+  //   }
+  // };
+
+  // Update addToCart to require all dimensions selected, and create a virtual variant for display
   const addToCart = async () => {
     if (isPreview) return;
 
@@ -126,15 +166,19 @@ export function ProductDetailsSectionComponent({
     }
     setLastAddTime(now);
 
-    // Require variant selection if product has variants
+    // Require selection for every dimension if product has variants
     if (
       currentProduct?.hasVariants &&
-      currentProduct?.variants &&
-      currentProduct.variants.length > 0 &&
-      !selectedVariant
+      currentProduct?.variantDimensions &&
+      currentProduct.variantDimensions.length > 0
     ) {
-      toast.error("Please select an option before adding to cart");
-      return;
+      const allSelected = currentProduct.variantDimensions.every(
+        (d) => selectedDimensions[d.name]
+      );
+      if (!allSelected) {
+        toast.error("Please select all options before adding to cart");
+        return;
+      }
     }
 
     setIsAddingToCart(true);
@@ -162,15 +206,21 @@ export function ProductDetailsSectionComponent({
     try {
       // Get current price
       const effectivePrice = getCurrentPrice();
-      const variantId =
-        selectedVariant?.id ||
-        selectedVariant?._key ||
-        selectedVariant?.name ||
-        undefined;
-      secureAddToCart(currentProduct._id, variantId, quantity);
-      const variantText = selectedVariant?.name || selectedVariant?.option;
+      // For the new system, pass selectedDimensions as selectedOptions object
+      const dimensionText = Object.entries(selectedDimensions)
+        .map(([v]) => v)
+        .join(" - ");
+
+      // Use the new multi-variant system with selectedOptions
+      secureAddToCart(
+        currentProduct._id,
+        selectedDimensions,
+        undefined,
+        quantity
+      );
+
       const message = `Added ${quantity} ${currentProduct.title}${
-        variantText ? ` (${variantText})` : ""
+        dimensionText ? ` (${dimensionText})` : ""
       } to cart!`;
       toast.success(message, {
         description: `Total: ${formatPrice(effectivePrice * quantity)}`,
@@ -183,17 +233,11 @@ export function ProductDetailsSectionComponent({
       });
     } finally {
       const cooldown = 1000; // 1-second cooldown (as updated by user)
-
-      // After cooldown, re-enable button and show confetti
       setTimeout(() => {
         setIsAddingToCart(false);
-
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 1000);
       }, cooldown);
-
-      // Reset initial click animation quickly
-      // (Remove setButtonAnimation, as it's not defined in this file)
     }
   };
 
@@ -312,52 +356,70 @@ export function ProductDetailsSectionComponent({
               </div>
             </div>
 
-            {/* Variants / Size Selector */}
+            {/* Multi-Variant Selector */}
             {showVariantSelector &&
               currentProduct.hasVariants &&
               currentProduct.variants &&
               currentProduct.variants.length > 0 && (
-                <div className="w-full">
-                  <div className="mb-2 flex justify-center">
-                    <label className="text-sm font-medium text-gray-700 text-center">
-                      Select a size
-                    </label>
-                  </div>
-                  <div className="flex gap-2 flex-wrap justify-center">
-                    {currentProduct.variants.map(
-                      (variant: Variant, index: number) => {
-                        const isSelected =
-                          selectedVariant &&
-                          ((selectedVariant.id &&
-                            selectedVariant.id === variant.id) ||
-                            (selectedVariant._key &&
-                              selectedVariant._key === variant._key) ||
-                            (selectedVariant.name &&
-                              selectedVariant.name === variant.name) ||
-                            (selectedVariant.option &&
-                              selectedVariant.option === variant.option));
-                        return (
-                          <button
-                            key={
-                              variant.id ||
-                              variant._key ||
-                              variant.name ||
-                              index
-                            }
-                            onClick={() => setSelectedVariant(variant)}
-                            disabled={isPreview}
-                            className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
-                              isSelected
-                                ? "border-black bg-black text-white"
-                                : "border-gray-300 bg-white text-gray-700"
-                            }`}
-                          >
-                            {variant.name || variant.option}
-                          </button>
-                        );
-                      }
-                    )}
-                  </div>
+                <div className="w-full space-y-4">
+                  {/* Multi-Dimension Selector */}
+                  {currentProduct.variantDimensions &&
+                  currentProduct.variantDimensions.length > 0
+                    ? currentProduct.variantDimensions.map((dimension) => (
+                        <div key={dimension.name} className="space-y-2">
+                          <div className="flex justify-center">
+                            <label className="text-sm font-medium text-gray-700 text-center">
+                              Select {dimension.name}
+                            </label>
+                          </div>
+                          <div className="flex gap-2 flex-wrap justify-center">
+                            {dimension.options.map((option) => {
+                              // Enable if there is a variant with this dimension value
+                              const isAvailable = currentProduct.variants?.some(
+                                (variant) =>
+                                  variant.dimensions?.[dimension.name] ===
+                                  option
+                              );
+                              const isSelected =
+                                selectedDimensions[dimension.name] === option;
+                              return (
+                                <button
+                                  key={option}
+                                  onClick={() =>
+                                    setSelectedDimensions((prev) => ({
+                                      ...prev,
+                                      [dimension.name]: option,
+                                    }))
+                                  }
+                                  disabled={isPreview || !isAvailable}
+                                  className={`px-4 py-2 rounded-full border text-sm font-medium transition-colors ${
+                                    isSelected
+                                      ? "border-black bg-black text-white"
+                                      : isAvailable
+                                      ? "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
+                                      : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                                  }`}
+                                >
+                                  {option}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))
+                    : null}
+                  {/* Selected Variant Display */}
+                  {Object.keys(selectedDimensions).length ===
+                    (currentProduct.variantDimensions?.length || 0) && (
+                    <div className="text-center">
+                      <div className="inline-block bg-gray-100 text-sm text-gray-700 px-3 py-1 rounded-full">
+                        Selected:{" "}
+                        {Object.entries(selectedDimensions)
+                          .map(([v]) => `${v}`)
+                          .join(" - ")}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -398,9 +460,10 @@ export function ProductDetailsSectionComponent({
                     isPreview ||
                     isAddingToCart ||
                     (currentProduct.hasVariants &&
-                      currentProduct.variants &&
-                      currentProduct.variants.length > 0 &&
-                      !selectedVariant)
+                      currentProduct.variantDimensions &&
+                      currentProduct.variantDimensions.length > 0 &&
+                      Object.keys(selectedDimensions).length !==
+                        currentProduct.variantDimensions.length)
                   }
                   className="w-full h-14 text-lg rounded-full font-bold tracking-wide shadow-lg"
                   style={{ backgroundColor: primaryColor || "#111" }}

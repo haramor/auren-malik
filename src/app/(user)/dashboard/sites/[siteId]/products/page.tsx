@@ -45,8 +45,13 @@ interface ProductsPageProps {
   }>;
 }
 
-interface ProductFormData extends CreateProductData {
+interface ProductFormData
+  extends Omit<CreateProductData, "variantType" | "variantName"> {
   images: ImageWithMetadata[];
+  variantDimensions: Array<{
+    name: string;
+    options: string[];
+  }>;
 }
 
 export default function ProductsPage({ params }: ProductsPageProps) {
@@ -81,8 +86,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       lowStockAlert: 5,
     },
     hasVariants: false,
-    variantType: "size",
-    variantName: "",
+    variantDimensions: [],
     variants: [],
     specifications: [],
     images: [],
@@ -105,12 +109,15 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     { value: "other", label: "Other" },
   ];
 
-  const variantTypeOptions = [
-    { value: "size", label: "Size" },
-    { value: "color", label: "Color" },
-    { value: "material", label: "Material" },
-    { value: "style", label: "Style" },
-    { value: "custom", label: "Custom" },
+  const commonDimensionOptions = [
+    { value: "Size", label: "Size" },
+    { value: "Color", label: "Color" },
+    { value: "Material", label: "Material" },
+    { value: "Style", label: "Style" },
+    { value: "Weight", label: "Weight" },
+    { value: "Length", label: "Length" },
+    { value: "Width", label: "Width" },
+    { value: "Height", label: "Height" },
   ];
 
   const loadData = useCallback(async () => {
@@ -187,8 +194,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
         lowStockAlert: 5,
       },
       hasVariants: false,
-      variantType: "size",
-      variantName: "",
+      variantDimensions: [],
       variants: [],
       specifications: [],
       images: [],
@@ -234,24 +240,25 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     }
   };
 
-  const addVariant = () => {
-    setNewProduct((prev) => ({
-      ...prev,
-      variants: [
-        ...(prev.variants || []),
-        {
-          name: "",
-          price: undefined,
-          sku: "",
-          available: true,
-          inventory: {
-            quantity: 0,
-            lowStockAlert: 5,
-          },
-        },
-      ],
-    }));
-  };
+  // const addVariant = () => {
+  //   setNewProduct((prev) => ({
+  //     ...prev,
+  //     variants: [
+  //       ...(prev.variants || []),
+  //       {
+  //         name: "",
+  //         dimensions: {},
+  //         price: undefined,
+  //         sku: "",
+  //         available: true,
+  //         inventory: {
+  //           quantity: 0,
+  //           lowStockAlert: 5,
+  //         },
+  //       },
+  //     ],
+  //   }));
+  // };
 
   const removeVariant = (index: number) => {
     setNewProduct((prev) => ({
@@ -632,170 +639,368 @@ export default function ProductsPage({ params }: ProductsPageProps) {
 
                     {newProduct.hasVariants && (
                       <div className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor="variantType">Variant Type</Label>
-                            <Select
-                              value={newProduct.variantType}
-                              onValueChange={(value) =>
-                                setNewProduct({
-                                  ...newProduct,
-                                  variantType:
-                                    value as ProductFormData["variantType"],
-                                })
-                              }
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select variant type" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {variantTypeOptions.map((option) => (
-                                  <SelectItem
-                                    key={option.value}
-                                    value={option.value}
-                                  >
-                                    {option.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          {newProduct.variantType === "custom" && (
-                            <div>
-                              <Label htmlFor="variantName">
-                                Custom Variant Name
-                              </Label>
-                              <Input
-                                id="variantName"
-                                type="text"
-                                value={newProduct.variantName}
-                                onChange={(e) =>
-                                  setNewProduct({
-                                    ...newProduct,
-                                    variantName: e.target.value,
-                                  })
-                                }
-                                placeholder="e.g., Weight, Style"
-                              />
-                            </div>
-                          )}
-                        </div>
-
+                        {/* Variant Dimensions */}
                         <div className="space-y-3">
                           <div className="flex justify-between items-center">
-                            <Label>Variant Options</Label>
+                            <Label>Variant Dimensions</Label>
                             <Button
                               type="button"
-                              onClick={addVariant}
+                              onClick={() => {
+                                setNewProduct((prev) => ({
+                                  ...prev,
+                                  variantDimensions: [
+                                    ...prev.variantDimensions,
+                                    { name: "", options: [] },
+                                  ],
+                                }));
+                              }}
                               size="sm"
                             >
                               <Plus className="w-4 h-4 mr-2" />
-                              Add Variant
+                              Add Dimension
                             </Button>
                           </div>
 
-                          {newProduct.variants?.map((variant, index) => (
-                            <div
-                              key={index}
-                              className="border rounded-md p-4 space-y-3"
-                            >
-                              <div className="flex justify-between items-center">
-                                <span className="font-medium">
-                                  Variant {index + 1}
-                                </span>
-                                <Button
-                                  type="button"
-                                  onClick={() => removeVariant(index)}
-                                  variant="ghost"
-                                  size="sm"
-                                >
-                                  <X className="w-4 h-4" />
-                                </Button>
-                              </div>
-
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div>
-                                  <Label>Name (e.g., Small, Red)</Label>
-                                  <Input
-                                    value={variant.name}
-                                    onChange={(e) =>
-                                      updateVariant(
-                                        index,
-                                        "name",
-                                        e.target.value
-                                      )
-                                    }
-                                    placeholder="Small"
-                                  />
+                          {newProduct.variantDimensions.map(
+                            (dimension, dimIndex) => (
+                              <div
+                                key={dimIndex}
+                                className="border rounded-md p-4 space-y-3"
+                              >
+                                <div className="flex justify-between items-center">
+                                  <span className="font-medium">
+                                    Dimension {dimIndex + 1}
+                                  </span>
+                                  <Button
+                                    type="button"
+                                    onClick={() => {
+                                      setNewProduct((prev) => ({
+                                        ...prev,
+                                        variantDimensions:
+                                          prev.variantDimensions.filter(
+                                            (_, i) => i !== dimIndex
+                                          ),
+                                      }));
+                                    }}
+                                    variant="ghost"
+                                    size="sm"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </Button>
                                 </div>
 
-                                <div>
-                                  <Label>Price (cents) (optional)</Label>
-                                  <Input
-                                    type="number"
-                                    step="1"
-                                    value={variant.price || ""}
-                                    onChange={(e) =>
-                                      updateVariant(
-                                        index,
-                                        "price",
-                                        Math.round(
-                                          parseFloat(e.target.value) || 0
+                                <div className="space-y-3">
+                                  <div>
+                                    <Label>Dimension Name</Label>
+                                    <Select
+                                      value={dimension.name}
+                                      onValueChange={(value) => {
+                                        setNewProduct((prev) => ({
+                                          ...prev,
+                                          variantDimensions:
+                                            prev.variantDimensions.map((d, i) =>
+                                              i === dimIndex
+                                                ? { ...d, name: value }
+                                                : d
+                                            ),
+                                        }));
+                                      }}
+                                    >
+                                      <SelectTrigger>
+                                        <SelectValue placeholder="Select dimension type" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {commonDimensionOptions.map(
+                                          (option) => (
+                                            <SelectItem
+                                              key={option.value}
+                                              value={option.value}
+                                            >
+                                              {option.label}
+                                            </SelectItem>
+                                          )
+                                        )}
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+
+                                  <div>
+                                    <Label>Options</Label>
+                                    <div className="space-y-2">
+                                      {dimension.options.map(
+                                        (option, optionIndex) => (
+                                          <div
+                                            key={optionIndex}
+                                            className="flex items-center gap-2"
+                                          >
+                                            <Input
+                                              value={option}
+                                              onChange={(e) => {
+                                                const newOptions = [
+                                                  ...dimension.options,
+                                                ];
+                                                newOptions[optionIndex] =
+                                                  e.target.value;
+                                                setNewProduct((prev) => ({
+                                                  ...prev,
+                                                  variantDimensions:
+                                                    prev.variantDimensions.map(
+                                                      (d, i) =>
+                                                        i === dimIndex
+                                                          ? {
+                                                              ...d,
+                                                              options:
+                                                                newOptions,
+                                                            }
+                                                          : d
+                                                    ),
+                                                }));
+                                              }}
+                                              placeholder={`${dimension.name} option`}
+                                              className="flex-1"
+                                            />
+                                            <Button
+                                              type="button"
+                                              onClick={() => {
+                                                const newOptions =
+                                                  dimension.options.filter(
+                                                    (_, i) => i !== optionIndex
+                                                  );
+                                                setNewProduct((prev) => ({
+                                                  ...prev,
+                                                  variantDimensions:
+                                                    prev.variantDimensions.map(
+                                                      (d, i) =>
+                                                        i === dimIndex
+                                                          ? {
+                                                              ...d,
+                                                              options:
+                                                                newOptions,
+                                                            }
+                                                          : d
+                                                    ),
+                                                }));
+                                              }}
+                                              variant="ghost"
+                                              size="sm"
+                                            >
+                                              <X className="w-4 h-4" />
+                                            </Button>
+                                          </div>
                                         )
-                                      )
-                                    }
-                                    placeholder="3299 for $32.99"
-                                  />
-                                </div>
-
-                                <div>
-                                  <Label>SKU</Label>
-                                  <Input
-                                    value={variant.sku}
-                                    onChange={(e) =>
-                                      updateVariant(
-                                        index,
-                                        "sku",
-                                        e.target.value
-                                      )
-                                    }
-                                    placeholder="DEV-TSHIRT-SM"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="flex items-center space-x-4">
-                                <div className="flex items-center space-x-2">
-                                  <Checkbox
-                                    checked={variant.available}
-                                    onCheckedChange={(checked) =>
-                                      updateVariant(index, "available", checked)
-                                    }
-                                  />
-                                  <Label>Available</Label>
-                                </div>
-
-                                <div className="flex items-center space-x-2">
-                                  <Label>Stock:</Label>
-                                  <Input
-                                    type="number"
-                                    value={variant.inventory?.quantity || ""}
-                                    onChange={(e) =>
-                                      updateVariant(index, "inventory", {
-                                        ...variant.inventory,
-                                        quantity: parseInt(e.target.value) || 0,
-                                      })
-                                    }
-                                    placeholder="10"
-                                    className="w-20"
-                                    min="0"
-                                  />
+                                      )}
+                                      <Button
+                                        type="button"
+                                        onClick={() => {
+                                          setNewProduct((prev) => ({
+                                            ...prev,
+                                            variantDimensions:
+                                              prev.variantDimensions.map(
+                                                (d, i) =>
+                                                  i === dimIndex
+                                                    ? {
+                                                        ...d,
+                                                        options: [
+                                                          ...d.options,
+                                                          "",
+                                                        ],
+                                                      }
+                                                    : d
+                                              ),
+                                          }));
+                                        }}
+                                        size="sm"
+                                        variant="outline"
+                                      >
+                                        <Plus className="w-4 h-4 mr-2" />
+                                        Add Option
+                                      </Button>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          ))}
+                            )
+                          )}
                         </div>
+
+                        {/* Individual Variants per Dimension */}
+                        {newProduct.variantDimensions.length > 0 &&
+                          newProduct.variantDimensions.every(
+                            (d) => d.name && d.options.length > 0
+                          ) && (
+                            <div className="space-y-4">
+                              <Label>Product Variants</Label>
+
+                              {newProduct.variantDimensions.map(
+                                (dimension, dimIndex) => (
+                                  <div
+                                    key={dimIndex}
+                                    className="border rounded-md p-4 space-y-3"
+                                  >
+                                    <div className="flex justify-between items-center">
+                                      <span className="font-medium">
+                                        {dimension.name} Variants
+                                      </span>
+                                      <Button
+                                        type="button"
+                                        onClick={() => {
+                                          // Add variants for all options in this dimension that don't exist yet
+                                          const existingVariants =
+                                            newProduct.variants?.filter(
+                                              (v) =>
+                                                v.dimensions &&
+                                                v.dimensions[dimension.name]
+                                            ) || [];
+                                          const existingOptions =
+                                            existingVariants.map(
+                                              (v) =>
+                                                v.dimensions![dimension.name]
+                                            );
+
+                                          const newVariants = dimension.options
+                                            .filter(
+                                              (option) =>
+                                                !existingOptions.includes(
+                                                  option
+                                                )
+                                            )
+                                            .map((option) => ({
+                                              name: option,
+                                              dimensions: {
+                                                [dimension.name]: option,
+                                              },
+                                              price: undefined,
+                                              sku: "",
+                                              available: true,
+                                              inventory: {
+                                                quantity: 0,
+                                                lowStockAlert: 5,
+                                              },
+                                            }));
+
+                                          setNewProduct((prev) => ({
+                                            ...prev,
+                                            variants: [
+                                              ...(prev.variants || []),
+                                              ...newVariants,
+                                            ],
+                                          }));
+                                        }}
+                                        size="sm"
+                                        disabled={
+                                          dimension.options.length === 0
+                                        }
+                                      >
+                                        <Plus className="w-4 h-4 mr-2" />
+                                        Add All {dimension.name} Variants
+                                      </Button>
+                                    </div>
+
+                                    {/* Show variants for this dimension */}
+                                    {newProduct.variants
+                                      ?.filter(
+                                        (variant) =>
+                                          variant.dimensions &&
+                                          variant.dimensions[dimension.name]
+                                      )
+                                      .map((variant) => {
+                                        const globalIndex =
+                                          newProduct.variants?.findIndex(
+                                            (v) => v === variant
+                                          ) || 0;
+                                        return (
+                                          <div
+                                            key={globalIndex}
+                                            className="border rounded-md p-3 space-y-3 bg-gray-50"
+                                          >
+                                            <div className="flex justify-between items-center">
+                                              <span className="font-medium">
+                                                {
+                                                  variant.dimensions?.[
+                                                    dimension.name
+                                                  ]
+                                                }{" "}
+                                                - {dimension.name}
+                                              </span>
+                                              <Button
+                                                type="button"
+                                                onClick={() =>
+                                                  removeVariant(globalIndex)
+                                                }
+                                                variant="ghost"
+                                                size="sm"
+                                              >
+                                                <X className="w-4 h-4" />
+                                              </Button>
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                              <div>
+                                                <Label>SKU</Label>
+                                                <Input
+                                                  value={variant.sku}
+                                                  onChange={(e) =>
+                                                    updateVariant(
+                                                      globalIndex,
+                                                      "sku",
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                  placeholder={`${dimension.name.toUpperCase()}-SKU`}
+                                                />
+                                              </div>
+
+                                              <div className="flex items-center space-x-2">
+                                                <Checkbox
+                                                  checked={variant.available}
+                                                  onCheckedChange={(checked) =>
+                                                    updateVariant(
+                                                      globalIndex,
+                                                      "available",
+                                                      checked
+                                                    )
+                                                  }
+                                                />
+                                                <Label>Available</Label>
+                                              </div>
+                                            </div>
+
+                                            <div className="flex items-center space-x-4">
+                                              <div className="flex items-center space-x-2">
+                                                <Label>Stock:</Label>
+                                                <Input
+                                                  type="number"
+                                                  value={
+                                                    variant.inventory
+                                                      ?.quantity || ""
+                                                  }
+                                                  onChange={(e) =>
+                                                    updateVariant(
+                                                      globalIndex,
+                                                      "inventory",
+                                                      {
+                                                        ...variant.inventory,
+                                                        quantity:
+                                                          parseInt(
+                                                            e.target.value
+                                                          ) || 0,
+                                                      }
+                                                    )
+                                                  }
+                                                  placeholder="10"
+                                                  className="w-20"
+                                                  min="0"
+                                                />
+                                              </div>
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          )}
                       </div>
                     )}
                   </div>

@@ -86,3 +86,25 @@ export function formatPriceRange(product: {
 
   return `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`
 }
+
+
+
+export function getVariantByDimensions(variants: Array<{ name: string; dimensions: Record<string, string> }>, selectedDimensions: Record<string, string>) {
+  return variants.find(variant => {
+    return Object.keys(selectedDimensions).every(key => 
+      variant.dimensions[key] === selectedDimensions[key]
+    )
+  })
+}
+
+export function getAvailableVariants(variants: Array<{ name: string; dimensions: Record<string, string>; available?: boolean }>) {
+  return variants.filter(variant => variant.available !== false)
+}
+
+export function getVariantPrice(variant: { price?: number }, basePrice: number): number {
+  return variant.price || basePrice
+}
+
+export function formatVariantName(dimensions: Record<string, string>): string {
+  return Object.values(dimensions).join(' - ')
+}
