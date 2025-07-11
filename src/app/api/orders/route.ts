@@ -11,6 +11,16 @@ export async function GET(request: NextRequest) {
     const format = searchParams.get("format") // New parameter for email-style formatting
     console.log(`[API /orders] Searching with params:`, { orderConfirmation, sessionId, format });
 
+    // Extract subdomain from host header
+    const host = request.headers.get("host");
+    let subdomain: string | undefined = undefined;
+    if (host && host.endsWith("tryelevyn.com")) {
+      const parts = host.split(".");
+      if (parts.length >= 3) {
+        subdomain = parts[0]; // e.g., "abcde"
+      }
+    }
+
     if (!orderConfirmation && !sessionId) {
       console.error("[API /orders] Request is missing required 'orderConfirmation' or 'session_id' query parameter.");
       return NextResponse.json(
@@ -19,10 +29,10 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    // Find the order by confirmation number or session ID
+    // Always include subdomain in the query if present
     const where = orderConfirmation 
-      ? { orderConfirmation }
-      : { stripeCheckoutSessionId: sessionId! };
+      ? { orderConfirmation, subdomain }
+      : { stripeCheckoutSessionId: sessionId!, subdomain };
 
     console.log(`[API /orders] Querying database with criteria:`, where);
     
