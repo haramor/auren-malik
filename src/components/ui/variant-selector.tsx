@@ -67,10 +67,10 @@ export function VariantSelector({
     }));
   };
 
-  const getVariantPrice = (variant: Variant | null) => {
-    if (!variant) return basePrice;
-    return variant.price || basePrice;
-  };
+  // const getVariantPrice = (variant: Variant | null) => {
+  //   if (!variant) return basePrice;
+  //   return variant.price || basePrice;
+  // };
 
   const isOptionAvailable = (dimensionName: string, option: string) => {
     // Check if this option is available in any variant

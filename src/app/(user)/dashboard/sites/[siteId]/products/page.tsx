@@ -240,25 +240,25 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     }
   };
 
-  const addVariant = () => {
-    setNewProduct((prev) => ({
-      ...prev,
-      variants: [
-        ...(prev.variants || []),
-        {
-          name: "",
-          dimensions: {},
-          price: undefined,
-          sku: "",
-          available: true,
-          inventory: {
-            quantity: 0,
-            lowStockAlert: 5,
-          },
-        },
-      ],
-    }));
-  };
+  // const addVariant = () => {
+  //   setNewProduct((prev) => ({
+  //     ...prev,
+  //     variants: [
+  //       ...(prev.variants || []),
+  //       {
+  //         name: "",
+  //         dimensions: {},
+  //         price: undefined,
+  //         sku: "",
+  //         available: true,
+  //         inventory: {
+  //           quantity: 0,
+  //           lowStockAlert: 5,
+  //         },
+  //       },
+  //     ],
+  //   }));
+  // };
 
   const removeVariant = (index: number) => {
     setNewProduct((prev) => ({
@@ -903,7 +903,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                           variant.dimensions &&
                                           variant.dimensions[dimension.name]
                                       )
-                                      .map((variant, index) => {
+                                      .map((variant) => {
                                         const globalIndex =
                                           newProduct.variants?.findIndex(
                                             (v) => v === variant

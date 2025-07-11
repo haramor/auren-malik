@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { ProductDetailsSection } from "@/types/builder";
 import type { Product } from "@/lib/api";
 import { useSecureCart } from "@/hooks/useSecureCart";
-import { getVariantByDimensions } from "@/lib/utils";
+// import { getVariantByDimensions } from "@/lib/utils";
 
 type DisplayProduct = Product & {
   id?: string;
@@ -19,11 +19,11 @@ type DisplayProduct = Product & {
   images?: Array<{ src: string; alt?: string; caption?: string }>;
 };
 
-type Variant = NonNullable<DisplayProduct["variants"]>[number] & {
-  id?: string;
-  option?: string;
-  dimensions?: Record<string, string>;
-};
+// type Variant = NonNullable<DisplayProduct["variants"]>[number] & {
+//   id?: string;
+//   option?: string;
+//   dimensions?: Record<string, string>;
+// };
 
 // Add a specific Specification type to remove remaining `any` usages
 // representing a single product specification object.
@@ -60,10 +60,10 @@ export function ProductDetailsSectionComponent({
     undefined, // site doesn't have _id property, use siteId from context if available
     site?.subdomain
   );
-  const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
-    // Don't auto-select the first variant - let user choose
-    null
-  );
+  // const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
+  //   // Don't auto-select the first variant - let user choose
+  //   null
+  // );
   const [selectedDimensions, setSelectedDimensions] = useState<
     Record<string, string>
   >({});
@@ -78,6 +78,21 @@ export function ProductDetailsSectionComponent({
 
   // Confetti flag
   const [showConfetti, setShowConfetti] = useState(false);
+
+  // Initialize dimensions when product loads
+  useEffect(() => {
+    const initialDimensions: Record<string, string> = {};
+
+    const dimensions = currentProduct?.variantDimensions;
+    if (dimensions && dimensions.length > 0) {
+      dimensions.forEach((dimension) => {
+        if (dimension.options.length > 0) {
+          initialDimensions[dimension.name] = dimension.options[0];
+        }
+      });
+      setSelectedDimensions(initialDimensions);
+    }
+  }, [currentProduct?.variantDimensions]);
 
   // Cycle dots when adding to cart
   useEffect(() => {
@@ -114,46 +129,30 @@ export function ProductDetailsSectionComponent({
   };
 
   const getCurrentPrice = () => {
-    if (selectedVariant && selectedVariant.price) {
-      return selectedVariant.price; // Already in cents
-    }
+    // if (selectedVariant && selectedVariant.price) {
+    //   return selectedVariant.price; // Already in cents
+    // }
     return currentProduct?.basePrice || 0; // Already in cents
   };
 
   // Handle dimension selection for multi-variant products
-  const handleDimensionChange = (dimensionName: string, value: string) => {
-    const newDimensions = {
-      ...selectedDimensions,
-      [dimensionName]: value,
-    };
-    setSelectedDimensions(newDimensions);
+  // const handleDimensionChange = (dimensionName: string, value: string) => {
+  //   const newDimensions = {
+  //     ...selectedDimensions,
+  //     [dimensionName]: value,
+  //   };
+  //   setSelectedDimensions(newDimensions);
 
-    // Find the variant that matches the selected dimensions
-    if (currentProduct.variants && currentProduct.variants.length > 0) {
-      const matchingVariant = currentProduct.variants.find((variant) => {
-        return Object.keys(newDimensions).every(
-          (key) => variant.dimensions?.[key] === newDimensions[key]
-        );
-      });
-      setSelectedVariant(matchingVariant || null);
-    }
-  };
-
-  // Initialize dimensions when product loads
-  useEffect(() => {
-    if (
-      currentProduct?.variantDimensions &&
-      currentProduct.variantDimensions.length > 0
-    ) {
-      const initialDimensions: Record<string, string> = {};
-      currentProduct.variantDimensions.forEach((dimension) => {
-        if (dimension.options.length > 0) {
-          initialDimensions[dimension.name] = dimension.options[0];
-        }
-      });
-      setSelectedDimensions(initialDimensions);
-    }
-  }, [currentProduct?.variantDimensions]);
+  //   // Find the variant that matches the selected dimensions
+  //   if (currentProduct.variants && currentProduct.variants.length > 0) {
+  //     const matchingVariant = currentProduct.variants.find((variant) => {
+  //       return Object.keys(newDimensions).every(
+  //         (key) => variant.dimensions?.[key] === newDimensions[key]
+  //       );
+  //     });
+  //     // setSelectedVariant(matchingVariant || null);
+  //   }
+  // };
 
   // Update addToCart to require all dimensions selected, and create a virtual variant for display
   const addToCart = async () => {
@@ -209,7 +208,7 @@ export function ProductDetailsSectionComponent({
       const effectivePrice = getCurrentPrice();
       // For the new system, pass selectedDimensions as selectedOptions object
       const dimensionText = Object.entries(selectedDimensions)
-        .map(([k, v]) => v)
+        .map(([v]) => v)
         .join(" - ");
 
       // Use the new multi-variant system with selectedOptions
@@ -416,7 +415,7 @@ export function ProductDetailsSectionComponent({
                       <div className="inline-block bg-gray-100 text-sm text-gray-700 px-3 py-1 rounded-full">
                         Selected:{" "}
                         {Object.entries(selectedDimensions)
-                          .map(([k, v]) => `${v}`)
+                          .map(([v]) => `${v}`)
                           .join(" - ")}
                       </div>
                     </div>
