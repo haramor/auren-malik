@@ -188,7 +188,7 @@ export default function SecureCheckoutClient({
               Add some items to your cart before checking out.
             </p>
             <a
-              href={subdomain ? `/sites/${subdomain}` : "/"}
+              href="/"
               className="bg-primary text-primary-foreground px-6 py-3 rounded-md hover:bg-primary/90 inline-block"
             >
               Continue Shopping

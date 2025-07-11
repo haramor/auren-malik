@@ -279,7 +279,7 @@ async function SuccessContent({
 
         <div className="flex gap-3 justify-center mt-8">
           <Button asChild>
-            <Link href={`/sites/${subdomain}`}>Continue Shopping</Link>
+            <Link href="/">Continue Shopping</Link>
           </Button>
         </div>
       </div>

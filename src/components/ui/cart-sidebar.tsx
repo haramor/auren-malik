@@ -67,9 +67,6 @@ export default function CartSidebar({
   };
 
   const getCheckoutUrl = () => {
-    if (subdomain) {
-      return `/sites/${subdomain}/checkout`;
-    }
     return "/checkout";
   };
 

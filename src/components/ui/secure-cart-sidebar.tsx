@@ -92,9 +92,6 @@ export default function SecureCartSidebar({
   };
 
   const getCheckoutUrl = () => {
-    if (subdomain) {
-      return `/sites/${subdomain}/checkout`;
-    }
     return "/checkout";
   };
 
