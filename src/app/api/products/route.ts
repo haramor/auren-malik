@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
           available,
           hasVariants,
           variants,
-          variantName,
+          variantDimensions,
           siteId,
           featured,
           seoTitle,
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
         available,
         hasVariants,
         variants,
-        variantName,
+        variantDimensions,
         featured,
         _createdAt,
         _updatedAt
@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
         available,
         hasVariants,
         variants,
-        variantName,
+        variantDimensions,
         featured,
         "siteName": siteId->title,
         _createdAt,
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 
         const body = await request.json()
         console.log('🔍 API: Product creation request body:', { price: body.price, basePrice: body.basePrice, title: body.title })
-        const { siteId, title, shortDescription, description, price, basePrice, category, sku, available, hasVariants, variants, variantName, images, featured, seoTitle, seoDescription } = body
+        const { siteId, title, shortDescription, description, price, basePrice, category, sku, available, hasVariants, variants, variantDimensions, images, featured, seoTitle, seoDescription } = body
 
         // Verify the user owns the site
         const site = await serverSanityClient.fetch(
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
             available: available !== false,
             hasVariants: hasVariants || false,
             variants: hasVariants ? (variants || []) : [],
-            variantName: hasVariants ? (variantName || '') : '',
+            variantDimensions: hasVariants ? (variantDimensions || []) : [],
             siteId: {
                 _type: 'reference',
                 _ref: siteId

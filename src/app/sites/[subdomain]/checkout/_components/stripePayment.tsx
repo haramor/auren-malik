@@ -83,6 +83,7 @@ export function StripePayment({
     const secureCartItems: SecureCartItem[] = cartItems.map((item) => ({
       productId: item.productId,
       variantId: item.variantId,
+      selectedOptions: item.selectedOptions,
       quantity: item.quantity,
       timestamp: item.timestamp,
     }));

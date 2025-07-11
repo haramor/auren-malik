@@ -5,6 +5,7 @@ import type { SecureCartItem, CartItemWithDetails } from '@/types/cart';
 interface ProductVariant {
   _key?: string;
   name?: string;
+  dimensions?: Record<string, string>;
   price?: number;
 }
 
@@ -18,8 +19,36 @@ interface FetchedProduct {
   sku?: string;
   available?: boolean;
   hasVariants?: boolean;
+  variantDimensions?: Array<{
+    name: string;
+    options: string[];
+  }>;
   variants?: ProductVariant[];
 }
+
+// Helper function to generate variant display name from selectedOptions
+const generateVariantDisplayName = (selectedOptions: Record<string, string>): string => {
+  return Object.values(selectedOptions).join(' - ');
+};
+
+// Helper function to validate that all selected options exist in the product's variants
+const validateSelectedOptions = (selectedOptions: Record<string, string>, product: FetchedProduct): boolean => {
+  if (!product.variants || product.variants.length === 0) {
+    return false;
+  }
+
+  // Check that each selected dimension value exists as a variant
+  for (const [dimensionName, selectedValue] of Object.entries(selectedOptions)) {
+    const hasVariantWithValue = product.variants.some(variant => 
+      variant.dimensions && variant.dimensions[dimensionName] === selectedValue
+    );
+    if (!hasVariantWithValue) {
+      return false;
+    }
+  }
+  
+  return true;
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -34,7 +63,13 @@ export async function POST(request: NextRequest) {
       cartItemsCount: cartItems?.length || 0,
       siteId,
       subdomain,
-      productIds: cartItems?.map(item => item.productId) || []
+      productIds: cartItems?.map(item => item.productId) || [],
+      cartItemsDetails: cartItems?.map(item => ({
+        productId: item.productId,
+        selectedOptions: item.selectedOptions,
+        variantId: item.variantId,
+        quantity: item.quantity
+      })) || []
     });
 
     if (!Array.isArray(cartItems) || cartItems.length === 0) {
@@ -63,6 +98,7 @@ export async function POST(request: NextRequest) {
         sku,
         available,
         hasVariants,
+        variantDimensions,
         variants,
         variantName,
         "siteId": siteId._ref,
@@ -86,6 +122,7 @@ export async function POST(request: NextRequest) {
         sku,
         available,
         hasVariants,
+        variantDimensions,
         variants,
         variantName,
         "siteId": siteId._ref,
@@ -110,6 +147,7 @@ export async function POST(request: NextRequest) {
         sku,
         available,
         hasVariants,
+        variantDimensions,
         variants,
         variantName,
         _createdAt,
@@ -143,12 +181,45 @@ export async function POST(request: NextRequest) {
         return null;
       }
 
-      // Find the specific variant if variantId is provided
+      // Handle both new multi-variant system and legacy single variant system
       let variant = undefined;
       let effectivePrice = product.basePrice;
+      let variantDisplayName = undefined;
 
-      if (cartItem.variantId && product.variants) {
-        console.log(`Looking for variant ${cartItem.variantId} in product ${product._id}:`, {
+      if (cartItem.selectedOptions && Object.keys(cartItem.selectedOptions).length > 0) {
+        // New multi-variant system - validate selected options
+        console.log(`Processing selectedOptions for product ${product._id}:`, {
+          selectedOptions: cartItem.selectedOptions,
+          productVariants: product.variants?.map((v) => ({ 
+            _key: v._key, 
+            name: v.name, 
+            dimensions: v.dimensions 
+          }))
+        });
+
+        const isValid = validateSelectedOptions(cartItem.selectedOptions, product);
+        
+        if (isValid) {
+          variantDisplayName = generateVariantDisplayName(cartItem.selectedOptions);
+          // For now, use base price since all variants have the same price in the simplified system
+          effectivePrice = product.basePrice;
+          
+          console.log(`Valid selectedOptions for ${product._id}:`, {
+            selectedOptions: cartItem.selectedOptions,
+            variantDisplayName,
+            effectivePrice
+          });
+        } else {
+          console.log(`Invalid selectedOptions for product ${product._id}:`, {
+            selectedOptions: cartItem.selectedOptions,
+            availableVariants: product.variants?.map(v => v.dimensions)
+          });
+          // Invalid options, skip this cart item
+          return null;
+        }
+      } else if (cartItem.variantId && product.variants) {
+        // Legacy system - find variant by variantId
+        console.log(`Looking for legacy variant ${cartItem.variantId} in product ${product._id}:`, {
           productVariants: product.variants.map((v) => ({ _key: v._key, name: v.name })),
           searchingFor: cartItem.variantId
         });
@@ -158,7 +229,7 @@ export async function POST(request: NextRequest) {
           v._key === cartItem.variantId || v.name === cartItem.variantId
         );
         
-        console.log(`Variant lookup result for ${cartItem.variantId}:`, {
+        console.log(`Legacy variant lookup result for ${cartItem.variantId}:`, {
           found: !!variant,
           variant: variant ? { _key: variant._key, name: variant.name, price: variant.price } : null
         });
@@ -173,6 +244,7 @@ export async function POST(request: NextRequest) {
       return {
         productId: cartItem.productId,
         variantId: cartItem.variantId,
+        selectedOptions: cartItem.selectedOptions,
         quantity: cartItem.quantity,
         timestamp: cartItem.timestamp,
         product: {
@@ -185,10 +257,12 @@ export async function POST(request: NextRequest) {
           sku: product.sku,
           available: product.available,
           hasVariants: product.hasVariants,
+          variantDimensions: product.variantDimensions,
           variants: product.variants,
         },
         variant,
         effectivePrice,
+        variantDisplayName,
       };
     }).filter(Boolean) as CartItemWithDetails[];
 

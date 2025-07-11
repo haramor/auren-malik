@@ -15,6 +15,33 @@ interface SecureCartSidebarProps {
   siteId?: string;
 }
 
+// Helper function to generate cart item key for multi-variant system
+const getCartItemKey = (
+  productId: string,
+  selectedOptions?: Record<string, string>,
+  variantId?: string
+) => {
+  if (selectedOptions && Object.keys(selectedOptions).length > 0) {
+    const optionsString = Object.entries(selectedOptions)
+      .sort(([a], [b]) => a.localeCompare(b)) // Sort for consistent keys
+      .map(([key, value]) => `${key}:${value}`)
+      .join(",");
+    return `${productId}-${optionsString}`;
+  }
+  return `${productId}-${variantId || "no-variant"}`;
+};
+
+// Helper function to display variant selection
+const getVariantDisplayName = (
+  selectedOptions?: Record<string, string>,
+  variantId?: string
+) => {
+  if (selectedOptions && Object.keys(selectedOptions).length > 0) {
+    return Object.values(selectedOptions).join(" - ");
+  }
+  return variantId || "";
+};
+
 export default function SecureCartSidebar({
   isOpen,
   onClose,
@@ -163,122 +190,135 @@ export default function SecureCartSidebar({
             </div>
           ) : (
             <div className="p-6 space-y-6">
-              {cartItems.map((item) => (
-                <div
-                  key={`${item.productId}-${item.variantId || "no-variant"}`}
-                  className="flex gap-4"
-                >
-                  {/* Product Image */}
-                  <div className="w-20 h-20 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
-                    {item.product.images?.[0]?.src ? (
-                      <Image
-                        src={item.product.images[0].src}
-                        alt={item.product.title}
-                        width={80}
-                        height={80}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                        <ShoppingCart className="w-8 h-8 text-gray-400" />
-                      </div>
-                    )}
-                  </div>
+              {cartItems.map((item) => {
+                const cartKey = getCartItemKey(
+                  item.productId,
+                  item.selectedOptions,
+                  item.variantId
+                );
+                const variantDisplay =
+                  item.variantDisplayName ||
+                  getVariantDisplayName(item.selectedOptions, item.variantId);
 
-                  {/* Product Details */}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-gray-900 mb-1">
-                      {item.product.title}
-                      {item.variantId ? ` (${item.variantId})` : ""}
-                    </h3>
-
-                    {/* Variant and Category Info */}
-                    <div className="text-sm text-gray-500 mb-2 space-y-1">
-                      {/* {item.variantId && (
-                        <div className="flex items-center gap-1">
-                          <span className="font-medium">Variant ID:</span>
-                          <span>{item.variantId}</span>
+                return (
+                  <div key={cartKey} className="flex gap-4">
+                    {/* Product Image */}
+                    <div className="w-20 h-20 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                      {item.product.images?.[0]?.src ? (
+                        <Image
+                          src={item.product.images[0].src}
+                          alt={item.product.title}
+                          width={80}
+                          height={80}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                          <ShoppingCart className="w-8 h-8 text-gray-400" />
                         </div>
-                      )} */}
+                      )}
+                    </div>
+
+                    {/* Product Details */}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-gray-900 mb-1">
+                        {item.product.title}
+                      </h3>
+
+                      {/* Variant Selection Display */}
+                      {variantDisplay && (
+                        <div className="text-sm text-gray-600 mb-2">
+                          <span className="font-medium">Options: </span>
+                          <span>{variantDisplay}</span>
+                        </div>
+                      )}
+
+                      {/* Category Info */}
                       {item.product.category && (
-                        <div className="flex items-center gap-1">
-                          <span className="font-medium">Category:</span>
+                        <div className="text-sm text-gray-500 mb-2">
+                          <span className="font-medium">Category: </span>
                           <span className="capitalize">
                             {item.product.category}
                           </span>
                         </div>
                       )}
-                    </div>
 
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        <span className="font-medium text-lg">
-                          {formatPrice(item.effectivePrice * item.quantity)}
-                        </span>
-                        {item.variant?.price &&
-                          item.variant.price !== item.product.basePrice && (
-                            <span className="text-xs text-gray-400 line-through ml-1">
-                              {formatPrice(
-                                item.product.basePrice * item.quantity
-                              )}
-                            </span>
-                          )}
-                      </div>
-                    </div>
-
-                    {/* Quantity and Actions */}
-                    <div className="flex items-center justify-between mt-3">
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="rounded-full"
-                          onClick={() =>
-                            removeItem(item.productId, item.variantId)
-                          }
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
+                          <span className="font-medium text-lg">
+                            {formatPrice(item.effectivePrice * item.quantity)}
+                          </span>
+                          {item.variant?.price &&
+                            item.variant.price !== item.product.basePrice && (
+                              <span className="text-xs text-gray-400 line-through ml-1">
+                                {formatPrice(
+                                  item.product.basePrice * item.quantity
+                                )}
+                              </span>
+                            )}
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">Qty:</span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="w-6 h-6 rounded-full"
-                          onClick={() =>
-                            updateQuantity(
-                              item.productId,
-                              item.variantId,
-                              item.quantity - 1
-                            )
-                          }
-                        >
-                          <Minus className="w-3 h-3" />
-                        </Button>
-                        <span className="w-8 text-center text-sm font-medium">
-                          {item.quantity}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="w-6 h-6 rounded-full"
-                          onClick={() =>
-                            updateQuantity(
-                              item.productId,
-                              item.variantId,
-                              item.quantity + 1
-                            )
-                          }
-                        >
-                          <Plus className="w-3 h-3" />
-                        </Button>
+                      {/* Quantity and Actions */}
+                      <div className="flex items-center justify-between mt-3">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="rounded-full"
+                            onClick={() =>
+                              removeItem(
+                                item.productId,
+                                item.selectedOptions,
+                                item.variantId
+                              )
+                            }
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">Qty:</span>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="w-6 h-6 rounded-full"
+                            onClick={() =>
+                              updateQuantity(
+                                item.productId,
+                                item.quantity - 1,
+                                item.selectedOptions,
+                                item.variantId
+                              )
+                            }
+                          >
+                            <Minus className="w-3 h-3" />
+                          </Button>
+                          <span className="w-8 text-center text-sm font-medium">
+                            {item.quantity}
+                          </span>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="w-6 h-6 rounded-full"
+                            onClick={() =>
+                              updateQuantity(
+                                item.productId,
+                                item.quantity + 1,
+                                item.selectedOptions,
+                                item.variantId
+                              )
+                            }
+                          >
+                            <Plus className="w-3 h-3" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
