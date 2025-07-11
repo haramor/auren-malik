@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import ClearCartEffect from "./clearCartEffect";
+import { db } from "@/lib/db";
+import { headers } from "next/headers";
 
 type EmailMetadata = {
   orderConfirmation: string;
@@ -46,58 +48,58 @@ type EmailMetadata = {
   htmlContent: string;
 };
 
-async function fetchEmailMetadata(
-  sessionId: string
-): Promise<EmailMetadata | null> {
-  console.log(
-    `[SuccessPage] fetchEmailMetadata called with sessionId: ${sessionId}`
-  );
-  if (!sessionId) {
-    console.error(
-      "[SuccessPage] No session_id provided to fetchEmailMetadata."
-    );
-    return null;
-  }
+// async function fetchEmailMetadata(
+//   sessionId: string
+// ): Promise<EmailMetadata | null> {
+//   console.log(
+//     `[SuccessPage] fetchEmailMetadata called with sessionId: ${sessionId}`
+//   );
+//   if (!sessionId) {
+//     console.error(
+//       "[SuccessPage] No session_id provided to fetchEmailMetadata."
+//     );
+//     return null;
+//   }
 
-  try {
-    // When running locally, we need to use the full URL
-    const baseUrl =
-      process.env.NODE_ENV === "development"
-        ? "http://localhost:3000"
-        : process.env.NEXTAUTH_URL;
+//   try {
+//     // When running locally, we need to use the full URL
+//     const baseUrl =
+//       process.env.NODE_ENV === "development"
+//         ? "http://localhost:3000"
+//         : process.env.NEXTAUTH_URL;
 
-    const apiUrl = `${baseUrl}/api/orders?session_id=${sessionId}&format=email`;
-    console.log(`[SuccessPage] Making API call to: ${apiUrl}`);
+//     const apiUrl = `${baseUrl}/api/orders?session_id=${sessionId}&format=email`;
+//     console.log(`[SuccessPage] Making API call to: ${apiUrl}`);
 
-    const response = await fetch(apiUrl, {
-      cache: "no-store",
-    });
+//     const response = await fetch(apiUrl, {
+//       cache: "no-store",
+//     });
 
-    console.log(
-      `[SuccessPage] Email metadata API response status: ${response.status}`
-    );
+//     console.log(
+//       `[SuccessPage] Email metadata API response status: ${response.status}`
+//     );
 
-    if (!response.ok) {
-      const errorBody = await response.text();
-      console.error(
-        `[SuccessPage] Failed to fetch email metadata. Status: ${response.status}, Body: ${errorBody}`
-      );
-      return null;
-    }
+//     if (!response.ok) {
+//       const errorBody = await response.text();
+//       console.error(
+//         `[SuccessPage] Failed to fetch email metadata. Status: ${response.status}, Body: ${errorBody}`
+//       );
+//       return null;
+//     }
 
-    const emailData = await response.json();
-    console.log(
-      `[SuccessPage] Successfully fetched email metadata for order: ${emailData.orderConfirmation}`
-    );
-    return emailData;
-  } catch (error) {
-    console.error(
-      "[SuccessPage] A critical network or fetch error occurred:",
-      error
-    );
-    return null;
-  }
-}
+//     const emailData = await response.json();
+//     console.log(
+//       `[SuccessPage] Successfully fetched email metadata for order: ${emailData.orderConfirmation}`
+//     );
+//     return emailData;
+//   } catch (error) {
+//     console.error(
+//       "[SuccessPage] A critical network or fetch error occurred:",
+//       error
+//     );
+//     return null;
+//   }
+// }
 
 function EmailMetadataDetails({ emailData }: { emailData: EmailMetadata }) {
   return (
@@ -232,12 +234,197 @@ async function SuccessContent({
   searchParams: { session_id?: string };
   subdomain: string;
 }) {
-  const sessionId = searchParams.session_id;
+  let sessionId = searchParams.session_id;
   console.log(`[SuccessPage] SuccessContent received sessionId: ${sessionId}`);
   console.log(`[SuccessPage] Full searchParams:`, searchParams);
 
-  // Fetch email metadata which contains all the metadata used in the email
-  const emailData = sessionId ? await fetchEmailMetadata(sessionId) : null;
+  // If session_id is not in searchParams, try to extract from URL headers
+  if (!sessionId) {
+    const headersList = await headers();
+    const referer = headersList.get("referer");
+    if (referer) {
+      try {
+        const urlObj = new URL(referer);
+        sessionId = urlObj.searchParams.get("session_id") || undefined;
+        console.log(
+          `[SuccessPage] Extracted sessionId from referer: ${sessionId}`
+        );
+      } catch (error) {
+        console.error(`[SuccessPage] Failed to parse referer URL:`, error);
+      }
+    }
+  }
+
+  let emailData: EmailMetadata | null = null;
+
+  if (sessionId) {
+    try {
+      // Extract subdomain from host header
+      const headersList = await headers();
+      const host = headersList.get("host");
+      let subdomain: string | undefined = undefined;
+      if (host && host.endsWith("tryelevyn.com")) {
+        const parts = host.split(".");
+        if (parts.length >= 3) {
+          subdomain = parts[0]; // e.g., "abcde"
+        }
+      }
+
+      console.log(
+        `[SuccessPage] Looking for order with sessionId: ${sessionId}, subdomain: ${subdomain}`
+      );
+
+      // Fetch order directly from database (same way as email logic)
+      const order = await db.order.findFirst({
+        where: {
+          stripeCheckoutSessionId: sessionId,
+          subdomain,
+        },
+        include: {
+          items: true,
+          siteOwner: {
+            select: {
+              name: true,
+              email: true,
+            },
+          },
+        },
+      });
+
+      if (order) {
+        console.log(`[SuccessPage] Found order ${order.id} in database`);
+
+        // Helper function to format currency (same as in API route)
+        const formatCurrency = (amount: number) =>
+          `$${(amount / 100).toFixed(2)}`;
+
+        const orderDate = new Date(order.createdAt).toLocaleDateString("en-US");
+
+        // Filter out tax line items for products display
+        const productItems = order.items.filter(
+          (item) =>
+            !(item.productName || "").toLowerCase().startsWith("sales tax")
+        );
+
+        // Build product rows HTML (same structure as email)
+        const productRowsHtml = productItems
+          .map((item) => {
+            const eachPrice = formatCurrency(item.unitAmount);
+            const lineTotal = formatCurrency(item.totalAmount);
+            return `<tr>
+                    <td style="padding:8px 0;">${item.productName}<br/><small>Qty: ${item.quantity}</small></td>
+                    <td style="text-align:right;padding:8px 0;">${lineTotal}<br/><small>${eachPrice} each</small></td>
+                  </tr>`;
+          })
+          .join("");
+
+        emailData = {
+          // Order details
+          orderConfirmation: order.orderConfirmation,
+          orderDate,
+          status: "Paid",
+
+          // Customer information
+          customerInfo: {
+            firstName: order.customerFirstName,
+            lastName: order.customerLastName,
+            email: order.customerEmail,
+            phone: order.customerPhone,
+          },
+
+          // Shipping address
+          shippingAddress: {
+            line1: order.shippingAddressLine1,
+            line2: order.shippingAddressLine2,
+            city: order.shippingCity,
+            state: order.shippingState,
+            zipCode: order.shippingZipCode,
+          },
+
+          // Financial details (formatted)
+          amounts: {
+            subtotal: formatCurrency(order.subtotalAmount),
+            tax: formatCurrency(order.taxAmount || 0),
+            total: formatCurrency(order.totalAmount),
+            subtotalRaw: order.subtotalAmount,
+            taxRaw: order.taxAmount || 0,
+            totalRaw: order.totalAmount,
+          },
+
+          // Product items
+          items: productItems.map((item) => ({
+            id: item.id,
+            name: item.productName,
+            description: item.productDescription,
+            images: item.productImages,
+            quantity: item.quantity,
+            unitPrice: formatCurrency(item.unitAmount),
+            lineTotal: formatCurrency(item.totalAmount),
+            unitPriceRaw: item.unitAmount,
+            lineTotalRaw: item.totalAmount,
+          })),
+
+          // HTML for email template
+          productRowsHtml,
+
+          // Full HTML content (same as checkout route)
+          htmlContent: `
+            <div style="font-family: Arial, sans-serif; max-width:600px; margin:0 auto;">
+              <h2 style="color:#333;">Order Confirmation</h2>
+              <p>Thanks for your purchase! Here are your order details.</p>
+
+              <h3>Order Details</h3>
+              <p><strong>Order Number:</strong> ${order.orderConfirmation}<br/>
+                 <strong>Status:</strong> Paid<br/>
+                 <strong>Order Date:</strong> ${orderDate}<br/>
+                 <strong>Payment:</strong> Paid</p>
+
+              <h3>Customer Information</h3>
+              <p><strong>Name:</strong> ${order.customerFirstName} ${
+            order.customerLastName
+          }<br/>
+                 <strong>Email:</strong> ${order.customerEmail}</p>
+
+              <h3>Shipping Address</h3>
+              <p>${order.shippingAddressLine1}${
+            order.shippingAddressLine2 ? ", " + order.shippingAddressLine2 : ""
+          }<br/>
+                 ${order.shippingCity}, ${order.shippingState} ${
+            order.shippingZipCode
+          }</p>
+
+              <h3>Order Items</h3>
+              <table style="width:100%; border-collapse:collapse;">
+                ${productRowsHtml}
+              </table>
+
+              <h3>Order Summary</h3>
+              <p><strong>Subtotal:</strong> ${formatCurrency(
+                order.subtotalAmount
+              )}<br/>
+                 <strong>Tax:</strong> ${formatCurrency(
+                   order.taxAmount || 0
+                 )}<br/>
+                 <strong>Total:</strong> ${formatCurrency(
+                   order.totalAmount
+                 )}</p>
+            </div>
+          `,
+        };
+
+        console.log(
+          `[SuccessPage] Successfully built email metadata for order: ${order.orderConfirmation}`
+        );
+      } else {
+        console.error(
+          `[SuccessPage] Order not found in database for sessionId: ${sessionId}, subdomain: ${subdomain}`
+        );
+      }
+    } catch (error) {
+      console.error(`[SuccessPage] Error fetching order from database:`, error);
+    }
+  }
+
   console.log(
     `[SuccessPage] Email data result:`,
     emailData ? "Success" : "Failed"
