@@ -238,19 +238,67 @@ async function SuccessContent({
   console.log(`[SuccessPage] SuccessContent received sessionId: ${sessionId}`);
   console.log(`[SuccessPage] Full searchParams:`, searchParams);
 
-  // If session_id is not in searchParams, try to extract from URL headers
+  // If session_id is not in searchParams, try to extract from request URL
   if (!sessionId) {
     const headersList = await headers();
+
+    // Try multiple header sources
     const referer = headersList.get("referer");
-    if (referer) {
-      try {
-        const urlObj = new URL(referer);
-        sessionId = urlObj.searchParams.get("session_id") || undefined;
-        console.log(
-          `[SuccessPage] Extracted sessionId from referer: ${sessionId}`
-        );
-      } catch (error) {
-        console.error(`[SuccessPage] Failed to parse referer URL:`, error);
+    const xNextUrl = headersList.get("x-next-url");
+    const xOriginalUrl = headersList.get("x-original-url");
+    const host = headersList.get("host");
+
+    console.log(
+      `[SuccessPage] Headers debug - referer: ${referer}, x-next-url: ${xNextUrl}, x-original-url: ${xOriginalUrl}, host: ${host}`
+    );
+
+    // Try to reconstruct the full URL and extract session_id
+    const urlSources = [referer, xNextUrl, xOriginalUrl];
+
+    for (const urlSource of urlSources) {
+      if (urlSource && !sessionId) {
+        try {
+          let fullUrl = urlSource;
+          // If it's a relative URL, make it absolute
+          if (urlSource.startsWith("/")) {
+            fullUrl = `https://${host}${urlSource}`;
+          }
+
+          const urlObj = new URL(fullUrl);
+          const extractedSessionId = urlObj.searchParams.get("session_id");
+          if (extractedSessionId) {
+            sessionId = extractedSessionId;
+            console.log(
+              `[SuccessPage] Extracted sessionId from ${urlSource}: ${sessionId}`
+            );
+            break;
+          }
+        } catch (error) {
+          console.error(
+            `[SuccessPage] Failed to parse URL ${urlSource}:`,
+            error
+          );
+        }
+      }
+    }
+
+    // Final fallback: try to extract from any header that might contain the session_id
+    if (!sessionId) {
+      const allHeaders = Object.fromEntries(headersList.entries());
+      console.log(`[SuccessPage] All headers:`, allHeaders);
+
+      // Look for session_id in any header value
+      for (const [key, value] of Object.entries(allHeaders)) {
+        if (value && value.includes("session_id=")) {
+          const match = value.match(/session_id=([^&\s]+)/);
+          if (match) {
+            sessionId = match[1];
+            console.log(
+              `[SuccessPage] Found sessionId in header ${key}: ${sessionId}`
+            );
+            break;
+          }
+        }
       }
     }
   }
