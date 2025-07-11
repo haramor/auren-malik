@@ -228,7 +228,6 @@ function EmailMetadataDetails({ emailData }: { emailData: EmailMetadata }) {
 
 async function SuccessContent({
   searchParams,
-  subdomain,
 }: {
   searchParams: { session_id?: string };
   subdomain: string;

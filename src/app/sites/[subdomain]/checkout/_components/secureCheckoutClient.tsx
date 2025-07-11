@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useSecureCart } from "@/hooks/useSecureCart";
 import CheckoutForm from "./checkoutForm";
 import { CartItemWithDetails } from "@/types/cart";
+import Link from "next/link";
 
 interface SecureCheckoutClientProps {
   siteId?: string;
@@ -187,12 +188,12 @@ export default function SecureCheckoutClient({
             <p className="text-gray-600 mb-6">
               Add some items to your cart before checking out.
             </p>
-            <a
+            <Link
               href="/"
               className="bg-primary text-primary-foreground px-6 py-3 rounded-md hover:bg-primary/90 inline-block"
             >
               Continue Shopping
-            </a>
+            </Link>
           </div>
         </div>
       </div>
