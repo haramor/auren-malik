@@ -2,7 +2,6 @@ import { db } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import sgMail from '@sendgrid/mail';
 
 /**
  * Stripe Webhook Handler
@@ -12,14 +11,12 @@ import sgMail from '@sendgrid/mail';
  * DUPLICATE PREVENTION STRATEGY:
  * - Uses the order's `paidAt` field as a flag to track if the order has been processed
  * - Checks `order.status === "PAID" && order.paidAt` before processing
- * - Only sends confirmation emails on the first successful payment processing
+ * - Order status updates only (no email sending to prevent duplicates)
  * - Logs all duplicate attempts for debugging purposes
  * 
- * This prevents duplicate confirmation emails when Stripe sends multiple webhook events
+ * This prevents duplicate processing when Stripe sends multiple webhook events
  * for the same payment (which can happen due to retries, network issues, etc.)
  */
-
-sgMail.setApiKey(process.env.SENDGRID_API_KEY!)
 
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
@@ -153,96 +150,8 @@ export async function POST(request: Request) {
         console.log(`Order ${order.orderConfirmation} was already paid, skipping duplicate processing`)
       }
 
-      // Send confirmation email to the customer after successful payment
-      // Only send if this is the first time the order is being marked as paid
-      if (!wasAlreadyPaid) {
-        try {
-          // Validate email address before sending
-          if (!order.customerEmail || !order.customerEmail.includes('@')) {
-            console.error(`Invalid email address for order ${order.orderConfirmation}: ${order.customerEmail}`);
-            return;
-          }
-
-          const formatCurrency = (amount: number) => `$${(amount / 100).toFixed(2)}`;
-          const orderDate = new Date().toLocaleDateString('en-US');
-
-          // Get order items for email
-          const orderItems = await db.orderItem.findMany({
-            where: { orderId: order.id }
-          });
-
-          if (orderItems.length === 0) {
-            console.warn(`No order items found for order ${order.orderConfirmation}, sending email without items`);
-          }
-
-          const productRowsHtml = orderItems
-            .map((item) => {
-              const eachPrice = formatCurrency(item.unitAmount);
-              const lineTotal = formatCurrency(item.totalAmount);
-              return `<tr>
-                        <td style="padding:8px 0;">${item.productName}<br/><small>Qty: ${item.quantity}</small></td>
-                        <td style="text-align:right;padding:8px 0;">${lineTotal}<br/><small>${eachPrice} each</small></td>
-                      </tr>`;
-            })
-            .join('');
-
-          const htmlContent = `
-            <div style="font-family: Arial, sans-serif; max-width:600px; margin:0 auto;">
-              <h2 style="color:#333;">Order Confirmation</h2>
-              <p>Thanks for your purchase! Here are your order details.</p>
-
-              <h3>Order Details</h3>
-              <p><strong>Order Number:</strong> ${order.orderConfirmation}<br/>
-                 <strong>Status:</strong> Paid<br/>
-                 <strong>Order Date:</strong> ${orderDate}<br/>
-                 <strong>Payment:</strong> Paid</p>
-
-              <h3>Customer Information</h3>
-              <p><strong>Name:</strong> ${order.customerFirstName} ${order.customerLastName}<br/>
-                 <strong>Email:</strong> ${order.customerEmail}</p>
-
-              <h3>Shipping Address</h3>
-              <p>${order.shippingAddressLine1}${order.shippingAddressLine2 ? ', ' + order.shippingAddressLine2 : ''}<br/>
-                 ${order.shippingCity}, ${order.shippingState} ${order.shippingZipCode}</p>
-
-              <h3>Order Items</h3>
-              <table width="100%" style="border-collapse:collapse;">
-                ${productRowsHtml}
-                <tr><td colspan="2" style="border-top:1px solid #e5e5e5;"></td></tr>
-                <tr>
-                  <td style="padding:8px 0;"><strong>Subtotal</strong></td>
-                  <td style="text-align:right;padding:8px 0;">${formatCurrency(order.subtotalAmount)}</td>
-                </tr>
-                <tr>
-                  <td style="padding:8px 0;"><strong>Tax</strong></td>
-                  <td style="text-align:right;padding:8px 0;">${formatCurrency(taxAmount)}</td>
-                </tr>
-                <tr>
-                  <td style="padding:8px 0;"><strong>Total</strong></td>
-                  <td style="text-align:right;padding:8px 0;"><strong>${formatCurrency(totalAmount)}</strong></td>
-                </tr>
-              </table>
-
-              <p style="margin-top:24px;">If you have any questions, simply reply to this email.</p>
-            </div>
-          `;
-
-          const msg = {
-            to: order.customerEmail,
-            from: process.env.SENDGRID_FROM_EMAIL || 'no-reply@yourdomain.com',
-            subject: `Order Confirmation - ${order.orderConfirmation}`,
-            html: htmlContent,
-          };
-
-          await sgMail.send(msg);
-          console.log(`Order confirmation email sent to ${order.customerEmail} for order ${order.orderConfirmation}`);
-        } catch (emailError) {
-          console.error(`Error sending order confirmation email for order ${order.orderConfirmation}:`, emailError);
-          // Don't throw the error - we don't want to fail the webhook if email fails
-        }
-      } else {
-        console.log(`Order ${order.orderConfirmation} confirmation email already sent, skipping duplicate email`);
-      }
+      // Email sending removed to prevent duplicates
+      // Order status updates only
       break
     }
 

@@ -301,7 +301,7 @@ export default function SecureCheckoutClient({
                           </h3>
                           {variantDisplay && (
                             <p className="text-xs text-gray-600 mb-1">
-                              Options: {variantDisplay}
+                              {variantDisplay}
                             </p>
                           )}
                           <div className="flex justify-between items-center">

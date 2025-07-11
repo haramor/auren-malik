@@ -228,7 +228,7 @@ export default function SecureCartSidebar({
                       {/* Variant Selection Display */}
                       {variantDisplay && (
                         <div className="text-sm text-gray-600 mb-2">
-                          <span className="font-medium">Options: </span>
+                          <span className="font-medium"></span>
                           <span>{variantDisplay}</span>
                         </div>
                       )}
