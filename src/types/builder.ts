@@ -16,7 +16,7 @@ export interface Site {
     _id: string
     userId: string
     subdomain: string
-    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi'
+    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
     title: string
     description?: string
     logo?: {
@@ -100,6 +100,10 @@ export type SectionType =
     | 'taviEcommerceHero'
     | 'taviProductGrid'
     | 'taviFooter'
+    | 'minimalistHeader'
+    | 'minimalistEcommerceHero'
+    | 'minimalistProductGrid'
+    | 'minimalistFooter'
 
 export interface BaseSection {
     _type: SectionType
@@ -808,6 +812,74 @@ export interface TaviFooterSection extends BaseSection {
     }>
 }
 
+// Minimalist Theme Section Types
+export interface MinimalistHeaderSection extends BaseSection {
+    _type: 'minimalistHeader'
+    title?: string
+    logo?: {
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showSocial?: boolean
+    instagramHandle?: string
+    twitterHandle?: string
+}
+
+export interface MinimalistEcommerceHeroSection extends BaseSection {
+    _type: 'minimalistEcommerceHero'
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    backgroundColor?: string
+}
+
+export interface MinimalistProductGridSection extends BaseSection {
+    _type: 'minimalistProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface MinimalistFooterSection extends BaseSection {
+    _type: 'minimalistFooter'
+    logo?: {
+        text?: string
+        image?: string
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+}
+
 export type Section =
     | HeroSection
     | AboutSection
@@ -843,6 +915,10 @@ export type Section =
     | TaviEcommerceHeroSection
     | TaviProductGridSection
     | TaviFooterSection
+    | MinimalistHeaderSection
+    | MinimalistEcommerceHeroSection
+    | MinimalistProductGridSection
+    | MinimalistFooterSection
 
 // Template Types
 export interface Template {
@@ -877,7 +953,7 @@ export interface APIResponse<T = unknown> {
 }
 
 export interface SiteCreateRequest {
-    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
     title: string
     subdomain: string
 }

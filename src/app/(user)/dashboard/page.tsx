@@ -365,6 +365,7 @@ export default function DashboardPage() {
                         | "fitness"
                         | "performance"
                         | "tavi"
+                        | "minimalist"
                         | "portfolio"
                         | "business"
                         | "blog",
@@ -380,6 +381,7 @@ export default function DashboardPage() {
                     <option value="fitness">Fitness Store</option>
                     <option value="performance">Performance</option>
                     <option value="tavi">Tavi</option>
+                    <option value="minimalist">Minimalist</option>
                   </optgroup>
                   <optgroup label="Business Templates">
                     <option value="portfolio">Portfolio</option>

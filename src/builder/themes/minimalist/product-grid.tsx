@@ -1,0 +1,295 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import type { Product } from "@/lib/api";
+import { MinimalistProductGridSection } from "@/types/builder";
+import { useProducts } from "@/hooks/useProducts";
+
+type DisplayProduct = Product & {
+  id?: string;
+  name?: string;
+  priceInCents?: number;
+};
+
+interface MinimalistProductGridSectionProps extends MinimalistProductGridSection {
+  isPreview?: boolean;
+  siteId?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  products?: DisplayProduct[];
+  site?: { subdomain: string };
+  currentProduct?: DisplayProduct;
+}
+
+// Helper function to get product ID consistently
+const getProductId = (product: DisplayProduct): string => {
+  return "_id" in product ? product._id : product.id;
+};
+
+// Wrapper component that handles data fetching
+export function MinimalistProductGridSectionComponent({
+  isPreview = false,
+  siteId,
+  products: passedProducts,
+  site,
+  currentProduct,
+  ...section
+}: MinimalistProductGridSectionProps) {
+  const { products: fetchedProducts } = useProducts(
+    siteId,
+    section.selectedProducts,
+    isPreview
+  );
+
+  // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
+  let products = passedProducts || fetchedProducts;
+
+  // Filter products by selectedProducts if we have selectedProducts and passedProducts
+  if (passedProducts && section.selectedProducts?.length) {
+    const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
+      section.selectedProducts!.includes(getProductId(product))
+    );
+
+    // Maintain the order specified in selectedProducts
+    const orderedProducts = section.selectedProducts
+      .map((id) =>
+        filteredProducts.find((p: DisplayProduct) => getProductId(p) === id)
+      )
+      .filter(Boolean);
+
+    products = orderedProducts as DisplayProduct[];
+  }
+
+  // If we're on a product page, filter out the current product from related products
+  if (currentProduct && products) {
+    products = products.filter(
+      (product: DisplayProduct) =>
+        getProductId(product) !== getProductId(currentProduct)
+    );
+  }
+
+  return <MinimalistProductGrid {...section} products={products} site={site} isPreview={isPreview} />;
+}
+
+export default function MinimalistProductGrid({
+  title = "Featured Products",
+  description = "Discover our curated selection",
+  showTitle = true,
+  showDescription = true,
+  showViewAllButton = true,
+  viewAllLink = "/products",
+  viewAllText = "View All",
+  gridCols = 4,
+  showCategory = false,
+  emptyStateMessage = "No products available yet.",
+  maxProducts = 8,
+  selectedProducts = [],
+  products = [],
+  isPreview = false,
+  site,
+}: MinimalistProductGridSection & {
+  products?: DisplayProduct[];
+  isPreview?: boolean;
+  site?: { subdomain: string };
+}) {
+  const getGridColsClass = (cols: number) => {
+    switch (cols) {
+      case 1:
+        return "grid-cols-1";
+      case 2:
+        return "grid-cols-1 md:grid-cols-2";
+      case 3:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+      case 4:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
+      case 5:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
+      case 6:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6";
+      default:
+        return "grid-cols-1 md:grid-cols-2 lg:grid-cols-4";
+    }
+  };
+
+  const formatPrice = (priceInCents: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(priceInCents / 100);
+  };
+
+  return (
+    <section className="bg-white">
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-16">
+        {/* Products Grid */}
+        {products && products.length > 0 ? (
+          <div className={`grid gap-8 ${getGridColsClass(gridCols || 4)}`}>
+            {products.map((product) => {
+              const productId = getProductId(product);
+              const productName = product.name || product.title || '';
+              const productSlug = product.slug?.current || productName.toLowerCase().replace(/\s+/g, '-') || productId;
+              const productHref = isPreview ? `/products/${productSlug}` : `/${site?.subdomain}/products/${productSlug}`;
+              
+              return (
+                <div key={productId} className="group">
+                  <div className="bg-white">
+                    {/* Product Image */}
+                    <div className="aspect-[3/4] bg-gray-100 rounded-lg overflow-hidden mb-4 relative">
+                      {isPreview ? (
+                        <Link href={productHref}>
+                          {product.images?.[0] ? (
+                            <>
+                              {/* Main image */}
+                              <Image
+                                src={
+                                  typeof product.images[0] === "string"
+                                    ? product.images[0]
+                                    : product.images[0].src
+                                }
+                                alt={
+                                  typeof product.images[0] === "string"
+                                    ? productName || "Product"
+                                    : product.images[0].alt ||
+                                      productName ||
+                                      "Product"
+                                }
+                                width={400}
+                                height={400}
+                                className="w-full h-full object-cover transition-all duration-700"
+                              />
+                              {/* Second image for hover effect */}
+                              {product.images.length > 1 && (
+                                <Image
+                                  src={
+                                    typeof product.images[1] === "string"
+                                      ? product.images[1]
+                                      : product.images[1].src
+                                  }
+                                  alt={
+                                    typeof product.images[1] === "string"
+                                      ? productName || "Product"
+                                      : product.images[1].alt ||
+                                        productName ||
+                                        "Product"
+                                  }
+                                  width={400}
+                                  height={400}
+                                  className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 opacity-0 group-hover:opacity-100"
+                                />
+                              )}
+                            </>
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                              <span className="text-gray-400 text-sm">No Image</span>
+                            </div>
+                          )}
+                        </Link>
+                      ) : (
+                        <>
+                          {product.images?.[0] ? (
+                            <>
+                              {/* Main image */}
+                              <Image
+                                src={
+                                  typeof product.images[0] === "string"
+                                    ? product.images[0]
+                                    : product.images[0].src
+                                }
+                                alt={
+                                  typeof product.images[0] === "string"
+                                    ? productName || "Product"
+                                    : product.images[0].alt ||
+                                      productName ||
+                                      "Product"
+                                }
+                                width={400}
+                                height={400}
+                                className="w-full h-full object-cover"
+                              />
+                              {/* Second image for hover effect */}
+                              {product.images.length > 1 && (
+                                <Image
+                                  src={
+                                    typeof product.images[1] === "string"
+                                      ? product.images[1]
+                                      : product.images[1].src
+                                  }
+                                  alt={
+                                    typeof product.images[1] === "string"
+                                      ? productName || "Product"
+                                      : product.images[1].alt ||
+                                        productName ||
+                                        "Product"
+                                  }
+                                  width={400}
+                                  height={400}
+                                  className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 opacity-0 group-hover:opacity-100"
+                                />
+                              )}
+                            </>
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                              <span className="text-gray-400 text-sm">No Image</span>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    {/* Product Info */}
+                    <div className="space-y-1">
+                      {showCategory && product.category && (
+                        <p className="text-gray-500 text-sm uppercase tracking-wide">
+                          {product.category}
+                        </p>
+                      )}
+                      <h3 className="text-gray-900 font-normal text-base">
+                        {isPreview ? (
+                          <Link href={productHref} className="hover:text-gray-600 transition-colors">
+                            {productName}
+                          </Link>
+                        ) : (
+                          productName
+                        )}
+                      </h3>
+                      <p className="text-gray-700 font-medium">
+                        {formatPrice(product.priceInCents || product.basePrice || 0)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <div className="max-w-md mx-auto">
+              <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+                <svg
+                  className="w-8 h-8 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                  />
+                </svg>
+              </div>
+              <h3 className="text-lg font-normal text-gray-900 mb-2">
+                No Products Yet
+              </h3>
+              <p className="text-gray-600">
+                {emptyStateMessage}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

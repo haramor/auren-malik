@@ -37,6 +37,10 @@ import TaviHeader from "@/builder/themes/tavi/header";
 import TaviEcommerceHero from "@/builder/themes/tavi/ecommerce-hero";
 import { TaviProductGridSectionComponent } from "@/builder/themes/tavi/product-grid";
 import TaviFooter from "@/builder/themes/tavi/footer";
+import MinimalistHeader from "@/builder/themes/minimalist/header";
+import MinimalistEcommerceHero from "@/builder/themes/minimalist/ecommerce-hero";
+import { MinimalistProductGridSectionComponent } from "@/builder/themes/minimalist/product-grid";
+import MinimalistFooter from "@/builder/themes/minimalist/footer";
 
 interface SectionProps {
   section: SectionType;
@@ -203,6 +207,22 @@ export function Section({
         );
       case "taviFooter":
         return <TaviFooter {...section} {...baseProps} />;
+      // Minimalist theme cases
+      case "minimalistHeader":
+        return <MinimalistHeader {...section} {...baseProps} />;
+      case "minimalistEcommerceHero":
+        return <MinimalistEcommerceHero {...section} {...baseProps} />;
+      case "minimalistProductGrid":
+        return (
+          <MinimalistProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "minimalistFooter":
+        return <MinimalistFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">
