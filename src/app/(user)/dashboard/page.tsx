@@ -39,6 +39,7 @@ export default function DashboardPage() {
       | "fitness"
       | "performance"
       | "tavi"
+      | "minimalist"
       | "portfolio"
       | "business"
       | "blog",

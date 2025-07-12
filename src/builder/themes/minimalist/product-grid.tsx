@@ -24,7 +24,13 @@ interface MinimalistProductGridSectionProps extends MinimalistProductGridSection
 
 // Helper function to get product ID consistently
 const getProductId = (product: DisplayProduct): string => {
-  return "_id" in product ? product._id : product.id;
+  if ('_id' in product && product._id) {
+    return product._id;
+  }
+  if ('id' in product && product.id) {
+    return product.id;
+  }
+  return '';
 };
 
 // Wrapper component that handles data fetching
@@ -36,55 +42,58 @@ export function MinimalistProductGridSectionComponent({
   currentProduct,
   ...section
 }: MinimalistProductGridSectionProps) {
-  const { products: fetchedProducts } = useProducts(
+  const { products: rawFetchedProducts } = useProducts(
     siteId,
     section.selectedProducts,
     isPreview
   );
 
+  const fetchedProducts = rawFetchedProducts as unknown as DisplayProduct[];
+
   // Use passed products if available (for published sites), otherwise use fetched products (for preview/builder)
-  let products = passedProducts || fetchedProducts;
+  let products: DisplayProduct[] = passedProducts ?? fetchedProducts;
 
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
     const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
-      section.selectedProducts!.includes(getProductId(product))
+      section.selectedProducts!.includes((product._id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
       .map((id) =>
-        filteredProducts.find((p: DisplayProduct) => getProductId(p) === id)
+        filteredProducts.find((p: DisplayProduct) => (p._id ?? p.id) === id)
       )
-      .filter(Boolean);
+      .filter(Boolean) as DisplayProduct[];
 
     products = orderedProducts as DisplayProduct[];
   }
 
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
-    products = products.filter(
-      (product: DisplayProduct) =>
-        getProductId(product) !== getProductId(currentProduct)
-    );
+    products = products.filter((product: DisplayProduct) => {
+      const currentId = currentProduct._id ?? currentProduct.id;
+      const prodId = product._id ?? product.id;
+      return prodId !== currentId;
+    });
   }
 
   return <MinimalistProductGrid {...section} products={products} site={site} isPreview={isPreview} />;
 }
 
 export default function MinimalistProductGrid({
-  title = "Featured Products",
-  description = "Discover our curated selection",
-  showTitle = true,
-  showDescription = true,
-  showViewAllButton = true,
-  viewAllLink = "/products",
-  viewAllText = "View All",
+  title: _title = "Featured Products",
+  description: _description = "Discover our curated selection",
+  showTitle: _showTitle = true,
+  showDescription: _showDescription = true,
+  showViewAllButton: _showViewAllButton = true,
+  viewAllLink: _viewAllLink = "/products",
+  viewAllText: _viewAllText = "View All",
   gridCols = 4,
   showCategory = false,
   emptyStateMessage = "No products available yet.",
-  maxProducts = 8,
-  selectedProducts = [],
+  maxProducts: _maxProducts = 8,
+  selectedProducts: _selectedProducts = [],
   products = [],
   isPreview = false,
   site,
