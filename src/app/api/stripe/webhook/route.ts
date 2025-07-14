@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { appendOrderToSheet } from "@/lib/googleSheets";
 
 /**
  * Stripe Webhook Handler
@@ -84,7 +85,8 @@ export async function POST(request: Request) {
       const order = await db.order.findFirst({
         where: orderConfirmation 
           ? { orderConfirmation }
-          : { id: orderId! }
+          : { id: orderId! },
+        include: { items: true }
       })
 
       if (!order) {
@@ -133,8 +135,9 @@ export async function POST(request: Request) {
       }
 
       // Update order status to PAID (only if not already paid)
+      let orderForExport = order
       if (!wasAlreadyPaid) {
-        await db.order.update({
+        orderForExport = await db.order.update({
           where: { id: order.id },
           data: {
             status: "PAID",
@@ -142,16 +145,68 @@ export async function POST(request: Request) {
             stripePaymentIntentId: session.payment_intent as string,
             taxAmount,
             totalAmount,
-          }
+          },
+          include: { items: true },
         })
 
         console.log(`Order ${order.orderConfirmation} marked as PAID`)
+
+        // Email sending removed to prevent duplicates
+        // Order status updates only
       } else {
         console.log(`Order ${order.orderConfirmation} was already paid, skipping duplicate processing`)
+        // Order already includes items from the initial query
+        orderForExport = order
       }
 
-      // Email sending removed to prevent duplicates
-      // Order status updates only
+      // --- Google Sheets Integration ---
+      const subdomain = orderForExport.subdomain || "default"
+      try {
+        for (const item of orderForExport.items as OrderItem[]) {
+          const orderRow = {
+            orderNumber: orderForExport.id || orderForExport.orderConfirmation,
+            firstName: orderForExport.customerFirstName || "",
+            lastName: orderForExport.customerLastName || "",
+            productNumber: item.productName || "",
+            color: "",
+            size: "",
+            quantityOrdered: item.quantity || 1,
+            shippingAddress: `${orderForExport.shippingAddressLine1}${orderForExport.shippingAddressLine2 ? ", " + orderForExport.shippingAddressLine2 : ""}, ${orderForExport.shippingCity}, ${orderForExport.shippingState}`,
+            country: "US",
+            postalCode: orderForExport.shippingZipCode || "",
+            phoneNumber: orderForExport.customerPhone || "",
+            email: orderForExport.customerEmail || "",
+            courier: "",
+            trackingNumber: "",
+            shippingStatus: orderForExport.status || "",
+            estimatedShipDate: orderForExport.shippedAt ? orderForExport.shippedAt.toISOString() : "",
+          };
+          await appendOrderToSheet(subdomain, orderRow);
+        }
+        console.log(`Order exported to Google Sheet for subdomain: ${subdomain}`)
+      } catch (sheetErr) {
+        console.error("Failed to export order to Google Sheets:", sheetErr)
+        
+        // Provide specific guidance for common issues
+        // if ((sheetErr as any).code === 403) {
+        //   console.error("GOOGLE SHEETS PERMISSIONS ERROR: The service account does not have permission to create spreadsheets.")
+        //   console.error("SOLUTION: Either set up a shared Google Drive folder or enable domain-wide delegation.")
+        //   console.error("1. Create a shared folder in Google Drive")
+        //   console.error("2. Share the folder with the service account email")
+        //   console.error("3. Set GOOGLE_DRIVE_PARENT_FOLDER_ID environment variable to the folder ID")
+        //   console.error("4. Alternatively, enable domain-wide delegation for the service account")
+        // }
+        
+        // Log order details for manual processing as fallback
+        console.log("ORDER DETAILS FOR MANUAL PROCESSING:")
+        console.log(`Subdomain: ${subdomain}`)
+        console.log(`Order: ${orderForExport.orderConfirmation || orderForExport.id}`)
+        console.log(`Customer: ${orderForExport.customerFirstName} ${orderForExport.customerLastName}`)
+        console.log(`Email: ${orderForExport.customerEmail}`)
+        console.log(`Items: ${(orderForExport.items as OrderItem[]).map(item => `${item.productName} (qty: ${item.quantity})`).join(", ")}`)
+      }
+      // --- End Google Sheets Integration ---
+
       break
     }
 
@@ -171,21 +226,31 @@ export async function POST(request: Request) {
       
       // Update order if it exists (backup to checkout.session.completed)
       const order = await db.order.findFirst({
-        where: { stripePaymentIntentId: paymentIntent.id }
+        where: { stripePaymentIntentId: paymentIntent.id },
+        include: { items: true },
       })
 
-      if (order && order.status === "PENDING") {
+      if (!order) {
+        console.warn(`No order found for payment intent ${paymentIntent.id}`)
+        break
+      }
+
+      if (order.status === "PENDING") {
         await db.order.update({
           where: { id: order.id },
           data: {
             status: "PAID",
             paidAt: new Date(),
-          }
+          },
+          include: { items: true },
         })
         console.log(`Order ${order.orderConfirmation} marked as PAID via payment_intent.succeeded`)
-      } else if (order && order.status === "PAID") {
-        console.log(`Order ${order.orderConfirmation} already marked as PAID, skipping duplicate processing`)
+      } else {
+        console.log(`Order ${order.orderConfirmation} already marked as PAID`)
       }
+
+      // Google Sheets integration moved to checkout.session.completed for better reliability
+ 
       break
     }
 
@@ -212,3 +277,5 @@ export async function POST(request: Request) {
 
   return NextResponse.json({ received: true });
 }
+
+type OrderItem = { productName: string; quantity: number };

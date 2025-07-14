@@ -36,7 +36,7 @@ const CATEGORY_TAX_CODE_MAP: Record<string, string> = {
 };
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-05-28.basil",
+  apiVersion: "2025-06-30.basil",
 })
 
 sgMail.setApiKey(process.env.SENDGRID_API_KEY!)
