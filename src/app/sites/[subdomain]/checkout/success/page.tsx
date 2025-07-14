@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import ClearCartEffect from "./clearCartEffect";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type EmailMetadata = {
   orderConfirmation: string;
@@ -195,11 +196,12 @@ function SuccessContent() {
 
   useEffect(() => {
     if (!sessionId) {
-      setLoading(false);
       return;
     }
 
-    // Fetch order data using the original API endpoint
+    // Session ID available – start loading and fetch order data
+    setLoading(true);
+
     const fetchOrderData = async () => {
       try {
         console.log(
@@ -249,11 +251,98 @@ function SuccessContent() {
               on the way.
             </p>
           </div>
-          <Card>
-            <CardContent className="text-center py-8">
-              <p className="text-gray-500">Loading order details...</p>
-            </CardContent>
-          </Card>
+          <div className="space-y-6">
+            {/* Order Details Skeleton */}
+            <Card>
+              <CardHeader className="pt-4">
+                <CardTitle className="flex items-center gap-2">
+                  <Skeleton className="w-5 h-5" />
+                  <Skeleton className="h-6 w-32" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 pb-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i}>
+                      <Skeleton className="h-4 w-24 mb-1" />
+                      <Skeleton className="h-5 w-20" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            {/* Customer Info Skeleton */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 pt-4">
+                  <Skeleton className="w-5 h-5" />
+                  <Skeleton className="h-6 w-40" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm pb-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i}>
+                    <Skeleton className="h-4 w-16 mb-1" />
+                    <Skeleton className="h-5 w-32" />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+            {/* Shipping Address Skeleton */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 pt-4">
+                  <Skeleton className="w-5 h-5" />
+                  <Skeleton className="h-6 w-40" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm pb-4">
+                <div className="space-y-1">
+                  <Skeleton className="h-5 w-40 mb-1" />
+                  <Skeleton className="h-5 w-32 mb-1" />
+                  <Skeleton className="h-5 w-48" />
+                </div>
+              </CardContent>
+            </Card>
+            {/* Order Items Skeleton */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="pt-4">
+                  <Skeleton className="h-6 w-32" />
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 pb-4">
+                {[...Array(2)].map((_, i) => (
+                  <div key={i} className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <Skeleton className="h-5 w-32 mb-1" />
+                      <Skeleton className="h-4 w-40 mb-1" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <div className="text-right">
+                      <Skeleton className="h-5 w-16 mb-1" />
+                      <Skeleton className="h-4 w-20" />
+                    </div>
+                  </div>
+                ))}
+                <Separator />
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                  <div className="flex justify-between font-medium">
+                    <Skeleton className="h-5 w-20" />
+                    <Skeleton className="h-5 w-16" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     );
@@ -302,14 +391,12 @@ function SuccessContent() {
   );
 }
 
-interface SuccessPageProps {
-  params: Promise<{ subdomain: string }>;
-  searchParams: Promise<{ session_id?: string }>;
-}
+// interface SuccessPageProps {
+//   params: Promise<{ subdomain: string }>;
+//   searchParams: Promise<{ session_id?: string }>;
+// }
 
-export default async function SuccessPage({}: // params,
-// searchParams,
-SuccessPageProps) {
+export default function SuccessPage() {
   // const { subdomain } = await params;
   // const searchParamsData = await searchParams;
 
