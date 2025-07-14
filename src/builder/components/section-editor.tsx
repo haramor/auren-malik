@@ -4302,6 +4302,670 @@ export function SectionEditor({
           </div>
         );
 
+      case "minimalistHeader":
+        const minimalistHeaderSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Brand Title
+              </label>
+              <input
+                type="text"
+                value={minimalistHeaderSection.title || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...minimalistHeaderSection,
+                    title: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Minimalist"
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Image
+              </label>
+              <ImageUpload
+                value={minimalistHeaderSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...minimalistHeaderSection,
+                    logo: {
+                      ...minimalistHeaderSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                onRemove={() =>
+                  setLocalSection({
+                    ...minimalistHeaderSection,
+                    logo: {
+                      ...minimalistHeaderSection.logo,
+                      image: "",
+                    },
+                  })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Navigation Menu
+              </label>
+              {(() => {
+                // Ensure we have default navigation items if none exist
+                const currentNav = minimalistHeaderSection.navigation && minimalistHeaderSection.navigation.length > 0 
+                  ? minimalistHeaderSection.navigation 
+                  : [
+                      { name: 'Shop', href: '/products' },
+                      { name: 'Lookbook', href: '/lookbook' },
+                      { name: 'About', href: '/about' },
+                      { name: 'Contact', href: '/contact' }
+                    ];
+                
+                return currentNav.map((item: any, index: number) => (
+                  <div key={index} className="flex gap-2 mb-2">
+                    <input
+                      type="text"
+                      value={item.name || ""}
+                      onChange={(e) => {
+                        const newNav = [...currentNav];
+                        newNav[index] = { ...item, name: e.target.value };
+                        setLocalSection({
+                          ...minimalistHeaderSection,
+                          navigation: newNav,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Menu Item"
+                    />
+                    <input
+                      type="text"
+                      value={item.href || ""}
+                      onChange={(e) => {
+                        const newNav = [...currentNav];
+                        newNav[index] = { ...item, href: e.target.value };
+                        setLocalSection({
+                          ...minimalistHeaderSection,
+                          navigation: newNav,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="/link"
+                    />
+                    <Button
+                      onClick={() => {
+                        const newNav = currentNav.filter((_: any, i: number) => i !== index);
+                        setLocalSection({
+                          ...minimalistHeaderSection,
+                          navigation: newNav,
+                        });
+                      }}
+                      variant="outline"
+                      size="sm"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                ));
+              })()}
+              <Button
+                onClick={() => {
+                  const currentNav = minimalistHeaderSection.navigation && minimalistHeaderSection.navigation.length > 0 
+                    ? minimalistHeaderSection.navigation 
+                    : [
+                        { name: 'Shop', href: '/products' },
+                        { name: 'Lookbook', href: '/lookbook' },
+                        { name: 'About', href: '/about' },
+                        { name: 'Contact', href: '/contact' }
+                      ];
+                  const newNav = [...currentNav, { name: "", href: "" }];
+                  setLocalSection({
+                    ...minimalistHeaderSection,
+                    navigation: newNav,
+                  });
+                }}
+                variant="outline"
+                size="sm"
+              >
+                Add Menu Item
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Instagram Handle
+                </label>
+                <input
+                  type="text"
+                  value={minimalistHeaderSection.instagramHandle || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...minimalistHeaderSection,
+                      instagramHandle: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="username"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Twitter Handle
+                </label>
+                <input
+                  type="text"
+                  value={minimalistHeaderSection.twitterHandle || ""}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...minimalistHeaderSection,
+                      twitterHandle: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="username"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-4">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={minimalistHeaderSection.showCart ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...minimalistHeaderSection,
+                      showCart: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Shopping Cart
+              </label>
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={minimalistHeaderSection.showSocial ?? true}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...minimalistHeaderSection,
+                      showSocial: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Social Icons
+              </label>
+            </div>
+          </div>
+        );
+
+      case "minimalistEcommerceHero":
+        const minimalistHeroSection = localSection as any;
+        const currentNav = minimalistHeroSection.navigation && minimalistHeroSection.navigation.length > 0 
+          ? minimalistHeroSection.navigation 
+          : [
+              { name: 'All', href: '/products' },
+              { name: 'Tops', href: '/products/tops' },
+              { name: 'Bottoms', href: '/products/bottoms' },
+              { name: 'Sale', href: '/products/sale' }
+            ];
+        
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Navigation Links
+              </label>
+              <div className="space-y-3">
+                {currentNav.map((item: any, index: number) => (
+                  <div key={index} className="flex gap-2 items-end">
+                    <div className="flex-1">
+                      <label className="block text-xs text-gray-600 mb-1">
+                        Link Text
+                      </label>
+                      <input
+                        type="text"
+                        value={item.name || ""}
+                        onChange={(e) => {
+                          const newNav = [...currentNav];
+                          newNav[index] = { ...newNav[index], name: e.target.value };
+                          setLocalSection({
+                            ...minimalistHeroSection,
+                            navigation: newNav,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="Link name"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <label className="block text-xs text-gray-600 mb-1">
+                        URL
+                      </label>
+                      <input
+                        type="text"
+                        value={item.href || ""}
+                        onChange={(e) => {
+                          const newNav = [...currentNav];
+                          newNav[index] = { ...newNav[index], href: e.target.value };
+                          setLocalSection({
+                            ...minimalistHeroSection,
+                            navigation: newNav,
+                          });
+                        }}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                        placeholder="/products"
+                      />
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const newNav = currentNav.filter((_: any, i: number) => i !== index);
+                        setLocalSection({
+                          ...minimalistHeroSection,
+                          navigation: newNav,
+                        });
+                      }}
+                      className="px-2 py-2 text-red-600 hover:text-red-800"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const newNav = [...currentNav, { name: "", href: "" }];
+                    setLocalSection({
+                      ...minimalistHeroSection,
+                      navigation: newNav,
+                    });
+                  }}
+                  className="w-full mt-2"
+                >
+                  Add Navigation Link
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Background Color
+              </label>
+              <select
+                value={minimalistHeroSection.backgroundColor || "bg-white"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...minimalistHeroSection,
+                    backgroundColor: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value="bg-white">White</option>
+                <option value="bg-gray-50">Light Gray</option>
+                <option value="bg-gray-100">Gray</option>
+              </select>
+            </div>
+          </div>
+        );
+
+      case "minimalistProductGrid":
+        const minimalistProductGridSection = localSection as any;
+        return (
+          <div className="space-y-4">
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Grid Columns
+              </label>
+              <select
+                value={minimalistProductGridSection.gridCols || 4}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...minimalistProductGridSection,
+                    gridCols: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              >
+                <option value={2}>2 Columns</option>
+                <option value={3}>3 Columns</option>
+                <option value={4}>4 Columns</option>
+                <option value={5}>5 Columns</option>
+                <option value={6}>6 Columns</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Maximum Products
+              </label>
+              <input
+                type="number"
+                value={minimalistProductGridSection.maxProducts || 8}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...minimalistProductGridSection,
+                    maxProducts: parseInt(e.target.value),
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                min="1"
+                max="20"
+              />
+            </div>
+
+
+            <div className="space-y-2">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={minimalistProductGridSection.showCategory ?? false}
+                  onChange={(e) =>
+                    setLocalSection({
+                      ...minimalistProductGridSection,
+                      showCategory: e.target.checked,
+                    })
+                  }
+                  className="mr-2"
+                />
+                Show Product Categories
+              </label>
+            </div>
+
+            {siteId && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Select Products
+                </label>
+                <ProductSelector
+                  siteId={siteId}
+                  selectedProductIds={minimalistProductGridSection.selectedProducts || []}
+                  onProductsChange={(productIds) =>
+                    setLocalSection({
+                      ...minimalistProductGridSection,
+                      selectedProducts: productIds,
+                    })
+                  }
+                />
+              </div>
+            )}
+          </div>
+        );
+
+      case "minimalistFooter":
+        const minimalistFooterSection = localSection as any;
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Text
+              </label>
+              <input
+                type="text"
+                value={minimalistFooterSection.logo?.text || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...minimalistFooterSection,
+                    logo: {
+                      ...minimalistFooterSection.logo,
+                      text: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Minimalist"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Logo Image
+              </label>
+              <ImageUpload
+                value={minimalistFooterSection.logo?.image || ""}
+                onChange={(url) =>
+                  setLocalSection({
+                    ...minimalistFooterSection,
+                    logo: {
+                      ...minimalistFooterSection.logo,
+                      image: url,
+                    },
+                  })
+                }
+                onRemove={() =>
+                  setLocalSection({
+                    ...minimalistFooterSection,
+                    logo: {
+                      ...minimalistFooterSection.logo,
+                      image: "",
+                    },
+                  })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea
+                value={minimalistFooterSection.description || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...minimalistFooterSection,
+                    description: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                rows={2}
+                placeholder="Clean design meets modern functionality."
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Company Links
+              </label>
+              {minimalistFooterSection.companyLinks?.map((link: any, index: number) => (
+                <div key={index} className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={link.name || ""}
+                    onChange={(e) => {
+                      const newLinks = [...(minimalistFooterSection.companyLinks || [])];
+                      newLinks[index] = { ...link, name: e.target.value };
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        companyLinks: newLinks,
+                      });
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="Link Name"
+                  />
+                  <input
+                    type="text"
+                    value={link.href || ""}
+                    onChange={(e) => {
+                      const newLinks = [...(minimalistFooterSection.companyLinks || [])];
+                      newLinks[index] = { ...link, href: e.target.value };
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        companyLinks: newLinks,
+                      });
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="/link"
+                  />
+                  <Button
+                    onClick={() => {
+                      const newLinks = minimalistFooterSection.companyLinks?.filter((_: any, i: number) => i !== index);
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        companyLinks: newLinks,
+                      });
+                    }}
+                    variant="outline"
+                    size="sm"
+                  >
+                    ×
+                  </Button>
+                </div>
+              ))}
+              <Button
+                onClick={() => {
+                  const newLinks = [...(minimalistFooterSection.companyLinks || []), { name: "", href: "" }];
+                  setLocalSection({
+                    ...minimalistFooterSection,
+                    companyLinks: newLinks,
+                  });
+                }}
+                variant="outline"
+                size="sm"
+              >
+                Add Company Link
+              </Button>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Support Links
+              </label>
+              {minimalistFooterSection.supportLinks?.map((link: any, index: number) => (
+                <div key={index} className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={link.name || ""}
+                    onChange={(e) => {
+                      const newLinks = [...(minimalistFooterSection.supportLinks || [])];
+                      newLinks[index] = { ...link, name: e.target.value };
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        supportLinks: newLinks,
+                      });
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="Link Name"
+                  />
+                  <input
+                    type="text"
+                    value={link.href || ""}
+                    onChange={(e) => {
+                      const newLinks = [...(minimalistFooterSection.supportLinks || [])];
+                      newLinks[index] = { ...link, href: e.target.value };
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        supportLinks: newLinks,
+                      });
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="/link"
+                  />
+                  <Button
+                    onClick={() => {
+                      const newLinks = minimalistFooterSection.supportLinks?.filter((_: any, i: number) => i !== index);
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        supportLinks: newLinks,
+                      });
+                    }}
+                    variant="outline"
+                    size="sm"
+                  >
+                    ×
+                  </Button>
+                </div>
+              ))}
+              <Button
+                onClick={() => {
+                  const newLinks = [...(minimalistFooterSection.supportLinks || []), { name: "", href: "" }];
+                  setLocalSection({
+                    ...minimalistFooterSection,
+                    supportLinks: newLinks,
+                  });
+                }}
+                variant="outline"
+                size="sm"
+              >
+                Add Support Link
+              </Button>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Legal Links
+              </label>
+              {minimalistFooterSection.legalLinks?.map((link: any, index: number) => (
+                <div key={index} className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={link.name || ""}
+                    onChange={(e) => {
+                      const newLinks = [...(minimalistFooterSection.legalLinks || [])];
+                      newLinks[index] = { ...link, name: e.target.value };
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        legalLinks: newLinks,
+                      });
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="Link Name"
+                  />
+                  <input
+                    type="text"
+                    value={link.href || ""}
+                    onChange={(e) => {
+                      const newLinks = [...(minimalistFooterSection.legalLinks || [])];
+                      newLinks[index] = { ...link, href: e.target.value };
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        legalLinks: newLinks,
+                      });
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    placeholder="/link"
+                  />
+                  <Button
+                    onClick={() => {
+                      const newLinks = minimalistFooterSection.legalLinks?.filter((_: any, i: number) => i !== index);
+                      setLocalSection({
+                        ...minimalistFooterSection,
+                        legalLinks: newLinks,
+                      });
+                    }}
+                    variant="outline"
+                    size="sm"
+                  >
+                    ×
+                  </Button>
+                </div>
+              ))}
+              <Button
+                onClick={() => {
+                  const newLinks = [...(minimalistFooterSection.legalLinks || []), { name: "", href: "" }];
+                  setLocalSection({
+                    ...minimalistFooterSection,
+                    legalLinks: newLinks,
+                  });
+                }}
+                variant="outline"
+                size="sm"
+              >
+                Add Legal Link
+              </Button>
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="text-center py-8 text-gray-500">

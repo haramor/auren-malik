@@ -229,7 +229,7 @@ export async function POST(request: NextRequest) {
                 console.log('Site created successfully:', site._id)
 
                 // Handle template-specific setup
-                if (site && ['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi'].includes(siteData.template)) {
+                if (site && ['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist'].includes(siteData.template)) {
                     // Define sections based on template
                     let mainPageSections, productsPageSections, productPageSections;
 
@@ -334,6 +334,23 @@ export async function POST(request: NextRequest) {
                             { _type: 'taviHeader', _key: 'product-header' },
                             { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
                             { _type: 'taviFooter', _key: 'product-footer' }
+                        ];
+                    } else if (siteData.template === 'minimalist') {
+                        mainPageSections = [
+                            { _type: 'minimalistHeader', _key: 'main-header' },
+                            { _type: 'minimalistEcommerceHero', _key: 'main-hero' },
+                            { _type: 'minimalistProductGrid', _key: 'main-grid' },
+                            { _type: 'minimalistFooter', _key: 'main-footer' }
+                        ];
+                        productsPageSections = [
+                            { _type: 'minimalistHeader', _key: 'products-header' },
+                            { _type: 'minimalistProductGrid', _key: 'products-grid' },
+                            { _type: 'minimalistFooter', _key: 'products-footer' }
+                        ];
+                        productPageSections = [
+                            { _type: 'minimalistHeader', _key: 'product-header' },
+                            { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
+                            { _type: 'minimalistFooter', _key: 'product-footer' }
                         ];
                     }
 

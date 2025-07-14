@@ -536,6 +536,69 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             { name: 'Privacy Policy', href: '/privacy' },
             { name: 'Terms of Service', href: '/terms' }
         ]
+    },
+    // Minimalist theme defaults
+    minimalistHeader: {
+        _type: 'minimalistHeader',
+        title: 'Minimalist',
+        logo: {
+            image: ''
+        },
+        navigation: [
+            { name: 'Shop', href: '/products' },
+            { name: 'Lookbook', href: '/lookbook' },
+            { name: 'About', href: '/about' },
+            { name: 'Contact', href: '/contact' }
+        ],
+        showCart: true,
+        showSocial: true,
+        instagramHandle: '',
+        twitterHandle: ''
+    },
+    minimalistEcommerceHero: {
+        _type: 'minimalistEcommerceHero',
+        navigation: [
+            { name: 'All', href: '/products' },
+            { name: 'Tops', href: '/products/tops' },
+            { name: 'Bottoms', href: '/products/bottoms' },
+            { name: 'Sale', href: '/products/sale' }
+        ],
+        backgroundColor: 'bg-white'
+    },
+    minimalistProductGrid: {
+        _type: 'minimalistProductGrid',
+        title: '',
+        description: '',
+        showTitle: false,
+        showDescription: false,
+        showViewAllButton: false,
+        viewAllLink: '/products',
+        viewAllText: 'View All',
+        gridCols: 4,
+        showCategory: false,
+        emptyStateMessage: 'No products available yet.',
+        maxProducts: 8,
+        selectedProducts: []
+    },
+    minimalistFooter: {
+        _type: 'minimalistFooter',
+        logo: {
+            text: 'Minimalist'
+        },
+        description: 'Clean design meets modern functionality.',
+        socialLinks: [],
+        companyLinks: [
+            { name: 'About Us', href: '/about' },
+            { name: 'Contact Us', href: '/contact' }
+        ],
+        supportLinks: [
+            { name: 'Help Center', href: '/help' },
+            { name: 'Shipping Info', href: '/shipping' }
+        ],
+        legalLinks: [
+            { name: 'Privacy Policy', href: '/privacy' },
+            { name: 'Terms of Service', href: '/terms' }
+        ]
     }
 }
 
@@ -623,6 +686,14 @@ export const templates: Template[] = [
         preview: '/templates/tavi-preview.jpg',
         sections: ['taviHeader', 'taviEcommerceHero', 'taviProductGrid', 'taviFooter'],
         defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'minimalist',
+        name: 'Minimalist',
+        description: 'Clean, minimalist design with neutral colors and elegant typography inspired by Squarespace aesthetic',
+        preview: '/templates/minimalist-preview.jpg',
+        sections: ['minimalistHeader', 'minimalistEcommerceHero', 'minimalistProductGrid', 'minimalistFooter'],
+        defaultSections: [] // Will be generated on demand
     }
 ]
 
@@ -696,6 +767,10 @@ export function validateSection(section: Section): boolean {
         case 'performanceHeader':
         case 'taviHeader':
         case 'taviFooter':
+        case 'minimalistHeader':
+        case 'minimalistEcommerceHero':
+        case 'minimalistProductGrid':
+        case 'minimalistFooter':
             return true // Always valid
         default:
             return false
