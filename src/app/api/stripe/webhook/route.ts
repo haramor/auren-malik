@@ -178,7 +178,7 @@ export async function POST(request: Request) {
             email: orderForExport.customerEmail || "",
             courier: "",
             trackingNumber: "",
-            shippingStatus: orderForExport.status || "",
+            shippingStatus: "",
             estimatedShipDate: orderForExport.shippedAt ? orderForExport.shippedAt.toISOString() : "",
           };
           await appendOrderToSheet(subdomain, orderRow);

@@ -130,7 +130,7 @@ function TaviProductGrid({
             {filteredProducts.map((product: DisplayProduct) => (
               <Link
                 key={getProductId(product)}
-                href={`${baseUrl}/product/${getProductSlug(product)}`}
+                href={`${baseUrl}/products/${getProductSlug(product)}`}
                 className="group block"
               >
                 <div className="space-y-4">
