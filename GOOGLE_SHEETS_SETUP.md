@@ -47,94 +47,53 @@ The service account doesn't have permission to create spreadsheets in Google Dri
 ### Option 3: Pre-create Spreadsheets Manually
 
 1. **Create spreadsheets manually:**
+   - Create a Google Sheet for each subdomain
+   - Share each sheet with your service account as "Editor"
+   - The system will find and use existing sheets
 
-   - For each subdomain that needs order export, create a Google Sheet
-   - Name the sheet exactly as the subdomain (e.g., "mystore")
-   - Add the header row: "Order #", "First Name", "Last Name", etc.
+## Spreadsheet Structure
 
-2. **Share each spreadsheet with the service account:**
-   - Share with your service account email as "Editor"
+The exported spreadsheet will have the following columns:
 
-## Environment Variables
+| Column                          | Description                   |
+| ------------------------------- | ----------------------------- |
+| Order #                         | Unique order identifier       |
+| First Name                      | Customer's first name         |
+| Last Name                       | Customer's last name          |
+| Product #                       | Product name                  |
+| SKU                             | Product SKU (if available)    |
+| Color                           | Product color (if applicable) |
+| Size                            | Product size (if applicable)  |
+| Quantity Ordered                | Number of items ordered       |
+| Shipping Address                | Complete shipping address     |
+| Country                         | Shipping country              |
+| Postal Code                     | Shipping postal code          |
+| Phone Number                    | Customer phone number         |
+| Email for Tracking Notification | Customer email address        |
+| Courier / Logistics Partner     | Shipping carrier              |
+| Tracking Number                 | Package tracking number       |
+| Shipping Status                 | Current shipping status       |
+| Estimated Ship Date             | Expected ship date            |
+| **Product Image**               | **First product image URL**   |
 
-Make sure you have these environment variables set:
+### Product Image Column
+
+The new **Product Image** column contains the URL of the first product image from the order. This allows you to:
+
+- Quickly identify products visually in the spreadsheet
+- Use the image URLs for inventory management systems
+- Create visual order reports
+- Link to product images for fulfillment teams
+
+## Testing the Integration
+
+You can test the Google Sheets integration using the provided test script:
 
 ```bash
-# Required: Google service account credentials file
-GOOGLE_APPLICATIONS_CREDENTIALS=config/groovy-sentry-464617-m9-334dcbb0c225.json
-
-# Optional: Parent folder ID for creating spreadsheets (Option 1)
-GOOGLE_DRIVE_PARENT_FOLDER_ID=your_folder_id_here
-
-# Required: Stripe webhook secret
-STRIPE_WEBHOOK_SECRET=your_webhook_secret_here
+node scripts/test-google-sheets.js
 ```
 
-## Verification
-
-To verify the setup is working:
-
-1. **Check the service account email:**
-
-   ```bash
-   cat config/groovy-sentry-464617-m9-334dcbb0c225.json | grep client_email
-   ```
-
-2. **Test the integration:**
-   - Process a test order through your application
-   - Check the webhook logs for successful Google Sheets export
-   - Verify the spreadsheet is created/updated in Google Drive
-
-## Troubleshooting
-
-### Common Issues
-
-1. **403 Permission Denied:**
-
-   - Ensure the service account email is shared with the folder/sheet
-   - Check that the folder ID is correct
-   - Verify the service account has the correct scopes
-
-2. **Folder not found:**
-
-   - Verify the `GOOGLE_DRIVE_PARENT_FOLDER_ID` is correct
-   - Ensure the folder is shared with the service account
-
-3. **Service account credentials:**
-   - Make sure the JSON file path is correct
-   - Verify the file is readable by the application
-
-### Testing Commands
-
-You can test the Google Sheets integration independently:
-
-```javascript
-// Test in Node.js console
-const { appendOrderToSheet } = require("./src/lib/googleSheets");
-
-const testOrder = [
-  "ORDER123",
-  "John",
-  "Doe",
-  "Test Product",
-  "",
-  "",
-  1,
-  "123 Main St, City, State",
-  "US",
-  "12345",
-  "555-1234",
-  "john@example.com",
-  "",
-  "",
-  "PAID",
-  "",
-];
-
-appendOrderToSheet("test-subdomain", testOrder)
-  .then((id) => console.log("Success:", id))
-  .catch((err) => console.error("Error:", err));
-```
+This will create a test order with a sample product image URL to verify the export functionality.
 
 ## Security Notes
 
@@ -155,6 +114,7 @@ SELECT
   o.customerLastName,
   oi.productName,
   oi.quantity,
+  oi.productImages[1] as first_product_image,
   o.shippingAddressLine1,
   o.shippingCity,
   o.shippingState,

@@ -21,6 +21,7 @@ export interface OrderRow {
     trackingNumber: string;
     shippingStatus: string;
     estimatedShipDate: string;        // or Date if you prefer
+    productImage?: string;            // First product image URL
   }
 
 const SCOPES = [
@@ -38,7 +39,7 @@ const ORDER_HEADER = [
   "Order #", "First Name", "Last Name", "Product #", "SKU", "Color", "Size", "Quantity Ordered",
   "Shipping Address", "Country", "Postal Code", "Phone Number", "Email for Tracking Notification",
   "Courier / Logistics Partner", "Tracking Number", "Shipping Status (In Production or Shipped)",
-  "Estimated Ship Date"
+  "Estimated Ship Date", "Product Image"
 ];
 
 function getAuth() {
@@ -177,6 +178,7 @@ export async function appendOrderToSheet(
         order.trackingNumber,
         order.shippingStatus,
         order.estimatedShipDate,
+        order.productImage || "",
       ];
 
     console.log(`DEBUG: PARENT_FOLDER_ID = ${PARENT_FOLDER_ID}`);

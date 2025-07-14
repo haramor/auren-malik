@@ -163,6 +163,11 @@ export async function POST(request: Request) {
       const subdomain = orderForExport.subdomain || "default"
       try {
         for (const item of orderForExport.items as OrderItem[]) {
+          // Extract the first product image URL from the productImages array
+          const firstProductImage = item.productImages && item.productImages.length > 0 
+            ? item.productImages[0] 
+            : "";
+          
           const orderRow = {
             orderNumber: orderForExport.id || orderForExport.orderConfirmation,
             firstName: orderForExport.customerFirstName || "",
@@ -181,6 +186,7 @@ export async function POST(request: Request) {
             trackingNumber: "",
             shippingStatus: "",
             estimatedShipDate: orderForExport.shippedAt ? orderForExport.shippedAt.toISOString() : "",
+            productImage: firstProductImage,
           };
           await appendOrderToSheet(subdomain, orderRow);
         }
@@ -279,4 +285,9 @@ export async function POST(request: Request) {
   return NextResponse.json({ received: true });
 }
 
-type OrderItem = { productName: string; quantity: number; sku?: string };
+type OrderItem = { 
+  productName: string; 
+  quantity: number; 
+  sku?: string; 
+  productImages: string[];
+};
