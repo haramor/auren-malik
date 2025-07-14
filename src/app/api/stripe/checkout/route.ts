@@ -255,10 +255,22 @@ export async function POST(request: NextRequest) {
     const totalWithTax = validatedCartTotal // Will be updated by Stripe Tax
 
     // Calculate application fee
-    const applicationFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
-    const applicationFeeAmount = Math.round(totalWithTax * applicationFeeRate); // 15% or 65% fee
+    const defaultFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
+    const applicationFeeRate =
+      typeof siteOwnerInfo.transactionFeePercent === "number"
+        ? siteOwnerInfo.transactionFeePercent / 100
+        : defaultFeeRate;
+    const applicationFeeAmount = Math.round(totalWithTax * applicationFeeRate);
 
-    console.log(`User ${siteOwnerInfo.userId} (${subdomain}) hasPrepaid: ${siteOwnerInfo.hasPrepaid}, fee rate: ${applicationFeeRate * 100}%, fee amount: $${applicationFeeAmount/100}`);
+    console.log(
+      `User ${siteOwnerInfo.userId} (${subdomain}) hasPrepaid: ${
+        siteOwnerInfo.hasPrepaid
+      }, custom fee: ${
+        siteOwnerInfo.transactionFeePercent
+      }%, final fee rate: ${
+        applicationFeeRate * 100
+      }%, fee amount: $${applicationFeeAmount / 100}`
+    );
 
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()
@@ -328,7 +340,7 @@ export async function POST(request: NextRequest) {
       payment_intent_data: {
         // Run the charge on behalf of the seller but keep it on the platform account
         on_behalf_of: siteOwnerInfo.stripeConnectAccountId,
-        application_fee_amount: applicationFeeAmount, // 15% or 65% platform fee
+        application_fee_amount: applicationFeeAmount,
         // Transfer net proceeds to the seller’s connected account
         transfer_data: {
           destination: siteOwnerInfo.stripeConnectAccountId,

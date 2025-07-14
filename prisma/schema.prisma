@@ -18,6 +18,7 @@ model User {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
   stripeConnectAccountId String?
+  transactionFeePercent  Float?
   hasPrepaid             Boolean   @default(false)
   accounts               Account[]
   orders                 Order[]
