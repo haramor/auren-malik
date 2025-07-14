@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 // import { useRouter } from 'next/navigation'
 import { builderAPI, Site, Section } from "@/lib/api";
 import { Section as SectionComponent } from "@/builder/components/section";
+import { SectionEditor } from "@/builder/components/section-editor";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
@@ -123,6 +124,32 @@ export default function ProductPageBuilder({
     }
   };
 
+  const updateSection = (updatedSection: Section) => {
+    setSections(
+      sections.map((section) =>
+        section._key === updatedSection._key ? updatedSection : section
+      )
+    );
+  };
+
+  const handleDeleteSection = (sectionKey: string) => {
+    setSections(sections.filter((section) => section._key !== sectionKey));
+    if (selectedSectionKey === sectionKey) {
+      setSelectedSectionKey(null);
+    }
+  };
+
+  const handleDuplicateSection = (sectionKey: string) => {
+    const sectionToDuplicate = sections.find((s) => s._key === sectionKey);
+    if (sectionToDuplicate) {
+      const duplicatedSection = {
+        ...sectionToDuplicate,
+        _key: `${sectionToDuplicate._type}-${Date.now()}`,
+      };
+      setSections([...sections, duplicatedSection]);
+    }
+  };
+
   // const moveSection = (fromIndex: number, toIndex: number) => {
   //   const newSections = [...sections]
   //   const [movedSection] = newSections.splice(fromIndex, 1)
@@ -214,73 +241,97 @@ export default function ProductPageBuilder({
       <div className="flex">
         {/* Sidebar */}
         <div className="w-80 bg-white border-r h-screen overflow-y-auto">
-          <div className="p-6">
-            <h2 className="text-lg font-semibold mb-4">Add Sections</h2>
-            <div className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => addSection("header")}
-              >
-                Header
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => addSection("productDetails")}
-              >
-                Product Details
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => addSection("productGrid")}
-              >
-                Related Products
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => addSection("footer")}
-              >
-                Footer
-              </Button>
+          {/* Edit Section Panel */}
+          {selectedSectionKey ? (
+            <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-semibold text-gray-900">Edit Section</h2>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedSectionKey(null)}
+                >
+                  ✕
+                </Button>
+              </div>
+              <SectionEditor
+                section={sections.find((s) => s._key === selectedSectionKey)}
+                pages={[]} // Product pages don't need page references
+                siteId={site?._id}
+                onUpdate={updateSection}
+                onDelete={handleDeleteSection}
+                onDuplicate={handleDuplicateSection}
+              />
             </div>
-
-            <div className="mt-8">
-              <h3 className="text-md font-semibold mb-4">Current Sections</h3>
+          ) : (
+            <div className="p-6">
+              <h2 className="text-lg font-semibold mb-4">Add Sections</h2>
               <div className="space-y-2">
-                {sections.map((section) => (
-                  <div
-                    key={section._key}
-                    className={`p-3 border rounded-lg cursor-pointer transition-colors ${
-                      selectedSectionKey === section._key
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-gray-200 hover:border-gray-300"
-                    }`}
-                    onClick={() => setSelectedSectionKey(section._key)}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium capitalize">
-                        {section._type}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeSection(section._key);
-                        }}
-                        className="text-red-600 hover:text-red-700"
-                      >
-                        ×
-                      </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => addSection("header")}
+                >
+                  Header
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => addSection("productDetails")}
+                >
+                  Product Details
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => addSection("productGrid")}
+                >
+                  Related Products
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => addSection("footer")}
+                >
+                  Footer
+                </Button>
+              </div>
+
+              <div className="mt-8">
+                <h3 className="text-md font-semibold mb-4">Current Sections</h3>
+                <div className="space-y-2">
+                  {sections.map((section) => (
+                    <div
+                      key={section._key}
+                      className={`p-3 border rounded-lg cursor-pointer transition-colors ${
+                        selectedSectionKey === section._key
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => setSelectedSectionKey(section._key)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium capitalize">
+                          {section._type}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeSection(section._key);
+                          }}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          ×
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Preview Area */}
@@ -299,7 +350,7 @@ export default function ProductPageBuilder({
                   <SectionComponent
                     key={section._key}
                     section={section}
-                    isPreview={true}
+                    isPreview={false}
                     primaryColor={site.primaryColor}
                     secondaryColor={site.secondaryColor}
                     isSelected={selectedSectionKey === section._key}
