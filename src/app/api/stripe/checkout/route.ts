@@ -294,14 +294,34 @@ export async function POST(request: NextRequest) {
         subdomain,
         siteOwnerId: siteOwnerInfo.userId,
         items: {
-          create: lineItems.map((item) => ({
-            productName: item.price_data.product_data.name,
-            productDescription: item.price_data.product_data.description || null,
-            productImages: item.price_data.product_data.images || [],
-            unitAmount: item.price_data.unit_amount,
-            quantity: item.quantity,
-            totalAmount: item.price_data.unit_amount * item.quantity,
-          }))
+          create: lineItems.map((item: LocalLineItem, idx: number) => {
+            // Find the cart item and product for this line item
+            const cartItem = validCartItems[idx];
+            const product = products.find((p: any) => p._id === cartItem.productId);
+            let sku = product?.sku || null;
+            // If variant, try to get variant SKU
+            if (product?.variants && (cartItem.variantId || cartItem.selectedOptions)) {
+              let variant = null;
+              if (cartItem.variantId) {
+                variant = product.variants.find((v: any) => v._key === cartItem.variantId || v.name === cartItem.variantId);
+              } else if (cartItem.selectedOptions) {
+                const selectedOptions = cartItem.selectedOptions || {};
+                variant = product.variants.find((v: any) => {
+                  return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions[k] === vOpt);
+                });
+              }
+              if (variant && variant.sku) sku = variant.sku;
+            }
+            return {
+              productName: item.price_data.product_data.name,
+              productDescription: item.price_data.product_data.description || null,
+              productImages: item.price_data.product_data.images || [],
+              unitAmount: item.price_data.unit_amount,
+              quantity: item.quantity,
+              totalAmount: item.price_data.unit_amount * item.quantity,
+              sku,
+            };
+          })
         }
       }
     })

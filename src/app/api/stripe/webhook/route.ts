@@ -168,6 +168,7 @@ export async function POST(request: Request) {
             firstName: orderForExport.customerFirstName || "",
             lastName: orderForExport.customerLastName || "",
             productNumber: item.productName || "",
+            sku: item.sku || "",
             color: "",
             size: "",
             quantityOrdered: item.quantity || 1,
@@ -278,4 +279,4 @@ export async function POST(request: Request) {
   return NextResponse.json({ received: true });
 }
 
-type OrderItem = { productName: string; quantity: number };
+type OrderItem = { productName: string; quantity: number; sku?: string };

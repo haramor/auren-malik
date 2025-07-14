@@ -8,6 +8,7 @@ export interface OrderRow {
     firstName: string;
     lastName: string;
     productNumber: string;
+    sku?: string;
     color: string;
     size: string;
     quantityOrdered: number;
@@ -34,7 +35,7 @@ const credentialsPath = path.join(process.cwd(), "config/groovy-sentry-464617-m9
 const PARENT_FOLDER_ID = process.env.GOOGLE_DRIVE_PARENT_FOLDER_ID || null;
 
 const ORDER_HEADER = [
-  "Order #", "First Name", "Last Name", "Product #", "Color", "Size", "Quantity Ordered",
+  "Order #", "First Name", "Last Name", "Product #", "SKU", "Color", "Size", "Quantity Ordered",
   "Shipping Address", "Country", "Postal Code", "Phone Number", "Email for Tracking Notification",
   "Courier / Logistics Partner", "Tracking Number", "Shipping Status (In Production or Shipped)",
   "Estimated Ship Date"
@@ -163,6 +164,7 @@ export async function appendOrderToSheet(
         order.firstName,
         order.lastName,
         order.productNumber,
+        order.sku || "",
         order.color,
         order.size,
         order.quantityOrdered,
