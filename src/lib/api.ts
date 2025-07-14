@@ -425,6 +425,7 @@ export interface CreateProductData {
         options: string[]
     }>
     variants?: Array<{
+        _key: string
         name: string
         dimensions: Record<string, string>
         price?: number // Now consistently in cents
@@ -473,6 +474,7 @@ export interface UpdateProductData {
         options: string[]
     }>
     variants?: Array<{
+        _key: string
         name: string
         dimensions: Record<string, string>
         price?: number // Now consistently in cents
