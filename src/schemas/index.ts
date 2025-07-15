@@ -14,7 +14,7 @@ export const schemaTypes = [
     testimonials,
     contact,
     blog,
-    custom
+    custom,
 ]
 
 export {
@@ -28,5 +28,5 @@ export {
     testimonials,
     contact,
     blog,
-    custom
+    custom,
 } 

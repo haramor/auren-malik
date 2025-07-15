@@ -43,13 +43,12 @@ export interface EcommerceHeroProps {
     height?: number;
   };
   backgroundColor?: string;
-  textColor?: string;
-  layout?: "centered" | "split";
-  showGlowEffects?: boolean;
-  className?: string;
   titleColor?: string;
   subtitleColor?: string;
   descriptionColor?: string;
+  layout?: "centered" | "split";
+  showGlowEffects?: boolean;
+  className?: string;
 }
 
 export default function EcommerceHero({
@@ -61,13 +60,12 @@ export default function EcommerceHero({
   secondaryButton,
   heroImage,
   backgroundColor = "bg-gray-950",
-  textColor = "text-gray-50",
-  layout = "split",
-  showGlowEffects = true,
-  className = "",
   titleColor,
   subtitleColor,
   descriptionColor,
+  layout = "split",
+  showGlowEffects = true,
+  className = "",
 }: EcommerceHeroProps) {
   const glowElements = showGlowEffects && (
     <>
@@ -81,7 +79,7 @@ export default function EcommerceHero({
   const sectionStyle = isHexBg ? { backgroundColor } : undefined;
   const sectionClass = `relative py-20 ${
     !isHexBg ? backgroundColor : ""
-  } ${textColor} overflow-hidden ${className}`;
+  } overflow-hidden ${className}`;
 
   // Determine badge color style/class
   const badgeColor = badge?.color;

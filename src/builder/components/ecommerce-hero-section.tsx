@@ -25,7 +25,9 @@ export function EcommerceHeroSectionComponent({
       secondaryButton={section.secondaryButton}
       heroImage={section.heroImage}
       backgroundColor={section.backgroundColor}
-      textColor={section.textColor}
+      titleColor={section.titleColor}
+      subtitleColor={section.subtitleColor}
+      descriptionColor={section.descriptionColor}
       layout={section.layout}
       showGlowEffects={section.showGlowEffects}
     />

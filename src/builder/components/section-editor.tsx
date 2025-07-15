@@ -386,7 +386,7 @@ export function SectionEditor({
                 className="w-16 h-10 border border-gray-300 rounded-md"
               />
             </div>
-            <div>
+            {/* <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Text Color
               </label>
@@ -401,7 +401,7 @@ export function SectionEditor({
                 }
                 className="w-16 h-10 border border-gray-300 rounded-md"
               />
-            </div>
+            </div> */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Title Color
@@ -1620,8 +1620,8 @@ export function SectionEditor({
                 }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
-                <option value="split">Split Layout</option>
-                <option value="centered">Centered Layout</option>
+                <option value="split">Split</option>
+                <option value="centered">Centered</option>
               </select>
             </div>
             <div className="space-y-2">

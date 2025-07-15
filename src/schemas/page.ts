@@ -40,7 +40,8 @@ const pageSchema = {
                 { type: 'testimonials' },
                 { type: 'contact' },
                 { type: 'blog' },
-                { type: 'custom' }
+                { type: 'custom' },
+                { type: 'ecommerceHero' },
             ]
         },
         {

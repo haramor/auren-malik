@@ -248,7 +248,6 @@ export interface EcommerceHeroSection extends BaseSection {
         height?: number
     }
     backgroundColor?: string
-    textColor?: string
     titleColor?: string
     subtitleColor?: string
     descriptionColor?: string

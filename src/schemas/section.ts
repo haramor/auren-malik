@@ -60,7 +60,12 @@ export const hero = {
                 ]
             },
             initialValue: 'center'
-        }
+        },
+        { name: 'showGlowEffects', type: 'boolean', title: 'Show Glow Effects' },
+        { name: 'backgroundColor', type: 'string', title: 'Background Color' },
+        { name: 'titleColor', type: 'string', title: 'Title Color' },
+        { name: 'subtitleColor', type: 'string', title: 'Subtitle Color' },
+        { name: 'descriptionColor', type: 'string', title: 'Description Color' },
     ]
 }
 
