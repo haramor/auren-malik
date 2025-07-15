@@ -9,6 +9,25 @@ interface ProductVariant {
   price?: number;
 }
 
+// Add type for database product
+interface DbProduct {
+  id: string;
+  title: string;
+  description: string | null;
+  basePrice: number;
+  images: unknown;
+  category: string | null;
+  sku: string | null;
+  available: boolean;
+  hasVariants: boolean;
+  variantDimensions: unknown;
+  variants: unknown;
+  siteId: string;
+  site: {
+    subdomain: string;
+  };
+}
+
 interface FetchedProduct {
   id: string;
   title: string;
@@ -99,13 +118,13 @@ export async function POST(request: NextRequest) {
         }
       });
 
-      products = dbProducts.map((product: any) => ({
+      products = dbProducts.map((product: DbProduct) => ({
         id: product.id,
         title: product.title,
         description: product.description || undefined,
         basePrice: product.basePrice,
         images: product.images as Array<{ src?: string; alt?: string; caption?: string }>,
-        category: product.category,
+        category: product.category || undefined,
         sku: product.sku || undefined,
         available: product.available,
         hasVariants: product.hasVariants,
@@ -130,13 +149,13 @@ export async function POST(request: NextRequest) {
         }
       });
 
-      products = dbProducts.map((product: any) => ({
+      products = dbProducts.map((product: DbProduct) => ({
         id: product.id,
         title: product.title,
         description: product.description || undefined,
         basePrice: product.basePrice,
         images: product.images as Array<{ src?: string; alt?: string; caption?: string }>,
-        category: product.category,
+        category: product.category || undefined,
         sku: product.sku || undefined,
         available: product.available,
         hasVariants: product.hasVariants,
@@ -158,13 +177,13 @@ export async function POST(request: NextRequest) {
         }
       });
 
-      products = dbProducts.map((product: any) => ({
+      products = dbProducts.map((product: DbProduct) => ({
         id: product.id,
         title: product.title,
         description: product.description || undefined,
         basePrice: product.basePrice,
         images: product.images as Array<{ src?: string; alt?: string; caption?: string }>,
-        category: product.category,
+        category: product.category || undefined,
         sku: product.sku || undefined,
         available: product.available,
         hasVariants: product.hasVariants,

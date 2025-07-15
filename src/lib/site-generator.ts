@@ -149,7 +149,7 @@ export async function createSiteWithProduct(
     userId: string,
     siteStructure: SiteStructure,
     productImageUrl?: string
-): Promise<{ site: any; product: any }> {
+): Promise<{ site: Awaited<ReturnType<typeof db.site.create>>; product: Awaited<ReturnType<typeof db.product.create>> }> {
     try {
         console.log('Creating site with structure:', siteStructure);
 

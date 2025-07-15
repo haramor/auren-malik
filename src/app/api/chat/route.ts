@@ -588,18 +588,18 @@ export async function POST(request: Request) {
           siteCreationResult = {
             success: true,
             site: {
-              _id: site._id,
+              id: site.id,
               title: site.title,
               subdomain: site.subdomain,
               url: `https://${site.subdomain}.tryelevyn.com`,
-              builderUrl: `/dashboard/sites/${site._id}/builder`,
-              dashboardUrl: `/dashboard/sites/${site._id}`
+              builderUrl: `/dashboard/sites/${site.id}/builder`,
+              dashboardUrl: `/dashboard/sites/${site.id}`
             },
             product: {
-              _id: product._id,
+              id: product.id,
               title: product.title,
-              price: product.price,
-              url: `https://${site.subdomain}.tryelevyn.com/products/${(product as { slug?: { current: string } }).slug?.current ?? ''}`
+              price: product.basePrice,
+              url: `https://${site.subdomain}.tryelevyn.com/products/${product.slug ?? ''}`
             },
             message: `Your ${site.title} website has been created! You can view it at ${site.subdomain}.tryelevyn.com`
           };

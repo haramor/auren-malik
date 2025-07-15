@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 
+type WhereClause = {
+    siteId?: string;
+    category?: string;
+    featured?: boolean;
+    available?: boolean;
+}
+
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url)
@@ -14,7 +21,7 @@ export async function GET(request: NextRequest) {
         console.log('🔍 API GET /api/products:', { siteId, category, featured, available, limit })
 
         // Build where clause
-        const whereClause: any = {}
+        const whereClause: WhereClause = {}
         
         if (siteId) {
             whereClause.siteId = siteId

@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
                 title: 'Home',
                 slug: 'home',
                 description: createdSite.description,
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 sections: sections as any, // JSON field
                 seoTitle: createdSite.title,
                 seoDescription: createdSite.description,
