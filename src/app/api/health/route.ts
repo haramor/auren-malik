@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { serverSanityClient } from '@/lib/sanity'
+import { db } from '@/lib/db'
 import { auth } from '@/lib/auth'
 
 export async function GET(_request: NextRequest) {
@@ -9,25 +9,27 @@ export async function GET(_request: NextRequest) {
             status: 'healthy',
             environment: process.env.NODE_ENV,
             checks: {
-                sanityProjectId: !!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-                sanityApiToken: !!process.env.SANITY_API_TOKEN,
-                sanityDataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
+                databaseUrl: !!process.env.DATABASE_URL,
+                directUrl: !!process.env.DIRECT_URL,
                 authGoogleId: !!process.env.AUTH_GOOGLE_ID,
                 authGoogleSecret: !!process.env.AUTH_GOOGLE_SECRET,
                 nextAuthSecret: !!process.env.NEXTAUTH_SECRET,
                 nextAuthUrl: !!process.env.NEXTAUTH_URL,
             },
-            sanityConnection: false,
+            databaseConnection: false,
             authSession: false
         }
 
-        // Test Sanity connection
+        // Test database connection
         try {
-            await serverSanityClient.fetch('*[_type == "site"] | order(_createdAt desc) [0..0]')
-            healthCheck.sanityConnection = true
-        } catch (sanityError) {
-            console.error('Sanity connection test failed:', sanityError)
-            healthCheck.sanityConnection = false
+            await db.site.findFirst({
+                orderBy: { createdAt: 'desc' },
+                take: 1
+            })
+            healthCheck.databaseConnection = true
+        } catch (dbError) {
+            console.error('Database connection test failed:', dbError)
+            healthCheck.databaseConnection = false
         }
 
         // Test auth session (if user is logged in)
@@ -41,9 +43,9 @@ export async function GET(_request: NextRequest) {
 
         // Set overall status
         const criticalChecks = [
-            healthCheck.checks.sanityProjectId,
-            healthCheck.checks.sanityApiToken,
-            healthCheck.sanityConnection
+            healthCheck.checks.databaseUrl,
+            healthCheck.checks.directUrl,
+            healthCheck.databaseConnection
         ]
 
         if (criticalChecks.some(check => !check)) {
@@ -60,8 +62,8 @@ export async function GET(_request: NextRequest) {
             status: 'error',
             error: error instanceof Error ? error.message : 'Unknown error',
             checks: {
-                sanityProjectId: !!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-                sanityApiToken: !!process.env.SANITY_API_TOKEN,
+                databaseUrl: !!process.env.DATABASE_URL,
+                directUrl: !!process.env.DIRECT_URL,
             }
         }, { status: 500 })
     }

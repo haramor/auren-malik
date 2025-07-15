@@ -12,7 +12,8 @@ type DisplayProduct = Product & {
   priceInCents?: number;
 };
 
-interface MinimalistProductGridSectionProps extends MinimalistProductGridSection {
+interface MinimalistProductGridSectionProps
+  extends MinimalistProductGridSection {
   isPreview?: boolean;
   siteId?: string;
   primaryColor?: string;
@@ -24,13 +25,13 @@ interface MinimalistProductGridSectionProps extends MinimalistProductGridSection
 
 // Helper function to get product ID consistently
 const getProductId = (product: DisplayProduct): string => {
-  if ('_id' in product && product._id) {
-    return product._id;
-  }
-  if ('id' in product && product.id) {
+  if ("id" in product && product.id) {
     return product.id;
   }
-  return '';
+  if ("id" in product && product.id) {
+    return product.id;
+  }
+  return "";
 };
 
 // Wrapper component that handles data fetching
@@ -56,13 +57,13 @@ export function MinimalistProductGridSectionComponent({
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
     const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
-      section.selectedProducts!.includes((product._id ?? product.id) as string)
+      section.selectedProducts!.includes((product.id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
       .map((id) =>
-        filteredProducts.find((p: DisplayProduct) => (p._id ?? p.id) === id)
+        filteredProducts.find((p: DisplayProduct) => (p.id ?? p.id) === id)
       )
       .filter(Boolean) as DisplayProduct[];
 
@@ -72,13 +73,20 @@ export function MinimalistProductGridSectionComponent({
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
     products = products.filter((product: DisplayProduct) => {
-      const currentId = currentProduct._id ?? currentProduct.id;
-      const prodId = product._id ?? product.id;
+      const currentId = currentProduct.id ?? currentProduct.id;
+      const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
   }
 
-  return <MinimalistProductGrid {...section} products={products} site={site} isPreview={isPreview} />;
+  return (
+    <MinimalistProductGrid
+      {...section}
+      products={products}
+      site={site}
+      isPreview={isPreview}
+    />
+  );
 }
 
 export default function MinimalistProductGrid({
@@ -122,9 +130,9 @@ export default function MinimalistProductGrid({
   };
 
   const formatPrice = (priceInCents: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
     }).format(priceInCents / 100);
   };
 
@@ -136,10 +144,15 @@ export default function MinimalistProductGrid({
           <div className={`grid gap-8 ${getGridColsClass(gridCols || 4)}`}>
             {products.map((product) => {
               const productId = getProductId(product);
-              const productName = product.name || product.title || '';
-              const productSlug = product.slug?.current || productName.toLowerCase().replace(/\s+/g, '-') || productId;
-              const productHref = isPreview ? `/products/${productSlug}` : `/${site?.subdomain}/products/${productSlug}`;
-              
+              const productName = product.name || product.title || "";
+              const productSlug =
+                product.slug ||
+                productName.toLowerCase().replace(/\s+/g, "-") ||
+                productId;
+              const productHref = isPreview
+                ? `/products/${productSlug}`
+                : `/${site?.subdomain}/products/${productSlug}`;
+
               return (
                 <div key={productId} className="group">
                   <div className="bg-white">
@@ -190,7 +203,9 @@ export default function MinimalistProductGrid({
                             </>
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                              <span className="text-gray-400 text-sm">No Image</span>
+                              <span className="text-gray-400 text-sm">
+                                No Image
+                              </span>
                             </div>
                           )}
                         </Link>
@@ -239,7 +254,9 @@ export default function MinimalistProductGrid({
                             </>
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                              <span className="text-gray-400 text-sm">No Image</span>
+                              <span className="text-gray-400 text-sm">
+                                No Image
+                              </span>
                             </div>
                           )}
                         </>
@@ -255,7 +272,10 @@ export default function MinimalistProductGrid({
                       )}
                       <h3 className="text-gray-900 font-normal text-base">
                         {isPreview ? (
-                          <Link href={productHref} className="hover:text-gray-600 transition-colors">
+                          <Link
+                            href={productHref}
+                            className="hover:text-gray-600 transition-colors"
+                          >
                             {productName}
                           </Link>
                         ) : (
@@ -263,7 +283,9 @@ export default function MinimalistProductGrid({
                         )}
                       </h3>
                       <p className="text-gray-700 font-medium">
-                        {formatPrice(product.priceInCents || product.basePrice || 0)}
+                        {formatPrice(
+                          product.priceInCents || product.basePrice || 0
+                        )}
                       </p>
                     </div>
                   </div>
@@ -292,9 +314,7 @@ export default function MinimalistProductGrid({
               <h3 className="text-lg font-normal text-gray-900 mb-2">
                 No Products Yet
               </h3>
-              <p className="text-gray-600">
-                {emptyStateMessage}
-              </p>
+              <p className="text-gray-600">{emptyStateMessage}</p>
             </div>
           </div>
         )}

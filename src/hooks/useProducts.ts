@@ -4,6 +4,7 @@ import { builderAPI, Product } from "@/lib/api";
 // Simplified product shape returned by this hook
 export interface SimplifiedProduct {
     id: string;
+    _id?: string; // Add legacy _id field
     name: string;
     description: string;
     priceInCents: number;
@@ -22,7 +23,8 @@ const convertApiProduct = (apiProduct: Product): SimplifiedProduct => {
     const priceInCents = apiProduct.basePrice || 0;
 
     return {
-        id: apiProduct._id,
+        id: apiProduct.id,
+        _id: apiProduct.id, // Use id as _id for backward compatibility
         name: apiProduct.title || "Untitled Product",
         description: apiProduct.description || "",
         priceInCents: priceInCents,
@@ -30,7 +32,7 @@ const convertApiProduct = (apiProduct: Product): SimplifiedProduct => {
         category: apiProduct.category || "",
         hasVariants: apiProduct.hasVariants || false,
         variants: (apiProduct.variants || []).map((v) => ({
-            id: v._key,
+            id: v.id || v._key || '', // Use id or _key for backward compatibility
             option: v.name,
             priceInCents: v.price || priceInCents, // v.price is already in cents
         })),
@@ -53,10 +55,10 @@ export const useProducts = (
                 const allApiProducts = await builderAPI.getProducts(siteId!);
                 if (Array.isArray(allApiProducts)) {
                     const filteredProducts = allApiProducts.filter((product) =>
-                        selectedProducts.includes(product._id)
+                        selectedProducts.includes(product.id)
                     );
                     const orderedProducts = selectedProducts
-                        .map((id) => filteredProducts.find((p) => p._id === id))
+                        .map((id) => filteredProducts.find((p) => p.id === id))
                         .filter(Boolean) as Product[];
                     const convertedProducts = orderedProducts.map(convertApiProduct);
                     setProducts(convertedProducts);

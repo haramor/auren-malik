@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { serverSanityClient } from '@/lib/sanity';
+import { db } from '@/lib/db';
 import type { SecureCartItem, CartItemWithDetails } from '@/types/cart';
 
 interface ProductVariant {
@@ -10,7 +10,7 @@ interface ProductVariant {
 }
 
 interface FetchedProduct {
-  _id: string;
+  id: string;
   title: string;
   description?: string;
   basePrice: number;
@@ -24,6 +24,10 @@ interface FetchedProduct {
     options: string[];
   }>;
   variants?: ProductVariant[];
+  siteId: string;
+  site?: {
+    subdomain: string;
+  };
 }
 
 // Helper function to generate variant display name from selectedOptions
@@ -79,102 +83,114 @@ export async function POST(request: NextRequest) {
     // Extract unique product IDs
     const productIds = [...new Set(cartItems.map(item => item.productId))];
 
-    let query: string;
-    const params: Record<string, unknown> = { productIds };
+    let products: FetchedProduct[] = [];
 
     if (siteId) {
-      // Filter by siteId reference
-      query = `*[_type == "product" && _id in $productIds && references($siteId)] {
-        _id,
-        title,
-        description,
-        basePrice,
-        "images": images[]{
-          src,
-          alt,
-          caption
+      // Filter by siteId
+      const dbProducts = await db.product.findMany({
+        where: {
+          id: { in: productIds },
+          siteId: siteId
         },
-        category,
-        sku,
-        available,
-        hasVariants,
-        variantDimensions,
-        variants,
-        variantName,
-        "siteId": siteId._ref,
-        _createdAt,
-        _updatedAt
-      }`;
-      params.siteId = siteId;
+        include: {
+          site: {
+            select: { subdomain: true }
+          }
+        }
+      });
+
+      products = dbProducts.map((product: any) => ({
+        id: product.id,
+        title: product.title,
+        description: product.description || undefined,
+        basePrice: product.basePrice,
+        images: product.images as Array<{ src?: string; alt?: string; caption?: string }>,
+        category: product.category,
+        sku: product.sku || undefined,
+        available: product.available,
+        hasVariants: product.hasVariants,
+        variantDimensions: product.variantDimensions as Array<{ name: string; options: string[] }>,
+        variants: product.variants as ProductVariant[],
+        siteId: product.siteId,
+        site: product.site
+      }));
     } else if (subdomain) {
       // Filter by subdomain
-      query = `*[_type == "product" && _id in $productIds && siteId->subdomain == $subdomain] {
-        _id,
-        title,
-        description,
-        basePrice,
-        "images": images[]{
-          src,
-          alt,
-          caption
+      const dbProducts = await db.product.findMany({
+        where: {
+          id: { in: productIds },
+          site: {
+            subdomain: subdomain
+          }
         },
-        category,
-        sku,
-        available,
-        hasVariants,
-        variantDimensions,
-        variants,
-        variantName,
-        "siteId": siteId._ref,
-        "subdomain": siteId->subdomain,
-        _createdAt,
-        _updatedAt
-      }`;
-      params.subdomain = subdomain;
+        include: {
+          site: {
+            select: { subdomain: true }
+          }
+        }
+      });
+
+      products = dbProducts.map((product: any) => ({
+        id: product.id,
+        title: product.title,
+        description: product.description || undefined,
+        basePrice: product.basePrice,
+        images: product.images as Array<{ src?: string; alt?: string; caption?: string }>,
+        category: product.category,
+        sku: product.sku || undefined,
+        available: product.available,
+        hasVariants: product.hasVariants,
+        variantDimensions: product.variantDimensions as Array<{ name: string; options: string[] }>,
+        variants: product.variants as ProductVariant[],
+        siteId: product.siteId,
+        site: product.site
+      }));
     } else {
       // No site filtering - allow all products (fallback)
-      query = `*[_type == "product" && _id in $productIds] {
-        _id,
-        title,
-        description,
-        basePrice,
-        "images": images[]{
-          src,
-          alt,
-          caption
+      const dbProducts = await db.product.findMany({
+        where: {
+          id: { in: productIds }
         },
-        category,
-        sku,
-        available,
-        hasVariants,
-        variantDimensions,
-        variants,
-        variantName,
-        _createdAt,
-        _updatedAt
-      }`;
-    }
+        include: {
+          site: {
+            select: { subdomain: true }
+          }
+        }
+      });
 
-    const products: FetchedProduct[] = await serverSanityClient.fetch(query, params);
+      products = dbProducts.map((product: any) => ({
+        id: product.id,
+        title: product.title,
+        description: product.description || undefined,
+        basePrice: product.basePrice,
+        images: product.images as Array<{ src?: string; alt?: string; caption?: string }>,
+        category: product.category,
+        sku: product.sku || undefined,
+        available: product.available,
+        hasVariants: product.hasVariants,
+        variantDimensions: product.variantDimensions as Array<{ name: string; options: string[] }>,
+        variants: product.variants as ProductVariant[],
+        siteId: product.siteId,
+        site: product.site
+      }));
+    }
 
     // Log for debugging
     const requestedCount = productIds.length;
     const foundCount = products.length;
     console.log(`Cart API: Requested ${requestedCount} products, found ${foundCount} valid products for site ${siteId || subdomain || 'global'}`, {
       requestedIds: productIds,
-      foundIds: products.map((p) => p._id),
-      query,
-      params
+      foundIds: products.map((p) => p.id),
     });
 
     if (requestedCount !== foundCount) {
-      const missingIds = productIds.filter(id => !products.find((p) => p._id === id));
+      const missingIds = productIds.filter(id => !products.find((p) => p.id === id));
       console.log(`Missing product IDs:`, missingIds);
     }
 
     // Map cart items to detailed cart items
     const cartItemsWithDetails: CartItemWithDetails[] = cartItems.map(cartItem => {
-      const product = products.find((p) => p._id === cartItem.productId);
+      const product = products.find((p) => p.id === cartItem.productId);
       
       if (!product) {
         // Product not found or doesn't belong to this site
@@ -188,7 +204,7 @@ export async function POST(request: NextRequest) {
 
       if (cartItem.selectedOptions && Object.keys(cartItem.selectedOptions).length > 0) {
         // New multi-variant system - validate selected options
-        console.log(`Processing selectedOptions for product ${product._id}:`, {
+        console.log(`Processing selectedOptions for product ${product.id}:`, {
           selectedOptions: cartItem.selectedOptions,
           productVariants: product.variants?.map((v) => ({ 
             _key: v._key, 
@@ -204,13 +220,13 @@ export async function POST(request: NextRequest) {
           // For now, use base price since all variants have the same price in the simplified system
           effectivePrice = product.basePrice;
           
-          console.log(`Valid selectedOptions for ${product._id}:`, {
+          console.log(`Valid selectedOptions for ${product.id}:`, {
             selectedOptions: cartItem.selectedOptions,
             variantDisplayName,
             effectivePrice
           });
         } else {
-          console.log(`Invalid selectedOptions for product ${product._id}:`, {
+          console.log(`Invalid selectedOptions for product ${product.id}:`, {
             selectedOptions: cartItem.selectedOptions,
             availableVariants: product.variants?.map(v => v.dimensions)
           });
@@ -219,7 +235,7 @@ export async function POST(request: NextRequest) {
         }
       } else if (cartItem.variantId && product.variants) {
         // Legacy system - find variant by variantId
-        console.log(`Looking for legacy variant ${cartItem.variantId} in product ${product._id}:`, {
+        console.log(`Looking for legacy variant ${cartItem.variantId} in product ${product.id}:`, {
           productVariants: product.variants.map((v) => ({ _key: v._key, name: v.name })),
           searchingFor: cartItem.variantId
         });
@@ -238,7 +254,7 @@ export async function POST(request: NextRequest) {
           effectivePrice = variant.price;
         }
       } else if (cartItem.variantId) {
-        console.log(`Product ${product._id} has no variants but cart item has variantId: ${cartItem.variantId}`);
+        console.log(`Product ${product.id} has no variants but cart item has variantId: ${cartItem.variantId}`);
       }
 
       return {
@@ -248,7 +264,7 @@ export async function POST(request: NextRequest) {
         quantity: cartItem.quantity,
         timestamp: cartItem.timestamp,
         product: {
-          id: product._id,
+          id: product.id,
           title: product.title,
           description: product.description,
           basePrice: product.basePrice,

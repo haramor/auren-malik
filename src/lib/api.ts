@@ -6,23 +6,19 @@ export type Site = BuilderSite
 export type Page = BuilderPage
 export type Section = BuilderSection
 
+// Site API types
 export interface CreateSiteData {
     subdomain: string
-    template: 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'portfolio' | 'business' | 'blog'
     title: string
     description?: string
+    template?: string
     primaryColor?: string
     secondaryColor?: string
-}
-
-export interface CreatePageData {
-    title: string
-    slug: string
-    description?: string
-    sections?: Section[]
-    seoTitle?: string
-    seoDescription?: string
-    isHomePage?: boolean
+    logo?: {
+        src: string
+        alt: string
+    }
+    customDomain?: string
 }
 
 export interface UpdateSiteData {
@@ -31,10 +27,23 @@ export interface UpdateSiteData {
     primaryColor?: string
     secondaryColor?: string
     isPublished?: boolean
-    customDomain?: string
-    productPageTemplate?: {
-        sections: Section[]
+    logo?: {
+        src: string
+        alt: string
     }
+    customDomain?: string
+    productPageTemplate?: { sections: Section[] }
+}
+
+// Page API types
+export interface CreatePageData {
+    title: string
+    slug: string
+    description?: string
+    sections?: Section[]
+    seoTitle?: string
+    seoDescription?: string
+    isHomePage?: boolean
 }
 
 export interface UpdatePageData {
@@ -140,31 +149,10 @@ class BuilderAPI {
                 error?: string;
                 details?: string;
             };
-            const errorMessage = errMsg || det || `HTTP ${response.status}: Failed to create site`
-            throw new Error(errorMessage)
+
+            throw new Error(errMsg || det || 'Failed to create site')
         }
 
-        try {
-            const result = await response.json()
-            console.log('Site created successfully:', result._id)
-            return result
-        } catch (parseError) {
-            console.error('Failed to parse success response:', parseError)
-            throw new Error('Site may have been created but response was invalid')
-        }
-    }
-
-    async createPage(siteId: string, data: CreatePageData): Promise<Page> {
-        const response = await fetch(this.baseUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ type: 'page', siteId, ...data }),
-        })
-        if (!response.ok) {
-            throw new Error('Failed to create page')
-        }
         return response.json()
     }
 
@@ -182,6 +170,29 @@ class BuilderAPI {
         return response.json()
     }
 
+    async deleteSite(siteId: string): Promise<void> {
+        const response = await fetch(`${this.baseUrl}?id=${siteId}&type=site`, {
+            method: 'DELETE',
+        })
+        if (!response.ok) {
+            throw new Error('Failed to delete site')
+        }
+    }
+
+    async createPage(siteId: string, data: CreatePageData): Promise<Page> {
+        const response = await fetch(this.baseUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ type: 'page', siteId, ...data }),
+        })
+        if (!response.ok) {
+            throw new Error('Failed to create page')
+        }
+        return response.json()
+    }
+
     async updatePage(pageId: string, data: UpdatePageData): Promise<Page> {
         const response = await fetch(this.baseUrl, {
             method: 'PUT',
@@ -194,15 +205,6 @@ class BuilderAPI {
             throw new Error('Failed to update page')
         }
         return response.json()
-    }
-
-    async deleteSite(siteId: string): Promise<void> {
-        const response = await fetch(`${this.baseUrl}?id=${siteId}&type=site`, {
-            method: 'DELETE',
-        })
-        if (!response.ok) {
-            throw new Error('Failed to delete site')
-        }
     }
 
     async deletePage(pageId: string): Promise<void> {
@@ -286,7 +288,7 @@ class BuilderAPI {
     }
 
     async getProduct(productId: string): Promise<Product> {
-        const response = await fetch(`/api/products?productId=${productId}`)
+        const response = await fetch(`/api/products?id=${productId}`)
         if (!response.ok) {
             throw new Error('Failed to fetch product')
         }
@@ -314,7 +316,7 @@ class BuilderAPI {
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ productId, ...data }),
+            body: JSON.stringify({ id: productId, ...data }),
         })
         if (!response.ok) {
             throw new Error('Failed to update product')
@@ -323,7 +325,7 @@ class BuilderAPI {
     }
 
     async deleteProduct(productId: string): Promise<void> {
-        const response = await fetch(`/api/products?productId=${productId}`, {
+        const response = await fetch(`/api/products?id=${productId}`, {
             method: 'DELETE',
         })
         if (!response.ok) {
@@ -331,86 +333,88 @@ class BuilderAPI {
         }
     }
 
-    async getProductCategories(siteId: string): Promise<CategoryInfo[]> {
-        const products = await this.getProducts(siteId)
-        const categoryMap = new Map<string, number>()
+    async getProductCategories(siteId?: string): Promise<CategoryInfo[]> {
+        let url = '/api/products/categories'
+        if (siteId) {
+            url += `?siteId=${siteId}`
+        }
 
-        products.forEach(product => {
-            if (product.category) {
-                categoryMap.set(product.category, (categoryMap.get(product.category) || 0) + 1)
-            }
-        })
-
-        return Array.from(categoryMap.entries()).map(([category, count]) => ({
-            name: category.charAt(0).toUpperCase() + category.slice(1).replace('-', ' '),
-            slug: category,
-            count
-        }))
+        const response = await fetch(url)
+        if (!response.ok) {
+            throw new Error('Failed to fetch product categories')
+        }
+        return response.json()
     }
 }
 
-// Product types
+// Product types - updated for Prisma structure
 export interface Product {
-    _id: string
-    title: string
-    slug: { current: string }
-    shortDescription?: string
-    description?: string
-    basePrice: number // Now consistently in cents
+    id: string;
+    siteId: string;
+    title: string;
+    slug: string;
+    shortDescription?: string;
+    description?: string;
+    basePrice: number; // in cents
     images?: Array<{
-        src: string
-        alt?: string
-        caption?: string
-    }>
-    category?: string
-    sku?: string
-    available: boolean
+        src: string;
+        alt?: string;
+        caption?: string;
+    }>;
+    category: string;
+    sku?: string;
+    available: boolean;
     inventory?: {
-        trackQuantity: boolean
-        quantity?: number
-        lowStockAlert?: number
-    }
-    hasVariants: boolean
+        trackQuantity: boolean;
+        quantity?: number;
+        lowStockAlert?: number;
+    };
+    hasVariants: boolean;
     variantDimensions?: Array<{
-        name: string
-        options: string[]
-    }>
+        name: string;
+        options: string[];
+    }>;
     variants?: Array<{
-        _key: string
-        name: string
-        dimensions: Record<string, string>
-        price?: number // Now consistently in cents
-        sku?: string
-        available?: boolean
+        id?: string; // Only required for Product, optional for form state
+        _key?: string; // Legacy field from Sanity or for form state
+        name: string;
+        dimensions: Record<string, string>;
+        price?: number; // in cents
+        sku?: string;
+        available?: boolean;
         images?: Array<{
-            src: string
-            alt?: string
-        }>
+            src: string;
+            alt?: string;
+        }>;
         inventory?: {
-            quantity: number
-            lowStockAlert: number
-        }
-    }>
+            quantity: number;
+            lowStockAlert: number;
+        };
+    }>;
     specifications?: Array<{
-        _key: string
-        name: string
-        value: string
-    }>
-    siteId: string
-    featured: boolean
-    tags?: string[]
-    seoTitle?: string
-    seoDescription?: string
-    _createdAt: string
-    _updatedAt: string
+        _key?: string;
+        name: string;
+        value: string;
+    }>;
+    featured: boolean;
+    tags?: string[];
+    seoTitle?: string;
+    seoDescription?: string;
+    createdAt: string;
+    updatedAt: string;
+    site?: {
+        subdomain: string;
+        title: string;
+    };
 }
 
 export interface CreateProductData {
     siteId: string
     title: string
+    slug: string
     shortDescription?: string
     description?: string
-    basePrice: number // Now consistently in cents
+    basePrice: number // in cents
     category: string
     sku?: string
     available?: boolean
@@ -425,24 +429,25 @@ export interface CreateProductData {
         options: string[]
     }>
     variants?: Array<{
-        _key: string
-        name: string
-        dimensions: Record<string, string>
-        price?: number // Now consistently in cents
-        sku?: string
-        available?: boolean
+        _key?: string; // Allow _key for form state
+        name: string;
+        dimensions: Record<string, string>;
+        price?: number; // in cents
+        sku?: string;
+        available?: boolean;
         images?: Array<{
-            src: string
-            alt?: string
-        }>
+            src: string;
+            alt?: string;
+        }>;
         inventory?: {
-            quantity: number
-            lowStockAlert: number
-        }
-    }>
+            quantity: number;
+            lowStockAlert: number;
+        };
+    }>;
     specifications?: Array<{
-        name: string
-        value: string
+        _key?: string;
+        name: string;
+        value: string;
     }>
     images?: Array<{
         src: string
@@ -457,9 +462,10 @@ export interface CreateProductData {
 
 export interface UpdateProductData {
     title?: string
+    slug?: string
     shortDescription?: string
     description?: string
-    basePrice?: number // Now consistently in cents
+    basePrice?: number // in cents
     category?: string
     sku?: string
     available?: boolean
@@ -474,24 +480,25 @@ export interface UpdateProductData {
         options: string[]
     }>
     variants?: Array<{
-        _key: string
-        name: string
-        dimensions: Record<string, string>
-        price?: number // Now consistently in cents
-        sku?: string
-        available?: boolean
+        _key?: string; // Allow _key for form state
+        name: string;
+        dimensions: Record<string, string>;
+        price?: number; // in cents
+        sku?: string;
+        available?: boolean;
         images?: Array<{
-            src: string
-            alt?: string
-        }>
+            src: string;
+            alt?: string;
+        }>;
         inventory?: {
-            quantity: number
-            lowStockAlert: number
-        }
-    }>
+            quantity: number;
+            lowStockAlert: number;
+        };
+    }>;
     specifications?: Array<{
-        name: string
-        value: string
+        _key?: string;
+        name: string;
+        value: string;
     }>
     images?: Array<{
         src: string

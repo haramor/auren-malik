@@ -1,131 +1,51 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import { serverSanityClient } from '@/lib/sanity'
-import { v4 as uuidv4 } from 'uuid'
-// import { normalizePriceToCents } from '@/lib/utils'
+import { db } from '@/lib/db'
 
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url)
         const siteId = searchParams.get('siteId')
-        const productId = searchParams.get('productId')
         const category = searchParams.get('category')
-        const featured = searchParams.get('featured')
+        const featured = searchParams.get('featured') === 'true'
+        const available = searchParams.get('available')
+        const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined
 
-        if (productId) {
-            // Get specific product (no auth required)
-            const product = await serverSanityClient.fetch(
-                `*[_type == "product" && _id == $productId][0] {
-          _id,
-          title,
-          slug,
-          shortDescription,
-          description,
-          basePrice,
-          "images": images[]{
-            src,
-            alt,
-            caption
-          },
-          category,
-          sku,
-          available,
-          hasVariants,
-          variants,
-          variantDimensions,
-          siteId,
-          featured,
-          seoTitle,
-          seoDescription,
-          _createdAt,
-          _updatedAt
-        }`,
-                { productId }
-            )
+        console.log('🔍 API GET /api/products:', { siteId, category, featured, available, limit })
 
-            if (!product) {
-                return NextResponse.json({ error: 'Product not found' }, { status: 404 })
-            }
-
-            return NextResponse.json(product)
-        }
-
+        // Build where clause
+        const whereClause: any = {}
+        
         if (siteId) {
-            // Get products for a specific site (no auth required)
-            let query = `*[_type == "product" && references($siteId)]`
-            const params: Record<string, string> = { siteId }
-
-            if (category && category !== 'all') {
-                query += ` && category == $category`
-                params.category = category
-            }
-
-            if (featured === 'true') {
-                query += ` && featured == true`
-            }
-
-            query += ` | order(_createdAt desc) {
-        _id,
-        title,
-        slug,
-        shortDescription,
-        description,
-        basePrice,
-        "images": images[]{
-          src,
-          alt,
-          caption
-        },
-        category,
-        sku,
-        available,
-        hasVariants,
-        variants,
-        variantDimensions,
-        featured,
-        _createdAt,
-        _updatedAt
-      }`
-
-            const products = await serverSanityClient.fetch(query, params)
-            return NextResponse.json(products || [])
+            whereClause.siteId = siteId
+        }
+        
+        if (category) {
+            whereClause.category = category
+        }
+        
+        if (featured) {
+            whereClause.featured = featured
+        }
+        
+        if (available !== null) {
+            whereClause.available = available === 'true'
         }
 
-        // Only require auth for 'all products for the user' query
-        const session = await auth()
-        if (!session?.user?.id) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
+        // Fetch products
+        const products = await db.product.findMany({
+            where: whereClause,
+            include: {
+                site: {
+                    select: { subdomain: true, title: true }
+                }
+            },
+            orderBy: { createdAt: 'desc' },
+            take: limit
+        })
 
-        // Get all products for the user (across all their sites)
-        const products = await serverSanityClient.fetch(
-            `*[_type == "product" && siteId->userId == $userId] | order(_createdAt desc) {
-        _id,
-        title,
-        slug,
-        shortDescription,
-        description,
-        basePrice,
-        "images": images[]{
-          src,
-          alt,
-          caption
-        },
-        category,
-        sku,
-        available,
-        hasVariants,
-        variants,
-        variantDimensions,
-        featured,
-        "siteName": siteId->title,
-        _createdAt,
-        _updatedAt
-      }`,
-            { userId: session.user.id }
-        )
-
-        return NextResponse.json(products || [])
+        console.log('✅ Products fetched:', products.length)
+        return NextResponse.json(products)
 
     } catch (error) {
         console.error('GET /api/products error:', error)
@@ -141,54 +61,86 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json()
-        console.log('🔍 API: Product creation request body:', { price: body.price, basePrice: body.basePrice, title: body.title })
-        const { siteId, title, shortDescription, description, price, basePrice, category, sku, available, hasVariants, variants, variantDimensions, images, featured, seoTitle, seoDescription } = body
+        const {
+            siteId,
+            title,
+            slug,
+            shortDescription,
+            description,
+            basePrice,
+            price, // legacy field
+            images,
+            category,
+            sku,
+            available,
+            inventory,
+            hasVariants,
+            variants,
+            variantDimensions,
+            specifications,
+            featured,
+            tags,
+            seoTitle,
+            seoDescription
+        } = body
 
-        // Verify the user owns the site
-        const site = await serverSanityClient.fetch(
-            `*[_type == "site" && _id == $siteId && userId == $userId][0]`,
-            { siteId, userId: session.user.id }
-        )
+        console.log('🔍 API POST /api/products:', { siteId, title, slug, basePrice, price })
+
+        // Validate required fields
+        if (!siteId || !title || !slug) {
+            return NextResponse.json({ error: 'Missing required fields: siteId, title, slug' }, { status: 400 })
+        }
+
+        // Verify site ownership
+        const site = await db.site.findFirst({
+            where: { 
+                id: siteId,
+                userId: session.user.id
+            }
+        })
 
         if (!site) {
-            return NextResponse.json({ error: 'Site not found or unauthorized' }, { status: 404 })
+            return NextResponse.json({ error: 'Site not found or access denied' }, { status: 404 })
         }
 
-        // Generate slug from title
-        const slug = title.toLowerCase()
-            .replace(/[^a-z0-9 -]/g, '')
-            .replace(/\s+/g, '-')
-            .trim()
+        // Check if product with same slug already exists for this site
+        const existingProduct = await db.product.findFirst({
+            where: { 
+                siteId: siteId,
+                slug: slug
+            }
+        })
 
-        // API expects cents, so just store as-is
-        const productData = {
-            _type: 'product',
-            _id: uuidv4(),
-            title,
-            slug: {
-                current: slug,
-                _type: 'slug'
-            },
-            shortDescription: shortDescription || '',
-            description: description || '',
-            basePrice: basePrice || price || 0,
-            category: category || 'other',
-            sku: sku || '',
-            available: available !== false,
-            hasVariants: hasVariants || false,
-            variants: hasVariants ? (variants || []) : [],
-            variantDimensions: hasVariants ? (variantDimensions || []) : [],
-            siteId: {
-                _type: 'reference',
-                _ref: siteId
-            },
-            featured: featured || false,
-            seoTitle: seoTitle || title,
-            seoDescription: seoDescription || description || '',
-            images: images || []
+        if (existingProduct) {
+            return NextResponse.json({ error: 'Product with this slug already exists' }, { status: 409 })
         }
 
-        const product = await serverSanityClient.create(productData)
+        // Create product
+        const product = await db.product.create({
+            data: {
+                siteId: siteId,
+                title,
+                slug,
+                shortDescription: shortDescription || '',
+                description: description || '',
+                basePrice: basePrice || price || 0,
+                images: images || [],
+                category: category || 'other',
+                sku: sku || '',
+                available: available !== false,
+                inventory: inventory,
+                hasVariants: hasVariants || false,
+                variants: hasVariants ? (variants || []) : [],
+                variantDimensions: hasVariants ? (variantDimensions || []) : [],
+                specifications: specifications,
+                featured: featured || false,
+                tags: tags,
+                seoTitle: seoTitle || title,
+                seoDescription: seoDescription || description || '',
+            }
+        })
+
+        console.log('✅ Product created:', product.id)
         return NextResponse.json(product)
 
     } catch (error) {
@@ -205,36 +157,33 @@ export async function PUT(request: NextRequest) {
         }
 
         const body = await request.json()
-        const { productId, ...updates } = body
+        const { id, ...updateData } = body
 
-        // Verify the user owns the product through the site
-        const product = await serverSanityClient.fetch(
-            `*[_type == "product" && _id == $productId && siteId->userId == $userId][0]`,
-            { productId, userId: session.user.id }
-        )
+        console.log('🔍 API PUT /api/products:', { id, keys: Object.keys(updateData) })
+
+        if (!id) {
+            return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
+        }
+
+        // Verify product ownership
+        const product = await db.product.findFirst({
+            where: { 
+                id: id,
+                site: { userId: session.user.id }
+            }
+        })
 
         if (!product) {
-            return NextResponse.json({ error: 'Product not found or unauthorized' }, { status: 404 })
+            return NextResponse.json({ error: 'Product not found or access denied' }, { status: 404 })
         }
 
-        // If title is being updated, also update the slug
-        if (updates.title && updates.title !== product.title) {
-            const slug = updates.title.toLowerCase()
-                .replace(/[^a-z0-9 -]/g, '')
-                .replace(/\s+/g, '-')
-                .trim()
+        // Update product
+        const updatedProduct = await db.product.update({
+            where: { id: id },
+            data: updateData
+        })
 
-            updates.slug = {
-                current: slug,
-                _type: 'slug'
-            }
-        }
-
-        const updatedProduct = await serverSanityClient
-            .patch(productId)
-            .set(updates)
-            .commit()
-
+        console.log('✅ Product updated:', updatedProduct.id)
         return NextResponse.json(updatedProduct)
 
     } catch (error) {
@@ -251,23 +200,32 @@ export async function DELETE(request: NextRequest) {
         }
 
         const { searchParams } = new URL(request.url)
-        const productId = searchParams.get('productId')
+        const id = searchParams.get('id')
 
-        if (!productId) {
-            return NextResponse.json({ error: 'Product ID required' }, { status: 400 })
+        console.log('🔍 API DELETE /api/products:', { id })
+
+        if (!id) {
+            return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
         }
 
-        // Verify the user owns the product through the site
-        const product = await serverSanityClient.fetch(
-            `*[_type == "product" && _id == $productId && siteId->userId == $userId][0]`,
-            { productId, userId: session.user.id }
-        )
+        // Verify product ownership
+        const product = await db.product.findFirst({
+            where: { 
+                id: id,
+                site: { userId: session.user.id }
+            }
+        })
 
         if (!product) {
-            return NextResponse.json({ error: 'Product not found or unauthorized' }, { status: 404 })
+            return NextResponse.json({ error: 'Product not found or access denied' }, { status: 404 })
         }
 
-        await serverSanityClient.delete(productId)
+        // Delete product
+        await db.product.delete({
+            where: { id: id }
+        })
+
+        console.log('✅ Product deleted:', id)
         return NextResponse.json({ success: true })
 
     } catch (error) {

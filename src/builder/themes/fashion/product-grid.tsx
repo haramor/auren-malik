@@ -45,13 +45,13 @@ export function FashionProductGridSectionComponent({
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
     const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
-      section.selectedProducts!.includes((product._id ?? product.id) as string)
+      section.selectedProducts!.includes((product.id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
       .map((id) =>
-        filteredProducts.find((p: DisplayProduct) => (p._id ?? p.id) === id)
+        filteredProducts.find((p: DisplayProduct) => (p.id ?? p.id) === id)
       )
       .filter(Boolean) as DisplayProduct[];
 
@@ -64,7 +64,7 @@ export function FashionProductGridSectionComponent({
     fetchedProductsCount: fetchedProducts?.length,
     selectedProductsCount: section.selectedProducts?.length,
     filteredProductsCount: products?.length,
-    currentProduct: currentProduct?._id,
+    currentProduct: currentProduct?.id,
     isPreview,
     siteId,
     selectedProducts: section.selectedProducts,
@@ -74,8 +74,8 @@ export function FashionProductGridSectionComponent({
   if (currentProduct && products) {
     const originalCount = products.length;
     products = products.filter((product: DisplayProduct) => {
-      const currentId = currentProduct._id ?? currentProduct.id;
-      const prodId = product._id ?? product.id;
+      const currentId = currentProduct.id ?? currentProduct.id;
+      const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
     console.log(
@@ -161,14 +161,14 @@ export default function FashionProductGrid({
             className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${gridCols} gap-8`}
           >
             {displayProducts.map((product, index) => (
-              <div key={product._id || product.id || index} className="group">
+              <div key={product.id || product.id || index} className="group">
                 {/* Product Link */}
                 <Link
                   href={
                     isPreview
                       ? "#"
                       : `https://${site?.subdomain}.tryelevyn.com/products/${
-                          product.slug?.current || product.slug
+                          product.slug || product.slug
                         }`
                   }
                   className="block"

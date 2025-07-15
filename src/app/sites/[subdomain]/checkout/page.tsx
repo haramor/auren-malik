@@ -31,5 +31,5 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
     console.error("Error loading site data for checkout:", error);
   }
 
-  return <SecureCheckoutClient siteId={site?._id} />;
+  return <SecureCheckoutClient siteId={site?.id} />;
 }

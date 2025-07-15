@@ -158,10 +158,13 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const router = useRouter();
 
   // Memoize router functions to prevent unnecessary re-renders
-  const navigate = useMemo(() => ({
-    toSignIn: () => router.push("/auth/signin"),
-    toDashboard: () => router.push("/dashboard"),
-  }), [router]);
+  const navigate = useMemo(
+    () => ({
+      toSignIn: () => router.push("/auth/signin"),
+      toDashboard: () => router.push("/dashboard"),
+    }),
+    [router]
+  );
 
   const [builderState, setBuilderState] = useState<BuilderState>({
     site: null,
@@ -224,12 +227,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           ),
         }));
       }
-      console.log("🔍 LOAD: Site fetched:", site._id);
+      console.log("🔍 LOAD: Site fetched:", site.id);
       console.log("🔍 LOAD: Site pages count:", site.pages?.length);
       console.log(
         "🔍 LOAD: Site pages:",
         site.pages?.map((p) => ({
-          id: p._id,
+          id: p.id,
           title: p.title,
           isHome: p.isHomePage,
         }))
@@ -240,7 +243,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         site.pages?.find((p) => p.isHomePage) || site.pages?.[0];
       console.log(
         "🔍 LOAD: Current page selected:",
-        currentPage?._id,
+        currentPage?.id,
         currentPage?.title
       );
       console.log(
@@ -275,7 +278,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           };
 
           currentPage = await builderAPI.createPage(siteId, homePageData);
-          console.log("🔍 LOAD: Created new home page:", currentPage._id);
+          console.log("🔍 LOAD: Created new home page:", currentPage.id);
           site.pages = [currentPage];
         }
       }
@@ -461,7 +464,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       setError(null);
 
       console.log("=== SAVE DEBUG INFO ===");
-      console.log("Saving page ID:", builderState.currentPage._id);
+      console.log("Saving page ID:", builderState.currentPage.id);
       console.log(
         "Page sections count:",
         builderState.currentPage.sections.length
@@ -469,7 +472,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       console.log("Page title:", builderState.currentPage.title);
       console.log("Page slug:", builderState.currentPage.slug);
       console.log("🔍 SAVE: Current page object:", {
-        id: builderState.currentPage._id,
+        id: builderState.currentPage.id,
         title: builderState.currentPage.title,
         isHomePage: builderState.currentPage.isHomePage,
         sectionsCount: builderState.currentPage.sections.length,
@@ -502,7 +505,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           slug:
             typeof builderState.currentPage.slug === "string"
               ? builderState.currentPage.slug
-              : builderState.currentPage.slug.current,
+              : builderState.currentPage.slug,
           description: builderState.currentPage.description,
           seoTitle: builderState.currentPage.seoTitle,
           seoDescription: builderState.currentPage.seoDescription,
@@ -512,7 +515,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         console.log("Page update data:", pageUpdateData);
 
         const pageResponse = await builderAPI.updatePage(
-          builderState.currentPage._id,
+          builderState.currentPage.id,
           pageUpdateData
         );
         console.log("✅ Page update successful:", pageResponse);
@@ -543,7 +546,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         console.log("Site update data:", siteUpdateData);
 
         const siteResponse = await builderAPI.updateSite(
-          builderState.site._id,
+          builderState.site.id,
           siteUpdateData
         );
         console.log("✅ Site update successful:", siteResponse);
@@ -600,7 +603,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
 
   const handlePageSelect = (pageId: string) => {
     if (!builderState.site) return;
-    const page = builderState.site.pages?.find((p) => p._id === pageId);
+    const page = builderState.site.pages?.find((p) => p.id === pageId);
     if (page) {
       setBuilderState({
         ...builderState,
@@ -636,7 +639,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     try {
       setIsLoading(true);
       const newPage = await builderAPI.createPage(
-        builderState.site._id,
+        builderState.site.id,
         newPageData
       );
       // Append to site pages and set as currentPage
@@ -788,7 +791,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                 </Button>
               </div>
               <select
-                value={builderState.currentPage?._id || ""}
+                value={builderState.currentPage?.id || ""}
                 onChange={(e) => handlePageSelect(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
@@ -796,13 +799,13 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   Select a page
                 </option>
                 {(builderState.site?.pages || [])
-                  .filter((p) => !!p && !!p._id)
+                  .filter((p) => !!p && !!p.id)
                   .filter(
                     (p, idx, arr) =>
-                      arr.findIndex((pg) => pg._id === p._id) === idx
+                      arr.findIndex((pg) => pg.id === p.id) === idx
                   )
                   .map((page) => (
-                    <option key={page._id} value={page._id}>
+                    <option key={page.id} value={page.id}>
                       {page.title}
                     </option>
                   ))}
@@ -837,7 +840,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                     (s) => s._key === builderState.selectedSection
                   )}
                   pages={builderState.site?.pages || []}
-                  siteId={builderState.site?._id}
+                  siteId={builderState.site?.id}
                   onUpdate={(updatedSection) => {
                     if (builderState.currentPage) {
                       const updatedSections =
@@ -998,7 +1001,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   secondaryColor={builderState.site?.secondaryColor}
                   isSelected={builderState.selectedSection === section._key}
                   onSelect={handleSectionSelect}
-                  siteId={builderState.site?._id}
+                  siteId={builderState.site?.id}
                 />
               ))}
 

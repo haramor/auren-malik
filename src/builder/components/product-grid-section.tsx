@@ -7,6 +7,7 @@ import type { Product } from "@/lib/api";
 
 type DisplayProduct = Product & {
   id?: string;
+  _id?: string; // Add legacy _id field
   name?: string;
   priceInCents?: number;
 };
@@ -43,13 +44,13 @@ export function ProductGridSectionComponent({
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
     const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
-      section.selectedProducts!.includes((product._id ?? product.id) as string)
+      section.selectedProducts!.includes(product._id || product.id)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
       .map((id) =>
-        filteredProducts.find((p: DisplayProduct) => (p._id ?? p.id) === id)
+        filteredProducts.find((p: DisplayProduct) => (p._id || p.id) === id)
       )
       .filter(Boolean) as DisplayProduct[];
 
@@ -62,7 +63,7 @@ export function ProductGridSectionComponent({
     fetchedProductsCount: fetchedProducts?.length,
     selectedProductsCount: section.selectedProducts?.length,
     filteredProductsCount: products?.length,
-    currentProduct: currentProduct?._id,
+    currentProduct: currentProduct?._id || currentProduct?.id,
     isPreview,
     siteId,
   });
@@ -71,8 +72,8 @@ export function ProductGridSectionComponent({
   if (currentProduct && products) {
     const originalCount = products.length;
     products = products.filter((product: DisplayProduct) => {
-      const currentId = currentProduct._id ?? currentProduct.id;
-      const prodId = product._id ?? product.id;
+      const currentId = currentProduct._id || currentProduct.id;
+      const prodId = product._id || product.id;
       return prodId !== currentId;
     });
     console.log("🔍 Filtered products:", originalCount, "->", products.length);

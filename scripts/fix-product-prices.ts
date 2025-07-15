@@ -1,16 +1,23 @@
 import 'dotenv/config';
-import { serverSanityClient } from '../src/lib/sanity'
+import { db } from '../src/lib/db'
 
 async function main() {
   console.log('🔧 Fixing product prices...')
   
   // Get all products
-  const products = await serverSanityClient.fetch(`*[_type == "product"]{_id, title, basePrice, variants[]{_key, name, price}}`)
+  const products = await db.product.findMany({
+    select: {
+      id: true,
+      title: true,
+      basePrice: true,
+      variants: true
+    }
+  })
   
   let fixedCount = 0
   
   for (const product of products) {
-    const { _id, title, basePrice, variants = [] } = product
+    const { id, title, basePrice, variants = [] } = product
     let needsUpdate = false
     const updates: any = {}
     
@@ -23,7 +30,8 @@ async function main() {
     }
     
     // Fix variant prices if they have decimal places
-    const fixedVariants = variants.map((variant: any) => {
+    const variantsArray = Array.isArray(variants) ? variants as any[] : []
+    const fixedVariants = variantsArray.map((variant: any) => {
       if (variant.price && variant.price % 1 !== 0) {
         const fixedPrice = Math.round(variant.price)
         console.log(`  - Variant ${variant.name}: ${variant.price} → ${fixedPrice}`)
@@ -32,17 +40,17 @@ async function main() {
       return variant
     })
     
-    if (fixedVariants.some((v: any) => v.price !== variants.find((orig: any) => orig._key === v._key)?.price)) {
+    if (fixedVariants.some((v: any, index: number) => v.price !== (variantsArray[index] as any)?.price)) {
       updates.variants = fixedVariants
       needsUpdate = true
     }
     
     // Update the product if needed
     if (needsUpdate) {
-      await serverSanityClient
-        .patch(_id)
-        .set(updates)
-        .commit()
+      await db.product.update({
+        where: { id },
+        data: updates
+      })
       fixedCount++
     }
   }

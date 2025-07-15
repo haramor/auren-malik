@@ -3,7 +3,6 @@ import Stripe from "stripe"
 import { checkoutFormSchema } from "@/schemas/checkout"
 import { getSiteOwnerInfo } from "@/lib/data/site"
 import { db } from "@/lib/db"
-import { serverSanityClient } from '@/lib/sanity'
 import type { SecureCartItem } from '@/types/cart'
 import sgMail from '@sendgrid/mail'
 
@@ -99,30 +98,19 @@ export async function POST(request: NextRequest) {
     // Fetch and validate products from database
     const productIds = [...new Set(validCartItems.map(item => item.productId))]
     
-    const query = `*[_type == "product" && _id in $productIds && siteId->subdomain == $subdomain] {
-      _id,
-      title,
-      description,
-      basePrice,
-      "images": images[]{
-        src,
-        alt,
-        caption
+    const products = await db.product.findMany({
+      where: {
+        id: { in: productIds },
+        site: {
+          subdomain: subdomain
+        }
       },
-      category,
-      sku,
-      available,
-      hasVariants,
-      variantDimensions,
-      variants,
-      variantName,
-      "siteId": siteId._ref,
-      "subdomain": siteId->subdomain,
-      _createdAt,
-      _updatedAt
-    }`
-
-    const products = await serverSanityClient.fetch(query, { productIds, subdomain })
+      include: {
+        site: {
+          select: { subdomain: true }
+        }
+      }
+    })
 
     console.log(`Checkout API: Requested ${productIds.length} products, found ${products.length} valid products for subdomain ${subdomain}`)
 
@@ -138,7 +126,7 @@ export async function POST(request: NextRequest) {
     let validatedCartTotal = 0
 
     for (const cartItem of validCartItems) {
-      const product = products.find((p: { _id: string }) => p._id === cartItem.productId)
+      const product = products.find((p: any) => p.id === cartItem.productId)
       
       if (!product) {
         console.warn(`Product ${cartItem.productId} not found or doesn't belong to site ${subdomain}`)
@@ -159,7 +147,7 @@ export async function POST(request: NextRequest) {
         // New multi-variant system - validate selected options and generate display name
         console.log(`Processing selectedOptions for product ${cartItem.productId}:`, {
           selectedOptions: cartItem.selectedOptions,
-          productVariants: product.variants?.map((v: { _key?: string; name?: string; dimensions?: Record<string, string> }) => ({ 
+          productVariants: (product.variants as any[])?.map((v: any) => ({ 
             _key: v._key, 
             name: v.name, 
             dimensions: v.dimensions 
@@ -169,7 +157,7 @@ export async function POST(request: NextRequest) {
         // Validate that all selected options exist as variants
         const isValid = cartItem.selectedOptions && product.variants ? 
           Object.entries(cartItem.selectedOptions).every(([dimensionName, selectedValue]) => 
-            product.variants!.some((variant: { dimensions?: Record<string, string> }) => 
+            (product.variants as any[])!.some((variant: any) => 
               variant.dimensions && variant.dimensions[dimensionName] === selectedValue
             )
           ) : false;
@@ -188,14 +176,14 @@ export async function POST(request: NextRequest) {
         } else {
           console.warn(`Invalid selectedOptions for product ${cartItem.productId}:`, {
             selectedOptions: cartItem.selectedOptions,
-            availableVariants: product.variants?.map((v: { dimensions?: Record<string, string> }) => v.dimensions)
+            availableVariants: (product.variants as any[])?.map((v: any) => v.dimensions)
           });
           continue // Skip if options are invalid
         }
       } else if (cartItem.variantId && product.variants) {
         // Legacy system - find variant by variantId
         console.log(`Looking for legacy variant ${cartItem.variantId} in product ${cartItem.productId}:`, {
-          productVariants: product.variants.map((v: { _key?: string; name?: string; price?: number }) => ({ 
+          productVariants: (product.variants as any[]).map((v: any) => ({ 
             _key: v._key, 
             name: v.name, 
             price: v.price 
@@ -205,7 +193,7 @@ export async function POST(request: NextRequest) {
         });
         
         // Try matching by _key first, then by name if _key is undefined
-        const variant = product.variants.find((v: { _key?: string; name?: string; price?: number }) => 
+        const variant = (product.variants as any[]).find((v: any) => 
           v._key === cartItem.variantId || v.name === cartItem.variantId
         )
         if (variant) {
@@ -227,7 +215,7 @@ export async function POST(request: NextRequest) {
           product_data: {
             name: product.title + (variantName ? ` - ${variantName}` : ''),
             description: product.description || undefined,
-            images: product.images?.map((img: { src?: string }) => img.src as string).filter(Boolean) || [],
+            images: (product.images as any[])?.map((img: any) => img.src as string).filter(Boolean) || [],
             tax_code: CATEGORY_TAX_CODE_MAP[product.category] || 'txcd_99999999',
           },
           unit_amount: effectivePrice, // Use server-side price
@@ -297,16 +285,16 @@ export async function POST(request: NextRequest) {
           create: lineItems.map((item: LocalLineItem, idx: number) => {
             // Find the cart item and product for this line item
             const cartItem = validCartItems[idx];
-            const product = products.find((p: any) => p._id === cartItem.productId);
+            const product = products.find((p: any) => p.id === cartItem.productId);
             let sku = product?.sku || null;
             // If variant, try to get variant SKU
             if (product?.variants && (cartItem.variantId || cartItem.selectedOptions)) {
               let variant = null;
               if (cartItem.variantId) {
-                variant = product.variants.find((v: any) => v._key === cartItem.variantId || v.name === cartItem.variantId);
+                variant = (product.variants as any[]).find((v: any) => v._key === cartItem.variantId || v.name === cartItem.variantId);
               } else if (cartItem.selectedOptions) {
                 const selectedOptions = cartItem.selectedOptions || {};
-                variant = product.variants.find((v: any) => {
+                variant = (product.variants as any[]).find((v: any) => {
                   return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions[k] === vOpt);
                 });
               }
@@ -361,7 +349,7 @@ export async function POST(request: NextRequest) {
         // Run the charge on behalf of the seller but keep it on the platform account
         on_behalf_of: siteOwnerInfo.stripeConnectAccountId,
         application_fee_amount: applicationFeeAmount,
-        // Transfer net proceeds to the seller’s connected account
+        // Transfer net proceeds to the seller's connected account
         transfer_data: {
           destination: siteOwnerInfo.stripeConnectAccountId,
         },

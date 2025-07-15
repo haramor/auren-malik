@@ -1,5 +1,5 @@
-import { serverSanityClient } from '@/lib/sanity';
-import { v4 as uuidv4 } from 'uuid';
+import { db } from '@/lib/db';
+// import { v4 as uuidv4 } from 'uuid'; // Removed - no longer needed
 import { processProductImageUrl } from '@/lib/image-helpers';
 
 export interface SiteStructure {
@@ -48,132 +48,118 @@ Generate a JSON response with the following structure:
   "siteData": {
     "subdomain": "suggested-subdomain-based-on-brand",
     "title": "Brand/Store Name",
-    "description": "Brief store description",
-    "primaryColor": "#hexcolor",
-    "secondaryColor": "#hexcolor"
+    "description": "Compelling store description",
+    "primaryColor": "#000000",
+    "secondaryColor": "#ffffff"
+  },
+  "marketingContent": {
+    "heroHeadline": "Compelling headline that captures brand essence",
+    "heroSubtext": "Supporting text that explains value proposition"
   },
   "productData": {
     "title": "Product Name",
-    "shortDescription": "One-line product description",
-    "description": "Detailed product description with benefits and features",
+    "shortDescription": "Brief product description",
+    "description": "Detailed product description with benefits",
     "basePrice": 2999,
-    "category": "appropriate-category",
-    "sku": "generated-sku",
+    "category": "apparel",
+    "sku": "PROD-001",
+    "seoTitle": "SEO optimized title",
+    "seoDescription": "SEO meta description",
     "specifications": [
       {"name": "Material", "value": "Cotton"},
-      {"name": "Care", "value": "Machine washable"}
+      {"name": "Size", "value": "One Size"}
     ],
-    "seoTitle": "SEO optimized product title",
-    "seoDescription": "SEO meta description",
-    "tags": ["tag1", "tag2", "tag3"]
-  },
-  "brandStory": {
-    "mission": "Brand mission statement",
-    "targetAudience": "Description of target customers",
-    "uniqueSellingPoint": "What makes this brand special",
-    "brandVoice": "Tone and personality"
-  },
-  "marketingContent": {
-    "heroHeadline": "Compelling main headline",
-    "heroSubtext": "Supporting text for hero section",
-    "aboutText": "About the brand/founder story",
-    "productBenefits": ["benefit1", "benefit2", "benefit3"]
+    "tags": ["premium", "comfortable", "stylish"]
   }
 }
 
 Guidelines:
-- Extract brand personality and vibe from conversation
-- Price should be in cents (2999 = $29.99)
-- Choose appropriate category from: apparel, accessories, electronics, home-garden, sports-fitness, beauty-health, art-crafts, other
-- Generate SEO-optimized content
-- Create a unique, brandable subdomain
-- Choose colors that match the brand aesthetic
-- Make all content compelling and professional
+- Analyze the conversation to understand the brand, product, and target audience
+- Create a memorable, brandable subdomain (lowercase, no spaces, hyphens ok)
+- Generate compelling marketing copy that resonates with the target audience
+- Price should be in cents (e.g., 2999 for $29.99)
+- Use appropriate category: apparel, accessories, electronics, home-garden, sports-fitness, books-media, art-crafts, beauty-health, toys-games, other
+- Create realistic specifications based on the product type
+- Generate relevant tags for SEO and filtering
+- Keep descriptions engaging but professional
+- Ensure all content is cohesive and on-brand
 
-Only respond with valid JSON - no additional text.`;
+Be creative but realistic. The goal is to create a compelling online store that would convert visitors into customers.`;
+
+    const conversationText = conversationHistory
+        .map(msg => `${msg.role}: ${msg.content}`)
+        .join('\n');
+
+    const productImageText = productImageJson ? 
+        `Product Image Information: ${JSON.stringify(productImageJson)}` : 
+        'No product image information provided.';
+
+    const prompt = `${systemInstruction}\n\nConversation History:\n${conversationText}\n\n${productImageText}\n\nGenerate the site structure:`;
 
     try {
-        const conversationText = conversationHistory
-            .map(msg => `${msg.role}: ${msg.content}`)
-            .join('\n');
-
-        let promptText = `Analyze this conversation and generate comprehensive site data:\n\n${conversationText}`;
-
-        if (productImageJson) {
-            promptText += `\n\nProduct Image Details:\n${JSON.stringify(productImageJson, null, 2)}`;
-        }
-
-        promptText += '\n\nJSON response:';
-
         const response = await fetch(PREPROCESSOR_API_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                contents: [
-                    {
-                        parts: [
-                            { text: systemInstruction },
-                            { text: promptText }
-                        ],
-                    },
-                ],
+                contents: [{
+                    parts: [{ text: prompt }]
+                }],
                 generationConfig: {
-                    temperature: 0.3,
-                    maxOutputTokens: 2000,
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 2048,
                 },
             }),
         });
 
         if (!response.ok) {
-            console.error('Site generation analysis failed:', await response.text());
-            throw new Error('Failed to analyze conversation for site generation');
+            throw new Error(`Gemini API error: ${response.status}`);
         }
 
         const data = await response.json();
-        const analysisText = data.candidates[0]?.content?.parts[0]?.text.trim();
+        const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-        try {
-            // Clean the response by removing markdown code blocks if present
-            let cleanedText = analysisText;
-            if (cleanedText.startsWith('```json')) {
-                cleanedText = cleanedText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-            } else if (cleanedText.startsWith('```')) {
-                cleanedText = cleanedText.replace(/^```\s*/, '').replace(/\s*```$/, '');
-            }
-
-            const siteStructure = JSON.parse(cleanedText);
-            console.log('Generated site structure:', siteStructure);
-            return siteStructure;
-        } catch (parseError) {
-            console.error('Failed to parse site generation JSON:', parseError);
-            console.log('Raw response:', analysisText);
-            throw new Error('Failed to parse site generation response');
+        if (!generatedText) {
+            throw new Error('No content generated from Gemini API');
         }
+
+        // Extract JSON from the response
+        const jsonMatch = generatedText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+            throw new Error('No valid JSON found in generated content');
+        }
+
+        const siteStructure = JSON.parse(jsonMatch[0]);
+        console.log('Generated site structure:', siteStructure);
+
+        return siteStructure;
     } catch (error) {
-        console.error('Error in generateSiteFromConversation:', error);
+        console.error('Error generating site structure:', error);
         throw error;
     }
 }
 
 /**
- * Creates a complete e-commerce site with product from conversation data
+ * Creates a complete e-commerce site with product using Prisma
  */
 export async function createSiteWithProduct(
     userId: string,
     siteStructure: SiteStructure,
     productImageUrl?: string
-): Promise<{ site: Record<string, unknown>; product: Record<string, unknown> }> {
+): Promise<{ site: any; product: any }> {
     try {
-        // Check if subdomain is available, generate alternative if not
+        console.log('Creating site with structure:', siteStructure);
+
+        // Check for subdomain availability and generate unique one if needed
         let subdomain = siteStructure.siteData.subdomain;
         let attempts = 0;
         while (attempts < 5) {
-            const existingSubdomain = await serverSanityClient.fetch(
-                `*[_type == "site" && subdomain == $subdomain][0]`,
-                { subdomain }
-            );
+            const existingSubdomain = await db.site.findFirst({
+                where: { subdomain }
+            });
 
             if (!existingSubdomain) break;
 
@@ -181,22 +167,21 @@ export async function createSiteWithProduct(
             subdomain = `${siteStructure.siteData.subdomain}-${attempts}`;
         }
 
-        // Create the site
-        const siteData = {
-            _type: 'site',
-            userId,
-            subdomain,
-            template: 'ecomm',
-            title: siteStructure.siteData.title,
-            description: siteStructure.siteData.description,
-            primaryColor: siteStructure.siteData.primaryColor,
-            secondaryColor: siteStructure.siteData.secondaryColor,
-            isPublished: true
-        };
+        // Create the site using Prisma
+        const site = await db.site.create({
+            data: {
+                userId,
+                subdomain,
+                template: 'ecomm',
+                title: siteStructure.siteData.title,
+                description: siteStructure.siteData.description,
+                primaryColor: siteStructure.siteData.primaryColor,
+                secondaryColor: siteStructure.siteData.secondaryColor,
+                isPublished: true
+            }
+        });
 
-        console.log('Creating site with data:', siteData);
-        const site = await serverSanityClient.create(siteData);
-        console.log('Site created successfully:', site._id);
+        console.log('Site created successfully:', site.id);
 
         // Create default pages for e-commerce site
         const mainPageSections = [
@@ -235,48 +220,31 @@ export async function createSiteWithProduct(
             { _type: 'footer', _key: 'products-footer' }
         ];
 
-        // Create pages
-        const [mainPage, productsPage] = await Promise.all([
-            serverSanityClient.create({
-                _type: 'page',
-                title: 'Home',
-                slug: { _type: 'slug', current: 'home' },
-                sections: mainPageSections,
-                isHomePage: true,
-                site: { _type: 'reference', _ref: site._id },
-                seoTitle: siteStructure.siteData.title,
-                seoDescription: siteStructure.siteData.description
+        // Create pages using Prisma
+        const [_mainPage, _productsPage] = await Promise.all([
+            db.page.create({
+                data: {
+                    siteId: site.id,
+                    title: 'Home',
+                    slug: 'home',
+                    sections: mainPageSections,
+                    isHomePage: true,
+                    seoTitle: siteStructure.siteData.title,
+                    seoDescription: siteStructure.siteData.description
+                }
             }),
-            serverSanityClient.create({
-                _type: 'page',
-                title: 'Products',
-                slug: { _type: 'slug', current: 'products' },
-                sections: productsPageSections,
-                isHomePage: false,
-                site: { _type: 'reference', _ref: site._id },
-                seoTitle: `${siteStructure.siteData.title} Products`,
-                seoDescription: `Browse all ${siteStructure.siteData.title} products`
-            })
-        ]);
-
-        // Set up product page template and link pages to site
-        await serverSanityClient
-            .patch(site._id)
-            .setIfMissing({
-                pages: [],
-                productPageTemplate: {
-                    sections: [
-                        { _type: 'header', _key: 'product-header' },
-                        { _type: 'productDetails', _key: 'product-details', layout: 'side-by-side' },
-                        { _type: 'footer', _key: 'product-footer' }
-                    ]
+            db.page.create({
+                data: {
+                    siteId: site.id,
+                    title: 'Products',
+                    slug: 'products',
+                    sections: productsPageSections,
+                    isHomePage: false,
+                    seoTitle: `${siteStructure.siteData.title} Products`,
+                    seoDescription: `Browse all ${siteStructure.siteData.title} products`
                 }
             })
-            .append('pages', [
-                { _type: 'reference', _ref: mainPage._id },
-                { _type: 'reference', _ref: productsPage._id }
-            ])
-            .commit();
+        ]);
 
         // Create the product
         const productSlug = siteStructure.productData.title.toLowerCase()
@@ -312,37 +280,29 @@ export async function createSiteWithProduct(
             }
         ];
 
-        const productData = {
-            _type: 'product',
-            _id: uuidv4(),
-            title: siteStructure.productData.title,
-            slug: {
-                current: productSlug,
-                _type: 'slug'
-            },
-            shortDescription: siteStructure.productData.shortDescription,
-            description: siteStructure.productData.description,
-            price: siteStructure.productData.basePrice,
-            category: siteStructure.productData.category,
-            sku: siteStructure.productData.sku,
-            available: true,
-            hasVariants: false,
-            variants: [],
-            siteId: {
-                _type: 'reference',
-                _ref: site._id
-            },
-            featured: true, // Make it featured since it's the first product
-            seoTitle: siteStructure.productData.seoTitle,
-            seoDescription: siteStructure.productData.seoDescription,
-            images: productImages,
-            specifications: siteStructure.productData.specifications || [],
-            tags: siteStructure.productData.tags || []
-        };
+        const product = await db.product.create({
+            data: {
+                siteId: site.id,
+                title: siteStructure.productData.title,
+                slug: productSlug,
+                shortDescription: siteStructure.productData.shortDescription,
+                description: siteStructure.productData.description,
+                basePrice: siteStructure.productData.basePrice,
+                category: siteStructure.productData.category,
+                sku: siteStructure.productData.sku,
+                available: true,
+                hasVariants: false,
+                variants: [],
+                featured: true, // Make it featured since it's the first product
+                seoTitle: siteStructure.productData.seoTitle,
+                seoDescription: siteStructure.productData.seoDescription,
+                images: productImages,
+                specifications: siteStructure.productData.specifications || [],
+                tags: siteStructure.productData.tags || []
+            }
+        });
 
-        console.log('Creating product with data:', productData);
-        const product = await serverSanityClient.create(productData);
-        console.log('Product created successfully:', product._id);
+        console.log('Product created successfully:', product.id);
 
         return { site, product };
     } catch (error) {

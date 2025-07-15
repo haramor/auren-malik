@@ -459,7 +459,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {sites.map((site) => (
               <div
-                key={site._id}
+                key={site.id}
                 className="bg-white rounded-lg shadow-sm border overflow-hidden"
               >
                 <div className="p-6">
@@ -513,7 +513,7 @@ export default function DashboardPage() {
 
                 <div className="px-6 py-3 bg-gray-50 border-t flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Link href={`/dashboard/sites/${site._id}`}>
+                    <Link href={`/dashboard/sites/${site.id}`}>
                       <Button size="sm" variant="outline">
                         <Edit className="w-4 h-4 mr-1" />
                         Manage
@@ -538,7 +538,7 @@ export default function DashboardPage() {
                       size="sm"
                       variant="outline"
                       onClick={() =>
-                        handlePublishSite(site._id, site.isPublished)
+                        handlePublishSite(site.id, site.isPublished)
                       }
                       disabled={loading}
                     >
@@ -547,7 +547,7 @@ export default function DashboardPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handleDeleteSite(site._id, site.title)}
+                      onClick={() => handleDeleteSite(site.id, site.title)}
                       disabled={loading}
                       className="text-red-600 hover:text-red-700"
                     >

@@ -1,26 +1,40 @@
-import 'dotenv/config';
-import { serverSanityClient } from '../src/lib/sanity'
+import { db } from '../src/lib/db'
 
 async function main() {
-  const products = await serverSanityClient.fetch(`*[_type == "product"]{_id, title, basePrice, variants[]{name, price}}`)
-
-  console.log('Product Price Scan:')
+  const products = await db.product.findMany({
+    select: {
+      id: true,
+      title: true,
+      basePrice: true,
+      variants: true
+    }
+  })
+  
+  console.log('Products with decimal prices:')
+  
   for (const product of products) {
-    const { _id, title, basePrice, variants = [] } = product
-    let flag = ''
-    if (basePrice > 100000) flag = '⚠️ POSSIBLY TOO HIGH!'
-    console.log(`- ${title} (ID: ${_id}) | basePrice: ${basePrice} ${flag}`)
-    if (variants.length > 0) {
-      for (const v of variants) {
-        let vflag = ''
-        if (v.price > 100000) vflag = '⚠️ POSSIBLY TOO HIGH!'
-        console.log(`    - Variant: ${v.name} | price: ${v.price} ${vflag}`)
+    const { title, basePrice, variants = [] } = product
+    let hasDecimalPrice = false
+    
+    // Check base price
+    if (basePrice && basePrice % 1 !== 0) {
+      console.log(`- ${title}: basePrice ${basePrice}`)
+      hasDecimalPrice = true
+    }
+    
+    // Check variant prices
+    const variantsArray = Array.isArray(variants) ? variants as any[] : []
+    for (const variant of variantsArray) {
+      if (variant.price && variant.price % 1 !== 0) {
+        console.log(`  - Variant ${variant.name}: ${variant.price}`)
+        hasDecimalPrice = true
       }
+    }
+    
+    if (hasDecimalPrice) {
+      console.log()
     }
   }
 }
 
-main().catch((err) => {
-  console.error('Error scanning product prices:', err)
-  process.exit(1)
-}) 
+main().catch(console.error) 

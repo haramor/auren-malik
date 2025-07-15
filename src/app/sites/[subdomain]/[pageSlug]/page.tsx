@@ -39,9 +39,7 @@ export default function PublicPage({ params }: PublicPageProps) {
 
         // Find the page by slug
         const targetPage = siteData.pages?.find((p: Page) => {
-          const slugValue =
-            typeof p.slug === "string" ? p.slug : p.slug?.current;
-          return slugValue === pageSlug;
+          return p.slug === pageSlug;
         });
         if (!targetPage) {
           setError("Page not found");
@@ -109,7 +107,7 @@ export default function PublicPage({ params }: PublicPageProps) {
             isPreview={false}
             primaryColor={site.primaryColor}
             secondaryColor={site.secondaryColor}
-            siteId={site._id}
+            siteId={site.id}
             products={site.products}
             site={{ subdomain: site.subdomain }}
           />

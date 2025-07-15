@@ -17,6 +17,11 @@ interface ProductSelectorProps {
   label?: string;
 }
 
+// Add local type that extends Product to include _id
+type ProductWithLegacyId = Product & {
+  _id?: string;
+};
+
 export function ProductSelector({
   siteId,
   selectedProductIds,
@@ -24,7 +29,7 @@ export function ProductSelector({
   maxProducts,
   label = "Select Products",
 }: ProductSelectorProps) {
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [allProducts, setAllProducts] = useState<ProductWithLegacyId[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [showProductList, setShowProductList] = useState(false);
@@ -47,14 +52,14 @@ export function ProductSelector({
   }, [siteId, loadProducts]);
 
   const selectedProducts = allProducts.filter((product) =>
-    selectedProductIds.includes(product._id)
+    selectedProductIds.includes(product._id || product.id)
   );
 
   const filteredProducts = allProducts.filter((product) => {
     const matchesSearch =
       product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.category?.toLowerCase().includes(searchQuery.toLowerCase());
-    const notSelected = !selectedProductIds.includes(product._id);
+    const notSelected = !selectedProductIds.includes(product._id || product.id);
     return matchesSearch && notSelected;
   });
 
@@ -101,7 +106,7 @@ export function ProductSelector({
           <div className="space-y-2 max-h-32 overflow-y-auto">
             {selectedProducts.map((product) => (
               <div
-                key={product._id}
+                key={product._id || product.id}
                 className="flex items-center gap-3 p-2 bg-gray-50 rounded-md"
               >
                 <div className="w-8 h-8 bg-gray-200 rounded overflow-hidden flex-shrink-0">
@@ -131,7 +136,7 @@ export function ProductSelector({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => removeProduct(product._id)}
+                  onClick={() => removeProduct(product._id || product.id)}
                   className="p-1 h-6 w-6"
                 >
                   <X className="w-4 h-4" />
@@ -176,18 +181,25 @@ export function ProductSelector({
             <div className="max-h-60 overflow-y-auto space-y-2">
               {filteredProducts.map((product) => (
                 <div
-                  key={product._id}
+                  key={product._id || product.id}
                   className="flex items-center gap-3 p-2 bg-white rounded border hover:bg-gray-50"
                 >
                   <Checkbox
-                    checked={selectedProductIds.includes(product._id)}
+                    checked={selectedProductIds.includes(
+                      product._id || product.id
+                    )}
                     onCheckedChange={(checked) =>
-                      handleProductToggle(product._id, checked as boolean)
+                      handleProductToggle(
+                        product._id || product.id,
+                        checked as boolean
+                      )
                     }
                     disabled={
                       maxProducts
                         ? selectedProductIds.length >= maxProducts &&
-                          !selectedProductIds.includes(product._id)
+                          !selectedProductIds.includes(
+                            product._id || product.id
+                          )
                         : false
                     }
                   />

@@ -180,7 +180,7 @@ export default function SiteDetailsPage({
                 <div>
                   <p className="text-sm text-gray-600">Created</p>
                   <p className="font-medium">
-                    {new Date(site._createdAt).toLocaleDateString()}
+                    {new Date(site.createdAt).toLocaleDateString()}
                   </p>
                 </div>
                 <div>
@@ -234,7 +234,7 @@ export default function SiteDetailsPage({
                 <div className="space-y-3">
                   {site.pages?.map((page: Page) => (
                     <div
-                      key={page._id}
+                      key={page.id}
                       className="flex items-center justify-between p-4 border rounded-lg"
                     >
                       <div className="flex items-center gap-3">
@@ -243,12 +243,7 @@ export default function SiteDetailsPage({
                         </div>
                         <div>
                           <h3 className="font-medium">{page.title}</h3>
-                          <p className="text-sm text-gray-500">
-                            /
-                            {typeof page.slug === "string"
-                              ? page.slug
-                              : page.slug?.current}
-                          </p>
+                          <p className="text-sm text-gray-500">/{page.slug}</p>
                         </div>
                         {page.isHomePage && (
                           <Badge variant="secondary">Home</Badge>
@@ -257,7 +252,7 @@ export default function SiteDetailsPage({
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/dashboard/sites/${siteId!}/builder?pageId=${
-                            page._id
+                            page.id
                           }`}
                         >
                           <Button variant="outline" size="sm">
@@ -268,7 +263,7 @@ export default function SiteDetailsPage({
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => handleDeletePage(page._id, page.title)}
+                          onClick={() => handleDeletePage(page.id, page.title)}
                           disabled={loading}
                           className="text-red-600 hover:text-red-700"
                         >

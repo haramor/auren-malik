@@ -41,14 +41,12 @@ export function SkincareProductGridSectionComponent({
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
     const filteredProducts = passedProducts.filter((product: Product) =>
-      section.selectedProducts!.includes((product._id ?? product.id) as string)
+      section.selectedProducts!.includes((product.id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
-      .map((id) =>
-        filteredProducts.find((p: Product) => (p._id ?? p.id) === id)
-      )
+      .map((id) => filteredProducts.find((p: Product) => (p.id ?? p.id) === id))
       .filter(Boolean) as Product[];
 
     products = orderedProducts as Product[];
@@ -60,7 +58,7 @@ export function SkincareProductGridSectionComponent({
     fetchedProductsCount: fetchedProducts?.length,
     selectedProductsCount: section.selectedProducts?.length,
     filteredProductsCount: products?.length,
-    currentProduct: currentProduct?._id,
+    currentProduct: currentProduct?.id,
     isPreview,
     siteId,
     selectedProducts: section.selectedProducts,
@@ -70,8 +68,8 @@ export function SkincareProductGridSectionComponent({
   if (currentProduct && products) {
     const originalCount = products.length;
     products = products.filter((product: Product) => {
-      const currentId = currentProduct._id ?? currentProduct.id;
-      const prodId = product._id ?? product.id;
+      const currentId = currentProduct.id ?? currentProduct.id;
+      const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
     console.log(
@@ -94,8 +92,7 @@ export function SkincareProductGridSectionComponent({
 }
 
 interface Product {
-  _id?: string;
-  id?: string; // Converted format
+  id?: string;
   title?: string;
   name?: string; // Converted format
   price?: number;
@@ -181,7 +178,7 @@ SkincareProductGridProps) {
 
   if (selectedProducts.length > 0) {
     filteredProducts = filteredProducts.filter((product: Product) =>
-      selectedProducts.includes((product._id ?? product.id) as string)
+      selectedProducts.includes((product.id ?? product.id) as string)
     );
   }
 
@@ -248,7 +245,7 @@ SkincareProductGridProps) {
         <div className={`grid ${gridColsClass} gap-8`}>
           {filteredProducts.map((product) => (
             <div
-              key={product._id || product.id || "unknown"}
+              key={product.id || product.id || "unknown"}
               className="group bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border border-green-100/50"
             >
               <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-green-50 to-emerald-50">

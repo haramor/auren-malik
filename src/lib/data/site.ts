@@ -1,5 +1,4 @@
 import { db } from "@/lib/db";
-import { serverSanityClient } from "@/lib/sanity";
 
 /**
  * Get the user ID and Stripe Connect account ID for a site by subdomain
@@ -8,52 +7,43 @@ export async function getSiteOwnerInfo(subdomain: string) {
   try {
     console.log('Fetching site info for subdomain:', subdomain);
     
-    // First, get the site and its userId from Sanity
-    const site = await serverSanityClient.fetch(
-      `*[_type == "site" && subdomain == $subdomain][0]{
-        _id,
-        userId,
-        title,
-        subdomain
-      }`,
-      { subdomain }
-    );
-
-    console.log('Site from Sanity:', site);
-
-    if (!site || !site.userId) {
-      throw new Error(`Site not found or has no owner for subdomain: ${subdomain}`);
-    }
-
-    console.log('Looking for user with ID:', site.userId);
-
-    // Then, get the user's Stripe Connect account ID from the database
-    const user = await db.user.findUnique({
-      where: { id: site.userId },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        stripeConnectAccountId: true,
-        transactionFeePercent: true,
-        hasPrepaid: true,
-      },
+    // Get the site and its owner from PostgreSQL
+    const site = await db.site.findFirst({
+      where: { subdomain },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            stripeConnectAccountId: true,
+            transactionFeePercent: true,
+            hasPrepaid: true,
+          }
+        }
+      }
     });
 
-    console.log('User from database:', user);
+    console.log('Site from database:', site);
 
-    if (!user) {
-      throw new Error(`Site owner not found in database for userId: ${site.userId}`);
+    if (!site) {
+      throw new Error(`Site not found for subdomain: ${subdomain}`);
     }
 
+    if (!site.user) {
+      throw new Error(`Site owner not found for subdomain: ${subdomain}`);
+    }
+
+    console.log('User from database:', site.user);
+
     return {
-      userId: user.id,
-      userName: user.name,
-      userEmail: user.email,
-      stripeConnectAccountId: user.stripeConnectAccountId,
-      transactionFeePercent: user.transactionFeePercent,
-      hasPrepaid: user.hasPrepaid,
-      siteId: site._id,
+      userId: site.user.id,
+      userName: site.user.name,
+      userEmail: site.user.email,
+      stripeConnectAccountId: site.user.stripeConnectAccountId,
+      transactionFeePercent: site.user.transactionFeePercent,
+      hasPrepaid: site.user.hasPrepaid,
+      siteId: site.id,
       siteTitle: site.title,
     };
   } catch (error) {

@@ -56,6 +56,22 @@ interface ProductFormData
     name: string;
     options: string[];
   }>;
+  variants: Array<{
+    id?: string;
+    _key?: string;
+    name: string;
+    dimensions: Record<string, string>;
+    price?: number;
+    sku?: string;
+    available?: boolean;
+    images?: Array<{ src: string; alt?: string }>;
+    inventory?: { quantity: number; lowStockAlert: number };
+  }>;
+  specifications: Array<{
+    _key?: string;
+    name: string;
+    value: string;
+  }>;
 }
 
 export default function ProductsPage({ params }: ProductsPageProps) {
@@ -77,6 +93,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
   const [newProduct, setNewProduct] = useState<ProductFormData>({
     siteId,
     title: "",
+    slug: "", // Add slug to initial state
     shortDescription: "",
     description: "",
     basePrice: 0,
@@ -160,10 +177,20 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       setLoading(true);
       setError(null);
 
+      // Generate slug from title
+      const slug = newProduct.title
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
       // API now handles price conversion to cents, so send as-is
       const productData = {
         ...newProduct,
+        slug,
         variants: newProduct.variants?.map((variant) => ({
+          id: variant.id || variant._key || Date.now().toString(),
           ...variant,
         })),
       };
@@ -199,7 +226,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
         })),
       };
 
-      await builderAPI.updateProduct(editingProduct._id, productData);
+      await builderAPI.updateProduct(editingProduct.id, productData);
 
       setShowEditForm(false);
       setEditingProduct(null);
@@ -233,6 +260,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     setNewProduct({
       siteId,
       title: "",
+      slug: "", // Add slug to reset
       shortDescription: "",
       description: "",
       basePrice: 0,
@@ -769,8 +797,10 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                 dimensions[dim.name] = options[i];
                               }
                             });
+                            const key = Math.random().toString(36).substr(2, 9);
                             return {
-                              _key: Math.random().toString(36).substr(2, 9),
+                              id: key, // Add id property
+                              _key: key,
                               name: options.join(" / "),
                               dimensions,
                               price: newProduct.basePrice,
@@ -1484,8 +1514,12 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                   }
                                 }
                               );
+                              const key = Math.random()
+                                .toString(36)
+                                .substr(2, 9);
                               return {
-                                _key: Math.random().toString(36).substr(2, 9),
+                                id: key, // Add id property
+                                _key: key,
                                 name: options.join(" / "),
                                 dimensions,
                                 price: editingProduct.basePrice,
@@ -1607,55 +1641,65 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                   <Plus className="w-4 h-4 mr-2" />
                   Add Specification
                 </Button>
-                {editingProduct.specifications?.map((spec, index) => (
-                  <div key={spec._key} className="flex items-center gap-2">
-                    <Input
-                      value={spec.name}
-                      onChange={(e) => {
-                        const newSpecifications = [
-                          ...(editingProduct.specifications || []),
-                        ];
-                        newSpecifications[index].name = e.target.value;
-                        setEditingProduct({
-                          ...editingProduct,
-                          specifications: newSpecifications,
-                        });
-                      }}
-                      placeholder="Specification name"
-                    />
-                    <Input
-                      value={spec.value}
-                      onChange={(e) => {
-                        const newSpecifications = [
-                          ...(editingProduct.specifications || []),
-                        ];
-                        newSpecifications[index].value = e.target.value;
-                        setEditingProduct({
-                          ...editingProduct,
-                          specifications: newSpecifications,
-                        });
-                      }}
-                      placeholder="Specification value"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        const newSpecifications =
-                          editingProduct.specifications?.filter(
-                            (_, i) => i !== index
-                          );
-                        setEditingProduct({
-                          ...editingProduct,
-                          specifications: newSpecifications,
-                        });
-                      }}
+                {editingProduct.specifications?.map((spec, index) => {
+                  const specWithKey = spec as {
+                    _key?: string;
+                    name: string;
+                    value: string;
+                  };
+                  return (
+                    <div
+                      key={specWithKey._key || index}
+                      className="flex items-center gap-2"
                     >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  </div>
-                ))}
+                      <Input
+                        value={specWithKey.name}
+                        onChange={(e) => {
+                          const newSpecifications = [
+                            ...(editingProduct.specifications || []),
+                          ];
+                          newSpecifications[index].name = e.target.value;
+                          setEditingProduct({
+                            ...editingProduct,
+                            specifications: newSpecifications,
+                          });
+                        }}
+                        placeholder="Specification name"
+                      />
+                      <Input
+                        value={specWithKey.value}
+                        onChange={(e) => {
+                          const newSpecifications = [
+                            ...(editingProduct.specifications || []),
+                          ];
+                          newSpecifications[index].value = e.target.value;
+                          setEditingProduct({
+                            ...editingProduct,
+                            specifications: newSpecifications,
+                          });
+                        }}
+                        placeholder="Specification value"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const newSpecifications =
+                            editingProduct.specifications?.filter(
+                              (_, i) => i !== index
+                            );
+                          setEditingProduct({
+                            ...editingProduct,
+                            specifications: newSpecifications,
+                          });
+                        }}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Tags */}
@@ -1773,7 +1817,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredProducts.map((product) => (
             <div
-              key={product._id}
+              key={product.id}
               className="bg-white rounded-lg shadow-md overflow-hidden transition-shadow duration-300 hover:shadow-xl flex flex-col"
             >
               <div className="relative">
@@ -1793,7 +1837,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                 {product.featured && (
                   <button
                     onClick={() =>
-                      handleToggleFeatured(product._id, product.featured)
+                      handleToggleFeatured(product.id, product.featured)
                     }
                     className="absolute top-2 right-2 bg-yellow-400 text-white p-1 rounded-full hover:bg-yellow-500 transition-colors"
                     title="Featured Product"
@@ -1840,7 +1884,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                         className="flex-1"
                       >
                         <Link
-                          href={`/sites/${site?.subdomain}/products/${product.slug.current}`}
+                          href={`/sites/${site?.subdomain}/products/${product.slug}`}
                           target="_blank"
                         >
                           <Eye className="w-4 h-4 mr-2" />
@@ -1860,7 +1904,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                         variant="ghost"
                         size="sm"
                         onClick={() =>
-                          handleDeleteProduct(product._id, product.title)
+                          handleDeleteProduct(product.id, product.title)
                         }
                       >
                         <Trash2 className="w-4 h-4 text-destructive" />

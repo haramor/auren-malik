@@ -12,7 +12,7 @@ type DisplayProduct = Product | SimplifiedProduct;
 
 // Helper function to get product ID consistently
 const getProductId = (product: DisplayProduct): string => {
-  return "_id" in product ? product._id : product.id;
+  return "id" in product ? product.id : "";
 };
 
 // Helper function to get product title consistently
@@ -32,8 +32,8 @@ const isProductFeatured = (product: DisplayProduct): boolean => {
 
 // Helper function to get product slug consistently
 const getProductSlug = (product: DisplayProduct): string => {
-  if ("slug" in product && product.slug?.current) {
-    return product.slug.current;
+  if ("slug" in product && product.slug) {
+    return product.slug;
   }
   return getProductId(product); // fallback to ID for SimplifiedProduct
 };

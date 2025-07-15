@@ -34,7 +34,7 @@ export default function ProductPageBuilder({
 
   // Mock product for preview
   const mockProduct = {
-    _id: "preview-product",
+    id: "preview-product",
     title: "Sample Product",
     description:
       "This is how your product pages will look. You can customize the layout, sections, and styling.",
@@ -257,7 +257,7 @@ export default function ProductPageBuilder({
               <SectionEditor
                 section={sections.find((s) => s._key === selectedSectionKey)}
                 pages={[]} // Product pages don't need page references
-                siteId={site?._id}
+                siteId={site?.id}
                 onUpdate={updateSection}
                 onDelete={handleDeleteSection}
                 onDuplicate={handleDuplicateSection}
@@ -355,7 +355,7 @@ export default function ProductPageBuilder({
                     secondaryColor={site.secondaryColor}
                     isSelected={selectedSectionKey === section._key}
                     onSelect={setSelectedSectionKey}
-                    siteId={site._id}
+                    siteId={site.id}
                     products={site.products}
                     site={{ subdomain: site.subdomain }}
                     currentProduct={mockProduct}

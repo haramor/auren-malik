@@ -44,7 +44,7 @@ export default function ProductCard({
   className = "",
   siteSubdomain,
 }: ProductCardProps) {
-  const productId = product.id || product._id;
+  const productId = product.id;
   const productSlug =
     typeof product.slug === "string" ? product.slug : product.slug?.current;
   const productName = product.name || product.title || "Untitled Product";

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { serverSanityClient } from '@/lib/sanity'
+import { db } from '@/lib/db'
 // Remove auth check for now - add back when auth setup is complete
 // import { getServerSession } from 'next-auth/next'
 // import { authOptions } from '@/lib/auth'
 import { getTemplate, generateSubdomain, getTemplateSections } from '@/builder/utils'
-import { Site, Page, Section } from '@/types/builder'
+import { Site, Section } from '@/types/builder'
 
 export async function POST(request: NextRequest) {
     try {
@@ -26,30 +26,27 @@ export async function POST(request: NextRequest) {
         // Generate or use custom subdomain
         const subdomain = customSubdomain || generateSubdomain()
 
-        // Check if subdomain is available
-        const existingSite = await serverSanityClient
-            .fetch(`*[_type == "site" && subdomain == $subdomain][0]`, { subdomain })
+        // Check if subdomain is available using Prisma
+        const existingSite = await db.site.findFirst({
+            where: { subdomain }
+        })
 
         if (existingSite) {
             return NextResponse.json({ error: 'Subdomain already taken' }, { status: 409 })
         }
 
-        // Create the site document
-        const site: Omit<Site, '_id' | '_createdAt' | '_updatedAt'> = {
-            userId: 'demo-user', // TODO: Replace with session.user.id when auth is configured
-            subdomain,
-            template: templateId as Site['template'],
-            title: siteTitle || template.name + ' Site',
-            description: `A beautiful ${template.name.toLowerCase()} website`,
-            primaryColor: '#000000',
-            secondaryColor: '#ffffff',
-            pages: [],
-            isPublished: false
-        }
-
-        const createdSite = await serverSanityClient.create({
-            _type: 'site',
-            ...site
+        // Create the site document using Prisma
+        const createdSite = await db.site.create({
+            data: {
+                userId: 'demo-user', // TODO: Replace with session.user.id when auth is configured
+                subdomain,
+                template: templateId as Site['template'],
+                title: siteTitle || template.name + ' Site',
+                description: `A beautiful ${template.name.toLowerCase()} website`,
+                primaryColor: '#000000',
+                secondaryColor: '#ffffff',
+                isPublished: false
+            }
         })
 
         // Create the home page with template sections
@@ -60,26 +57,18 @@ export async function POST(request: NextRequest) {
             sections = hydrateSectionsWithContent(sections, content)
         }
 
-        const homePage: Omit<Page, '_id' | '_createdAt' | '_updatedAt'> = {
-            title: 'Home',
-            slug: { current: 'home' },
-            description: site.description,
-            sections,
-            seoTitle: site.title,
-            seoDescription: site.description,
-            isHomePage: true
-        }
-
-        const createdPage = await serverSanityClient.create({
-            _type: 'page',
-            ...homePage
+        const createdPage = await db.page.create({
+            data: {
+                siteId: createdSite.id,
+                title: 'Home',
+                slug: 'home',
+                description: createdSite.description,
+                sections: sections as any, // JSON field
+                seoTitle: createdSite.title,
+                seoDescription: createdSite.description,
+                isHomePage: true
+            }
         })
-
-        // Update site with page reference
-        await serverSanityClient
-            .patch(createdSite._id)
-            .set({ pages: [{ _type: 'reference', _ref: createdPage._id }] })
-            .commit()
 
         return NextResponse.json({
             success: true,
@@ -171,15 +160,13 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'Site ID required' }, { status: 400 })
         }
 
-        // Fetch site with populated pages
-        const site = await serverSanityClient.fetch(`
-      *[_type == "site" && _id == $siteId][0] {
-        ...,
-        pages[]-> {
-          ...
-        }
-      }
-    `, { siteId })
+        // Fetch site with populated pages using Prisma
+        const site = await db.site.findFirst({
+            where: { id: siteId },
+            include: {
+                pages: true
+            }
+        })
 
         if (!site) {
             return NextResponse.json({ error: 'Site not found' }, { status: 404 })

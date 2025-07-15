@@ -230,7 +230,7 @@ export function ProductDetailsSectionComponent({
 
       // Use the new multi-variant system with selectedOptions
       secureAddToCart(
-        currentProduct._id,
+        currentProduct.id,
         selectedDimensions,
         undefined,
         quantity

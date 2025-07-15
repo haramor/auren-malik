@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { serverSanityClient } from '@/lib/sanity'
+import { db } from '@/lib/db'
 
 export async function GET(request: NextRequest) {
     try {
@@ -19,11 +19,10 @@ export async function GET(request: NextRequest) {
             })
         }
 
-        // Check if subdomain already exists
-        const existingSubdomain = await serverSanityClient.fetch(
-            `*[_type == "site" && subdomain == $subdomain][0]`,
-            { subdomain }
-        )
+        // Check if subdomain already exists using Prisma
+        const existingSubdomain = await db.site.findFirst({
+            where: { subdomain }
+        })
 
         return NextResponse.json({
             available: !existingSubdomain,

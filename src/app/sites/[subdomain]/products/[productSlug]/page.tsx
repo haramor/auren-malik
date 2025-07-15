@@ -45,9 +45,7 @@ export default function ProductPage({ params }: ProductPageProps) {
 
         // Find the product by slug
         const targetProduct = siteData.products?.find(
-          (p: Product) =>
-            (typeof p.slug === "string" ? p.slug : p.slug?.current) ===
-              productSlug || p._id === productSlug
+          (p: Product) => p.slug === productSlug || p.id === productSlug
         );
 
         if (!targetProduct) {
@@ -129,7 +127,7 @@ export default function ProductPage({ params }: ProductPageProps) {
             isPreview={false}
             primaryColor={site.primaryColor}
             secondaryColor={site.secondaryColor}
-            siteId={site._id}
+            siteId={site.id}
             products={site.products}
             site={{ subdomain: site.subdomain }}
             currentProduct={product} // Pass the current product to sections

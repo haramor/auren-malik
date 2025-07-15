@@ -9,7 +9,7 @@ import type { Product } from "@/lib/api";
 
 // Local extension of Product to include converted-field aliases used in the grid code
 type DisplayProduct = Product & {
-  id?: string; // alias of _id after conversion
+  id?: string; // alias of id after conversion
   name?: string; // alias of title after conversion
   priceInCents?: number; // ensured cents pricing
 };
@@ -47,13 +47,13 @@ export function FitnessProductGridSectionComponent({
   // Filter products by selectedProducts if we have selectedProducts and passedProducts
   if (passedProducts && section.selectedProducts?.length) {
     const filteredProducts = passedProducts.filter((product: DisplayProduct) =>
-      section.selectedProducts!.includes((product._id ?? product.id) as string)
+      section.selectedProducts!.includes((product.id ?? product.id) as string)
     );
 
     // Maintain the order specified in selectedProducts
     const orderedProducts = section.selectedProducts
       .map((id) =>
-        filteredProducts.find((p: DisplayProduct) => (p._id ?? p.id) === id)
+        filteredProducts.find((p: DisplayProduct) => (p.id ?? p.id) === id)
       )
       .filter(Boolean) as DisplayProduct[];
 
@@ -66,7 +66,7 @@ export function FitnessProductGridSectionComponent({
     fetchedProductsCount: fetchedProducts?.length,
     selectedProductsCount: section.selectedProducts?.length,
     filteredProductsCount: products?.length,
-    currentProduct: currentProduct?._id,
+    currentProduct: currentProduct?.id,
     isPreview,
     siteId,
     selectedProducts: section.selectedProducts,
@@ -76,8 +76,8 @@ export function FitnessProductGridSectionComponent({
   if (currentProduct && products) {
     const originalCount = products.length;
     products = products.filter((product: DisplayProduct) => {
-      const currentId = currentProduct._id ?? currentProduct.id;
-      const prodId = product._id ?? product.id;
+      const currentId = currentProduct.id ?? currentProduct.id;
+      const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
     console.log(
@@ -157,7 +157,7 @@ FitnessProductGridProps) {
 
   if (selectedProducts.length > 0) {
     filteredProducts = filteredProducts.filter((product: DisplayProduct) =>
-      selectedProducts.includes((product._id ?? product.id) as string)
+      selectedProducts.includes((product.id ?? product.id) as string)
     );
   }
 
@@ -222,7 +222,7 @@ FitnessProductGridProps) {
         <div className={`grid ${gridColsClass} gap-8`}>
           {filteredProducts.map((product) => (
             <div
-              key={product._id || product.id || "unknown"}
+              key={product.id || product.id || "unknown"}
               className="group bg-white rounded-2xl shadow-xl border-4 border-green-400/30 hover:border-orange-400/60 transition-all duration-300 p-4 flex flex-col"
             >
               <div className="relative aspect-[3/4] bg-gradient-to-br from-green-100 via-blue-100 to-orange-100 mb-4 overflow-hidden rounded-xl flex items-center justify-center">
@@ -286,12 +286,12 @@ FitnessProductGridProps) {
                         ? `https://${site.subdomain}.tryelevyn.com/products/${
                             typeof product.slug === "string"
                               ? product.slug
-                              : product.slug?.current || "untitled"
+                              : product.slug || "untitled"
                           }`
                         : `/products/${
                             typeof product.slug === "string"
                               ? product.slug
-                              : product.slug?.current || "untitled"
+                              : product.slug || "untitled"
                           }`
                     }
                     className="block"

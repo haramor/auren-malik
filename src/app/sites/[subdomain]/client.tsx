@@ -291,7 +291,7 @@ export default function SubdomainClient({
                 isPreview={false}
                 primaryColor={site.primaryColor}
                 secondaryColor={site.secondaryColor}
-                siteId={site._id}
+                siteId={site.id}
                 products={site.products}
                 site={{ subdomain: site.subdomain }}
               />

@@ -14,7 +14,7 @@ export interface ProductGridProps {
   description?: string;
   products: Array<{
     id?: string;
-    _id?: string; // Alternative ID field from Sanity
+    _id?: string; // Add legacy _id field
     name?: string;
     title?: string; // Sanity uses 'title' instead of 'name'
     description?: string | null;

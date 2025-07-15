@@ -13,7 +13,7 @@ export interface RichTextBlock extends Record<string, unknown> {
 
 // Site Types
 export interface Site {
-    _id: string
+    id: string
     userId: string
     subdomain: string
     template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
@@ -44,24 +44,22 @@ export interface Site {
     productPageTemplate?: {
         sections: Section[]
     }
-    _createdAt: string
-    _updatedAt: string
+    createdAt: string
+    updatedAt: string
 }
 
 // Page Types
 export interface Page {
-    _id: string
+    id: string
     title: string
-    slug: {
-        current: string
-    }
+    slug: string
     description?: string
     sections: Section[]
     seoTitle?: string
     seoDescription?: string
     isHomePage: boolean
-    _createdAt: string
-    _updatedAt: string
+    createdAt: string
+    updatedAt: string
 }
 
 // Section Types
