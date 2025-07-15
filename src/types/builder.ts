@@ -249,6 +249,9 @@ export interface EcommerceHeroSection extends BaseSection {
     }
     backgroundColor?: string
     textColor?: string
+    titleColor?: string
+    subtitleColor?: string
+    descriptionColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
 }

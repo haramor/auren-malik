@@ -17,12 +17,24 @@ export interface EcommerceHeroProps {
   primaryButton?: {
     text: string;
     href: string;
-    variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+    variant?:
+      | "default"
+      | "destructive"
+      | "outline"
+      | "secondary"
+      | "ghost"
+      | "link";
   };
   secondaryButton?: {
     text: string;
     href: string;
-    variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+    variant?:
+      | "default"
+      | "destructive"
+      | "outline"
+      | "secondary"
+      | "ghost"
+      | "link";
   };
   heroImage?: {
     src: string;
@@ -35,6 +47,9 @@ export interface EcommerceHeroProps {
   layout?: "centered" | "split";
   showGlowEffects?: boolean;
   className?: string;
+  titleColor?: string;
+  subtitleColor?: string;
+  descriptionColor?: string;
 }
 
 export default function EcommerceHero({
@@ -50,6 +65,9 @@ export default function EcommerceHero({
   layout = "split",
   showGlowEffects = true,
   className = "",
+  titleColor,
+  subtitleColor,
+  descriptionColor,
 }: EcommerceHeroProps) {
   const glowElements = showGlowEffects && (
     <>
@@ -58,27 +76,58 @@ export default function EcommerceHero({
     </>
   );
 
+  // Determine background color style/class
+  const isHexBg = backgroundColor && backgroundColor.startsWith("#");
+  const sectionStyle = isHexBg ? { backgroundColor } : undefined;
+  const sectionClass = `relative py-20 ${
+    !isHexBg ? backgroundColor : ""
+  } ${textColor} overflow-hidden ${className}`;
+
+  // Determine badge color style/class
+  const badgeColor = badge?.color;
+  const isHexBadge = badgeColor && badgeColor.startsWith("#");
+  const badgeStyle = isHexBadge ? { backgroundColor: badgeColor } : undefined;
+  const badgeClass = `inline-block px-3 py-1 text-sm rounded-full text-white w-fit mx-auto ${
+    !isHexBadge && badgeColor ? `bg-[${badgeColor}]` : ""
+  }`;
+
+  // Inline styles for text colors
+  const titleStyle = titleColor ? { color: titleColor } : undefined;
+  const subtitleStyle = subtitleColor ? { color: subtitleColor } : undefined;
+  const descriptionStyle = descriptionColor
+    ? { color: descriptionColor }
+    : undefined;
+
   if (layout === "centered") {
     return (
-      <section className={`relative ${backgroundColor} py-20 ${textColor} overflow-hidden ${className}`}>
+      <section className={sectionClass} style={sectionStyle}>
         {glowElements}
         <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32 relative z-10">
           <div className="text-center space-y-6 max-w-4xl mx-auto">
-            {badge && (
-              <span className={`inline-block px-3 py-1 text-sm rounded-full bg-blue-500 text-white w-fit mx-auto ${badge.color ? `bg-${badge.color}` : ''}`}>
+            {badge && badge.text && (
+              <span className={badgeClass} style={badgeStyle}>
                 {badge.text}
               </span>
             )}
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+            <h1
+              className="text-4xl md:text-6xl font-bold tracking-tight"
+              style={titleStyle}
+            >
               {title}
             </h1>
             {subtitle && (
-              <h2 className="text-2xl md:text-3xl font-semibold text-gray-300">
+              <h2
+                className="text-2xl md:text-3xl font-semibold"
+                style={subtitleStyle}
+              >
                 {subtitle}
               </h2>
             )}
             {description && (
-              <p className="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto">
+              <p
+                className="text-xl leading-relaxed max-w-2xl mx-auto"
+                style={descriptionStyle}
+              >
                 {description}
               </p>
             )}
@@ -125,26 +174,32 @@ export default function EcommerceHero({
   }
 
   return (
-    <section className={`relative ${backgroundColor} py-20 ${textColor} overflow-hidden ${className}`}>
+    <section className={sectionClass} style={sectionStyle}>
       {glowElements}
       <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32 relative z-10">
         <div className="flex justify-between lg:items-center gap-16 flex-col lg:flex-row">
           <div className="space-y-6 max-w-[500px]">
-            {badge && (
-              <span className={`inline-block px-3 py-1 text-sm rounded-full bg-blue-500 text-white w-fit ${badge.color ? `bg-${badge.color}` : ''}`}>
+            {badge && badge.text && (
+              <span className={badgeClass} style={badgeStyle}>
                 {badge.text}
               </span>
             )}
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+            <h1
+              className="text-4xl md:text-6xl font-bold tracking-tight"
+              style={titleStyle}
+            >
               {title}
             </h1>
             {subtitle && (
-              <h2 className="text-2xl md:text-3xl font-semibold text-gray-300">
+              <h2
+                className="text-2xl md:text-3xl font-semibold"
+                style={subtitleStyle}
+              >
                 {subtitle}
               </h2>
             )}
             {description && (
-              <p className="text-xl text-gray-400 leading-relaxed">
+              <p className="text-xl leading-relaxed" style={descriptionStyle}>
                 {description}
               </p>
             )}
@@ -191,4 +246,4 @@ export default function EcommerceHero({
       </div>
     </section>
   );
-} 
+}

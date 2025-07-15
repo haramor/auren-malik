@@ -282,8 +282,9 @@ export function SectionEditor({
                   setLocalSection({
                     ...ecommerceHeroSection,
                     badge: {
+                      text: ecommerceHeroSection.badge?.text || "",
                       ...ecommerceHeroSection.badge,
-                      text: e.target.value,
+                      color: e.target.value,
                     },
                   })
                 }
@@ -348,6 +349,106 @@ export function SectionEditor({
                 <option value="split">Split</option>
                 <option value="centered">Centered</option>
               </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Background Color
+              </label>
+              <input
+                type="color"
+                value={ecommerceHeroSection.backgroundColor || "#111111"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    backgroundColor: e.target.value,
+                  })
+                }
+                className="w-16 h-10 border border-gray-300 rounded-md"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Badge Color
+              </label>
+              <input
+                type="color"
+                value={ecommerceHeroSection.badge?.color || "#3b82f6"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    badge: {
+                      text: ecommerceHeroSection.badge?.text || "",
+                      ...ecommerceHeroSection.badge,
+                      color: e.target.value,
+                    },
+                  })
+                }
+                className="w-16 h-10 border border-gray-300 rounded-md"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Text Color
+              </label>
+              <input
+                type="color"
+                value={ecommerceHeroSection.textColor || "#ffffff"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    textColor: e.target.value,
+                  })
+                }
+                className="w-16 h-10 border border-gray-300 rounded-md"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Title Color
+              </label>
+              <input
+                type="color"
+                value={ecommerceHeroSection.titleColor || "#ffffff"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    titleColor: e.target.value,
+                  })
+                }
+                className="w-16 h-10 border border-gray-300 rounded-md"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subtitle Color
+              </label>
+              <input
+                type="color"
+                value={ecommerceHeroSection.subtitleColor || "#cccccc"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    subtitleColor: e.target.value,
+                  })
+                }
+                className="w-16 h-10 border border-gray-300 rounded-md"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description Color
+              </label>
+              <input
+                type="color"
+                value={ecommerceHeroSection.descriptionColor || "#bbbbbb"}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    descriptionColor: e.target.value,
+                  })
+                }
+                className="w-16 h-10 border border-gray-300 rounded-md"
+              />
             </div>
           </div>
         );
@@ -1405,8 +1506,9 @@ export function SectionEditor({
                   setLocalSection({
                     ...fashionEcommerceHeroSection,
                     badge: {
+                      text: ecommerceHeroSection.badge?.text || "",
                       ...fashionEcommerceHeroSection.badge,
-                      text: e.target.value,
+                      color: e.target.value,
                     },
                   })
                 }
@@ -2196,8 +2298,9 @@ export function SectionEditor({
                   setLocalSection({
                     ...fitnessEcommerceHeroSection,
                     badge: {
+                      text: ecommerceHeroSection.badge?.text || "",
                       ...fitnessEcommerceHeroSection.badge,
-                      text: e.target.value,
+                      color: e.target.value,
                     },
                   })
                 }
@@ -3116,8 +3219,9 @@ export function SectionEditor({
                   setLocalSection({
                     ...performanceHeroSection,
                     badge: {
+                      text: ecommerceHeroSection.badge?.text || "",
                       ...performanceHeroSection.badge,
-                      text: e.target.value,
+                      color: e.target.value,
                     },
                   })
                 }
@@ -3650,8 +3754,9 @@ export function SectionEditor({
                       setLocalSection({
                         ...taviHeroSection,
                         badge: {
+                          text: ecommerceHeroSection.badge?.text || "",
                           ...taviHeroSection.badge,
-                          text: e.target.value,
+                          color: e.target.value,
                         },
                       })
                     }
@@ -3827,9 +3932,7 @@ export function SectionEditor({
             {siteId && (
               <ProductSelector
                 siteId={siteId}
-                selectedProductIds={
-                  taviGridSection.selectedProducts || []
-                }
+                selectedProductIds={taviGridSection.selectedProducts || []}
                 onProductsChange={(productIds) =>
                   setLocalSection({
                     ...taviGridSection,
@@ -3926,7 +4029,7 @@ export function SectionEditor({
                 placeholder="Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style."
               />
             </div>
-            
+
             {/* Company Section */}
             <div className="space-y-2">
               <div className="flex items-center gap-2">
@@ -3942,7 +4045,10 @@ export function SectionEditor({
                   }
                   className="rounded border-gray-300"
                 />
-                <label htmlFor="showCompanySection" className="text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="showCompanySection"
+                  className="text-sm font-medium text-gray-700"
+                >
                   Show Company Section
                 </label>
               </div>
@@ -3970,22 +4076,28 @@ export function SectionEditor({
                       Company Links
                     </label>
                     <div className="space-y-3">
-                      {(taviFooterSection.companyLinks || [
-                        { name: 'About Us', href: '/about' },
-                        { name: 'Contact Us', href: '/contact' }
-                      ]).map((link: any, index: number) => (
+                      {(
+                        taviFooterSection.companyLinks || [
+                          { name: "About Us", href: "/about" },
+                          { name: "Contact Us", href: "/contact" },
+                        ]
+                      ).map((link: any, index: number) => (
                         <div key={index} className="flex gap-2 items-start">
                           <div className="flex-1">
                             <input
                               type="text"
                               value={link.name || ""}
                               onChange={(e) => {
-                                const currentLinks = taviFooterSection.companyLinks || [
-                                  { name: 'About Us', href: '/about' },
-                                  { name: 'Contact Us', href: '/contact' }
-                                ];
+                                const currentLinks =
+                                  taviFooterSection.companyLinks || [
+                                    { name: "About Us", href: "/about" },
+                                    { name: "Contact Us", href: "/contact" },
+                                  ];
                                 const newLinks = [...currentLinks];
-                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                newLinks[index] = {
+                                  ...newLinks[index],
+                                  name: e.target.value,
+                                };
                                 setLocalSection({
                                   ...taviFooterSection,
                                   companyLinks: newLinks,
@@ -4000,12 +4112,16 @@ export function SectionEditor({
                               type="text"
                               value={link.href || ""}
                               onChange={(e) => {
-                                const currentLinks = taviFooterSection.companyLinks || [
-                                  { name: 'About Us', href: '/about' },
-                                  { name: 'Contact Us', href: '/contact' }
-                                ];
+                                const currentLinks =
+                                  taviFooterSection.companyLinks || [
+                                    { name: "About Us", href: "/about" },
+                                    { name: "Contact Us", href: "/contact" },
+                                  ];
                                 const newLinks = [...currentLinks];
-                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                newLinks[index] = {
+                                  ...newLinks[index],
+                                  href: e.target.value,
+                                };
                                 setLocalSection({
                                   ...taviFooterSection,
                                   companyLinks: newLinks,
@@ -4018,11 +4134,14 @@ export function SectionEditor({
                           <button
                             type="button"
                             onClick={() => {
-                              const currentLinks = taviFooterSection.companyLinks || [
-                                { name: 'About Us', href: '/about' },
-                                { name: 'Contact Us', href: '/contact' }
-                              ];
-                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              const currentLinks =
+                                taviFooterSection.companyLinks || [
+                                  { name: "About Us", href: "/about" },
+                                  { name: "Contact Us", href: "/contact" },
+                                ];
+                              const newLinks = currentLinks.filter(
+                                (_: any, i: number) => i !== index
+                              );
                               setLocalSection({
                                 ...taviFooterSection,
                                 companyLinks: newLinks,
@@ -4037,11 +4156,15 @@ export function SectionEditor({
                       <button
                         type="button"
                         onClick={() => {
-                          const currentLinks = taviFooterSection.companyLinks || [
-                            { name: 'About Us', href: '/about' },
-                            { name: 'Contact Us', href: '/contact' }
+                          const currentLinks =
+                            taviFooterSection.companyLinks || [
+                              { name: "About Us", href: "/about" },
+                              { name: "Contact Us", href: "/contact" },
+                            ];
+                          const newLinks = [
+                            ...currentLinks,
+                            { name: "", href: "" },
                           ];
-                          const newLinks = [...currentLinks, { name: "", href: "" }];
                           setLocalSection({
                             ...taviFooterSection,
                             companyLinks: newLinks,
@@ -4072,7 +4195,10 @@ export function SectionEditor({
                   }
                   className="rounded border-gray-300"
                 />
-                <label htmlFor="showSupportSection" className="text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="showSupportSection"
+                  className="text-sm font-medium text-gray-700"
+                >
                   Show Support Section
                 </label>
               </div>
@@ -4100,22 +4226,28 @@ export function SectionEditor({
                       Support Links
                     </label>
                     <div className="space-y-3">
-                      {(taviFooterSection.supportLinks || [
-                        { name: 'Help Center', href: '/help' },
-                        { name: 'Size Guide', href: '/size-guide' }
-                      ]).map((link: any, index: number) => (
+                      {(
+                        taviFooterSection.supportLinks || [
+                          { name: "Help Center", href: "/help" },
+                          { name: "Size Guide", href: "/size-guide" },
+                        ]
+                      ).map((link: any, index: number) => (
                         <div key={index} className="flex gap-2 items-start">
                           <div className="flex-1">
                             <input
                               type="text"
                               value={link.name || ""}
                               onChange={(e) => {
-                                const currentLinks = taviFooterSection.supportLinks || [
-                                  { name: 'Help Center', href: '/help' },
-                                  { name: 'Size Guide', href: '/size-guide' }
-                                ];
+                                const currentLinks =
+                                  taviFooterSection.supportLinks || [
+                                    { name: "Help Center", href: "/help" },
+                                    { name: "Size Guide", href: "/size-guide" },
+                                  ];
                                 const newLinks = [...currentLinks];
-                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                newLinks[index] = {
+                                  ...newLinks[index],
+                                  name: e.target.value,
+                                };
                                 setLocalSection({
                                   ...taviFooterSection,
                                   supportLinks: newLinks,
@@ -4130,12 +4262,16 @@ export function SectionEditor({
                               type="text"
                               value={link.href || ""}
                               onChange={(e) => {
-                                const currentLinks = taviFooterSection.supportLinks || [
-                                  { name: 'Help Center', href: '/help' },
-                                  { name: 'Size Guide', href: '/size-guide' }
-                                ];
+                                const currentLinks =
+                                  taviFooterSection.supportLinks || [
+                                    { name: "Help Center", href: "/help" },
+                                    { name: "Size Guide", href: "/size-guide" },
+                                  ];
                                 const newLinks = [...currentLinks];
-                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                newLinks[index] = {
+                                  ...newLinks[index],
+                                  href: e.target.value,
+                                };
                                 setLocalSection({
                                   ...taviFooterSection,
                                   supportLinks: newLinks,
@@ -4148,11 +4284,14 @@ export function SectionEditor({
                           <button
                             type="button"
                             onClick={() => {
-                              const currentLinks = taviFooterSection.supportLinks || [
-                                { name: 'Help Center', href: '/help' },
-                                { name: 'Size Guide', href: '/size-guide' }
-                              ];
-                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              const currentLinks =
+                                taviFooterSection.supportLinks || [
+                                  { name: "Help Center", href: "/help" },
+                                  { name: "Size Guide", href: "/size-guide" },
+                                ];
+                              const newLinks = currentLinks.filter(
+                                (_: any, i: number) => i !== index
+                              );
                               setLocalSection({
                                 ...taviFooterSection,
                                 supportLinks: newLinks,
@@ -4167,11 +4306,15 @@ export function SectionEditor({
                       <button
                         type="button"
                         onClick={() => {
-                          const currentLinks = taviFooterSection.supportLinks || [
-                            { name: 'Help Center', href: '/help' },
-                            { name: 'Size Guide', href: '/size-guide' }
+                          const currentLinks =
+                            taviFooterSection.supportLinks || [
+                              { name: "Help Center", href: "/help" },
+                              { name: "Size Guide", href: "/size-guide" },
+                            ];
+                          const newLinks = [
+                            ...currentLinks,
+                            { name: "", href: "" },
                           ];
-                          const newLinks = [...currentLinks, { name: "", href: "" }];
                           setLocalSection({
                             ...taviFooterSection,
                             supportLinks: newLinks,
@@ -4202,7 +4345,10 @@ export function SectionEditor({
                   }
                   className="rounded border-gray-300"
                 />
-                <label htmlFor="showLegalSection" className="text-sm font-medium text-gray-700">
+                <label
+                  htmlFor="showLegalSection"
+                  className="text-sm font-medium text-gray-700"
+                >
                   Show Legal Section (Privacy Policy & Terms)
                 </label>
               </div>
@@ -4213,22 +4359,34 @@ export function SectionEditor({
                       Legal Links
                     </label>
                     <div className="space-y-3">
-                      {(taviFooterSection.legalLinks || [
-                        { name: 'Privacy Policy', href: '/privacy' },
-                        { name: 'Terms of Service', href: '/terms' }
-                      ]).map((link: any, index: number) => (
+                      {(
+                        taviFooterSection.legalLinks || [
+                          { name: "Privacy Policy", href: "/privacy" },
+                          { name: "Terms of Service", href: "/terms" },
+                        ]
+                      ).map((link: any, index: number) => (
                         <div key={index} className="flex gap-2 items-start">
                           <div className="flex-1">
                             <input
                               type="text"
                               value={link.name || ""}
                               onChange={(e) => {
-                                const currentLinks = taviFooterSection.legalLinks || [
-                                  { name: 'Privacy Policy', href: '/privacy' },
-                                  { name: 'Terms of Service', href: '/terms' }
-                                ];
+                                const currentLinks =
+                                  taviFooterSection.legalLinks || [
+                                    {
+                                      name: "Privacy Policy",
+                                      href: "/privacy",
+                                    },
+                                    {
+                                      name: "Terms of Service",
+                                      href: "/terms",
+                                    },
+                                  ];
                                 const newLinks = [...currentLinks];
-                                newLinks[index] = { ...newLinks[index], name: e.target.value };
+                                newLinks[index] = {
+                                  ...newLinks[index],
+                                  name: e.target.value,
+                                };
                                 setLocalSection({
                                   ...taviFooterSection,
                                   legalLinks: newLinks,
@@ -4243,12 +4401,22 @@ export function SectionEditor({
                               type="text"
                               value={link.href || ""}
                               onChange={(e) => {
-                                const currentLinks = taviFooterSection.legalLinks || [
-                                  { name: 'Privacy Policy', href: '/privacy' },
-                                  { name: 'Terms of Service', href: '/terms' }
-                                ];
+                                const currentLinks =
+                                  taviFooterSection.legalLinks || [
+                                    {
+                                      name: "Privacy Policy",
+                                      href: "/privacy",
+                                    },
+                                    {
+                                      name: "Terms of Service",
+                                      href: "/terms",
+                                    },
+                                  ];
                                 const newLinks = [...currentLinks];
-                                newLinks[index] = { ...newLinks[index], href: e.target.value };
+                                newLinks[index] = {
+                                  ...newLinks[index],
+                                  href: e.target.value,
+                                };
                                 setLocalSection({
                                   ...taviFooterSection,
                                   legalLinks: newLinks,
@@ -4261,11 +4429,14 @@ export function SectionEditor({
                           <button
                             type="button"
                             onClick={() => {
-                              const currentLinks = taviFooterSection.legalLinks || [
-                                { name: 'Privacy Policy', href: '/privacy' },
-                                { name: 'Terms of Service', href: '/terms' }
-                              ];
-                              const newLinks = currentLinks.filter((_: any, i: number) => i !== index);
+                              const currentLinks =
+                                taviFooterSection.legalLinks || [
+                                  { name: "Privacy Policy", href: "/privacy" },
+                                  { name: "Terms of Service", href: "/terms" },
+                                ];
+                              const newLinks = currentLinks.filter(
+                                (_: any, i: number) => i !== index
+                              );
                               setLocalSection({
                                 ...taviFooterSection,
                                 legalLinks: newLinks,
@@ -4281,10 +4452,13 @@ export function SectionEditor({
                         type="button"
                         onClick={() => {
                           const currentLinks = taviFooterSection.legalLinks || [
-                            { name: 'Privacy Policy', href: '/privacy' },
-                            { name: 'Terms of Service', href: '/terms' }
+                            { name: "Privacy Policy", href: "/privacy" },
+                            { name: "Terms of Service", href: "/terms" },
                           ];
-                          const newLinks = [...currentLinks, { name: "", href: "" }];
+                          const newLinks = [
+                            ...currentLinks,
+                            { name: "", href: "" },
+                          ];
                           setLocalSection({
                             ...taviFooterSection,
                             legalLinks: newLinks,
@@ -4323,7 +4497,7 @@ export function SectionEditor({
                 placeholder="Minimalist"
               />
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Logo Image
@@ -4357,15 +4531,17 @@ export function SectionEditor({
               </label>
               {(() => {
                 // Ensure we have default navigation items if none exist
-                const currentNav = minimalistHeaderSection.navigation && minimalistHeaderSection.navigation.length > 0 
-                  ? minimalistHeaderSection.navigation 
-                  : [
-                      { name: 'Shop', href: '/products' },
-                      { name: 'Lookbook', href: '/lookbook' },
-                      { name: 'About', href: '/about' },
-                      { name: 'Contact', href: '/contact' }
-                    ];
-                
+                const currentNav =
+                  minimalistHeaderSection.navigation &&
+                  minimalistHeaderSection.navigation.length > 0
+                    ? minimalistHeaderSection.navigation
+                    : [
+                        { name: "Shop", href: "/products" },
+                        { name: "Lookbook", href: "/lookbook" },
+                        { name: "About", href: "/about" },
+                        { name: "Contact", href: "/contact" },
+                      ];
+
                 return currentNav.map((item: any, index: number) => (
                   <div key={index} className="flex gap-2 mb-2">
                     <input
@@ -4398,7 +4574,9 @@ export function SectionEditor({
                     />
                     <Button
                       onClick={() => {
-                        const newNav = currentNav.filter((_: any, i: number) => i !== index);
+                        const newNav = currentNav.filter(
+                          (_: any, i: number) => i !== index
+                        );
                         setLocalSection({
                           ...minimalistHeaderSection,
                           navigation: newNav,
@@ -4414,14 +4592,16 @@ export function SectionEditor({
               })()}
               <Button
                 onClick={() => {
-                  const currentNav = minimalistHeaderSection.navigation && minimalistHeaderSection.navigation.length > 0 
-                    ? minimalistHeaderSection.navigation 
-                    : [
-                        { name: 'Shop', href: '/products' },
-                        { name: 'Lookbook', href: '/lookbook' },
-                        { name: 'About', href: '/about' },
-                        { name: 'Contact', href: '/contact' }
-                      ];
+                  const currentNav =
+                    minimalistHeaderSection.navigation &&
+                    minimalistHeaderSection.navigation.length > 0
+                      ? minimalistHeaderSection.navigation
+                      : [
+                          { name: "Shop", href: "/products" },
+                          { name: "Lookbook", href: "/lookbook" },
+                          { name: "About", href: "/about" },
+                          { name: "Contact", href: "/contact" },
+                        ];
                   const newNav = [...currentNav, { name: "", href: "" }];
                   setLocalSection({
                     ...minimalistHeaderSection,
@@ -4507,15 +4687,17 @@ export function SectionEditor({
 
       case "minimalistEcommerceHero":
         const minimalistHeroSection = localSection as any;
-        const currentNav = minimalistHeroSection.navigation && minimalistHeroSection.navigation.length > 0 
-          ? minimalistHeroSection.navigation 
-          : [
-              { name: 'All', href: '/products' },
-              { name: 'Tops', href: '/products/tops' },
-              { name: 'Bottoms', href: '/products/bottoms' },
-              { name: 'Sale', href: '/products/sale' }
-            ];
-        
+        const currentNav =
+          minimalistHeroSection.navigation &&
+          minimalistHeroSection.navigation.length > 0
+            ? minimalistHeroSection.navigation
+            : [
+                { name: "All", href: "/products" },
+                { name: "Tops", href: "/products/tops" },
+                { name: "Bottoms", href: "/products/bottoms" },
+                { name: "Sale", href: "/products/sale" },
+              ];
+
         return (
           <div className="space-y-4">
             <div>
@@ -4534,7 +4716,10 @@ export function SectionEditor({
                         value={item.name || ""}
                         onChange={(e) => {
                           const newNav = [...currentNav];
-                          newNav[index] = { ...newNav[index], name: e.target.value };
+                          newNav[index] = {
+                            ...newNav[index],
+                            name: e.target.value,
+                          };
                           setLocalSection({
                             ...minimalistHeroSection,
                             navigation: newNav,
@@ -4553,7 +4738,10 @@ export function SectionEditor({
                         value={item.href || ""}
                         onChange={(e) => {
                           const newNav = [...currentNav];
-                          newNav[index] = { ...newNav[index], href: e.target.value };
+                          newNav[index] = {
+                            ...newNav[index],
+                            href: e.target.value,
+                          };
                           setLocalSection({
                             ...minimalistHeroSection,
                             navigation: newNav,
@@ -4567,7 +4755,9 @@ export function SectionEditor({
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        const newNav = currentNav.filter((_: any, i: number) => i !== index);
+                        const newNav = currentNav.filter(
+                          (_: any, i: number) => i !== index
+                        );
                         setLocalSection({
                           ...minimalistHeroSection,
                           navigation: newNav,
@@ -4622,7 +4812,6 @@ export function SectionEditor({
         const minimalistProductGridSection = localSection as any;
         return (
           <div className="space-y-4">
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Grid Columns
@@ -4664,7 +4853,6 @@ export function SectionEditor({
               />
             </div>
 
-
             <div className="space-y-2">
               <label className="flex items-center">
                 <input
@@ -4689,7 +4877,9 @@ export function SectionEditor({
                 </label>
                 <ProductSelector
                   siteId={siteId}
-                  selectedProductIds={minimalistProductGridSection.selectedProducts || []}
+                  selectedProductIds={
+                    minimalistProductGridSection.selectedProducts || []
+                  }
                   onProductsChange={(productIds) =>
                     setLocalSection({
                       ...minimalistProductGridSection,
@@ -4776,54 +4966,66 @@ export function SectionEditor({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Company Links
               </label>
-              {minimalistFooterSection.companyLinks?.map((link: any, index: number) => (
-                <div key={index} className="flex gap-2 mb-2">
-                  <input
-                    type="text"
-                    value={link.name || ""}
-                    onChange={(e) => {
-                      const newLinks = [...(minimalistFooterSection.companyLinks || [])];
-                      newLinks[index] = { ...link, name: e.target.value };
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        companyLinks: newLinks,
-                      });
-                    }}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="Link Name"
-                  />
-                  <input
-                    type="text"
-                    value={link.href || ""}
-                    onChange={(e) => {
-                      const newLinks = [...(minimalistFooterSection.companyLinks || [])];
-                      newLinks[index] = { ...link, href: e.target.value };
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        companyLinks: newLinks,
-                      });
-                    }}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="/link"
-                  />
-                  <Button
-                    onClick={() => {
-                      const newLinks = minimalistFooterSection.companyLinks?.filter((_: any, i: number) => i !== index);
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        companyLinks: newLinks,
-                      });
-                    }}
-                    variant="outline"
-                    size="sm"
-                  >
-                    ×
-                  </Button>
-                </div>
-              ))}
+              {minimalistFooterSection.companyLinks?.map(
+                (link: any, index: number) => (
+                  <div key={index} className="flex gap-2 mb-2">
+                    <input
+                      type="text"
+                      value={link.name || ""}
+                      onChange={(e) => {
+                        const newLinks = [
+                          ...(minimalistFooterSection.companyLinks || []),
+                        ];
+                        newLinks[index] = { ...link, name: e.target.value };
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          companyLinks: newLinks,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Link Name"
+                    />
+                    <input
+                      type="text"
+                      value={link.href || ""}
+                      onChange={(e) => {
+                        const newLinks = [
+                          ...(minimalistFooterSection.companyLinks || []),
+                        ];
+                        newLinks[index] = { ...link, href: e.target.value };
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          companyLinks: newLinks,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="/link"
+                    />
+                    <Button
+                      onClick={() => {
+                        const newLinks =
+                          minimalistFooterSection.companyLinks?.filter(
+                            (_: any, i: number) => i !== index
+                          );
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          companyLinks: newLinks,
+                        });
+                      }}
+                      variant="outline"
+                      size="sm"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                )
+              )}
               <Button
                 onClick={() => {
-                  const newLinks = [...(minimalistFooterSection.companyLinks || []), { name: "", href: "" }];
+                  const newLinks = [
+                    ...(minimalistFooterSection.companyLinks || []),
+                    { name: "", href: "" },
+                  ];
                   setLocalSection({
                     ...minimalistFooterSection,
                     companyLinks: newLinks,
@@ -4840,54 +5042,66 @@ export function SectionEditor({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Support Links
               </label>
-              {minimalistFooterSection.supportLinks?.map((link: any, index: number) => (
-                <div key={index} className="flex gap-2 mb-2">
-                  <input
-                    type="text"
-                    value={link.name || ""}
-                    onChange={(e) => {
-                      const newLinks = [...(minimalistFooterSection.supportLinks || [])];
-                      newLinks[index] = { ...link, name: e.target.value };
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        supportLinks: newLinks,
-                      });
-                    }}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="Link Name"
-                  />
-                  <input
-                    type="text"
-                    value={link.href || ""}
-                    onChange={(e) => {
-                      const newLinks = [...(minimalistFooterSection.supportLinks || [])];
-                      newLinks[index] = { ...link, href: e.target.value };
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        supportLinks: newLinks,
-                      });
-                    }}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="/link"
-                  />
-                  <Button
-                    onClick={() => {
-                      const newLinks = minimalistFooterSection.supportLinks?.filter((_: any, i: number) => i !== index);
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        supportLinks: newLinks,
-                      });
-                    }}
-                    variant="outline"
-                    size="sm"
-                  >
-                    ×
-                  </Button>
-                </div>
-              ))}
+              {minimalistFooterSection.supportLinks?.map(
+                (link: any, index: number) => (
+                  <div key={index} className="flex gap-2 mb-2">
+                    <input
+                      type="text"
+                      value={link.name || ""}
+                      onChange={(e) => {
+                        const newLinks = [
+                          ...(minimalistFooterSection.supportLinks || []),
+                        ];
+                        newLinks[index] = { ...link, name: e.target.value };
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          supportLinks: newLinks,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Link Name"
+                    />
+                    <input
+                      type="text"
+                      value={link.href || ""}
+                      onChange={(e) => {
+                        const newLinks = [
+                          ...(minimalistFooterSection.supportLinks || []),
+                        ];
+                        newLinks[index] = { ...link, href: e.target.value };
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          supportLinks: newLinks,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="/link"
+                    />
+                    <Button
+                      onClick={() => {
+                        const newLinks =
+                          minimalistFooterSection.supportLinks?.filter(
+                            (_: any, i: number) => i !== index
+                          );
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          supportLinks: newLinks,
+                        });
+                      }}
+                      variant="outline"
+                      size="sm"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                )
+              )}
               <Button
                 onClick={() => {
-                  const newLinks = [...(minimalistFooterSection.supportLinks || []), { name: "", href: "" }];
+                  const newLinks = [
+                    ...(minimalistFooterSection.supportLinks || []),
+                    { name: "", href: "" },
+                  ];
                   setLocalSection({
                     ...minimalistFooterSection,
                     supportLinks: newLinks,
@@ -4904,54 +5118,66 @@ export function SectionEditor({
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Legal Links
               </label>
-              {minimalistFooterSection.legalLinks?.map((link: any, index: number) => (
-                <div key={index} className="flex gap-2 mb-2">
-                  <input
-                    type="text"
-                    value={link.name || ""}
-                    onChange={(e) => {
-                      const newLinks = [...(minimalistFooterSection.legalLinks || [])];
-                      newLinks[index] = { ...link, name: e.target.value };
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        legalLinks: newLinks,
-                      });
-                    }}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="Link Name"
-                  />
-                  <input
-                    type="text"
-                    value={link.href || ""}
-                    onChange={(e) => {
-                      const newLinks = [...(minimalistFooterSection.legalLinks || [])];
-                      newLinks[index] = { ...link, href: e.target.value };
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        legalLinks: newLinks,
-                      });
-                    }}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="/link"
-                  />
-                  <Button
-                    onClick={() => {
-                      const newLinks = minimalistFooterSection.legalLinks?.filter((_: any, i: number) => i !== index);
-                      setLocalSection({
-                        ...minimalistFooterSection,
-                        legalLinks: newLinks,
-                      });
-                    }}
-                    variant="outline"
-                    size="sm"
-                  >
-                    ×
-                  </Button>
-                </div>
-              ))}
+              {minimalistFooterSection.legalLinks?.map(
+                (link: any, index: number) => (
+                  <div key={index} className="flex gap-2 mb-2">
+                    <input
+                      type="text"
+                      value={link.name || ""}
+                      onChange={(e) => {
+                        const newLinks = [
+                          ...(minimalistFooterSection.legalLinks || []),
+                        ];
+                        newLinks[index] = { ...link, name: e.target.value };
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          legalLinks: newLinks,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="Link Name"
+                    />
+                    <input
+                      type="text"
+                      value={link.href || ""}
+                      onChange={(e) => {
+                        const newLinks = [
+                          ...(minimalistFooterSection.legalLinks || []),
+                        ];
+                        newLinks[index] = { ...link, href: e.target.value };
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          legalLinks: newLinks,
+                        });
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                      placeholder="/link"
+                    />
+                    <Button
+                      onClick={() => {
+                        const newLinks =
+                          minimalistFooterSection.legalLinks?.filter(
+                            (_: any, i: number) => i !== index
+                          );
+                        setLocalSection({
+                          ...minimalistFooterSection,
+                          legalLinks: newLinks,
+                        });
+                      }}
+                      variant="outline"
+                      size="sm"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                )
+              )}
               <Button
                 onClick={() => {
-                  const newLinks = [...(minimalistFooterSection.legalLinks || []), { name: "", href: "" }];
+                  const newLinks = [
+                    ...(minimalistFooterSection.legalLinks || []),
+                    { name: "", href: "" },
+                  ];
                   setLocalSection({
                     ...minimalistFooterSection,
                     legalLinks: newLinks,

@@ -71,7 +71,24 @@ export function ProductDetailsSectionComponent({
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
   const [lastAddTime, setLastAddTime] = useState(0);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0); // NEW: Track selected image
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0); // Track selected image
+
+  const selectedColor = selectedDimensions["Color"];
+
+  // Switch image when color changes
+  useEffect(() => {
+    // Only run if there are images and a Color dimension is selected
+    if (!currentProduct?.images || currentProduct.images.length === 0) return;
+    if (!selectedColor) return;
+    // Find the first image whose alt matches the color (case-insensitive)
+    const matchIndex = currentProduct.images.findIndex(
+      (img) => img.alt && img.alt.toLowerCase() === selectedColor.toLowerCase()
+    );
+    if (matchIndex !== -1) {
+      setSelectedImageIndex(matchIndex);
+    }
+    // If no match, do not change the image (keep current selection)
+  }, [selectedColor, currentProduct?.images]);
 
   // Dots animation state
   const [dots, setDots] = useState("");

@@ -1,19 +1,19 @@
 "use client";
 
-import { EcommerceHeroSection } from '@/types/builder'
-import EcommerceHero from './ecommerce-hero'
+import { EcommerceHeroSection } from "@/types/builder";
+import EcommerceHero from "./ecommerce-hero";
 
 interface EcommerceHeroSectionProps extends EcommerceHeroSection {
-  isPreview?: boolean
-  primaryColor?: string
-  secondaryColor?: string
+  isPreview?: boolean;
+  primaryColor?: string;
+  secondaryColor?: string;
 }
 
-export function EcommerceHeroSectionComponent({ 
+export function EcommerceHeroSectionComponent({
   // isPreview = false,
   // primaryColor,
   // secondaryColor,
-  ...section 
+  ...section
 }: EcommerceHeroSectionProps) {
   return (
     <EcommerceHero
@@ -29,5 +29,5 @@ export function EcommerceHeroSectionComponent({
       layout={section.layout}
       showGlowEffects={section.showGlowEffects}
     />
-  )
-} 
+  );
+}
