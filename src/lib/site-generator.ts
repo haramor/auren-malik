@@ -1,6 +1,13 @@
 import { db } from '@/lib/db';
 // import { v4 as uuidv4 } from 'uuid'; // Removed - no longer needed
 import { processProductImageUrl } from '@/lib/image-helpers';
+import { 
+    cacheSite, 
+    cacheSiteStructure, 
+    cacheProduct,
+    invalidateUserSitesCache
+} from '@/lib/cache';
+import type { Section } from '@/types/builder';
 
 export interface SiteStructure {
     siteData: {
@@ -9,6 +16,7 @@ export interface SiteStructure {
         description?: string;
         primaryColor?: string;
         secondaryColor?: string;
+        template?: string; // Add template here
     };
     marketingContent: {
         heroHeadline: string;
@@ -172,7 +180,7 @@ export async function createSiteWithProduct(
             data: {
                 userId,
                 subdomain,
-                template: 'ecomm',
+                template: siteStructure.siteData.template || 'ecomm',
                 title: siteStructure.siteData.title,
                 description: siteStructure.siteData.description,
                 primaryColor: siteStructure.siteData.primaryColor,
@@ -183,42 +191,249 @@ export async function createSiteWithProduct(
 
         console.log('Site created successfully:', site.id);
 
-        // Create default pages for e-commerce site
-        const mainPageSections = [
-            {
-                _type: 'header',
-                _key: 'main-header',
-                title: siteStructure.siteData.title,
-                logo: { text: siteStructure.siteData.title }
-            },
-            {
-                _type: 'ecommerceHero',
-                _key: 'main-hero',
-                headline: siteStructure.marketingContent.heroHeadline,
-                subtext: siteStructure.marketingContent.heroSubtext,
-                ctaText: 'Shop Now'
-            },
-            {
-                _type: 'productGrid',
-                _key: 'main-grid',
-                title: 'Featured Products',
-                showFeaturedOnly: true
-            },
-            {
-                _type: 'footer',
-                _key: 'main-footer'
+        // Helper to build the correct section types for each template
+        function buildSections(template: string, siteStructure: SiteStructure): { main: Section[]; products: Section[] } {
+            switch (template) {
+                case 'fashion':
+                    return {
+                        main: [
+                            {
+                                _type: 'fashionHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { text: siteStructure.siteData.title }
+                            },
+                            {
+                                _type: 'fashionEcommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext,
+                                primaryButton: { text: 'Shop Now', href: '/' }
+                            },
+                            {
+                                _type: 'fashionProductGrid',
+                                _key: 'main-grid',
+                                title: 'Featured Products',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'fashionFooter',
+                                _key: 'main-footer',
+                                logo: { src: '', alt: '' }
+                            }
+                        ],
+                        products: [
+                            { _type: 'fashionHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
+                            { _type: 'fashionProductGrid', _key: 'products-grid', title: 'All Products', showTitle: true },
+                            { _type: 'fashionFooter', _key: 'products-footer', logo: { src: '', alt: '' } }
+                        ]
+                    };
+                case 'skincare':
+                    return {
+                        main: [
+                            {
+                                _type: 'skincareHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { text: siteStructure.siteData.title }
+                            },
+                            {
+                                _type: 'skincareEcommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext,
+                                primaryButton: { text: 'Shop Now', href: '/' }
+                            },
+                            {
+                                _type: 'skincareProductGrid',
+                                _key: 'main-grid',
+                                title: 'Featured Products',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'skincareFooter',
+                                _key: 'main-footer',
+                                logo: { src: '', alt: '' }
+                            }
+                        ],
+                        products: [
+                            { _type: 'skincareHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
+                            { _type: 'skincareProductGrid', _key: 'products-grid', title: 'All Products', showTitle: true },
+                            { _type: 'skincareFooter', _key: 'products-footer', logo: { src: '', alt: '' } }
+                        ]
+                    };
+                case 'fitness':
+                    return {
+                        main: [
+                            {
+                                _type: 'fitnessHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { text: siteStructure.siteData.title }
+                            },
+                            {
+                                _type: 'fitnessEcommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext,
+                                primaryButton: { text: 'Shop Now', href: '/' }
+                            },
+                            {
+                                _type: 'fitnessProductGrid',
+                                _key: 'main-grid',
+                                title: 'Featured Products',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'fitnessFooter',
+                                _key: 'main-footer',
+                                logo: { text: siteStructure.siteData.title }
+                            }
+                        ],
+                        products: [
+                            { _type: 'fitnessHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
+                            { _type: 'fitnessProductGrid', _key: 'products-grid', title: 'All Products', showTitle: true },
+                            { _type: 'fitnessFooter', _key: 'products-footer', logo: { text: siteStructure.siteData.title } }
+                        ]
+                    };
+                case 'performance':
+                    return {
+                        main: [
+                            {
+                                _type: 'performanceHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { text: siteStructure.siteData.title }
+                            },
+                            {
+                                _type: 'performanceEcommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext,
+                                primaryButton: { text: 'Shop Now', href: '/' }
+                            },
+                            {
+                                _type: 'performanceProductGrid',
+                                _key: 'main-grid',
+                                title: 'Featured Products',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'performanceFooter',
+                                _key: 'main-footer',
+                                logo: { text: siteStructure.siteData.title }
+                            }
+                        ],
+                        products: [
+                            { _type: 'performanceHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
+                            { _type: 'performanceProductGrid', _key: 'products-grid', title: 'All Products', showTitle: true },
+                            { _type: 'performanceFooter', _key: 'products-footer', logo: { text: siteStructure.siteData.title } }
+                        ]
+                    };
+                case 'tavi':
+                    return {
+                        main: [
+                            {
+                                _type: 'taviHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { text: siteStructure.siteData.title }
+                            },
+                            {
+                                _type: 'taviEcommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext,
+                                primaryButton: { text: 'Shop Now', href: '/' }
+                            },
+                            {
+                                _type: 'taviProductGrid',
+                                _key: 'main-grid',
+                                title: 'Featured Products',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'taviFooter',
+                                _key: 'main-footer',
+                                logo: { text: siteStructure.siteData.title }
+                            }
+                        ],
+                        products: [
+                            { _type: 'taviHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
+                            { _type: 'taviProductGrid', _key: 'products-grid', title: 'All Products', showTitle: true },
+                            { _type: 'taviFooter', _key: 'products-footer', logo: { text: siteStructure.siteData.title } }
+                        ]
+                    };
+                case 'minimalist':
+                    return {
+                        main: [
+                            {
+                                _type: 'minimalistHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { image: '' }
+                            },
+                            {
+                                _type: 'minimalistEcommerceHero',
+                                _key: 'main-hero',
+                                navigation: [],
+                                backgroundColor: ''
+                            },
+                            {
+                                _type: 'minimalistProductGrid',
+                                _key: 'main-grid',
+                                title: 'Featured Products',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'minimalistFooter',
+                                _key: 'main-footer',
+                                logo: { image: '' }
+                            }
+                        ],
+                        products: [
+                            { _type: 'minimalistHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { image: '' } },
+                            { _type: 'minimalistProductGrid', _key: 'products-grid', title: 'All Products', showTitle: true },
+                            { _type: 'minimalistFooter', _key: 'products-footer', logo: { image: '' } }
+                        ]
+                    };
+                default:
+                    // ecomm and fallback
+                    return {
+                        main: [
+                            {
+                                _type: 'header',
+                                _key: 'main-header',
+                                logo: { src: '', alt: '' }
+                            },
+                            {
+                                _type: 'ecommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext
+                            },
+                            {
+                                _type: 'productGrid',
+                                _key: 'main-grid',
+                                title: 'Featured Products'
+                            },
+                            {
+                                _type: 'footer',
+                                _key: 'main-footer',
+                                logo: { src: '', alt: '' }
+                            }
+                        ],
+                        products: [
+                            { _type: 'header', _key: 'products-header', logo: { src: '', alt: '' } },
+                            { _type: 'productGrid', _key: 'products-grid', title: 'All Products' },
+                            { _type: 'footer', _key: 'products-footer', logo: { src: '', alt: '' } }
+                        ]
+                    };
             }
-        ];
+        }
 
-        const productsPageSections = [
-            { _type: 'header', _key: 'products-header' },
-            {
-                _type: 'productGrid',
-                _key: 'products-grid',
-                title: 'All Products'
-            },
-            { _type: 'footer', _key: 'products-footer' }
-        ];
+        const template = siteStructure.siteData.template || 'ecomm';
+        const { main: mainPageSections, products: productsPageSections } = buildSections(template, siteStructure);
 
         // Create pages using Prisma
         const [_mainPage, _productsPage] = await Promise.all([
@@ -227,7 +442,7 @@ export async function createSiteWithProduct(
                     siteId: site.id,
                     title: 'Home',
                     slug: 'home',
-                    sections: mainPageSections,
+                    sections: JSON.parse(JSON.stringify(mainPageSections)),
                     isHomePage: true,
                     seoTitle: siteStructure.siteData.title,
                     seoDescription: siteStructure.siteData.description
@@ -238,7 +453,7 @@ export async function createSiteWithProduct(
                     siteId: site.id,
                     title: 'Products',
                     slug: 'products',
-                    sections: productsPageSections,
+                    sections: JSON.parse(JSON.stringify(productsPageSections)),
                     isHomePage: false,
                     seoTitle: `${siteStructure.siteData.title} Products`,
                     seoDescription: `Browse all ${siteStructure.siteData.title} products`
@@ -303,6 +518,14 @@ export async function createSiteWithProduct(
         });
 
         console.log('Product created successfully:', product.id);
+
+        // Cache the site, product, and site structure
+        await cacheSite(site.id, site);
+        await cacheProduct(product.id, product);
+        await cacheSiteStructure(site.id, mainPageSections);
+        
+        // Invalidate user sites cache
+        await invalidateUserSitesCache(userId);
 
         return { site, product };
     } catch (error) {

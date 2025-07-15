@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { 
+    cacheProduct,
+    invalidateProductCache,
+    invalidateSiteCache,
+    getOrSetCached,
+    CACHE_TTL
+} from '@/lib/cache'
 
 type WhereClause = {
     siteId?: string;
@@ -20,38 +27,53 @@ export async function GET(request: NextRequest) {
 
         console.log('🔍 API GET /api/products:', { siteId, category, featured, available, limit })
 
-        // Build where clause
-        const whereClause: WhereClause = {}
+        // Create cache key based on query parameters
+        const cacheKey = `products:${JSON.stringify({ siteId, category, featured, available, limit })}`
         
-        if (siteId) {
-            whereClause.siteId = siteId
-        }
-        
-        if (category) {
-            whereClause.category = category
-        }
-        
-        if (featured) {
-            whereClause.featured = featured
-        }
-        
-        if (available !== null) {
-            whereClause.available = available === 'true'
-        }
-
-        // Fetch products
-        const products = await db.product.findMany({
-            where: whereClause,
-            include: {
-                site: {
-                    select: { subdomain: true, title: true }
+        // Try to get from cache first
+        const products = await getOrSetCached(
+            cacheKey,
+            async () => {
+                // Build where clause
+                const whereClause: WhereClause = {}
+                
+                if (siteId) {
+                    whereClause.siteId = siteId
                 }
-            },
-            orderBy: { createdAt: 'desc' },
-            take: limit
-        })
+                
+                if (category) {
+                    whereClause.category = category
+                }
+                
+                if (featured) {
+                    whereClause.featured = featured
+                }
+                
+                if (available !== null) {
+                    whereClause.available = available === 'true'
+                }
 
-        console.log('✅ Products fetched:', products.length)
+                // Fetch products from database
+                const dbProducts = await db.product.findMany({
+                    where: whereClause,
+                    include: {
+                        site: {
+                            select: { subdomain: true, title: true }
+                        }
+                    },
+                    orderBy: { createdAt: 'desc' },
+                    take: limit
+                })
+
+                console.log('✅ Products fetched from DB:', dbProducts.length)
+                return dbProducts
+            },
+            {
+                ttl: CACHE_TTL.PRODUCT_LIST
+            }
+        )
+
+        console.log('✅ Products returned (cached or fresh):', products.length)
         return NextResponse.json(products)
 
     } catch (error) {
@@ -147,6 +169,10 @@ export async function POST(request: NextRequest) {
             }
         })
 
+        // Cache the new product and invalidate product list cache
+        await cacheProduct(product.id, product)
+        await invalidateSiteCache(siteId) // This will invalidate product lists for the site
+
         console.log('✅ Product created:', product.id)
         return NextResponse.json(product)
 
@@ -190,6 +216,10 @@ export async function PUT(request: NextRequest) {
             data: updateData
         })
 
+        // Invalidate product cache and site cache
+        await invalidateProductCache(id, product.siteId)
+        await invalidateSiteCache(product.siteId)
+
         console.log('✅ Product updated:', updatedProduct.id)
         return NextResponse.json(updatedProduct)
 
@@ -231,6 +261,10 @@ export async function DELETE(request: NextRequest) {
         await db.product.delete({
             where: { id: id }
         })
+
+        // Invalidate product cache and site cache
+        await invalidateProductCache(id, product.siteId)
+        await invalidateSiteCache(product.siteId)
 
         console.log('✅ Product deleted:', id)
         return NextResponse.json({ success: true })

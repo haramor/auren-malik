@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { 
+    cacheSite, 
+    invalidateSiteCache,
+    invalidateUserSitesCache,
+    getOrSetCached,
+    CACHE_KEYS,
+    CACHE_TTL
+} from '@/lib/cache'
 
 // GET - Fetch sites, specific site, or specific page
 export async function GET(request: NextRequest) {
@@ -11,29 +19,42 @@ export async function GET(request: NextRequest) {
         const subdomain = searchParams.get('subdomain')
 
         if (subdomain) {
-            // Fetch site by subdomain (for public access - no auth required)
+            // Fetch site by subdomain (for public access - no auth required) with caching
             console.log('🔍 API GET: Fetching site by subdomain for public access')
-            const site = await db.site.findFirst({
-                where: { 
-                    subdomain: subdomain,
-                    isPublished: true
+            
+            const cacheKey = `public_site:${subdomain}`
+            const site = await getOrSetCached(
+                cacheKey,
+                async () => {
+                    const dbSite = await db.site.findFirst({
+                        where: { 
+                            subdomain: subdomain,
+                            isPublished: true
+                        },
+                        include: {
+                            pages: {
+                                orderBy: { createdAt: 'asc' }
+                            },
+                            products: {
+                                where: { available: true },
+                                orderBy: { createdAt: 'desc' }
+                            }
+                        }
+                    })
+                    
+                    console.log('🔍 API GET: Public site fetched from DB:', !!dbSite, 'pages length:', dbSite?.pages?.length)
+                    return dbSite
                 },
-                include: {
-                    pages: {
-                        orderBy: { createdAt: 'asc' }
-                    },
-                    products: {
-                        where: { available: true },
-                        orderBy: { createdAt: 'desc' }
-                    }
+                {
+                    ttl: CACHE_TTL.SITE_CONTENT
                 }
-            })
+            )
 
             if (!site) {
                 return NextResponse.json({ error: 'Site not found or not published' }, { status: 404 })
             }
 
-            console.log('🔍 API GET: Public site fetched:', !!site, 'pages length:', site?.pages?.length)
+            console.log('🔍 API GET: Public site returned (cached or fresh):', !!site, 'pages length:', site?.pages?.length)
             return NextResponse.json(site)
         }
 
@@ -91,29 +112,42 @@ export async function GET(request: NextRequest) {
             return NextResponse.json(site)
         }
 
-        // Fetch all sites for authenticated user
+        // Fetch all sites for authenticated user with caching
         console.log('🔍 API GET: Fetching all sites for user')
-        const sites = await db.site.findMany({
-            where: { userId: session.user.id },
-            include: {
-                pages: {
-                    orderBy: { createdAt: 'asc' }
-                },
-                _count: {
-                    select: { pages: true }
-                }
+        
+        const transformedSites = await getOrSetCached(
+            session.user.id,
+            async () => {
+                const sites = await db.site.findMany({
+                    where: { userId: session.user.id },
+                    include: {
+                        pages: {
+                            orderBy: { createdAt: 'asc' }
+                        },
+                        _count: {
+                            select: { pages: true }
+                        }
+                    },
+                    orderBy: { createdAt: 'desc' }
+                })
+
+                // Transform data to match expected format
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                const transformed = sites.map((site: any) => ({
+                    ...site,
+                    pageCount: site._count.pages
+                }))
+
+                console.log('🔍 API GET: Sites fetched from DB:', transformed.length)
+                return transformed
             },
-            orderBy: { createdAt: 'desc' }
-        })
+            {
+                namespace: CACHE_KEYS.USER_SITES,
+                ttl: CACHE_TTL.USER_SITES
+            }
+        )
 
-        // Transform data to match expected format
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const transformedSites = sites.map((site: any) => ({
-            ...site,
-            pageCount: site._count.pages
-        }))
-
-        console.log('🔍 API GET: Sites fetched:', transformedSites.length)
+        console.log('🔍 API GET: Sites returned (cached or fresh):', transformedSites.length)
         return NextResponse.json(transformedSites)
 
     } catch (error) {
@@ -207,6 +241,10 @@ export async function POST(request: NextRequest) {
                      console.log('Default home page created for e-commerce site', _homePage.id)
                  }
 
+                // Cache the new site and invalidate user sites cache
+                await cacheSite(site.id, site)
+                await invalidateUserSitesCache(session.user.id)
+
                 return NextResponse.json(site)
             } catch (error) {
                 console.error('Error creating site:', error)
@@ -288,6 +326,10 @@ export async function PUT(request: NextRequest) {
                 }
             })
 
+            // Invalidate site cache and user sites cache
+            await invalidateSiteCache(id)
+            await invalidateUserSitesCache(session.user.id)
+
             console.log('Site updated successfully:', updatedSite.id)
             return NextResponse.json(updatedSite)
         }
@@ -333,6 +375,9 @@ export async function DELETE(request: NextRequest) {
                 where: { id: id }
             })
 
+            // Invalidate site cache since page structure changed
+            await invalidateSiteCache(page.siteId)
+
             console.log('Page deleted successfully:', id)
             return NextResponse.json({ success: true })
         } else if (type === 'site') {
@@ -352,6 +397,10 @@ export async function DELETE(request: NextRequest) {
             await db.site.delete({
                 where: { id: id }
             })
+
+            // Invalidate all cache related to this site
+            await invalidateSiteCache(id)
+            await invalidateUserSitesCache(site.userId)
 
             console.log('Site deleted successfully:', id)
             return NextResponse.json({ success: true })

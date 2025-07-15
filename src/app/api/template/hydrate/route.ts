@@ -5,6 +5,11 @@ import { db } from '@/lib/db'
 // import { authOptions } from '@/lib/auth'
 import { getTemplate, generateSubdomain, getTemplateSections } from '@/builder/utils'
 import { Site, Section } from '@/types/builder'
+import { 
+    cacheSite, 
+    cacheSiteStructure, 
+    invalidateUserSitesCache
+} from '@/lib/cache'
 
 export async function POST(request: NextRequest) {
     try {
@@ -71,13 +76,24 @@ export async function POST(request: NextRequest) {
             }
         })
 
+        // Cache the created site and its structure
+        const siteWithPages = {
+            ...createdSite,
+            pages: [createdPage]
+        }
+        
+        await cacheSite(createdSite.id, siteWithPages)
+        await cacheSiteStructure(createdSite.id, sections)
+        
+        // Invalidate user sites cache if we have a user ID
+        if (createdSite.userId && createdSite.userId !== 'demo-user') {
+            await invalidateUserSitesCache(createdSite.userId)
+        }
+
         return NextResponse.json({
             success: true,
             data: {
-                site: {
-                    ...createdSite,
-                    pages: [createdPage]
-                },
+                site: siteWithPages,
                 message: 'Site created successfully'
             }
         })
