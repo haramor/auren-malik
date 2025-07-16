@@ -29,7 +29,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -156,6 +156,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const { siteId } = use(params);
   const user = useCurrentUser();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const pageIdFromQuery = searchParams.get("pageId");
 
   // Memoize router functions to prevent unnecessary re-renders
   const navigate = useMemo(
@@ -238,9 +240,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         }))
       );
 
-      // Set current page to home page or first page
+      // Set current page: prefer pageId from query, then home, then first
       let currentPage =
-        site.pages?.find((p) => p.isHomePage) || site.pages?.[0];
+        (pageIdFromQuery &&
+          site.pages?.find((p) => p.id === pageIdFromQuery)) ||
+        site.pages?.find((p) => p.isHomePage) ||
+        site.pages?.[0];
       console.log(
         "🔍 LOAD: Current page selected:",
         currentPage?.id,
@@ -294,7 +299,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [siteId]);
+  }, [siteId, pageIdFromQuery]);
 
   // Load site data
   useEffect(() => {
@@ -565,11 +570,34 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       console.log("Updated site from API:", updatedSite);
       console.log("Updated page from API:", updatedPage);
 
-      setBuilderState((prevState) => ({
-        ...prevState,
-        site: updatedSite || prevState.site,
-        currentPage: updatedPage || prevState.currentPage,
-      }));
+      setBuilderState((prevState) => {
+        // Merge the updated page into the pages array
+        let updatedPages = prevState.site?.pages || [];
+        if (updatedPage) {
+          const pageIndex = updatedPages.findIndex(
+            (p) => p.id === updatedPage.id
+          );
+          if (pageIndex !== -1) {
+            updatedPages = [
+              ...updatedPages.slice(0, pageIndex),
+              updatedPage,
+              ...updatedPages.slice(pageIndex + 1),
+            ];
+          } else {
+            updatedPages = [...updatedPages, updatedPage];
+          }
+        }
+
+        return {
+          ...prevState,
+          site: updatedSite
+            ? { ...updatedSite, pages: updatedPages }
+            : prevState.site
+            ? { ...prevState.site, pages: updatedPages }
+            : prevState.site,
+          currentPage: updatedPage || prevState.currentPage,
+        };
+      });
 
       // Show success feedback
       toast.success("Site saved successfully!", {
@@ -610,6 +638,10 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         currentPage: page,
         selectedSection: null,
       });
+      // Update the URL with the new pageId (replace, not push, to avoid history spam)
+      const url = new URL(window.location.href);
+      url.searchParams.set("pageId", pageId);
+      router.replace(url.pathname + url.search);
     }
   };
 
