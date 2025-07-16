@@ -65,7 +65,7 @@ interface ProductFormData
     sku?: string;
     available?: boolean;
     images?: Array<{ src: string; alt?: string }>;
-    inventory?: { quantity: number; lowStockAlert: number };
+    inventory?: { quantity: number };
   }>;
   specifications: Array<{
     _key?: string;
@@ -103,7 +103,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
     inventory: {
       trackQuantity: false,
       quantity: 0,
-      lowStockAlert: 5,
     },
     hasVariants: false,
     variantDimensions: [],
@@ -188,7 +187,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       let inventory = {
         trackQuantity: !!newProduct.inventory?.trackQuantity,
         quantity: newProduct.inventory?.quantity ?? 0,
-        lowStockAlert: newProduct.inventory?.lowStockAlert ?? 0,
       };
       if (newProduct.hasVariants && inventory.trackQuantity) {
         // Build inventory.variants from each variant's inventory
@@ -220,7 +218,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
           ...variant,
           inventory: {
             quantity: variant.inventory?.quantity ?? 0,
-            lowStockAlert: variant.inventory?.lowStockAlert ?? 0,
           },
         })),
       };
@@ -255,7 +252,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
           price: variant.price,
           inventory: {
             quantity: variant.inventory?.quantity ?? 0,
-            lowStockAlert: variant.inventory?.lowStockAlert ?? 0,
           },
         })),
       };
@@ -304,7 +300,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
       inventory: {
         trackQuantity: false,
         quantity: 0,
-        lowStockAlert: 5,
       },
       hasVariants: false,
       variantDimensions: [],
@@ -591,25 +586,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                         min="0"
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="lowStockAlert">Low Stock Alert</Label>
-                      <Input
-                        id="lowStockAlert"
-                        type="number"
-                        value={newProduct.inventory?.lowStockAlert ?? ""}
-                        onChange={(e) =>
-                          setNewProduct({
-                            ...newProduct,
-                            inventory: {
-                              ...newProduct.inventory!,
-                              lowStockAlert: parseInt(e.target.value) || 0,
-                            },
-                          })
-                        }
-                        placeholder="5"
-                        min="0"
-                      />
-                    </div>
                   </div>
                 )}
             </div>
@@ -848,8 +824,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                               available: true,
                               inventory: {
                                 quantity: 0,
-                                lowStockAlert: 5,
-                                trackQuantity: false,
                               },
                             };
                           }
@@ -925,9 +899,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                 ];
                                 newVariants[index].inventory = {
                                   quantity: parseInt(e.target.value) || 0,
-                                  lowStockAlert:
-                                    newVariants[index].inventory
-                                      ?.lowStockAlert ?? 0,
                                 };
                                 setNewProduct({
                                   ...newProduct,
@@ -935,29 +906,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                 });
                               }}
                               placeholder="Variant stock quantity"
-                            />
-                          </div>
-                          <div>
-                            <Label>Low Stock Alert</Label>
-                            <Input
-                              type="number"
-                              value={variant.inventory?.lowStockAlert ?? 0}
-                              min={0}
-                              onChange={(e) => {
-                                const newVariants = [
-                                  ...(newProduct.variants || []),
-                                ];
-                                newVariants[index].inventory = {
-                                  quantity:
-                                    newVariants[index].inventory?.quantity ?? 0,
-                                  lowStockAlert: parseInt(e.target.value) || 0,
-                                };
-                                setNewProduct({
-                                  ...newProduct,
-                                  variants: newVariants,
-                                });
-                              }}
-                              placeholder="Variant low stock alert"
                             />
                           </div>
                         </div>
@@ -1320,27 +1268,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                         min="0"
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="edit-lowStockAlert">
-                        Low Stock Alert
-                      </Label>
-                      <Input
-                        id="edit-lowStockAlert"
-                        type="number"
-                        value={editingProduct.inventory?.lowStockAlert || ""}
-                        onChange={(e) =>
-                          setEditingProduct({
-                            ...editingProduct,
-                            inventory: {
-                              ...editingProduct.inventory!,
-                              lowStockAlert: parseInt(e.target.value) || 0,
-                            },
-                          })
-                        }
-                        placeholder="5"
-                        min="0"
-                      />
-                    </div>
                   </div>
                 )}
               </div>
@@ -1602,8 +1529,6 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                 available: true,
                                 inventory: {
                                   quantity: 0,
-                                  lowStockAlert: 5,
-                                  trackQuantity: false,
                                 },
                               };
                             }
