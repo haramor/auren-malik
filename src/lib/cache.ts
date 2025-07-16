@@ -290,6 +290,22 @@ export async function invalidateUserSitesCache(userId: string): Promise<void> {
 }
 
 /**
+ * Invalidate all product list cache keys for a given siteId
+ * This should be called after adding, updating, or deleting a product
+ */
+export async function invalidateProductListCache(siteId: string): Promise<void> {
+  // The cache key pattern is products:{...}, so we match all keys containing this siteId
+  // Note: Upstash Redis supports the KEYS command, but use with care in production
+  const pattern = `products:%7B%22siteId%22%3A%22${siteId}%22*`;
+  // This pattern matches keys like products:{"siteId":"..."
+  const keys = await redis.keys(pattern);
+  if (keys.length > 0) {
+    console.log('[Redis] DEL (product list cache keys):', keys);
+    await redis.del(...keys);
+  }
+}
+
+/**
  * Get or set cached data with a fallback function
  */
 export async function getOrSetCached<T>(
