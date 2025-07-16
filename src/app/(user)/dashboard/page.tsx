@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Site, builderAPI } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Eye, Globe, AlertTriangle, ShoppingCart, Users, DollarSign, Package, ChevronDown, BarChart3, Layout } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, Globe, AlertTriangle, ShoppingCart, Users, DollarSign, Package, ChevronDown, BarChart3, Layout, TrendingUp } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -301,19 +301,6 @@ export default function DashboardPage() {
             </button>
           </div>
         </nav>
-        
-        {activeView === 'sites' && (
-          <div className="px-4">
-            <Button 
-              onClick={() => setShowCreateForm(true)} 
-              className="w-full"
-              size="sm"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create New Site
-            </Button>
-          </div>
-        )}
       </div>
 
       {/* Main Content */}
@@ -694,102 +681,72 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Recent Activity Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Recent Orders */}
-              <div className="bg-white rounded-lg shadow-sm border">
-                <div className="p-6 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Recent Orders</h3>
-                </div>
-                <div className="p-6">
-                  <div className="space-y-4">
-                    {(dashboardData?.recentOrders || []).map((order) => (
-                      <div key={order.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
-                        <div className="flex items-center space-x-3">
-                          <div className="flex-shrink-0">
-                            <div className="h-8 w-8 bg-gray-100 rounded-full flex items-center justify-center">
-                              <ShoppingCart className="h-4 w-4 text-gray-600" />
-                            </div>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">{order.orderConfirmation}</p>
-                            <p className="text-sm text-gray-600">{order.customerFirstName} {order.customerLastName}</p>
-                            <p className="text-xs text-gray-500">{order.subdomain} • {order.itemCount} item{order.itemCount > 1 ? 's' : ''}</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm font-medium text-gray-900">
-                            ${(order.totalAmount / 100).toFixed(2)}
-                          </p>
-                          <div className="flex flex-col gap-1">
-                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                              order.status === 'PAID' ? 'bg-green-100 text-green-800' :
-                              order.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' :
-                              order.status === 'SHIPPED' ? 'bg-blue-100 text-blue-800' :
-                              order.status === 'DELIVERED' ? 'bg-emerald-100 text-emerald-800' :
-                              'bg-red-100 text-red-800'
-                            }`}>
-                              {order.status.toLowerCase()}
-                            </span>
-                            <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                              order.fulfillmentStatus === 'DELIVERED' ? 'bg-green-100 text-green-800' :
-                              order.fulfillmentStatus === 'SHIPPED' ? 'bg-blue-100 text-blue-800' :
-                              order.fulfillmentStatus === 'PROCESSING' ? 'bg-yellow-100 text-yellow-800' :
-                              'bg-gray-100 text-gray-800'
-                            }`}>
-                              {order.fulfillmentStatus.toLowerCase()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <Button variant="outline" className="w-full">
-                      View All Orders
-                    </Button>
-                  </div>
-                </div>
+            {/* Top Products Section - Horizontal Layout */}
+            <div className="bg-white rounded-lg shadow-sm border">
+              <div className="p-6 border-b border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900">Top Products</h3>
+                <p className="text-sm text-gray-600 mt-1">Best performing products by revenue</p>
               </div>
-
-              {/* Top Products */}
-              <div className="bg-white rounded-lg shadow-sm border">
-                <div className="p-6 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Top Products</h3>
-                </div>
-                <div className="p-6">
-                  <div className="space-y-4">
+              <div className="p-6">
+                {dashboardLoading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  </div>
+                ) : (dashboardData?.topProducts || []).length === 0 ? (
+                  <div className="text-center py-12">
+                    <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                      <TrendingUp className="w-8 h-8 text-gray-400" />
+                    </div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No products yet</h3>
+                    <p className="text-gray-600">Your top products will appear here once you start receiving orders.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {(dashboardData?.topProducts || []).map((product, index) => (
-                      <div key={product.productName} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
-                        <div className="flex items-center space-x-3">
-                          <div className="flex-shrink-0">
-                            <div className="h-8 w-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                              <span className="text-sm font-bold text-indigo-600">#{index + 1}</span>
-                            </div>
+                      <div key={product.productName} className="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-gray-300 transition-colors">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="h-8 w-8 bg-indigo-100 rounded-full flex items-center justify-center">
+                            <span className="text-sm font-bold text-indigo-600">#{index + 1}</span>
                           </div>
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">{product.productName}</p>
-                            <p className="text-xs text-gray-500">{product.subdomain}</p>
+                          <div className="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded-full">
+                            {product.subdomain}
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm font-medium text-gray-900">
-                            ${(product.totalRevenue / 100).toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2
-                            })}
-                          </p>
-                          <p className="text-xs text-gray-600">{product.totalSales} sales • avg ${(product.avgOrderValue / 100).toFixed(2)}</p>
+                        
+                        <div className="mb-3">
+                          <h4 className="text-sm font-medium text-gray-900 line-clamp-2 mb-1">
+                            {product.productName}
+                          </h4>
+                        </div>
+
+                        <div className="space-y-2">
+                          <div>
+                            <p className="text-xs text-gray-500">Total Revenue</p>
+                            <p className="text-lg font-bold text-gray-900">
+                              ${(product.totalRevenue / 100).toLocaleString('en-US', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                              })}
+                            </p>
+                          </div>
+                          
+                          <div className="flex justify-between text-xs text-gray-600">
+                            <span>{product.totalSales} sales</span>
+                            <span>avg ${(product.avgOrderValue / 100).toFixed(0)}</span>
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 pt-4 border-t border-gray-200">
+                )}
+                
+                {!dashboardLoading && (dashboardData?.topProducts || []).length > 0 && (
+                  <div className="mt-6 pt-4 border-t border-gray-200">
                     <Button variant="outline" className="w-full">
                       View All Products
                     </Button>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
