@@ -288,32 +288,65 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         }
       }
 
-      setBuilderState((prevState) => ({
-        ...prevState,
-        site,
-        currentPage: currentPage || null,
-      }));
+      return site; // Return the site object
     } catch (err) {
       setError("Failed to load site data");
       console.error("Error loading site:", err);
+      return null; // Return null on error
     } finally {
       setIsLoading(false);
     }
   }, [siteId, pageIdFromQuery]);
 
-  // Load site data
+  // 1. Save drafts to localStorage on builderState change
+  useEffect(() => {
+    // Only save if we have a site and currentPage (prevents saving empty state on initial mount)
+    if (builderState.site && builderState.currentPage) {
+      localStorage.setItem(
+        `builderDraft_${builderState.site.id}`,
+        JSON.stringify(builderState)
+      );
+    }
+  }, [builderState]);
+
+  // 2. Load drafts from localStorage on mount
   useEffect(() => {
     if (!user) {
       navigate.toSignIn();
       return;
     }
-
     if (!siteId) {
       navigate.toDashboard();
       return;
     }
-
-    loadSiteData();
+    setIsLoading(true);
+    loadSiteData().then((siteData) => {
+      if (!siteData) {
+        setIsLoading(false);
+        return;
+      }
+      const draft = localStorage.getItem(`builderDraft_${siteId}`);
+      if (draft) {
+        const draftState = JSON.parse(draft);
+        // Merge: use siteData for site/pages, but draft for currentPage/sections
+        setBuilderState({
+          ...draftState,
+          site: {
+            ...siteData,
+            pages: siteData.pages, // always use latest pages array
+          },
+        });
+      } else {
+        setBuilderState({
+          site: siteData,
+          currentPage: siteData.pages?.[0] || null,
+          selectedSection: null,
+          isPreviewMode: false,
+          isDragging: false,
+        });
+      }
+      setIsLoading(false);
+    });
   }, [user, siteId, loadSiteData, navigate]);
 
   const handleSectionSelect = (sectionId: string) => {
@@ -604,6 +637,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         description: "All changes have been saved to the cloud.",
         duration: 3000,
       });
+      // After successful save
+      localStorage.removeItem(`builderDraft_${builderState.site.id}`);
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : "Unknown error occurred";
