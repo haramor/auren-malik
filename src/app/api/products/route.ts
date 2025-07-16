@@ -198,6 +198,28 @@ export async function PUT(request: NextRequest) {
             return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
         }
 
+        // Define valid fields that can be updated for Product model
+        const validProductFields = [
+            'title', 'slug', 'shortDescription', 'description', 'basePrice', 
+            'images', 'category', 'sku', 'available', 'inventory', 
+            'hasVariants', 'variantDimensions', 'variants', 'specifications', 
+            'featured', 'tags', 'seoTitle', 'seoDescription'
+        ]
+
+        // Filter updateData to only include valid Product fields
+        const filteredUpdateData = Object.keys(updateData)
+            .filter(key => validProductFields.includes(key))
+            .reduce((obj: any, key) => {
+                obj[key] = updateData[key]
+                return obj
+            }, {})
+
+        // Log filtered out fields for debugging
+        const filteredOutFields = Object.keys(updateData).filter(key => !validProductFields.includes(key))
+        if (filteredOutFields.length > 0) {
+            console.log('🔍 Filtered out invalid Product fields:', filteredOutFields)
+        }
+
         // Verify product ownership
         const product = await db.product.findFirst({
             where: { 
@@ -213,7 +235,7 @@ export async function PUT(request: NextRequest) {
         // Update product
         const updatedProduct = await db.product.update({
             where: { id: id },
-            data: updateData
+            data: filteredUpdateData
         })
 
         // Invalidate product cache and site cache
