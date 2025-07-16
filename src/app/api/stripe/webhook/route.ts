@@ -3,6 +3,7 @@ import { stripe } from "@/lib/stripe";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { appendOrderToSheet } from "@/lib/googleSheets";
+import { extractProductAttributesWithVariants } from "@/lib/product-attribute-extractor";
 
 /**
  * Stripe Webhook Handler
@@ -168,14 +169,19 @@ export async function POST(request: Request) {
             ? item.productImages[0] 
             : "";
           
+          // Extract color and size from product name using our attribute extractor
+          const { color, size } = extractProductAttributesWithVariants(
+            item.productName || ""
+          );
+          
           const orderRow = {
             orderNumber: orderForExport.id || orderForExport.orderConfirmation,
             firstName: orderForExport.customerFirstName || "",
             lastName: orderForExport.customerLastName || "",
             productNumber: item.productName || "",
             sku: item.sku || "",
-            color: "",
-            size: "",
+            color: color,
+            size: size,
             quantityOrdered: item.quantity || 1,
             shippingAddress: `${orderForExport.shippingAddressLine1}${orderForExport.shippingAddressLine2 ? ", " + orderForExport.shippingAddressLine2 : ""}, ${orderForExport.shippingCity}, ${orderForExport.shippingState}`,
             country: "US",

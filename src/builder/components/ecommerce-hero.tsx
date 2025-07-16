@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect } from "react";
 
 export interface EcommerceHeroProps {
   badge?: {
@@ -49,6 +50,7 @@ export interface EcommerceHeroProps {
   layout?: "centered" | "split";
   showGlowEffects?: boolean;
   className?: string;
+  fontFamily?: string; // <-- Add this line
 }
 
 export default function EcommerceHero({
@@ -66,6 +68,7 @@ export default function EcommerceHero({
   layout = "split",
   showGlowEffects = true,
   className = "",
+  fontFamily,
 }: EcommerceHeroProps) {
   const glowElements = showGlowEffects && (
     <>
@@ -96,6 +99,31 @@ export default function EcommerceHero({
     ? { color: descriptionColor }
     : undefined;
 
+  // Google Fonts dynamic loader
+  useEffect(() => {
+    if (fontFamily && fontFamily.startsWith("google:")) {
+      const fontName = fontFamily.replace("google:", "").replace(/ /g, "+");
+      const linkId = `google-font-${fontName}`;
+      if (!document.getElementById(linkId)) {
+        const link = document.createElement("link");
+        link.id = linkId;
+        link.rel = "stylesheet";
+        link.href = `https://fonts.googleapis.com/css?family=${fontName}:400,700&display=swap`;
+        document.head.appendChild(link);
+      }
+    }
+  }, [fontFamily]);
+
+  // Font family style
+  let fontFamilyStyle: React.CSSProperties | undefined = undefined;
+  if (fontFamily) {
+    if (fontFamily.startsWith("google:")) {
+      fontFamilyStyle = { fontFamily: fontFamily.replace("google:", "") };
+    } else {
+      fontFamilyStyle = { fontFamily };
+    }
+  }
+
   if (layout === "centered") {
     return (
       <section className={sectionClass} style={sectionStyle}>
@@ -109,14 +137,14 @@ export default function EcommerceHero({
             )}
             <h1
               className="text-4xl md:text-6xl font-bold tracking-tight"
-              style={titleStyle}
+              style={{ ...titleStyle, ...fontFamilyStyle }}
             >
               {title}
             </h1>
             {subtitle && (
               <h2
                 className="text-2xl md:text-3xl font-semibold"
-                style={subtitleStyle}
+                style={{ ...subtitleStyle, ...fontFamilyStyle }}
               >
                 {subtitle}
               </h2>
@@ -124,7 +152,7 @@ export default function EcommerceHero({
             {description && (
               <p
                 className="text-xl leading-relaxed max-w-2xl mx-auto"
-                style={descriptionStyle}
+                style={{ ...descriptionStyle, ...fontFamilyStyle }}
               >
                 {description}
               </p>
@@ -184,20 +212,23 @@ export default function EcommerceHero({
             )}
             <h1
               className="text-4xl md:text-6xl font-bold tracking-tight"
-              style={titleStyle}
+              style={{ ...titleStyle, ...fontFamilyStyle }}
             >
               {title}
             </h1>
             {subtitle && (
               <h2
                 className="text-2xl md:text-3xl font-semibold"
-                style={subtitleStyle}
+                style={{ ...subtitleStyle, ...fontFamilyStyle }}
               >
                 {subtitle}
               </h2>
             )}
             {description && (
-              <p className="text-xl leading-relaxed" style={descriptionStyle}>
+              <p
+                className="text-xl leading-relaxed"
+                style={{ ...descriptionStyle, ...fontFamilyStyle }}
+              >
                 {description}
               </p>
             )}

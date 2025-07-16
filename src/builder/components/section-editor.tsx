@@ -450,6 +450,57 @@ export function SectionEditor({
                 className="w-16 h-10 border border-gray-300 rounded-md"
               />
             </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Font Family
+              </label>
+              <select
+                value={ecommerceHeroSection.fontFamily || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    fontFamily: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-2"
+              >
+                <option value="">Default</option>
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Tahoma">Tahoma</option>
+                <option value="Trebuchet MS">Trebuchet MS</option>
+                <option value="Impact">Impact</option>
+                <option value="google:Roboto">Google: Roboto</option>
+                <option value="google:Open Sans">Google: Open Sans</option>
+                <option value="google:Montserrat">Google: Montserrat</option>
+                <option value="google:Lato">Google: Lato</option>
+                <option value="google:Oswald">Google: Oswald</option>
+                <option value="google:Playfair Display">
+                  Google: Playfair Display
+                </option>
+                <option value="google:Poppins">Google: Poppins</option>
+                <option value="google:Raleway">Google: Raleway</option>
+                <option value="google:Merriweather">
+                  Google: Merriweather
+                </option>
+                <option value="google:Inter">Google: Inter</option>
+              </select>
+              <input
+                type="text"
+                placeholder="Custom Google Font (e.g. google:DM Sans)"
+                value={ecommerceHeroSection.fontFamily || ""}
+                onChange={(e) =>
+                  setLocalSection({
+                    ...ecommerceHeroSection,
+                    fontFamily: e.target.value,
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              />
+            </div>
           </div>
         );
 

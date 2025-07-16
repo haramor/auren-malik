@@ -7,6 +7,8 @@ import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { ProductDetailsSection } from "@/types/builder";
 import type { Product } from "@/lib/api";
 import { useSecureCart } from "@/hooks/useSecureCart";
@@ -521,7 +523,9 @@ export function ProductDetailsSectionComponent({
                 </button>
                 {descOpen && (
                   <div className="prose prose-sm max-w-none text-gray-600 mt-2 animate-fade-in">
-                    {currentProduct.description}
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {currentProduct.description}
+                    </ReactMarkdown>
                   </div>
                 )}
               </div>

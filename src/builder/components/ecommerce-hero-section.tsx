@@ -30,6 +30,7 @@ export function EcommerceHeroSectionComponent({
       descriptionColor={section.descriptionColor}
       layout={section.layout}
       showGlowEffects={section.showGlowEffects}
+      fontFamily={section.fontFamily}
     />
   );
 }

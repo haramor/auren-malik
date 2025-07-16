@@ -251,6 +251,7 @@ export interface EcommerceHeroSection extends BaseSection {
     descriptionColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    fontFamily?: string // <-- Add this line for custom font support
 }
 
 export interface ProductGridSection extends BaseSection {

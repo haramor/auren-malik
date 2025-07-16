@@ -451,9 +451,13 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                       description: e.target.value,
                     })
                   }
-                  placeholder="Detailed description of the product"
+                  placeholder="Detailed description of the product (supports markdown formatting)"
                   rows={5}
                 />
+                <p className="text-sm text-gray-500 mt-1">
+                  You can use markdown formatting: **bold**, *italic*,
+                  [links](url), lists, and more.
+                </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -1110,9 +1114,13 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                         description: e.target.value,
                       })
                     }
-                    placeholder="Detailed description of the product"
+                    placeholder="Detailed description of the product (supports markdown formatting)"
                     rows={5}
                   />
+                  <p className="text-sm text-gray-500 mt-1">
+                    You can use markdown formatting: **bold**, *italic*,
+                    [links](url), lists, and more.
+                  </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
