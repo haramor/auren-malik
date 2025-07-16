@@ -93,10 +93,8 @@ export function ProductDetailsSectionComponent({
   }, [selectedColor, currentProduct?.images]);
 
   // Dots animation state
-  const [dots, setDots] = useState("");
-
-  // Confetti flag
-  const [showConfetti, setShowConfetti] = useState(false);
+  // Remove: const [dots, setDots] = useState("");
+  // Remove: const [showConfetti, setShowConfetti] = useState(false);
 
   // Initialize dimensions when product loads
   useEffect(() => {
@@ -114,23 +112,42 @@ export function ProductDetailsSectionComponent({
   }, [currentProduct?.variantDimensions]);
 
   // Cycle dots when adding to cart
-  useEffect(() => {
-    let interval: NodeJS.Timeout | undefined;
+  // Remove: useEffect(() => {
+  // Remove:   let interval: NodeJS.Timeout | undefined;
+  // Remove:   if (isAddingToCart) {
+  // Remove:     let count = 0;
+  // Remove:     interval = setInterval(() => {
+  // Remove:       count = (count + 1) % 4;
+  // Remove:       setDots(".".repeat(count));
+  // Remove:     }, 300);
+  // Remove:   } else {
+  // Remove:     setDots("");
+  // Remove:   }
+  // Remove:   return () => {
+  // Remove:     if (interval) clearInterval(interval);
+  // Remove:   };
+  // Remove: }, [isAddingToCart]);
 
-    if (isAddingToCart) {
-      let count = 0;
-      interval = setInterval(() => {
-        count = (count + 1) % 4;
-        setDots(".".repeat(count));
-      }, 300);
-    } else {
-      setDots("");
+  // Helper to get available inventory for current selection
+  const getAvailableInventory = () => {
+    if (
+      !currentProduct?.inventory ||
+      currentProduct.inventory.trackQuantity === false
+    ) {
+      return 9999; // Effectively unlimited
     }
+    if (
+      currentProduct.hasVariants &&
+      (currentProduct.inventory as any).variants &&
+      selectedDimensions
+    ) {
+      const variantKey = Object.values(selectedDimensions).join("-");
+      return (currentProduct.inventory as any).variants[variantKey] ?? 0;
+    }
+    return currentProduct.inventory.quantity ?? 0;
+  };
 
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isAddingToCart]);
+  const availableInventory = getAvailableInventory();
 
   if (!currentProduct) {
     return (
@@ -200,27 +217,13 @@ export function ProductDetailsSectionComponent({
       }
     }
 
-    setIsAddingToCart(true);
+    // Prevent adding more than available inventory
+    if (quantity > availableInventory) {
+      toast.error(`Only ${availableInventory} left in stock!`);
+      return;
+    }
 
-    // Animation: cycle through '.', '..', '...', '🎉', then finish
-    let step = 1;
-    const animSteps = [".", "..", "...", "🎉", "Added!"];
-    const nextStep = () => {
-      step++;
-      if (step === 4) {
-        // Confetti step
-        setTimeout(() => {
-          nextStep(); // Move to 'Added!'
-        }, 900);
-      } else if (step === animSteps.length) {
-        setTimeout(() => {
-          setIsAddingToCart(false);
-        }, 800);
-      } else {
-        setTimeout(nextStep, 350);
-      }
-    };
-    setTimeout(nextStep, 350);
+    setIsAddingToCart(true);
 
     try {
       // Get current price
@@ -231,32 +234,31 @@ export function ProductDetailsSectionComponent({
         .join(" - ");
 
       // Use the new multi-variant system with selectedOptions
-      secureAddToCart(
+      const addResult = secureAddToCart(
         currentProduct.id,
         selectedDimensions,
         undefined,
         quantity
       );
 
-      const message = `Added ${quantity} ${currentProduct.title}${
-        dimensionText ? ` (${dimensionText})` : ""
-      } to cart!`;
-      toast.success(message, {
-        description: `Total: ${formatPrice(effectivePrice * quantity)}`,
-        duration: 3000,
-      });
+      if (addResult) {
+        const message = `Added ${quantity} ${currentProduct.title}${
+          dimensionText ? ` (${dimensionText})` : ""
+        } to cart!`;
+        toast.success(message, {
+          description: `Total: ${formatPrice(effectivePrice * quantity)}`,
+          duration: 3000,
+        });
+      }
     } catch (error) {
       console.error("Error adding to cart:", error);
       toast.error("Something went wrong", {
         description: "Please try again",
       });
     } finally {
-      const cooldown = 1000; // 1-second cooldown (as updated by user)
       setTimeout(() => {
         setIsAddingToCart(false);
-        setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 1000);
-      }, cooldown);
+      }, 2000);
     }
   };
 
@@ -460,13 +462,38 @@ export function ProductDetailsSectionComponent({
                     {quantity}
                   </span>
                   <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    disabled={isPreview}
+                    onClick={() => {
+                      if (quantity < availableInventory) {
+                        setQuantity(quantity + 1);
+                      } else {
+                        toast.error(
+                          `Only ${availableInventory} left in stock!`
+                        );
+                      }
+                    }}
+                    disabled={isPreview || quantity >= availableInventory}
                     className="w-10 h-10 border border-gray-300 rounded-lg flex items-center justify-center hover:cursor-pointer disabled:opacity-50"
                   >
                     +
                   </button>
                 </div>
+                {/* Inventory display logic */}
+                {availableInventory <= 20 && availableInventory !== 9999 && (
+                  <div
+                    className={`text-xs mt-1 ${
+                      availableInventory <= 5
+                        ? "font-bold text-red-600"
+                        : "text-gray-500"
+                    }`}
+                  >
+                    {availableInventory} in stock
+                  </div>
+                )}
+                {quantity > availableInventory && (
+                  <div className="text-xs text-red-500 mt-1">
+                    Only {availableInventory} left in stock!
+                  </div>
+                )}
               </div>
             )}
 
@@ -484,19 +511,18 @@ export function ProductDetailsSectionComponent({
                       Object.keys(selectedDimensions).length !==
                         currentProduct.variantDimensions.length)
                   }
-                  className="w-full h-14 text-lg rounded-full font-bold tracking-wide shadow-lg"
-                  style={{ backgroundColor: primaryColor || "#111" }}
+                  className={`w-full h-14 text-lg rounded-full font-bold tracking-wide shadow-lg ${
+                    isAddingToCart ? "bg-gray-400 cursor-not-allowed" : ""
+                  }`}
+                  style={{
+                    backgroundColor: !isAddingToCart
+                      ? primaryColor || "#111"
+                      : undefined,
+                  }}
                 >
-                  {/* Icon when idle */}
-                  {!isAddingToCart && !showConfetti && (
-                    <ShoppingCart className="w-5 h-5 mr-2" />
-                  )}
-
-                  {/* Button label variations */}
+                  <ShoppingCart className="w-5 h-5 mr-2" />
                   {isAddingToCart
-                    ? `Adding${dots}`
-                    : showConfetti
-                    ? "🎉"
+                    ? "Adding..."
                     : `Add to Cart - ${formatPrice(
                         getCurrentPrice() * quantity
                       )}`}

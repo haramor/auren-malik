@@ -208,6 +208,33 @@ export async function POST(request: NextRequest) {
       console.log(`Missing product IDs:`, missingIds);
     }
 
+    // Validate total cart item quantities against inventory
+    const productVariantTotals: Record<string, number> = {};
+    for (const cartItem of cartItems) {
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      productVariantTotals[key] = (productVariantTotals[key] || 0) + cartItem.quantity;
+    }
+    for (const cartItem of cartItems) {
+      const product = products.find((p) => p.id === cartItem.productId);
+      if (!product) continue;
+      const inventory: any = (product as any).inventory;
+      if (!inventory || inventory.trackQuantity === false) continue;
+      let available = 0;
+      if (product.hasVariants && inventory.variants && cartItem.selectedOptions) {
+        const variantKey = Object.values(cartItem.selectedOptions).join("-");
+        available = inventory.variants[variantKey] ?? 0;
+      } else {
+        available = inventory.quantity ?? 0;
+      }
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      if (productVariantTotals[key] > available) {
+        return NextResponse.json({
+          error: `Requested quantity for ${product.title} exceeds available stock (${available})`,
+          productId: product.id,
+        }, { status: 400 });
+      }
+    }
+
     // Map cart items to detailed cart items
     const cartItemsWithDetails: CartItemWithDetails[] = cartItems.map(cartItem => {
       const product = products.find((p) => p.id === cartItem.productId);

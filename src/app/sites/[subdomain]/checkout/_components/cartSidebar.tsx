@@ -1,76 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { ShoppingCart, X, Plus, Minus } from "lucide-react";
+import { useSecureCart } from "@/hooks/useSecureCart";
 
-interface CartItem {
-  price_data: {
-    currency: string;
-    product_data: {
-      name: string;
-      description: string;
-      images?: string[];
-    };
-  };
-  unit_amount: number;
-  tax_behavior: string;
-  quantity: number;
-  productId: string;
-  timestamp: string;
-}
+// Remove the mock function and CartItem interface - use the ones from useSecureCart
 
 export function CartSummary() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-
-  useEffect(() => {
-    // Load cart items from localStorage
-    const loadCartItems = () => {
-      try {
-        const storedCart = localStorage.getItem("cart_items");
-        if (storedCart) {
-          const items = JSON.parse(storedCart);
-          setCartItems(Array.isArray(items) ? items : []);
-        }
-      } catch (error) {
-        console.error("Error loading cart items:", error);
-        setCartItems([]);
-      }
-    };
-
-    loadCartItems();
-
-    // Listen for storage changes (in case cart is updated in another tab)
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "cart_items") {
-        loadCartItems();
-      }
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
-
-  const updateQuantity = (productId: string, newQuantity: number) => {
-    if (newQuantity <= 0) {
-      removeItem(productId);
-      return;
-    }
-
-    const updatedItems = cartItems.map((item) =>
-      item.productId === productId ? { ...item, quantity: newQuantity } : item
-    );
-
-    setCartItems(updatedItems);
-    localStorage.setItem("cart_items", JSON.stringify(updatedItems));
-  };
-
-  const removeItem = (productId: string) => {
-    const updatedItems = cartItems.filter(
-      (item) => item.productId !== productId
-    );
-    setCartItems(updatedItems);
-    localStorage.setItem("cart_items", JSON.stringify(updatedItems));
-  };
+  const { cartItems, updateQuantity, removeItem } = useSecureCart();
 
   const formatPrice = (amount: number, currency: string) => {
     return new Intl.NumberFormat("en-US", {
@@ -81,7 +17,7 @@ export function CartSummary() {
 
   const getSubtotal = () => {
     return cartItems.reduce((total, item) => {
-      return total + item.unit_amount * item.quantity;
+      return total + item.effectivePrice * item.quantity;
     }, 0);
   };
 
@@ -115,22 +51,30 @@ export function CartSummary() {
         ) : (
           cartItems.map((item) => (
             <div
-              key={item.productId}
+              key={`${item.productId}-${
+                item.selectedOptions
+                  ? Object.values(item.selectedOptions).join("-")
+                  : item.variantId
+              }`}
               className="border-b border-gray-100 pb-4 last:border-b-0 last:pb-0"
             >
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1 pr-2">
-                  <h3 className="font-medium text-sm">
-                    {item.price_data.product_data.name}
-                  </h3>
-                  {item.price_data.product_data.description && (
+                  <h3 className="font-medium text-sm">{item.product.title}</h3>
+                  {item.variantDisplayName && (
                     <p className="text-xs text-gray-500 mt-1">
-                      {item.price_data.product_data.description}
+                      {item.variantDisplayName}
                     </p>
                   )}
                 </div>
                 <button
-                  onClick={() => removeItem(item.productId)}
+                  onClick={() =>
+                    removeItem(
+                      item.productId,
+                      item.selectedOptions,
+                      item.variantId
+                    )
+                  }
                   className="text-gray-400 hover:text-red-500 transition-colors"
                 >
                   <X className="w-3 h-3" />
@@ -141,7 +85,12 @@ export function CartSummary() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() =>
-                      updateQuantity(item.productId, item.quantity - 1)
+                      updateQuantity(
+                        item.productId,
+                        item.quantity - 1,
+                        item.selectedOptions,
+                        item.variantId
+                      )
                     }
                     className="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-50"
                   >
@@ -151,9 +100,15 @@ export function CartSummary() {
                     {item.quantity}
                   </span>
                   <button
-                    onClick={() =>
-                      updateQuantity(item.productId, item.quantity + 1)
-                    }
+                    onClick={() => {
+                      // Let the backend handle inventory validation
+                      updateQuantity(
+                        item.productId,
+                        item.quantity + 1,
+                        item.selectedOptions,
+                        item.variantId
+                      );
+                    }}
                     className="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-50"
                   >
                     <Plus className="w-2 h-2" />
@@ -163,13 +118,12 @@ export function CartSummary() {
                 <div className="text-right">
                   <div className="text-sm font-medium">
                     {formatPrice(
-                      item.unit_amount * item.quantity,
-                      item.price_data.currency
+                      item.effectivePrice * item.quantity,
+                      "usd" // Assuming USD for now
                     )}
                   </div>
                   <div className="text-xs text-gray-500">
-                    {formatPrice(item.unit_amount, item.price_data.currency)}{" "}
-                    each
+                    {formatPrice(item.effectivePrice, "usd")} each
                   </div>
                 </div>
               </div>
@@ -185,15 +139,9 @@ export function CartSummary() {
             <span className="text-sm text-gray-600">
               Subtotal ({getTotalItems()} items)
             </span>
-            <span className="font-semibold">
-              {formatPrice(
-                getSubtotal(),
-                cartItems[0]?.price_data.currency || "usd"
-              )}
+            <span className="text-sm font-medium">
+              {formatPrice(getSubtotal(), "usd")}
             </span>
-          </div>
-          <div className="text-xs text-gray-500">
-            Taxes and shipping will be calculated at checkout
           </div>
         </div>
       )}

@@ -89,12 +89,12 @@ export function SectionEditor({
 
   if (!section) return null;
 
-  const handleSave = () => {
-    onUpdate({
-      ...(section as Section),
-      _type: section._type,
-    } as Section);
-  };
+  // const handleSave = () => {
+  //   onUpdate({
+  //     ...(section as Section),
+  //     _type: section._type,
+  //   } as Section);
+  // };
 
   const renderEditor = () => {
     switch (section._type) {

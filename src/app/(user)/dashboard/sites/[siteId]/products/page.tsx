@@ -185,13 +185,43 @@ export default function ProductsPage({ params }: ProductsPageProps) {
         .replace(/-+/g, "-")
         .replace(/^-+|-+$/g, "");
 
+      let inventory = {
+        trackQuantity: !!newProduct.inventory?.trackQuantity,
+        quantity: newProduct.inventory?.quantity ?? 0,
+        lowStockAlert: newProduct.inventory?.lowStockAlert ?? 0,
+      };
+      if (newProduct.hasVariants && inventory.trackQuantity) {
+        // Build inventory.variants from each variant's inventory
+        const variantsInventory: Record<string, number> = {};
+        newProduct.variants.forEach((variant) => {
+          const key = Object.values(variant.dimensions).join("-");
+          variantsInventory[key] = variant.inventory?.quantity ?? 0;
+        });
+        inventory = {
+          ...inventory,
+          variants: variantsInventory,
+        } as typeof inventory & {
+          variants: Record<string, number>;
+          quantity?: number;
+        };
+        // Remove top-level quantity for variant products if it exists
+        if (typeof (inventory as any).quantity !== "undefined") {
+          delete (inventory as any).quantity;
+        }
+      }
+
       // API now handles price conversion to cents, so send as-is
       const productData = {
         ...newProduct,
         slug,
+        inventory,
         variants: newProduct.variants?.map((variant) => ({
           id: variant.id || variant._key || Date.now().toString(),
           ...variant,
+          inventory: {
+            quantity: variant.inventory?.quantity ?? 0,
+            lowStockAlert: variant.inventory?.lowStockAlert ?? 0,
+          },
         })),
       };
 
@@ -223,6 +253,10 @@ export default function ProductsPage({ params }: ProductsPageProps) {
         variants: editingProduct.variants?.map((variant) => ({
           ...variant,
           price: variant.price,
+          inventory: {
+            quantity: variant.inventory?.quantity ?? 0,
+            lowStockAlert: variant.inventory?.lowStockAlert ?? 0,
+          },
         })),
       };
 
@@ -534,48 +568,50 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                 />
                 <Label htmlFor="trackQuantity">Track Inventory Quantity</Label>
               </div>
-              {newProduct.inventory?.trackQuantity && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="quantity">Stock Quantity</Label>
-                    <Input
-                      id="quantity"
-                      type="number"
-                      value={newProduct.inventory?.quantity || ""}
-                      onChange={(e) =>
-                        setNewProduct({
-                          ...newProduct,
-                          inventory: {
-                            ...newProduct.inventory!,
-                            quantity: parseInt(e.target.value) || 0,
-                          },
-                        })
-                      }
-                      placeholder="100"
-                      min="0"
-                    />
+              {/* Only show top-level quantity and low stock alert if not using variants */}
+              {newProduct.inventory?.trackQuantity &&
+                !newProduct.hasVariants && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="quantity">Stock Quantity</Label>
+                      <Input
+                        id="quantity"
+                        type="number"
+                        value={newProduct.inventory?.quantity ?? ""}
+                        onChange={(e) =>
+                          setNewProduct({
+                            ...newProduct,
+                            inventory: {
+                              ...newProduct.inventory!,
+                              quantity: parseInt(e.target.value) || 0,
+                            },
+                          })
+                        }
+                        placeholder="100"
+                        min="0"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="lowStockAlert">Low Stock Alert</Label>
+                      <Input
+                        id="lowStockAlert"
+                        type="number"
+                        value={newProduct.inventory?.lowStockAlert ?? ""}
+                        onChange={(e) =>
+                          setNewProduct({
+                            ...newProduct,
+                            inventory: {
+                              ...newProduct.inventory!,
+                              lowStockAlert: parseInt(e.target.value) || 0,
+                            },
+                          })
+                        }
+                        placeholder="5"
+                        min="0"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <Label htmlFor="lowStockAlert">Low Stock Alert</Label>
-                    <Input
-                      id="lowStockAlert"
-                      type="number"
-                      value={newProduct.inventory?.lowStockAlert || ""}
-                      onChange={(e) =>
-                        setNewProduct({
-                          ...newProduct,
-                          inventory: {
-                            ...newProduct.inventory!,
-                            lowStockAlert: parseInt(e.target.value) || 0,
-                          },
-                        })
-                      }
-                      placeholder="5"
-                      min="0"
-                    />
-                  </div>
-                </div>
-              )}
+                )}
             </div>
             {/* Variants */}
             <div className="space-y-4">
@@ -833,27 +869,11 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                   <div className="space-y-4">
                     {newProduct.variants?.map((variant, index) => (
                       <div
-                        key={variant._key || index}
-                        className="border rounded-md p-3 space-y-3 bg-gray-50"
+                        key={variant.id || variant._key || index}
+                        className="border rounded p-4 mb-4"
                       >
-                        <div className="flex justify-between items-center">
+                        <div className="flex items-center justify-between mb-2">
                           <span className="font-medium">{variant.name}</span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              const newVariants = newProduct.variants?.filter(
-                                (_, i) => i !== index
-                              );
-                              setNewProduct({
-                                ...newProduct,
-                                variants: newVariants,
-                              });
-                            }}
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
@@ -891,6 +911,53 @@ export default function ProductsPage({ params }: ProductsPageProps) {
                                 });
                               }}
                               placeholder="Variant SKU"
+                            />
+                          </div>
+                          <div>
+                            <Label>Stock Quantity</Label>
+                            <Input
+                              type="number"
+                              value={variant.inventory?.quantity ?? 0}
+                              min={0}
+                              onChange={(e) => {
+                                const newVariants = [
+                                  ...(newProduct.variants || []),
+                                ];
+                                newVariants[index].inventory = {
+                                  quantity: parseInt(e.target.value) || 0,
+                                  lowStockAlert:
+                                    newVariants[index].inventory
+                                      ?.lowStockAlert ?? 0,
+                                };
+                                setNewProduct({
+                                  ...newProduct,
+                                  variants: newVariants,
+                                });
+                              }}
+                              placeholder="Variant stock quantity"
+                            />
+                          </div>
+                          <div>
+                            <Label>Low Stock Alert</Label>
+                            <Input
+                              type="number"
+                              value={variant.inventory?.lowStockAlert ?? 0}
+                              min={0}
+                              onChange={(e) => {
+                                const newVariants = [
+                                  ...(newProduct.variants || []),
+                                ];
+                                newVariants[index].inventory = {
+                                  quantity:
+                                    newVariants[index].inventory?.quantity ?? 0,
+                                  lowStockAlert: parseInt(e.target.value) || 0,
+                                };
+                                setNewProduct({
+                                  ...newProduct,
+                                  variants: newVariants,
+                                });
+                              }}
+                              placeholder="Variant low stock alert"
                             />
                           </div>
                         </div>

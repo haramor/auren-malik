@@ -286,6 +286,40 @@ export async function POST(request: NextRequest) {
     // const taxAmount = 0 // Will be calculated by Stripe Tax
     const totalWithTax = validatedCartTotal // Will be updated by Stripe Tax
 
+    // Validate total cart item quantities against inventory before creating the order
+    const productVariantTotals: Record<string, number> = {};
+    for (const cartItem of validCartItems) {
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      productVariantTotals[key] = (productVariantTotals[key] || 0) + cartItem.quantity;
+    }
+    for (const cartItem of validCartItems) {
+      const product = products.find((p: any) => p.id === cartItem.productId);
+      if (!product) continue;
+      let inventory: any = product.inventory;
+      if (typeof inventory === "string") {
+        try {
+          inventory = JSON.parse(inventory);
+        } catch {
+          continue;
+        }
+      }
+      if (!inventory || inventory.trackQuantity === false) continue;
+      let available = 0;
+      if (product.hasVariants && inventory.variants && cartItem.selectedOptions) {
+        const variantKey = Object.values(cartItem.selectedOptions).join("-");
+        available = inventory.variants[variantKey] ?? 0;
+      } else {
+        available = inventory.quantity ?? 0;
+      }
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      if (productVariantTotals[key] > available) {
+        return NextResponse.json({
+          error: `Requested quantity for ${product.title} exceeds available stock (${available})`,
+          productId: product.id,
+        }, { status: 400 });
+      }
+    }
+
     // Calculate application fee
     const defaultFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
     const applicationFeeRate =
@@ -338,9 +372,9 @@ export async function POST(request: NextRequest) {
                 variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => v._key === cartItem.variantId || v.name === cartItem.variantId);
               } else if (cartItem.selectedOptions) {
                 const selectedOptions = cartItem.selectedOptions || {};
-                                  variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => {
-                    return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions![k] === vOpt);
-                  });
+                variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => {
+                  return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions![k] === vOpt);
+                });
               }
               if (variant && variant.sku) sku = variant.sku;
             }
@@ -357,6 +391,50 @@ export async function POST(request: NextRequest) {
         }
       }
     })
+
+    // --- INVENTORY UPDATE LOGIC ---
+    // Helper to get variant key (e.g., "Red-Small")
+    function getVariantKey(selectedOptions: Record<string, string>) {
+      return Object.values(selectedOptions).join("-");
+    }
+
+    for (const cartItem of validCartItems) {
+      const product = products.find((p: any) => p.id === cartItem.productId);
+      if (!product) continue;
+
+      // Ensure inventory is an object
+      let inventory: any = product.inventory;
+      if (typeof inventory === "string") {
+        try {
+          inventory = JSON.parse(inventory);
+        } catch {
+          continue; // skip if inventory is malformed
+        }
+      }
+      if (!inventory || inventory.trackQuantity === false) continue; // Dropshipped or no inventory tracking
+
+      if (product.hasVariants && cartItem.selectedOptions && inventory.variants) {
+        // Variant product
+        const variantKey = getVariantKey(cartItem.selectedOptions);
+        if (inventory.variants[variantKey] !== undefined) {
+          const oldQty = inventory.variants[variantKey];
+          inventory.variants[variantKey] = Math.max(0, inventory.variants[variantKey] - cartItem.quantity);
+          console.log(`[INVENTORY UPDATE] Product ${product.id} Variant ${variantKey}: ${oldQty} -> ${inventory.variants[variantKey]}`);
+        }
+      } else if (typeof inventory.quantity === "number") {
+        // Simple product
+        const oldQty = inventory.quantity;
+        inventory.quantity = Math.max(0, inventory.quantity - cartItem.quantity);
+        console.log(`[INVENTORY UPDATE] Product ${product.id} Simple: ${oldQty} -> ${inventory.quantity}`);
+      }
+
+      // Save updated inventory
+      const updateResult = await db.product.update({
+        where: { id: product.id },
+        data: { inventory },
+      });
+      console.log(`[INVENTORY UPDATE] db.product.update result for ${product.id}:`, updateResult.inventory);
+    }
 
     // Create the customer **on the platform account** (no stripeAccount param)
     const customer = await stripe.customers.create({
