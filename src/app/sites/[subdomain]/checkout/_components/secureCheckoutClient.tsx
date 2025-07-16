@@ -269,10 +269,17 @@ export default function SecureCheckoutClient({
                     return (
                       <div key={cartKey} className="flex gap-3">
                         <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                          {item.product.images?.[0]?.src ? (
+                          {item.selectedImage?.src ||
+                          item.product.images?.[0]?.src ? (
                             <Image
-                              src={item.product.images[0].src}
-                              alt={item.product.title}
+                              src={
+                                item.selectedImage?.src ||
+                                item.product.images?.[0]?.src ||
+                                ""
+                              }
+                              alt={
+                                item.selectedImage?.alt || item.product.title
+                              }
                               width={64}
                               height={64}
                               className="w-full h-full object-cover"

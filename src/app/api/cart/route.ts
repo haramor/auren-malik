@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import type { SecureCartItem, CartItemWithDetails } from '@/types/cart';
+import { selectVariantImage } from '@/lib/variant-image-selector';
 
 interface ProductVariant {
   _key?: string;
@@ -276,6 +277,12 @@ export async function POST(request: NextRequest) {
         console.log(`Product ${product.id} has no variants but cart item has variantId: ${cartItem.variantId}`);
       }
 
+      // Select the appropriate image based on variant options
+      const selectedImage = selectVariantImage(
+        product.images || [],
+        cartItem.selectedOptions,
+      );
+
       return {
         productId: cartItem.productId,
         variantId: cartItem.variantId,
@@ -298,6 +305,7 @@ export async function POST(request: NextRequest) {
         variant,
         effectivePrice,
         variantDisplayName,
+        selectedImage,
       };
     }).filter(Boolean) as CartItemWithDetails[];
 

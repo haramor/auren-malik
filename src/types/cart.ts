@@ -46,6 +46,11 @@ export interface CartItemWithDetails extends SecureCartItem {
   };
   effectivePrice: number; // The actual price to use (variant price or base price)
   variantDisplayName?: string; // Human-readable display name for selected options
+  selectedImage?: {
+    src: string;
+    alt?: string;
+    caption?: string;
+  }; // Variant-specific image based on selected options
 }
 
 // Legacy cart item interface for backward compatibility

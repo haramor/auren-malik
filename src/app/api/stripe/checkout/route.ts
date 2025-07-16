@@ -5,6 +5,7 @@ import { getSiteOwnerInfo } from "@/lib/data/site"
 import { db } from "@/lib/db"
 import type { SecureCartItem } from '@/types/cart'
 import sgMail from '@sendgrid/mail'
+import { selectVariantImage } from "@/lib/variant-image-selector"
 
 // Types for product data
 interface ProductVariant {
@@ -239,6 +240,18 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      // Select variant-specific image for Stripe
+      const productImages = (product.images as ProductImage[]) || [];
+      const selectedImage = selectVariantImage(
+        productImages,
+        cartItem.selectedOptions
+      );
+      
+      // Use selected image if available, otherwise fall back to all product images
+      const stripeImages = selectedImage?.src 
+        ? [selectedImage.src]
+        : productImages.map((img: ProductImage) => img.src as string).filter(Boolean);
+
       // Build Stripe line item using server-validated data
       const lineItem = {
         price_data: {
@@ -246,7 +259,7 @@ export async function POST(request: NextRequest) {
           product_data: {
             name: product.title + (variantName ? ` - ${variantName}` : ''),
             description: product.description || undefined,
-            images: (product.images as ProductImage[])?.map((img: ProductImage) => img.src as string).filter(Boolean) || [],
+            images: stripeImages,
             tax_code: CATEGORY_TAX_CODE_MAP[product.category] || 'txcd_99999999',
           },
           unit_amount: effectivePrice, // Use server-side price

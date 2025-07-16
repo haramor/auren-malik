@@ -13,7 +13,9 @@
     "waitlist": "node scripts/get-waitlist.js",
     "waitlist:db": "node scripts/get-waitlist-db.js",
     "migrate:sanity": "tsx scripts/migrate-sanity-to-postgres.ts",
-    "test:attributes": "tsx scripts/test-attribute-extraction.js"
+    "test:attributes": "tsx scripts/test-attribute-extraction.js",
+    "test:variant-images": "tsx scripts/test-variant-image-selection.js",
+    "test:stripe-variant-images": "tsx scripts/test-stripe-variant-images.js"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.9.1",

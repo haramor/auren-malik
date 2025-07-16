@@ -204,10 +204,15 @@ export default function SecureCartSidebar({
                   <div key={cartKey} className="flex gap-4">
                     {/* Product Image */}
                     <div className="w-20 h-20 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
-                      {item.product.images?.[0]?.src ? (
+                      {item.selectedImage?.src ||
+                      item.product.images?.[0]?.src ? (
                         <Image
-                          src={item.product.images[0].src}
-                          alt={item.product.title}
+                          src={
+                            item.selectedImage?.src ||
+                            item.product.images?.[0]?.src ||
+                            ""
+                          }
+                          alt={item.selectedImage?.alt || item.product.title}
                           width={80}
                           height={80}
                           className="w-full h-full object-cover"
