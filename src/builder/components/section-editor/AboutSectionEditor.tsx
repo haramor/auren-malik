@@ -16,6 +16,11 @@ export default function AboutSectionEditor({
     setLocalSection(section);
   }, [section]);
 
+  useEffect(() => {
+    onUpdate(localSection);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localSection]);
+
   return (
     <div className="space-y-4">
       <div>
@@ -77,14 +82,7 @@ export default function AboutSectionEditor({
           <option value="image-top">Image Top</option>
         </select>
       </div>
-      <div className="pt-4 border-t border-gray-200">
-        <button
-          className="w-full bg-blue-600 text-white py-2 rounded-md"
-          onClick={() => onUpdate(localSection)}
-        >
-          Update Section
-        </button>
-      </div>
+      {/* Removed Update Section button for instant apply */}
     </div>
   );
 }

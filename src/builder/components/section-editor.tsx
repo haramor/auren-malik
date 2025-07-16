@@ -331,10 +331,7 @@ export function SectionEditor({
       {renderEditor()}
 
       <div className="pt-4 border-t border-gray-200 space-y-3">
-        <Button onClick={handleSave} className="w-full">
-          Update Section
-        </Button>
-
+        {/* Removed Update Section button for instant apply */}
         <div className="flex gap-2">
           {onDuplicate && (
             <Button
