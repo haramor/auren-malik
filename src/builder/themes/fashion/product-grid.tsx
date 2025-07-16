@@ -58,6 +58,11 @@ export function FashionProductGridSectionComponent({
     products = orderedProducts as DisplayProduct[];
   }
 
+  // If selectedProducts is defined and empty, show no products
+  if (section.selectedProducts && section.selectedProducts.length === 0) {
+    products = [];
+  }
+
   // Debug logging
   console.log("🔍 FashionProductGridSection Debug:", {
     passedProductsCount: passedProducts?.length,
@@ -127,7 +132,7 @@ export default function FashionProductGrid({
   // secondaryColor,
   site,
 }: FashionProductGridProps) {
-  // Filter and limit products
+  // Only filter by maxProducts, not selectedProducts
   const displayProducts: DisplayProduct[] = products.slice(0, maxProducts || 8);
 
   // Debug logging for image structure
@@ -258,7 +263,7 @@ export default function FashionProductGrid({
             ))}
           </div>
         ) : (
-          <div className="text-center py-16">
+          <div className="text-center py-12">
             <div className="text-6xl mb-4">👗</div>
             <h3 className="text-2xl font-bold text-black mb-2 uppercase">
               No Products Available

@@ -89,9 +89,6 @@ export default function TaviProductGridSectionEditor({
       {/* Manual Product Selection */}
       {siteId && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Select Products
-          </label>
           <ProductSelector
             siteId={siteId}
             selectedProductIds={localSection.selectedProducts || []}

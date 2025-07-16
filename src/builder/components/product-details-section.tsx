@@ -428,7 +428,7 @@ export function ProductDetailsSectionComponent({
                       ))
                     : null}
                   {/* Selected Variant Display */}
-                  {Object.keys(selectedDimensions).length ===
+                  {/* {Object.keys(selectedDimensions).length ===
                     (currentProduct.variantDimensions?.length || 0) && (
                     <div className="text-center">
                       <div className="inline-block bg-gray-100 text-sm text-gray-700 px-3 py-1 rounded-full">
@@ -438,7 +438,7 @@ export function ProductDetailsSectionComponent({
                           .join(" - ")}
                       </div>
                     </div>
-                  )}
+                  )} */}
                 </div>
               )}
 
