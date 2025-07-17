@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     event = stripe.webhooks.constructEvent(
       body,
       signature!,
-      process.env.STRIPE_WEBHOOK_SECRET!
+      process.env.STRIPE_CONNECT_WEBHOOK_SECRET!
     );
   } catch (err : unknown) {
     console.error("Webhook signature verification failed:", err);
