@@ -17,11 +17,6 @@ export default function PerformanceHeaderSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -31,15 +26,17 @@ export default function PerformanceHeaderSectionEditor({
         <input
           type="text"
           value={localSection.logo?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 text: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="yourbrand"
         />
@@ -47,15 +44,17 @@ export default function PerformanceHeaderSectionEditor({
       <div>
         <ImageUpload
           value={localSection.logo?.image || ""}
-          onChange={(url) =>
-            setLocalSection({
+          onChange={(url) => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 image: url,
               },
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           label="Logo Image (optional)"
           className="h-16"
           heightClass="h-12"
@@ -75,10 +74,12 @@ export default function PerformanceHeaderSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.navigation || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({
+                  const updatedSection = {
                     ...localSection,
                     navigation: newLinks,
-                  });
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Menu item (e.g., WOMEN)"
@@ -89,10 +90,12 @@ export default function PerformanceHeaderSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.navigation || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({
+                  const updatedSection = {
                     ...localSection,
                     navigation: newLinks,
-                  });
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/women"
@@ -103,10 +106,12 @@ export default function PerformanceHeaderSectionEditor({
                   const newLinks = (localSection.navigation || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({
+                  const updatedSection = {
                     ...localSection,
                     navigation: newLinks,
-                  });
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
                 }}
                 className="px-3 py-2 text-red-600 hover:text-red-800"
               >
@@ -121,10 +126,12 @@ export default function PerformanceHeaderSectionEditor({
                 ...(localSection.navigation || []),
                 { name: "", href: "" },
               ];
-              setLocalSection({
+              const updatedSection = {
                 ...localSection,
                 navigation: newLinks,
-              });
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
             }}
             className="text-sm text-blue-600 hover:text-blue-800"
           >
@@ -137,12 +144,14 @@ export default function PerformanceHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCart !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showCart: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Cart
@@ -151,12 +160,14 @@ export default function PerformanceHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showAccount !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showAccount: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Account
@@ -165,12 +176,14 @@ export default function PerformanceHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showSearch !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showSearch: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Search

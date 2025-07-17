@@ -16,11 +16,6 @@ export default function AboutSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -30,12 +25,11 @@ export default function AboutSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({
-              ...localSection,
-              title: e.target.value,
-            })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, title: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
       </div>
@@ -45,8 +39,8 @@ export default function AboutSectionEditor({
         </label>
         <textarea
           value={localSection.content?.[0]?.children?.[0]?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               content: [
                 {
@@ -54,8 +48,10 @@ export default function AboutSectionEditor({
                   children: [{ _type: "span", text: e.target.value }],
                 },
               ],
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           rows={5}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
@@ -66,15 +62,17 @@ export default function AboutSectionEditor({
         </label>
         <select
           value={localSection.layout}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               layout: e.target.value as
                 | "image-left"
                 | "image-right"
                 | "image-top",
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value="image-left">Image Left</option>

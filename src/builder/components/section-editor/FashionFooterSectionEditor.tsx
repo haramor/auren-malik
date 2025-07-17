@@ -20,26 +20,23 @@ export default function FashionFooterSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
         <ImageUpload
           value={localSection.logo?.src || ""}
-          onChange={(url) =>
-            setLocalSection({
+          onChange={(url) => {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 src: url,
                 alt: localSection.logo?.alt || "Logo",
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           label="Logo"
           className="h-16"
           heightClass="h-12"
@@ -53,16 +50,18 @@ export default function FashionFooterSectionEditor({
         <Input
           type="text"
           value={localSection.logo?.alt || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 src: localSection.logo?.src || "",
                 alt: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Fashion Brand Logo"
         />
@@ -73,9 +72,11 @@ export default function FashionFooterSectionEditor({
         </Label>
         <Textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, description: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, description: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           rows={2}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Luxury fashion powered by Elevyn."
@@ -95,7 +96,9 @@ export default function FashionFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.socialLinks || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({ ...localSection, socialLinks: newLinks });
+                  const updated = { ...localSection, socialLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Platform (e.g., Instagram)"
@@ -106,7 +109,9 @@ export default function FashionFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.socialLinks || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({ ...localSection, socialLinks: newLinks });
+                  const updated = { ...localSection, socialLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="https://instagram.com/..."
@@ -117,7 +122,9 @@ export default function FashionFooterSectionEditor({
                   const newLinks = (localSection.socialLinks || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({ ...localSection, socialLinks: newLinks });
+                  const updated = { ...localSection, socialLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-700"
               >
@@ -128,13 +135,15 @@ export default function FashionFooterSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 socialLinks: [
                   ...(localSection.socialLinks || []),
                   { name: "", href: "", icon: "" },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >
@@ -156,7 +165,9 @@ export default function FashionFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.companyLinks || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({ ...localSection, companyLinks: newLinks });
+                  const updated = { ...localSection, companyLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Link name (e.g., Our Story)"
@@ -167,7 +178,9 @@ export default function FashionFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.companyLinks || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({ ...localSection, companyLinks: newLinks });
+                  const updated = { ...localSection, companyLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/about"
@@ -178,7 +191,9 @@ export default function FashionFooterSectionEditor({
                   const newLinks = (localSection.companyLinks || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({ ...localSection, companyLinks: newLinks });
+                  const updated = { ...localSection, companyLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-700"
               >
@@ -189,13 +204,15 @@ export default function FashionFooterSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 companyLinks: [
                   ...(localSection.companyLinks || []),
                   { name: "", href: "" },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >

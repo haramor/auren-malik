@@ -17,11 +17,6 @@ export default function FitnessFooterSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -31,15 +26,17 @@ export default function FitnessFooterSectionEditor({
         <input
           type="text"
           value={localSection.logo?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 text: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="FITLIFE"
         />
@@ -47,15 +44,17 @@ export default function FitnessFooterSectionEditor({
       <div>
         <ImageUpload
           value={localSection.logo?.image || ""}
-          onChange={(url) =>
-            setLocalSection({
+          onChange={(url) => {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 image: url,
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           label="Logo Image (optional)"
           className="h-16"
           heightClass="h-12"
@@ -68,12 +67,11 @@ export default function FitnessFooterSectionEditor({
         </label>
         <textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({
-              ...localSection,
-              description: e.target.value,
-            })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, description: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           rows={2}
           placeholder="Elevate your fitness journey. Gear up with FITLIFE."
@@ -93,10 +91,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.socialLinks || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    socialLinks: newLinks,
-                  });
+                  const updated = { ...localSection, socialLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Platform (e.g., Instagram)"
@@ -107,10 +104,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.socialLinks || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    socialLinks: newLinks,
-                  });
+                  const updated = { ...localSection, socialLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="https://instagram.com/..."
@@ -121,10 +117,9 @@ export default function FitnessFooterSectionEditor({
                   const newLinks = (localSection.socialLinks || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({
-                    ...localSection,
-                    socialLinks: newLinks,
-                  });
+                  const updated = { ...localSection, socialLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-700"
               >
@@ -135,13 +130,15 @@ export default function FitnessFooterSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 socialLinks: [
                   ...(localSection.socialLinks || []),
                   { name: "", href: "", icon: "" },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >
@@ -163,10 +160,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.companyLinks || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    companyLinks: newLinks,
-                  });
+                  const updated = { ...localSection, companyLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Link name (e.g., About)"
@@ -177,10 +173,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.companyLinks || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    companyLinks: newLinks,
-                  });
+                  const updated = { ...localSection, companyLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/about"
@@ -191,10 +186,9 @@ export default function FitnessFooterSectionEditor({
                   const newLinks = (localSection.companyLinks || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({
-                    ...localSection,
-                    companyLinks: newLinks,
-                  });
+                  const updated = { ...localSection, companyLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-700"
               >
@@ -205,13 +199,15 @@ export default function FitnessFooterSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 companyLinks: [
                   ...(localSection.companyLinks || []),
                   { name: "", href: "" },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >
@@ -233,10 +229,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.supportLinks || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    supportLinks: newLinks,
-                  });
+                  const updated = { ...localSection, supportLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Link name (e.g., FAQ)"
@@ -247,10 +242,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.supportLinks || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    supportLinks: newLinks,
-                  });
+                  const updated = { ...localSection, supportLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/faq"
@@ -261,10 +255,9 @@ export default function FitnessFooterSectionEditor({
                   const newLinks = (localSection.supportLinks || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({
-                    ...localSection,
-                    supportLinks: newLinks,
-                  });
+                  const updated = { ...localSection, supportLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-700"
               >
@@ -275,13 +268,15 @@ export default function FitnessFooterSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 supportLinks: [
                   ...(localSection.supportLinks || []),
                   { name: "", href: "" },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >
@@ -303,10 +298,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.legalLinks || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    legalLinks: newLinks,
-                  });
+                  const updated = { ...localSection, legalLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Link name (e.g., Terms)"
@@ -317,10 +311,9 @@ export default function FitnessFooterSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.legalLinks || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({
-                    ...localSection,
-                    legalLinks: newLinks,
-                  });
+                  const updated = { ...localSection, legalLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/terms"
@@ -331,10 +324,9 @@ export default function FitnessFooterSectionEditor({
                   const newLinks = (localSection.legalLinks || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({
-                    ...localSection,
-                    legalLinks: newLinks,
-                  });
+                  const updated = { ...localSection, legalLinks: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-700"
               >
@@ -345,13 +337,15 @@ export default function FitnessFooterSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 legalLinks: [
                   ...(localSection.legalLinks || []),
                   { name: "", href: "" },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >

@@ -16,11 +16,6 @@ export default function PerformanceProductGridSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -30,12 +25,14 @@ export default function PerformanceProductGridSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               title: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="FEATURED PRODUCTS"
         />
@@ -46,12 +43,14 @@ export default function PerformanceProductGridSectionEditor({
         </label>
         <textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               description: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           rows={2}
           placeholder="Discover our latest high-performance athletic wear"
@@ -66,12 +65,14 @@ export default function PerformanceProductGridSectionEditor({
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
             const allowed: Array<1 | 2 | 3 | 4 | 5 | 6> = [1, 2, 3, 4, 5, 6];
-            setLocalSection({
+            const updatedSection = {
               ...localSection,
               gridCols: allowed.includes(val as any)
                 ? (val as 1 | 2 | 3 | 4 | 5 | 6)
                 : 4,
-            });
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
@@ -89,12 +90,14 @@ export default function PerformanceProductGridSectionEditor({
         <input
           type="number"
           value={localSection.maxProducts || 8}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               maxProducts: parseInt(e.target.value),
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           min="1"
           max="20"
@@ -108,12 +111,14 @@ export default function PerformanceProductGridSectionEditor({
           <input
             type="text"
             value={localSection.viewAllText || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 viewAllText: e.target.value,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="VIEW ALL"
           />
@@ -125,12 +130,14 @@ export default function PerformanceProductGridSectionEditor({
           <input
             type="text"
             value={localSection.viewAllLink || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 viewAllLink: e.target.value,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="/products"
           />
@@ -141,12 +148,14 @@ export default function PerformanceProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showTitle !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showTitle: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Title
@@ -155,12 +164,14 @@ export default function PerformanceProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showDescription !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showDescription: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Description
@@ -169,12 +180,14 @@ export default function PerformanceProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showViewAllButton !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showViewAllButton: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show View All Button
@@ -183,12 +196,14 @@ export default function PerformanceProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCategory !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showCategory: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Category
@@ -197,12 +212,14 @@ export default function PerformanceProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showFeaturedOnly === true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showFeaturedOnly: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Featured Products Only

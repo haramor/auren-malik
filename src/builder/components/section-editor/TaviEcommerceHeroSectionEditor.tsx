@@ -16,11 +16,6 @@ export default function TaviEcommerceHeroSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -30,12 +25,14 @@ export default function TaviEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               title: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Summer Staples"
         />
@@ -47,12 +44,14 @@ export default function TaviEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.subtitle || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               subtitle: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Effortless elegance for every occasion"
         />
@@ -63,12 +62,14 @@ export default function TaviEcommerceHeroSectionEditor({
         </label>
         <textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               description: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           rows={3}
           placeholder="Discover our curated collection of feminine pieces that blend comfort with sophisticated style."
@@ -79,12 +80,14 @@ export default function TaviEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showBadge !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showBadge: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Badge
@@ -97,15 +100,17 @@ export default function TaviEcommerceHeroSectionEditor({
             <input
               type="text"
               value={localSection.badge?.text || ""}
-              onChange={(e) =>
-                setLocalSection({
+              onChange={(e) => {
+                const updatedSection = {
                   ...localSection,
                   badge: {
                     ...localSection.badge,
                     text: e.target.value,
                   },
-                })
-              }
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
               className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               placeholder="New Collection"
             />
@@ -120,16 +125,18 @@ export default function TaviEcommerceHeroSectionEditor({
           <input
             type="text"
             value={localSection.primaryButton?.text || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 primaryButton: {
                   text: e.target.value,
                   href: localSection.primaryButton?.href || "",
                   variant: localSection.primaryButton?.variant,
                 },
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="Shop Now"
           />
@@ -141,16 +148,18 @@ export default function TaviEcommerceHeroSectionEditor({
           <input
             type="text"
             value={localSection.primaryButton?.href || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 primaryButton: {
                   text: localSection.primaryButton?.text || "",
                   href: e.target.value,
                   variant: localSection.primaryButton?.variant,
                 },
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="/products"
           />
@@ -164,16 +173,18 @@ export default function TaviEcommerceHeroSectionEditor({
           <input
             type="text"
             value={localSection.secondaryButton?.text || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 secondaryButton: {
                   text: e.target.value,
                   href: localSection.secondaryButton?.href || "",
                   variant: localSection.secondaryButton?.variant,
                 },
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="View Lookbook"
           />
@@ -185,16 +196,18 @@ export default function TaviEcommerceHeroSectionEditor({
           <input
             type="text"
             value={localSection.secondaryButton?.href || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 secondaryButton: {
                   text: localSection.secondaryButton?.text || "",
                   href: e.target.value,
                   variant: localSection.secondaryButton?.variant,
                 },
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="/lookbook"
           />
@@ -206,15 +219,18 @@ export default function TaviEcommerceHeroSectionEditor({
         </label>
         <select
           value={localSection.layout || "centered"}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const value =
+              e.target.value === "centered" || e.target.value === "split"
+                ? e.target.value
+                : "centered";
+            const updatedSection = {
               ...localSection,
-              layout:
-                e.target.value === "centered" || e.target.value === "split"
-                  ? e.target.value
-                  : "centered",
-            })
-          }
+              layout: value as "centered" | "split",
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value="centered">Centered</option>

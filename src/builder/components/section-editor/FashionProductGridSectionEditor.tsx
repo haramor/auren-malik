@@ -22,11 +22,6 @@ export default function FashionProductGridSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -36,9 +31,11 @@ export default function FashionProductGridSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, title: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, title: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Featured Products"
         />
@@ -49,9 +46,11 @@ export default function FashionProductGridSectionEditor({
         </label>
         <textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, description: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, description: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           rows={2}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Curated selection from our latest collection"
@@ -61,9 +60,11 @@ export default function FashionProductGridSectionEditor({
         <ProductSelector
           siteId={siteId}
           selectedProductIds={localSection.selectedProducts || []}
-          onProductsChange={(productIds) =>
-            setLocalSection({ ...localSection, selectedProducts: productIds })
-          }
+          onProductsChange={(productIds) => {
+            const updated = { ...localSection, selectedProducts: productIds };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           maxProducts={localSection.maxProducts}
           label="Select Products for Fashion Grid"
         />
@@ -74,12 +75,14 @@ export default function FashionProductGridSectionEditor({
         </label>
         <select
           value={localSection.gridCols}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6,
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value={2}>2 Columns</option>
@@ -96,12 +99,14 @@ export default function FashionProductGridSectionEditor({
         <input
           type="number"
           value={localSection.maxProducts || 0}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               maxProducts: parseInt(e.target.value) || undefined,
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           min="0"
         />
@@ -113,9 +118,11 @@ export default function FashionProductGridSectionEditor({
         <LinkPicker
           pages={pages}
           value={localSection.viewAllLink || ""}
-          onChange={(val) =>
-            setLocalSection({ ...localSection, viewAllLink: val })
-          }
+          onChange={(val) => {
+            const updated = { ...localSection, viewAllLink: val };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
         />
       </div>
       <div>
@@ -125,9 +132,11 @@ export default function FashionProductGridSectionEditor({
         <input
           type="text"
           value={localSection.viewAllText || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, viewAllText: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, viewAllText: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="View all"
         />
@@ -137,9 +146,11 @@ export default function FashionProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showTitle ?? true}
-            onChange={(e) =>
-              setLocalSection({ ...localSection, showTitle: e.target.checked })
-            }
+            onChange={(e) => {
+              const updated = { ...localSection, showTitle: e.target.checked };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Section Title
@@ -148,12 +159,14 @@ export default function FashionProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showDescription ?? true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updated = {
                 ...localSection,
                 showDescription: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Description
@@ -162,12 +175,14 @@ export default function FashionProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showViewAllButton ?? true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updated = {
                 ...localSection,
                 showViewAllButton: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show View All Button
@@ -176,12 +191,14 @@ export default function FashionProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCategory ?? true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updated = {
                 ...localSection,
                 showCategory: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Product Categories

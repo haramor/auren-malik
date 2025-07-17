@@ -15,11 +15,6 @@ export default function FitnessEcommerceHeroSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -29,9 +24,11 @@ export default function FitnessEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, title: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, title: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Unleash Your Potential"
         />
@@ -43,9 +40,11 @@ export default function FitnessEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.subtitle || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, subtitle: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, subtitle: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Gear for Every Athlete"
         />
@@ -56,9 +55,11 @@ export default function FitnessEcommerceHeroSectionEditor({
         </label>
         <textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, description: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, description: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           rows={3}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Shop the latest in fitness apparel and equipment. Built for performance, designed for you."
@@ -71,15 +72,17 @@ export default function FitnessEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.badge?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               badge: {
                 ...localSection.badge,
                 text: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="NEW"
         />
@@ -91,16 +94,18 @@ export default function FitnessEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.primaryButton?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               primaryButton: {
                 ...localSection.primaryButton,
                 text: e.target.value,
                 href: localSection.primaryButton?.href || "/products",
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Shop Fitness Gear"
         />
@@ -112,16 +117,18 @@ export default function FitnessEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.primaryButton?.href || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               primaryButton: {
                 ...localSection.primaryButton,
                 href: e.target.value,
                 text: localSection.primaryButton?.text || "Shop Fitness Gear",
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="/products"
         />
@@ -133,16 +140,18 @@ export default function FitnessEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.secondaryButton?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               secondaryButton: {
                 ...localSection.secondaryButton,
                 text: e.target.value,
                 href: localSection.secondaryButton?.href || "/programs",
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Explore Programs"
         />
@@ -154,16 +163,18 @@ export default function FitnessEcommerceHeroSectionEditor({
         <input
           type="text"
           value={localSection.heroImage?.src || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               heroImage: {
                 ...localSection.heroImage,
                 src: e.target.value,
                 alt: localSection.heroImage?.alt || "Fitness Hero",
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="/fitness-hero.png"
         />
@@ -174,12 +185,14 @@ export default function FitnessEcommerceHeroSectionEditor({
         </label>
         <select
           value={localSection.layout}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               layout: e.target.value as "centered" | "split",
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value="split">Split Layout</option>
@@ -191,12 +204,14 @@ export default function FitnessEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showGlowEffects ?? true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updated = {
                 ...localSection,
                 showGlowEffects: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Glow Effects

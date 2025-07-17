@@ -19,11 +19,6 @@ export default function HeroSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -33,12 +28,11 @@ export default function HeroSectionEditor({
         <input
           type="text"
           value={localSection.headline || ""}
-          onChange={(e) =>
-            setLocalSection({
-              ...localSection,
-              headline: e.target.value,
-            })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, headline: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
       </div>
@@ -48,12 +42,11 @@ export default function HeroSectionEditor({
         </label>
         <textarea
           value={localSection.subheadline || ""}
-          onChange={(e) =>
-            setLocalSection({
-              ...localSection,
-              subheadline: e.target.value,
-            })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, subheadline: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           rows={3}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
@@ -65,12 +58,11 @@ export default function HeroSectionEditor({
         <input
           type="text"
           value={localSection.ctaText || ""}
-          onChange={(e) =>
-            setLocalSection({
-              ...localSection,
-              ctaText: e.target.value,
-            })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, ctaText: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
       </div>
@@ -81,12 +73,11 @@ export default function HeroSectionEditor({
         <LinkPicker
           pages={pages}
           value={localSection.ctaLink || ""}
-          onChange={(val) =>
-            setLocalSection({
-              ...localSection,
-              ctaLink: val,
-            })
-          }
+          onChange={(val) => {
+            const updated = { ...localSection, ctaLink: val };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
         />
       </div>
       <div>
@@ -95,12 +86,14 @@ export default function HeroSectionEditor({
         </label>
         <select
           value={localSection.layout}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               layout: e.target.value as "center" | "left" | "right",
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value="center">Center</option>

@@ -19,26 +19,23 @@ export default function HeaderSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
         <ImageUpload
           value={localSection.logo?.src || ""}
-          onChange={(url) =>
-            setLocalSection({
+          onChange={(url) => {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 src: url,
                 alt: localSection.logo?.alt || "Logo",
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           label="Logo"
           className="h-16"
           heightClass="h-12"
@@ -52,16 +49,18 @@ export default function HeaderSectionEditor({
         <Input
           type="text"
           value={localSection.logo?.alt || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 src: localSection.logo?.src || "",
                 alt: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Logo"
         />
@@ -81,10 +80,12 @@ export default function HeaderSectionEditor({
                   onChange={(e) => {
                     const newLinks = [...(localSection.externalLinks || [])];
                     newLinks[index] = { ...link, name: e.target.value };
-                    setLocalSection({
+                    const updated = {
                       ...localSection,
                       externalLinks: newLinks,
-                    });
+                    };
+                    setLocalSection(updated);
+                    onUpdate(updated);
                   }}
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                   placeholder="Link name (e.g., About)"
@@ -95,10 +96,12 @@ export default function HeaderSectionEditor({
                   onChange={(e) => {
                     const newLinks = [...(localSection.externalLinks || [])];
                     newLinks[index] = { ...link, href: e.target.value };
-                    setLocalSection({
+                    const updated = {
                       ...localSection,
                       externalLinks: newLinks,
-                    });
+                    };
+                    setLocalSection(updated);
+                    onUpdate(updated);
                   }}
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                   placeholder="/about or https://..."
@@ -109,10 +112,12 @@ export default function HeaderSectionEditor({
                     const newLinks = (localSection.externalLinks || []).filter(
                       (_: any, i: number) => i !== index
                     );
-                    setLocalSection({
+                    const updated = {
                       ...localSection,
                       externalLinks: newLinks,
-                    });
+                    };
+                    setLocalSection(updated);
+                    onUpdate(updated);
                   }}
                   className="px-2 py-2 text-red-600 hover:text-red-700"
                 >
@@ -124,13 +129,15 @@ export default function HeaderSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 externalLinks: [
                   ...(localSection.externalLinks || []),
                   { name: "", href: "", external: false },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >
@@ -143,9 +150,11 @@ export default function HeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showSearch ?? false}
-            onChange={(e) =>
-              setLocalSection({ ...localSection, showSearch: e.target.checked })
-            }
+            onChange={(e) => {
+              const updated = { ...localSection, showSearch: e.target.checked };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Search Bar
@@ -154,9 +163,11 @@ export default function HeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCart ?? false}
-            onChange={(e) =>
-              setLocalSection({ ...localSection, showCart: e.target.checked })
-            }
+            onChange={(e) => {
+              const updated = { ...localSection, showCart: e.target.checked };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Cart Button
@@ -165,9 +176,11 @@ export default function HeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.isSticky ?? false}
-            onChange={(e) =>
-              setLocalSection({ ...localSection, isSticky: e.target.checked })
-            }
+            onChange={(e) => {
+              const updated = { ...localSection, isSticky: e.target.checked };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Sticky Header

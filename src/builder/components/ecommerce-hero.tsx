@@ -11,6 +11,7 @@ export interface EcommerceHeroProps {
     text: string;
     variant?: "default" | "secondary" | "destructive" | "outline";
     color?: string;
+    textColor?: string;
   };
   title: string;
   subtitle?: string;
@@ -87,7 +88,9 @@ export default function EcommerceHero({
   // Determine badge color style/class
   const badgeColor = badge?.color;
   const isHexBadge = badgeColor && badgeColor.startsWith("#");
-  const badgeStyle = isHexBadge ? { backgroundColor: badgeColor } : undefined;
+  const badgeStyle: React.CSSProperties = {};
+  if (isHexBadge) badgeStyle.backgroundColor = badgeColor;
+  if (badge?.textColor) badgeStyle.color = badge.textColor;
   const badgeClass = `inline-block px-3 py-1 text-sm rounded-full text-white w-fit mx-auto ${
     !isHexBadge && badgeColor ? `bg-[${badgeColor}]` : ""
   }`;

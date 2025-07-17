@@ -20,11 +20,6 @@ export default function TaviProductGridSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -34,12 +29,14 @@ export default function TaviProductGridSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               title: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Featured Products"
         />
@@ -50,12 +47,14 @@ export default function TaviProductGridSectionEditor({
         </label>
         <textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               description: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           rows={3}
           placeholder="Discover our curated selection of elegant pieces"
@@ -70,12 +69,14 @@ export default function TaviProductGridSectionEditor({
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
             const allowed: Array<1 | 2 | 3 | 4 | 5 | 6> = [1, 2, 3, 4, 5, 6];
-            setLocalSection({
+            const updatedSection = {
               ...localSection,
               gridCols: allowed.includes(val as any)
                 ? (val as 1 | 2 | 3 | 4 | 5 | 6)
                 : 4,
-            });
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
@@ -92,12 +93,14 @@ export default function TaviProductGridSectionEditor({
           <ProductSelector
             siteId={siteId}
             selectedProductIds={localSection.selectedProducts || []}
-            onProductsChange={(productIds) =>
-              setLocalSection({
+            onProductsChange={(productIds) => {
+              const updatedSection = {
                 ...localSection,
                 selectedProducts: productIds,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
           />
         </div>
       )}
@@ -106,12 +109,14 @@ export default function TaviProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showTitle !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showTitle: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Title
@@ -120,12 +125,14 @@ export default function TaviProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showDescription !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showDescription: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Description
@@ -134,12 +141,14 @@ export default function TaviProductGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showViewAllButton !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showViewAllButton: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show View All Button

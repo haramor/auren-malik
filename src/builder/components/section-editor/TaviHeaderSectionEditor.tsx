@@ -17,11 +17,6 @@ export default function TaviHeaderSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -31,15 +26,17 @@ export default function TaviHeaderSectionEditor({
         <input
           type="text"
           value={localSection.logo?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 text: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Lazy Rani"
         />
@@ -47,15 +44,17 @@ export default function TaviHeaderSectionEditor({
       <div>
         <ImageUpload
           value={localSection.logo?.image || ""}
-          onChange={(url) =>
-            setLocalSection({
+          onChange={(url) => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 image: url,
               },
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           label="Logo Image (optional)"
           className="h-16"
           heightClass="h-12"
@@ -67,12 +66,14 @@ export default function TaviHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCart !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showCart: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Cart
@@ -81,12 +82,14 @@ export default function TaviHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showAccount !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showAccount: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Account
@@ -95,12 +98,14 @@ export default function TaviHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showSearch !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showSearch: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Search

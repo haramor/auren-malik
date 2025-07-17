@@ -20,11 +20,6 @@ export default function CategoryGridSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -34,9 +29,11 @@ export default function CategoryGridSectionEditor({
         <input
           type="text"
           value={localSection.categoryName || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, categoryName: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, categoryName: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
       </div>
@@ -47,9 +44,11 @@ export default function CategoryGridSectionEditor({
         <input
           type="text"
           value={localSection.categorySlug || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, categorySlug: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, categorySlug: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="e.g., apparel, accessories"
         />
@@ -60,12 +59,14 @@ export default function CategoryGridSectionEditor({
         </label>
         <textarea
           value={localSection.categoryDescription || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               categoryDescription: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           rows={2}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
@@ -74,9 +75,11 @@ export default function CategoryGridSectionEditor({
         <ProductSelector
           siteId={siteId}
           selectedProductIds={localSection.selectedProducts || []}
-          onProductsChange={(productIds) =>
-            setLocalSection({ ...localSection, selectedProducts: productIds })
-          }
+          onProductsChange={(productIds) => {
+            const updated = { ...localSection, selectedProducts: productIds };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           label="Select Products for Category"
         />
       )}
@@ -86,12 +89,14 @@ export default function CategoryGridSectionEditor({
         </label>
         <select
           value={localSection.gridCols}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               gridCols: parseInt(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6,
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value={1}>1 Column</option>
@@ -107,12 +112,14 @@ export default function CategoryGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showBreadcrumb ?? false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updated = {
                 ...localSection,
                 showBreadcrumb: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Breadcrumb
@@ -121,12 +128,14 @@ export default function CategoryGridSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCategoryNavigation ?? false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updated = {
                 ...localSection,
                 showCategoryNavigation: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Category Navigation

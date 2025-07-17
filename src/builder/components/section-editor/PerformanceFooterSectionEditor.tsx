@@ -17,11 +17,6 @@ export default function PerformanceFooterSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -31,15 +26,17 @@ export default function PerformanceFooterSectionEditor({
         <input
           type="text"
           value={localSection.logo?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 text: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="yourbrand"
         />
@@ -47,15 +44,17 @@ export default function PerformanceFooterSectionEditor({
       <div>
         <ImageUpload
           value={localSection.logo?.image || ""}
-          onChange={(url) =>
-            setLocalSection({
+          onChange={(url) => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 image: url,
               },
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           label="Logo Image (optional)"
           className="h-16"
           heightClass="h-12"
@@ -68,12 +67,14 @@ export default function PerformanceFooterSectionEditor({
         </label>
         <textarea
           value={localSection.description || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               description: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           rows={3}
           placeholder="Unlock your potential with premium athletic wear designed for peak performance."

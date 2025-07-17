@@ -16,11 +16,6 @@ export default function FitnessHeaderSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -30,9 +25,11 @@ export default function FitnessHeaderSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({ ...localSection, title: e.target.value })
-          }
+          onChange={(e) => {
+            const updated = { ...localSection, title: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="FITLIFE"
         />
@@ -44,30 +41,34 @@ export default function FitnessHeaderSectionEditor({
         <input
           type="text"
           value={localSection.logo?.text || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 text: e.target.value,
               },
-            })
-          }
+            };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="FITLIFE"
         />
       </div>
       <ImageUpload
         value={localSection.logo?.image || ""}
-        onChange={(url) =>
-          setLocalSection({
+        onChange={(url) => {
+          const updated = {
             ...localSection,
             logo: {
               ...localSection.logo,
               image: url,
             },
-          })
-        }
+          };
+          setLocalSection(updated);
+          onUpdate(updated);
+        }}
         label="Logo Image (optional)"
         className="h-16"
         heightClass="h-12"
@@ -86,7 +87,9 @@ export default function FitnessHeaderSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.navigation || [])];
                   newLinks[index] = { ...link, name: e.target.value };
-                  setLocalSection({ ...localSection, navigation: newLinks });
+                  const updated = { ...localSection, navigation: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="Menu item (e.g., Shop)"
@@ -97,7 +100,9 @@ export default function FitnessHeaderSectionEditor({
                 onChange={(e) => {
                   const newLinks = [...(localSection.navigation || [])];
                   newLinks[index] = { ...link, href: e.target.value };
-                  setLocalSection({ ...localSection, navigation: newLinks });
+                  const updated = { ...localSection, navigation: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
                 placeholder="/shop"
@@ -108,7 +113,9 @@ export default function FitnessHeaderSectionEditor({
                   const newLinks = (localSection.navigation || []).filter(
                     (_: any, i: number) => i !== index
                   );
-                  setLocalSection({ ...localSection, navigation: newLinks });
+                  const updated = { ...localSection, navigation: newLinks };
+                  setLocalSection(updated);
+                  onUpdate(updated);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-700"
               >
@@ -119,13 +126,15 @@ export default function FitnessHeaderSectionEditor({
           <button
             type="button"
             onClick={() => {
-              setLocalSection({
+              const updated = {
                 ...localSection,
                 navigation: [
                   ...(localSection.navigation || []),
                   { name: "", href: "" },
                 ],
-              });
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >
@@ -138,9 +147,11 @@ export default function FitnessHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showSearch ?? true}
-            onChange={(e) =>
-              setLocalSection({ ...localSection, showSearch: e.target.checked })
-            }
+            onChange={(e) => {
+              const updated = { ...localSection, showSearch: e.target.checked };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Search Button
@@ -149,12 +160,14 @@ export default function FitnessHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showAccount ?? true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updated = {
                 ...localSection,
                 showAccount: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Account Button
@@ -163,9 +176,11 @@ export default function FitnessHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCart ?? true}
-            onChange={(e) =>
-              setLocalSection({ ...localSection, showCart: e.target.checked })
-            }
+            onChange={(e) => {
+              const updated = { ...localSection, showCart: e.target.checked };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
             className="mr-2"
           />
           Show Cart Button

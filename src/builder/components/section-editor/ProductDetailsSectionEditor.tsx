@@ -16,11 +16,6 @@ export default function ProductDetailsSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   return (
     <div className="space-y-4">
       <div>
@@ -29,15 +24,17 @@ export default function ProductDetailsSectionEditor({
         </label>
         <select
           value={localSection.layout || "side-by-side"}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               layout: e.target.value as
                 | "side-by-side"
                 | "stacked"
                 | "full-width",
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value="side-by-side">Side by Side</option>
@@ -50,12 +47,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showQuantitySelector !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showQuantitySelector: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Quantity Selector
@@ -64,12 +63,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showAddToCartButton !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showAddToCartButton: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Add to Cart Button
@@ -78,12 +79,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showVariantSelector !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showVariantSelector: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Variant Selector
@@ -92,12 +95,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showDescription !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showDescription: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Description
@@ -106,12 +111,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showSpecifications !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showSpecifications: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Specifications
@@ -120,12 +127,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showBreadcrumbs !== false}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showBreadcrumbs: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Breadcrumbs
@@ -139,12 +148,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="color"
             value={localSection.backgroundColor || "#ffffff"}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 backgroundColor: e.target.value,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full h-10 px-1 py-1 border border-gray-300 rounded-md"
           />
         </div>
@@ -155,9 +166,14 @@ export default function ProductDetailsSectionEditor({
           <input
             type="color"
             value={localSection.textColor || "#000000"}
-            onChange={(e) =>
-              setLocalSection({ ...localSection, textColor: e.target.value })
-            }
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                textColor: e.target.value,
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full h-10 px-1 py-1 border border-gray-300 rounded-md"
           />
         </div>

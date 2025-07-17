@@ -18,11 +18,6 @@ export default function MinimalistHeaderSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   // Navigation menu logic
   const currentNav =
     localSection.navigation && localSection.navigation.length > 0
@@ -43,12 +38,14 @@ export default function MinimalistHeaderSectionEditor({
         <input
           type="text"
           value={localSection.title || ""}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               title: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="Minimalist"
         />
@@ -59,24 +56,28 @@ export default function MinimalistHeaderSectionEditor({
         </label>
         <ImageUpload
           value={localSection.logo?.image || ""}
-          onChange={(url) =>
-            setLocalSection({
+          onChange={(url) => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 image: url,
               },
-            })
-          }
-          onRemove={() =>
-            setLocalSection({
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
+          onRemove={() => {
+            const updatedSection = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 image: "",
               },
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
         />
       </div>
       <div>
@@ -91,10 +92,12 @@ export default function MinimalistHeaderSectionEditor({
               onChange={(e) => {
                 const newNav = [...currentNav];
                 newNav[index] = { ...item, name: e.target.value };
-                setLocalSection({
+                const updatedSection = {
                   ...localSection,
                   navigation: newNav,
-                });
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
               }}
               className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
               placeholder="Menu Item"
@@ -105,10 +108,12 @@ export default function MinimalistHeaderSectionEditor({
               onChange={(e) => {
                 const newNav = [...currentNav];
                 newNav[index] = { ...item, href: e.target.value };
-                setLocalSection({
+                const updatedSection = {
                   ...localSection,
                   navigation: newNav,
-                });
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
               }}
               className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
               placeholder="/link"
@@ -116,10 +121,12 @@ export default function MinimalistHeaderSectionEditor({
             <Button
               onClick={() => {
                 const newNav = currentNav.filter((_, i) => i !== index);
-                setLocalSection({
+                const updatedSection = {
                   ...localSection,
                   navigation: newNav,
-                });
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
               }}
               variant="outline"
               size="sm"
@@ -131,10 +138,12 @@ export default function MinimalistHeaderSectionEditor({
         <Button
           onClick={() => {
             const newNav = [...currentNav, { name: "", href: "" }];
-            setLocalSection({
+            const updatedSection = {
               ...localSection,
               navigation: newNav,
-            });
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
           }}
           variant="outline"
           size="sm"
@@ -150,12 +159,14 @@ export default function MinimalistHeaderSectionEditor({
           <input
             type="text"
             value={localSection.instagramHandle || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 instagramHandle: e.target.value,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="username"
           />
@@ -167,12 +178,14 @@ export default function MinimalistHeaderSectionEditor({
           <input
             type="text"
             value={localSection.twitterHandle || ""}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 twitterHandle: e.target.value,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="username"
           />
@@ -183,12 +196,14 @@ export default function MinimalistHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showCart ?? true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showCart: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
           Show Shopping Cart
@@ -197,15 +212,17 @@ export default function MinimalistHeaderSectionEditor({
           <input
             type="checkbox"
             checked={localSection.showSocial ?? true}
-            onChange={(e) =>
-              setLocalSection({
+            onChange={(e) => {
+              const updatedSection = {
                 ...localSection,
                 showSocial: e.target.checked,
-              })
-            }
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
             className="mr-2"
           />
-          Show Social Icons
+          Show Social Links
         </label>
       </div>
     </div>

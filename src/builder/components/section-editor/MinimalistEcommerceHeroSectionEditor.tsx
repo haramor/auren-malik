@@ -17,11 +17,6 @@ export default function MinimalistEcommerceHeroSectionEditor({
     setLocalSection(section);
   }, [section]);
 
-  useEffect(() => {
-    onUpdate(localSection);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localSection]);
-
   const currentNav =
     localSection.navigation && localSection.navigation.length > 0
       ? localSection.navigation
@@ -54,10 +49,12 @@ export default function MinimalistEcommerceHeroSectionEditor({
                       ...newNav[index],
                       name: e.target.value,
                     };
-                    setLocalSection({
+                    const updatedSection = {
                       ...localSection,
                       navigation: newNav,
-                    });
+                    };
+                    setLocalSection(updatedSection);
+                    onUpdate(updatedSection);
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                   placeholder="Link name"
@@ -74,10 +71,12 @@ export default function MinimalistEcommerceHeroSectionEditor({
                       ...newNav[index],
                       href: e.target.value,
                     };
-                    setLocalSection({
+                    const updatedSection = {
                       ...localSection,
                       navigation: newNav,
-                    });
+                    };
+                    setLocalSection(updatedSection);
+                    onUpdate(updatedSection);
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                   placeholder="/products"
@@ -87,10 +86,12 @@ export default function MinimalistEcommerceHeroSectionEditor({
                 type="button"
                 onClick={() => {
                   const newNav = currentNav.filter((_, i) => i !== index);
-                  setLocalSection({
+                  const updatedSection = {
                     ...localSection,
                     navigation: newNav,
-                  });
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
                 }}
                 className="px-2 py-2 text-red-600 hover:text-red-800"
               >
@@ -102,10 +103,12 @@ export default function MinimalistEcommerceHeroSectionEditor({
             type="button"
             onClick={() => {
               const newNav = [...currentNav, { name: "", href: "" }];
-              setLocalSection({
+              const updatedSection = {
                 ...localSection,
                 navigation: newNav,
-              });
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
             }}
             className="w-full mt-2 text-sm text-blue-600 hover:text-blue-800"
           >
@@ -119,12 +122,14 @@ export default function MinimalistEcommerceHeroSectionEditor({
         </label>
         <select
           value={localSection.backgroundColor || "bg-white"}
-          onChange={(e) =>
-            setLocalSection({
+          onChange={(e) => {
+            const updatedSection = {
               ...localSection,
               backgroundColor: e.target.value,
-            })
-          }
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
         >
           <option value="bg-white">White</option>
