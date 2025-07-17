@@ -26,15 +26,26 @@ export async function POST(request: Request) {
 
   let event: Stripe.Event;
 
+  // Try platform webhook secret first, then Connect webhook secret
   try {
     event = stripe.webhooks.constructEvent(
       body,
       signature!,
       process.env.STRIPE_WEBHOOK_SECRET!
     );
-  } catch (err : unknown) {
-    console.error("Webhook signature verification failed:", err);
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  } catch (err: unknown) {
+    // If platform secret fails, try Connect secret
+    try {
+      event = stripe.webhooks.constructEvent(
+        body,
+        signature!,
+        process.env.STRIPE_CONNECT_WEBHOOK_SECRET!
+      );
+      console.log("Webhook verified with Connect secret - this is a Connect event");
+    } catch (connectErr: unknown) {
+      console.error("Webhook signature verification failed with both secrets:", err, connectErr);
+      return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    }
   }
 
   console.log(`Processing webhook event: ${event.type} (ID: ${event.id})`);
@@ -44,21 +55,6 @@ export async function POST(request: Request) {
   // https://docs.stripe.com/api/checkout/sessions
 
   switch (event.type) {
-    case "account.updated": {
-      const account = data as Stripe.Account;
-      if (account.details_submitted && account.metadata?.userId) {
-        await db.user.update({
-          where: {
-            id: account.metadata.userId,
-          },
-          data: {
-            stripeConnectAccountId: account.id,
-          },
-        });
-      }
-      break;
-    }
-
     case "checkout.session.completed": {
       const session = data as Stripe.Checkout.Session
       
