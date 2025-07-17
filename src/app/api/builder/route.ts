@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
         if (subdomain) {
             // Fetch site by subdomain (for public access - no auth required) with caching
-            console.log('🔍 API GET: Fetching site by subdomain for public access')
+            // console.log('🔍 API GET: Fetching site by subdomain for public access')
             
             const cacheKey = `public_site:${subdomain}`
             const site = await getOrSetCached(
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
                         }
                     })
                     
-                    console.log('🔍 API GET: Public site fetched from DB:', !!dbSite, 'pages length:', dbSite?.pages?.length)
+                    // console.log('🔍 API GET: Public site fetched from DB:', !!dbSite, 'pages length:', dbSite?.pages?.length)
                     return dbSite
                 },
                 {
@@ -54,20 +54,20 @@ export async function GET(request: NextRequest) {
                 return NextResponse.json({ error: 'Site not found or not published' }, { status: 404 })
             }
 
-            console.log('🔍 API GET: Public site returned (cached or fresh):', !!site, 'pages length:', site?.pages?.length)
+            // console.log('🔍 API GET: Public site returned (cached or fresh):', !!site, 'pages length:', site?.pages?.length)
             return NextResponse.json(site)
         }
 
         // For authenticated requests, check session
         const session = await auth()
         if (!session?.user?.id) {
-            console.error('No authenticated session found')
+            // console.error('No authenticated session found')
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
         if (pageId) {
             // Fetch specific page
-            console.log('🔍 API GET: Fetching specific page')
+            // console.log('🔍 API GET: Fetching specific page')
             const page = await db.page.findFirst({
                 where: { 
                     id: pageId,
@@ -82,13 +82,13 @@ export async function GET(request: NextRequest) {
                 return NextResponse.json({ error: 'Page not found' }, { status: 404 })
             }
 
-            console.log('🔍 API GET: Page fetched:', page.title)
+            // console.log('🔍 API GET: Page fetched:', page.title)
             return NextResponse.json(page)
         }
 
         if (siteId) {
             // Fetch specific site with pages
-            console.log('🔍 API GET: Fetching specific site with pages')
+            // console.log('🔍 API GET: Fetching specific site with pages')
             const site = await db.site.findFirst({
                 where: { 
                     id: siteId,
@@ -108,12 +108,12 @@ export async function GET(request: NextRequest) {
                 return NextResponse.json({ error: 'Site not found' }, { status: 404 })
             }
 
-            console.log('🔍 API GET: Site fetched:', site.title, 'pages length:', site.pages?.length)
+            // console.log('🔍 API GET: Site fetched:', site.title, 'pages length:', site.pages?.length)
             return NextResponse.json(site)
         }
 
         // Fetch all sites for authenticated user with caching
-        console.log('🔍 API GET: Fetching all sites for user')
+        // console.log('🔍 API GET: Fetching all sites for user')
         
         const transformedSites = await getOrSetCached(
             session.user.id,
@@ -138,7 +138,7 @@ export async function GET(request: NextRequest) {
                     pageCount: site._count.pages
                 }))
 
-                console.log('🔍 API GET: Sites fetched from DB:', transformed.length)
+                // console.log('🔍 API GET: Sites fetched from DB:', transformed.length)
                 return transformed
             },
             {
@@ -147,11 +147,11 @@ export async function GET(request: NextRequest) {
             }
         )
 
-        console.log('🔍 API GET: Sites returned (cached or fresh):', transformedSites.length)
+        // console.log('🔍 API GET: Sites returned (cached or fresh):', transformedSites.length)
         return NextResponse.json(transformedSites)
 
-    } catch (error) {
-        console.error('Error in GET /api/builder:', error)
+    } catch (_error) {
+        // console.error('Error in GET /api/builder:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
     }
 }
@@ -161,14 +161,14 @@ export async function POST(request: NextRequest) {
     try {
         const session = await auth()
         if (!session?.user?.id) {
-            console.error('No authenticated session found')
+            // console.error('No authenticated session found')
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
         const body = await request.json()
         const { type, siteId, ...data } = body
 
-        console.log('POST request body:', { type, siteId, dataKeys: Object.keys(data) })
+        // console.log('POST request body:', { type, siteId, dataKeys: Object.keys(data) })
 
         if (type === 'page') {
             // Create new page
@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
                 }
             })
 
-            console.log('Page created successfully:', page.id)
+            // console.log('Page created successfully:', page.id)
             return NextResponse.json(page)
         } else {
             // Create new site
@@ -221,7 +221,7 @@ export async function POST(request: NextRequest) {
                     }
                 })
 
-                console.log('Site created successfully:', site.id)
+                // console.log('Site created successfully:', site.id)
 
                                  // Handle template-specific setup
                  if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist'].includes(site.template)) {
@@ -238,7 +238,7 @@ export async function POST(request: NextRequest) {
                              isHomePage: true,
                          }
                      })
-                     console.log('Default home page created for e-commerce site', _homePage.id)
+                     // console.log('Default home page created for e-commerce site', _homePage.id)
                  }
 
                 // Cache the new site and invalidate user sites cache
@@ -246,14 +246,14 @@ export async function POST(request: NextRequest) {
                 await invalidateUserSitesCache(session.user.id)
 
                 return NextResponse.json(site)
-            } catch (error) {
-                console.error('Error creating site:', error)
+            } catch (_error) {
+                // console.error('Error creating site:', error)
                 return NextResponse.json({ error: 'Failed to create site' }, { status: 500 })
             }
         }
 
-    } catch (error) {
-        console.error('POST /api/builder error:', error)
+    } catch (_error) {
+        // console.error('POST /api/builder error:', error)
         return NextResponse.json({ error: 'Failed to create resource' }, { status: 500 })
     }
 }
@@ -269,7 +269,7 @@ export async function PUT(request: NextRequest) {
         const body = await request.json()
         const { type, id, ...data } = body
 
-        console.log('PUT request:', { type, id, dataKeys: Object.keys(data) })
+        // console.log('PUT request:', { type, id, dataKeys: Object.keys(data) })
 
         if (type === 'page') {
             // Update page
@@ -308,7 +308,7 @@ export async function PUT(request: NextRequest) {
               await redis.del(`public_site:${site.subdomain}`);
             }
 
-            console.log('Page updated successfully:', updatedPage.id)
+            // console.log('Page updated successfully:', updatedPage.id)
             return NextResponse.json(updatedPage)
         } else {
             // Update site
@@ -341,12 +341,12 @@ export async function PUT(request: NextRequest) {
             await invalidateSiteCache(id)
             await invalidateUserSitesCache(session.user.id)
 
-            console.log('Site updated successfully:', updatedSite.id)
+            // console.log('Site updated successfully:', updatedSite.id)
             return NextResponse.json(updatedSite)
         }
 
-    } catch (error) {
-        console.error('PUT /api/builder error:', error)
+    } catch (_error) {
+        // console.error('PUT /api/builder error:', error)
         return NextResponse.json({ error: 'Failed to update resource' }, { status: 500 })
     }
 }
@@ -367,7 +367,7 @@ export async function DELETE(request: NextRequest) {
             return NextResponse.json({ error: 'ID and type are required' }, { status: 400 })
         }
 
-        console.log('DELETE request:', { type, id })
+        // console.log('DELETE request:', { type, id })
 
         if (type === 'page') {
             // Delete page
@@ -389,7 +389,7 @@ export async function DELETE(request: NextRequest) {
             // Invalidate site cache since page structure changed
             await invalidateSiteCache(page.siteId)
 
-            console.log('Page deleted successfully:', id)
+            // console.log('Page deleted successfully:', id)
             return NextResponse.json({ success: true })
         } else if (type === 'site') {
             // Delete site
@@ -413,14 +413,14 @@ export async function DELETE(request: NextRequest) {
             await invalidateSiteCache(id)
             await invalidateUserSitesCache(site.userId)
 
-            console.log('Site deleted successfully:', id)
+            // console.log('Site deleted successfully:', id)
             return NextResponse.json({ success: true })
         }
 
         return NextResponse.json({ error: 'Invalid type' }, { status: 400 })
 
-    } catch (error) {
-        console.error('DELETE /api/builder error:', error)
+    } catch (_error) {
+        // console.error('DELETE /api/builder error:', error)
         return NextResponse.json({ error: 'Failed to delete resource' }, { status: 500 })
     }
 }

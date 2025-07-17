@@ -273,8 +273,8 @@ export function testAttributeExtraction(): void {
     "Youth Soccer Jersey L"
   ];
 
-  console.log('Testing Product Attribute Extraction:');
-  console.log('=====================================');
+  // console.log('Testing Product Attribute Extraction:');
+  // console.log('=====================================');
   
   testCases.forEach(testCase => {
     const result = extractProductAttributes(testCase);

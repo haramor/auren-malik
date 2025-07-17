@@ -38,13 +38,13 @@ export async function uploadImage(formData: FormData) {
     }
 
     // Log the file size
-    console.log(`Uploaded file: ${file.name}`);
-    console.log(
-      `File size: ${file.size} bytes (${(file.size / 1024 / 1024).toFixed(
-        2
-      )} MB)`
-    );
-    console.log(`File type: ${file.type}`);
+    // console.log(`Uploaded file: ${file.name}`);
+    // console.log(
+    //   `File size: ${file.size} bytes (${(file.size / 1024 / 1024).toFixed(
+    //     2
+    //   )} MB)`
+    // );
+    // console.log(`File type: ${file.type}`);
 
     // Convert file to buffer
     const imageFileBuffer = Buffer.from(await file.arrayBuffer());
@@ -66,7 +66,7 @@ export async function uploadImage(formData: FormData) {
     // Generate CloudFront URL
     const src = `https://${process.env.CLOUDFRONT_DOMAIN}/${key}`;
 
-    console.log(`Image uploaded successfully to: ${src}`);
+    // console.log(`Image uploaded successfully to: ${src}`);
 
     return {
       success: true,

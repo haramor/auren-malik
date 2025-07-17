@@ -64,31 +64,31 @@ export function FashionProductGridSectionComponent({
   }
 
   // Debug logging
-  console.log("🔍 FashionProductGridSection Debug:", {
-    passedProductsCount: passedProducts?.length,
-    fetchedProductsCount: fetchedProducts?.length,
-    selectedProductsCount: section.selectedProducts?.length,
-    filteredProductsCount: products?.length,
-    currentProduct: currentProduct?.id,
-    isPreview,
-    siteId,
-    selectedProducts: section.selectedProducts,
-  });
+  // console.log("🔍 FashionProductGridSection Debug:", {
+  //   passedProductsCount: passedProducts?.length,
+  //   fetchedProductsCount: fetchedProducts?.length,
+  //   selectedProductsCount: section.selectedProducts?.length,
+  //   filteredProductsCount: products?.length,
+  //   currentProduct: currentProduct?.id,
+  //   isPreview,
+  //   siteId,
+  //   selectedProducts: section.selectedProducts,
+  // });
 
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
-    const originalCount = products.length;
+    // const originalCount = products.length;
     products = products.filter((product: DisplayProduct) => {
       const currentId = currentProduct.id ?? currentProduct.id;
       const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
-    console.log(
-      "🔍 Filtered fashion products:",
-      originalCount,
-      "->",
-      products.length
-    );
+    // console.log(
+    //   "🔍 Filtered fashion products:",
+    //   originalCount,
+    //   "->",
+    //   products.length
+    // );
   }
 
   return (
@@ -136,12 +136,12 @@ export default function FashionProductGrid({
   const displayProducts: DisplayProduct[] = products.slice(0, maxProducts || 8);
 
   // Debug logging for image structure
-  console.log("🔍 FashionProductGrid Debug:", {
-    productsCount: displayProducts.length,
-    firstProduct: displayProducts[0],
-    firstProductImages: displayProducts[0]?.images,
-    firstProductImageStructure: displayProducts[0]?.images?.[0],
-  });
+  // console.log("🔍 FashionProductGrid Debug:", {
+  //   productsCount: displayProducts.length,
+  //   firstProduct: displayProducts[0],
+  //   firstProductImages: displayProducts[0]?.images,
+  //   firstProductImageStructure: displayProducts[0]?.images?.[0],
+  // });
 
   return (
     <section className="bg-white py-16 lg:py-24">
@@ -181,13 +181,13 @@ export default function FashionProductGrid({
                   {/* Product Image */}
                   <div className="relative aspect-[3/4] bg-gray-100 mb-4 overflow-hidden">
                     {(() => {
-                      console.log("🖼️ Fashion Image Debug:", {
-                        productTitle: product.title || product.name,
-                        hasImages: !!product.images,
-                        imagesLength: product.images?.length,
-                        firstImage: product.images?.[0],
-                        imageUrl: product.images?.[0]?.src,
-                      });
+                      // console.log("🖼️ Fashion Image Debug:", {
+                      //   productTitle: product.title || product.name,
+                      //   hasImages: !!product.images,
+                      //   imagesLength: product.images?.length,
+                      //   firstImage: product.images?.[0],
+                      //   imageUrl: product.images?.[0]?.src,
+                      // });
                       return null;
                     })()}
                     {product.images && product.images[0] ? (

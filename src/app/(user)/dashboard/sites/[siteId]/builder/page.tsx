@@ -229,16 +229,16 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           ),
         }));
       }
-      console.log("🔍 LOAD: Site fetched:", site.id);
-      console.log("🔍 LOAD: Site pages count:", site.pages?.length);
-      console.log(
-        "🔍 LOAD: Site pages:",
-        site.pages?.map((p) => ({
-          id: p.id,
-          title: p.title,
-          isHome: p.isHomePage,
-        }))
-      );
+      // console.log("🔍 LOAD: Site fetched:", site.id);
+      // console.log("🔍 LOAD: Site pages count:", site.pages?.length);
+      // console.log(
+      //   "🔍 LOAD: Site pages:",
+      //   site.pages?.map((p) => ({
+      //     id: p.id,
+      //     title: p.title,
+      //     isHome: p.isHomePage,
+      //   }))
+      // );
 
       // Set current page: prefer pageId from query, then home, then first
       let currentPage =
@@ -246,27 +246,27 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           site.pages?.find((p) => p.id === pageIdFromQuery)) ||
         site.pages?.find((p) => p.isHomePage) ||
         site.pages?.[0];
-      console.log(
-        "🔍 LOAD: Current page selected:",
-        currentPage?.id,
-        currentPage?.title
-      );
-      console.log(
-        "🔍 LOAD: Current page sections count:",
-        currentPage?.sections?.length
-      );
+      // console.log(
+      //   "🔍 LOAD: Current page selected:",
+      //   currentPage?.id,
+      //   currentPage?.title
+      // );
+      // console.log(
+      //   "🔍 LOAD: Current page sections count:",
+      //   currentPage?.sections?.length
+      // );
 
       // If no pages, create a default home page
       if (!currentPage && site.pages?.length === 0) {
-        console.log("🔍 LOAD: No pages found, creating default home page");
-        console.log("🔍 LOAD: Site object pages refs:", site.pages);
+        // console.log("🔍 LOAD: No pages found, creating default home page");
+        // console.log("🔍 LOAD: Site object pages refs:", site.pages);
 
         // Double check - don't create if there are already page references in the site
         // This prevents duplicate page creation when the query fails to load existing pages
         if (site.pages && Array.isArray(site.pages) && site.pages.length > 0) {
-          console.log(
-            "🔍 LOAD: Site has page references but query returned empty - skipping page creation"
-          );
+          // console.log(
+          //   "🔍 LOAD: Site has page references but query returned empty - skipping page creation"
+          // );
           setError("Unable to load existing pages. Please refresh the page.");
           return;
         }
@@ -283,7 +283,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           };
 
           currentPage = await builderAPI.createPage(siteId, homePageData);
-          console.log("🔍 LOAD: Created new home page:", currentPage.id);
+          // console.log("🔍 LOAD: Created new home page:", currentPage.id);
           site.pages = [currentPage];
         }
       }
@@ -362,12 +362,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     if (!builderState.currentPage) return;
 
     const newSection = createSection(sectionType);
-    console.log("🆕 Creating new section:", sectionType);
-    console.log("🆕 New section data:", newSection);
+    // console.log("🆕 Creating new section:", sectionType);
+    // console.log("🆕 New section data:", newSection);
 
     const updatedSections = [...builderState.currentPage.sections, newSection];
-    console.log("🆕 Updated sections array:", updatedSections);
-    console.log("🆕 Updated sections count:", updatedSections.length);
+    // console.log("🆕 Updated sections array:", updatedSections);
+    // console.log("🆕 Updated sections count:", updatedSections.length);
 
     const updatedPage = {
       ...builderState.currentPage,
@@ -391,12 +391,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     //   return
     // }
 
-    console.log("🗑️ Deleting section:", sectionKey);
+    // console.log("🗑️ Deleting section:", sectionKey);
 
     const updatedSections = builderState.currentPage.sections.filter(
       (s) => s._key !== sectionKey
     );
-    console.log("🗑️ Updated sections after deletion:", updatedSections.length);
+    // console.log("🗑️ Updated sections after deletion:", updatedSections.length);
 
     const updatedPage = {
       ...builderState.currentPage,
@@ -432,12 +432,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     if (oldIndex !== -1 && newIndex !== -1) {
       const reorderedSections = arrayMove(sections, oldIndex, newIndex);
 
-      console.log("🔄 Reordering sections:", {
-        from: oldIndex,
-        to: newIndex,
-        activeId: active.id,
-        overId: over.id,
-      });
+      // console.log("🔄 Reordering sections:", {
+      //   from: oldIndex,
+      //   to: newIndex,
+      //   activeId: active.id,
+      //   overId: over.id,
+      // });
 
       setBuilderState({
         ...builderState,
@@ -501,38 +501,45 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     try {
       setError(null);
 
-      console.log("=== SAVE DEBUG INFO ===");
-      console.log("Saving page ID:", builderState.currentPage.id);
-      console.log(
-        "Page sections count:",
-        builderState.currentPage.sections.length
-      );
-      console.log("Page title:", builderState.currentPage.title);
-      console.log("Page slug:", builderState.currentPage.slug);
-      console.log("🔍 SAVE: Current page object:", {
-        id: builderState.currentPage.id,
-        title: builderState.currentPage.title,
-        isHomePage: builderState.currentPage.isHomePage,
-        sectionsCount: builderState.currentPage.sections.length,
-      });
-      console.log("📋 All sections being saved:");
-      builderState.currentPage.sections.forEach((section, index) => {
-        const sectionWithTitle = section as {
-          title?: string;
-          headline?: string;
-          content?: string;
-          subheadline?: string;
-        };
-        console.log(`  Section ${index + 1}:`, {
-          _key: section._key,
-          _type: section._type,
-          title:
-            sectionWithTitle.title || sectionWithTitle.headline || "No title",
-          hasContent: !!(
-            sectionWithTitle.content || sectionWithTitle.subheadline
-          ),
-        });
-      });
+      // console.log("=== SAVE DEBUG INFO ===");
+      // console.log("Saving page ID:", builderState.currentPage.id);
+      // console.log(
+      //   "Page sections count:",
+      //   builderState.currentPage.sections.length
+      // );
+      // console.log("Page title:", builderState.currentPage.title);
+      // console.log("Page slug:", builderState.currentPage.slug);
+      // console.log("🔍 SAVE: Current page object:", {
+      //   id: builderState.currentPage.id,
+      //   title: builderState.currentPage.title,
+      //   isHomePage: builderState.currentPage.isHomePage,
+      //   sectionsCount: builderState.currentPage.sections.length,
+      // });
+      // console.log("📋 All sections being saved:");
+      // builderState.currentPage.sections.forEach((section, index) => {
+      //   const sectionWithTitle = section as {
+      //     title?: string;
+      //     headline?: string;
+      //     content?: string;
+      //     subheadline?: string;
+      //   };
+      // builderState.currentPage.sections.forEach((section, index) => {
+      //   const sectionWithTitle = section as {
+      //     title?: string;
+      //     headline?: string;
+      //     content?: string;
+      //     subheadline?: string;
+      //   };
+      // console.log(`  Section ${index + 1}:`, {
+      //   _key: section._key,
+      //   _type: section._type,
+      //   title:
+      //     sectionWithTitle.title || sectionWithTitle.headline || "No title",
+      //   hasContent: !!(
+      //     sectionWithTitle.content || sectionWithTitle.subheadline
+      //   ),
+      // });
+      // });
 
       // Update the current page
       let updatedPage;
@@ -550,18 +557,18 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           isHomePage: builderState.currentPage.isHomePage,
         };
 
-        console.log("Page update data:", pageUpdateData);
+        // console.log("Page update data:", pageUpdateData);
 
         const pageResponse = await builderAPI.updatePage(
           builderState.currentPage.id,
           pageUpdateData
         );
-        console.log("✅ Page update successful:", pageResponse);
-        console.log("📄 Returned page sections:", pageResponse.sections);
-        console.log(
-          "📄 Returned page sections length:",
-          pageResponse.sections?.length
-        );
+        // console.log("✅ Page update successful:", pageResponse);
+        // console.log("📄 Returned page sections:", pageResponse.sections);
+        // console.log(
+        //   "📄 Returned page sections length:",
+        //   pageResponse.sections?.length
+        // );
         updatedPage = pageResponse;
       } catch (pageError) {
         console.error("❌ Page update failed:", pageError);
@@ -581,13 +588,13 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           secondaryColor: builderState.site.secondaryColor,
         };
 
-        console.log("Site update data:", siteUpdateData);
+        // console.log("Site update data:", siteUpdateData);
 
         const siteResponse = await builderAPI.updateSite(
           builderState.site.id,
           siteUpdateData
         );
-        console.log("✅ Site update successful:", siteResponse);
+        // console.log("✅ Site update successful:", siteResponse);
         updatedSite = siteResponse;
       } catch (siteError) {
         console.error("❌ Site update failed:", siteError);
@@ -599,9 +606,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       }
 
       // Update the local state with the API response data
-      console.log("🔄 Updating state with API responses...");
-      console.log("Updated site from API:", updatedSite);
-      console.log("Updated page from API:", updatedPage);
+      // console.log("🔄 Updating state with API responses...");
+      // console.log("Updated site from API:", updatedSite);
+      // console.log("Updated page from API:", updatedPage);
 
       setBuilderState((prevState) => {
         // Merge the updated page into the pages array

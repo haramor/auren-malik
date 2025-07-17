@@ -100,9 +100,9 @@ async function sendOrderConfirmationEmail(order: any) {
     };
 
     await sgMail.send(msg);
-    console.log(`Order confirmation email sent to ${order.customerEmail} for order ${order.orderConfirmation}`);
-  } catch (error) {
-    console.error('Failed to send order confirmation email:', error);
+    // console.log(`Order confirmation email sent to ${order.customerEmail} for order ${order.orderConfirmation}`);
+  } catch (_error) {
+    // console.error('Failed to send order confirmation email:', error);
     // Don't throw error - we don't want email failures to break the webhook
   }
 }
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       signature!,
       process.env.STRIPE_WEBHOOK_SECRET!
     );
-  } catch (err: unknown) {
+  } catch (_err: unknown) {
     // If platform secret fails, try Connect secret
     try {
       event = stripe.webhooks.constructEvent(
@@ -128,14 +128,14 @@ export async function POST(request: Request) {
         signature!,
         process.env.STRIPE_CONNECT_WEBHOOK_SECRET!
       );
-      console.log("Webhook verified with Connect secret - this is a Connect event");
-    } catch (connectErr: unknown) {
-      console.error("Webhook signature verification failed with both secrets:", err, connectErr);
+      // console.log("Webhook verified with Connect secret - this is a Connect event");
+    } catch (_connectErr: unknown) {
+      // console.error("Webhook signature verification failed with both secrets:", err, connectErr);
       return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
     }
   }
 
-  console.log(`Processing webhook event: ${event.type} (ID: ${event.id})`);
+  // console.log(`Processing webhook event: ${event.type} (ID: ${event.id})`);
 
   const data = event.data.object;
 
@@ -148,20 +148,20 @@ export async function POST(request: Request) {
       // Extract connected account ID from metadata (set during checkout session creation)
       const connectedAccountId = session.metadata?.stripeAccountId;
       if (connectedAccountId) {
-        console.log(`Connected account for this session: ${connectedAccountId}`);
+        // console.log(`Connected account for this session: ${connectedAccountId}`);
         // Use connectedAccountId for any business logic that needs to know the destination account
       } else {
-        console.warn("No connected account ID found in session metadata");
+        // console.warn("No connected account ID found in session metadata");
       }
       
-      console.log("Checkout session completed:", session.id)
+      // console.log("Checkout session completed:", session.id)
       
       // Get the order confirmation from metadata
       const orderConfirmation = session.metadata?.orderConfirmation
       const orderId = session.metadata?.orderId
       
       if (!orderConfirmation && !orderId) {
-        console.error("No order confirmation or order ID found in session metadata")
+        // console.error("No order confirmation or order ID found in session metadata")
         break
       }
 
@@ -174,17 +174,17 @@ export async function POST(request: Request) {
       })
 
       if (!order) {
-        console.error(`Order not found for confirmation: ${orderConfirmation || orderId}`)
+        // console.error(`Order not found for confirmation: ${orderConfirmation || orderId}`)
         break
       }
 
       // Check if order was already paid to prevent duplicate processing
       const wasAlreadyPaid = order.status === "PAID" && order.paidAt;
       
-      console.log(`Processing order ${order.orderConfirmation} (Status: ${order.status}, Paid: ${order.paidAt ? 'Yes' : 'No'})`);
+      // console.log(`Processing order ${order.orderConfirmation} (Status: ${order.status}, Paid: ${order.paidAt ? 'Yes' : 'No'})`);
       
       if (wasAlreadyPaid) {
-        console.log(`Order ${order.orderConfirmation} was already paid at ${order.paidAt}, skipping duplicate processing for webhook event ${event.id}`);
+        // console.log(`Order ${order.orderConfirmation} was already paid at ${order.paidAt}, skipping duplicate processing for webhook event ${event.id}`);
       }
 
       // Get payment intent details to capture tax amount
@@ -195,7 +195,7 @@ export async function POST(request: Request) {
       if (session.total_details && session.total_details.amount_tax) {
         taxAmount = session.total_details.amount_tax
         totalAmount = session.amount_total || (order.subtotalAmount + taxAmount)
-        console.log(`Platform Stripe Tax used - Tax: ${taxAmount}, Total: ${totalAmount}`)
+        // console.log(`Platform Stripe Tax used - Tax: ${taxAmount}, Total: ${totalAmount}`)
       } else if (session.payment_intent) {
         // Fallback to payment intent if session doesn't have tax details
         try {
@@ -207,15 +207,15 @@ export async function POST(request: Request) {
             taxAmount = paymentIntent.amount_received - order.subtotalAmount
             totalAmount = paymentIntent.amount_received
           }
-          console.log(`Platform Stripe Tax (from payment intent) - Tax: ${taxAmount}, Total: ${totalAmount}`)
-        } catch (error) {
-          console.error("Error retrieving payment intent:", error)
+          // console.log(`Platform Stripe Tax (from payment intent) - Tax: ${taxAmount}, Total: ${totalAmount}`)
+        } catch (_error) {
+          // console.error("Error retrieving payment intent:", error)
         }
       } else if (session.amount_total) {
         // Fallback: calculate tax from total amount
         totalAmount = session.amount_total
         taxAmount = totalAmount - order.subtotalAmount
-        console.log(`Platform tax calculated from total - Tax: ${taxAmount}, Total: ${totalAmount}`)
+        // console.log(`Platform tax calculated from total - Tax: ${taxAmount}, Total: ${totalAmount}`)
       }
 
       // Update order status to PAID (only if not already paid)
@@ -233,7 +233,7 @@ export async function POST(request: Request) {
           include: { items: true },
         })
 
-        console.log(`Order ${order.orderConfirmation} marked as PAID`)
+        // console.log(`Order ${order.orderConfirmation} marked as PAID`)
         // --- INVENTORY DECREMENT LOGIC ---
         for (const item of orderForExport.items as OrderItem[]) {
           // Find the product in the database by productId
@@ -254,12 +254,12 @@ export async function POST(request: Request) {
             const variantKey = item.variantId;
             if (inventory.variants[variantKey] !== undefined) {
               inventory.variants[variantKey] = Math.max(0, inventory.variants[variantKey] - (item.quantity || 1));
-              console.log(`[WEBHOOK INVENTORY] Product ${product.id} Variant ${variantKey}: decremented by ${item.quantity}`);
+              // console.log(`[WEBHOOK INVENTORY] Product ${product.id} Variant ${variantKey}: decremented by ${item.quantity}`);
             }
           } else if (typeof inventory.quantity === "number") {
             // Simple product
             inventory.quantity = Math.max(0, inventory.quantity - (item.quantity || 1));
-            console.log(`[WEBHOOK INVENTORY] Product ${product.id} decremented by ${item.quantity}`);
+            // console.log(`[WEBHOOK INVENTORY] Product ${product.id} decremented by ${item.quantity}`);
           }
           // Save updated inventory
           await db.product.update({ where: { id: product.id }, data: { inventory } });
@@ -269,7 +269,7 @@ export async function POST(request: Request) {
         // Send order confirmation email (only for newly paid orders)
         await sendOrderConfirmationEmail(orderForExport);
       } else {
-        console.log(`Order ${order.orderConfirmation} was already paid, skipping duplicate processing`)
+        // console.log(`Order ${order.orderConfirmation} was already paid, skipping duplicate processing`)
         // Order already includes items from the initial query
         orderForExport = order
       }
@@ -310,9 +310,9 @@ export async function POST(request: Request) {
           };
           await appendOrderToSheet(subdomain, orderRow);
         }
-        console.log(`Order exported to Google Sheet for subdomain: ${subdomain}`)
-      } catch (sheetErr) {
-        console.error("Failed to export order to Google Sheets:", sheetErr)
+        // console.log(`Order exported to Google Sheet for subdomain: ${subdomain}`)
+      } catch (_sheetErr) {
+        // console.error("Failed to export order to Google Sheets:", sheetErr)
         
         // Provide specific guidance for common issues
         // if ((sheetErr as any).code === 403) {
@@ -325,12 +325,12 @@ export async function POST(request: Request) {
         // }
         
         // Log order details for manual processing as fallback
-        console.log("ORDER DETAILS FOR MANUAL PROCESSING:")
-        console.log(`Subdomain: ${subdomain}`)
-        console.log(`Order: ${orderForExport.orderConfirmation || orderForExport.id}`)
-        console.log(`Customer: ${orderForExport.customerFirstName} ${orderForExport.customerLastName}`)
-        console.log(`Email: ${orderForExport.customerEmail}`)
-        console.log(`Items: ${(orderForExport.items as OrderItem[]).map(item => `${item.productName} (qty: ${item.quantity})`).join(", ")}`)
+        // console.log("ORDER DETAILS FOR MANUAL PROCESSING:")
+        // console.log(`Subdomain: ${subdomain}`)
+        // console.log(`Order: ${orderForExport.orderConfirmation || orderForExport.id}`)
+        // console.log(`Customer: ${orderForExport.customerFirstName} ${orderForExport.customerLastName}`)
+        // console.log(`Email: ${orderForExport.customerEmail}`)
+        // console.log(`Items: ${(orderForExport.items as OrderItem[]).map(item => `${item.productName} (qty: ${item.quantity})`).join(", ")}`)
       }
       // --- End Google Sheets Integration ---
 
@@ -343,13 +343,13 @@ export async function POST(request: Request) {
       // Extract connected account ID from on_behalf_of or transfer_data.destination
       const connectedAccountId = paymentIntent.on_behalf_of || paymentIntent.transfer_data?.destination;
       if (connectedAccountId) {
-        console.log(`Connected account for this payment intent: ${connectedAccountId}`);
+        // console.log(`Connected account for this payment intent: ${connectedAccountId}`);
         // Use connectedAccountId for any business logic that needs to know the destination account
       } else {
-        console.warn("No connected account ID found in payment intent");
+        // console.warn("No connected account ID found in payment intent");
       }
       
-      console.log("Payment intent succeeded:", paymentIntent.id)
+      // console.log("Payment intent succeeded:", paymentIntent.id)
       
       // Update order if it exists (backup to checkout.session.completed)
       const order = await db.order.findFirst({
@@ -358,7 +358,7 @@ export async function POST(request: Request) {
       })
 
       if (!order) {
-        console.warn(`No order found for payment intent ${paymentIntent.id}`)
+        // console.warn(`No order found for payment intent ${paymentIntent.id}`)
         break
       }
 
@@ -371,9 +371,9 @@ export async function POST(request: Request) {
           },
           include: { items: true },
         })
-        console.log(`Order ${order.orderConfirmation} marked as PAID via payment_intent.succeeded`)
+        // console.log(`Order ${order.orderConfirmation} marked as PAID via payment_intent.succeeded`)
       } else {
-        console.log(`Order ${order.orderConfirmation} already marked as PAID`)
+        // console.log(`Order ${order.orderConfirmation} already marked as PAID`)
       }
 
       // Google Sheets integration moved to checkout.session.completed for better reliability
@@ -384,7 +384,7 @@ export async function POST(request: Request) {
     case "payment_intent.payment_failed": {
       const paymentIntent = data as Stripe.PaymentIntent
       
-      console.log("Payment intent failed:", paymentIntent.id)
+      // console.log("Payment intent failed:", paymentIntent.id)
       
       // Log failed payment for order
       const order = await db.order.findFirst({
@@ -392,14 +392,14 @@ export async function POST(request: Request) {
       })
 
       if (order) {
-        console.log(`Payment failed for order ${order.orderConfirmation}`)
+        // console.log(`Payment failed for order ${order.orderConfirmation}`)
         // You might want to add a FAILED status to your OrderStatus enum in the future
       }
       break
     }
 
     default:
-      console.log(`Unhandled event type ${event.type}`);
+      // console.log(`Unhandled event type ${event.type}`);
   }
 
   return NextResponse.json({ received: true });

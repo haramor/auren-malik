@@ -58,25 +58,25 @@ export function ProductGridSectionComponent({
   }
 
   // Debug logging
-  console.log("🔍 ProductGridSection Debug:", {
-    passedProductsCount: passedProducts?.length,
-    fetchedProductsCount: fetchedProducts?.length,
-    selectedProductsCount: section.selectedProducts?.length,
-    filteredProductsCount: products?.length,
-    currentProduct: currentProduct?._id || currentProduct?.id,
-    isPreview,
-    siteId,
-  });
+  // console.log("🔍 ProductGridSection Debug:", {
+  //   passedProductsCount: passedProducts?.length,
+  //   fetchedProductsCount: fetchedProducts?.length,
+  //   selectedProductsCount: section.selectedProducts?.length,
+  //   filteredProductsCount: products?.length,
+  //   currentProduct: currentProduct?._id || currentProduct?.id,
+  //   isPreview,
+  //   siteId,
+  // });
 
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
-    const originalCount = products.length;
-    products = products.filter((product: DisplayProduct) => {
-      const currentId = currentProduct._id || currentProduct.id;
-      const prodId = product._id || product.id;
-      return prodId !== currentId;
-    });
-    console.log("🔍 Filtered products:", originalCount, "->", products.length);
+    // const originalCount = products.length;
+    // products = products.filter((product: DisplayProduct) => {
+    //   const currentId = currentProduct._id || currentProduct.id;
+    //   const prodId = product._id || product.id;
+    //   return prodId !== currentId;
+    // });
+    // console.log("🔍 Filtered products:", originalCount, "->", products.length);
   }
 
   return (

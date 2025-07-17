@@ -15,12 +15,12 @@ export async function POST(request: Request) {
             conversationHistory,
             productImageJson,
             productImageUrl,
-            triggerPoint
+            // triggerPoint
         }: {
             conversationHistory: Array<{ role: string; content: string }>;
             productImageJson?: Record<string, unknown>;
             productImageUrl?: string;
-            triggerPoint: 'storefront-preview' | 'final-launch' | 'manual';
+            // triggerPoint: 'storefront-preview' | 'final-launch' | 'manual';
         } = await request.json();
 
         if (!conversationHistory || conversationHistory.length === 0) {
@@ -29,11 +29,11 @@ export async function POST(request: Request) {
             }, { status: 400 });
         }
 
-        console.log('Generating site from conversation...');
-        console.log('Trigger point:', triggerPoint);
-        console.log('Has product image:', !!productImageUrl);
-        console.log('Conversation history length:', conversationHistory.length);
-        console.log('Sample conversation entries:', conversationHistory.slice(0, 3));
+        // console.log('Generating site from conversation...');
+        // console.log('Trigger point:', triggerPoint);
+        // console.log('Has product image:', !!productImageUrl);
+        // console.log('Conversation history length:', conversationHistory.length);
+        // console.log('Sample conversation entries:', conversationHistory.slice(0, 3));
 
         // Generate site structure from conversation
         const siteStructure = await generateSiteFromConversation(

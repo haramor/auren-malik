@@ -187,9 +187,9 @@ function SuccessContent() {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const extractedSessionId = urlParams.get("session_id");
-      console.log(
-        `[SuccessPage] Client-side extracted sessionId: ${extractedSessionId}`
-      );
+      // console.log(
+      //   `[SuccessPage] Client-side extracted sessionId: ${extractedSessionId}`
+      // );
       setSessionId(extractedSessionId);
     }
   }, []);
@@ -204,9 +204,9 @@ function SuccessContent() {
 
     const fetchOrderData = async () => {
       try {
-        console.log(
-          `[SuccessPage] Fetching order data for sessionId: ${sessionId}`
-        );
+        // console.log(
+        //   `[SuccessPage] Fetching order data for sessionId: ${sessionId}`
+        // );
 
         const response = await fetch(
           `/api/orders?session_id=${sessionId}&format=email`,
@@ -217,7 +217,7 @@ function SuccessContent() {
 
         if (response.ok) {
           const data = await response.json();
-          console.log(`[SuccessPage] Successfully fetched order data`);
+          // console.log(`[SuccessPage] Successfully fetched order data`);
           setEmailData(data);
         } else {
           console.error(

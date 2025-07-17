@@ -37,7 +37,7 @@ export default function SiteDetailsPage({
   const handleDeletePage = async (pageId: string, pageTitle: string) => {
     if (!confirm(`Are you sure you want to delete "${pageTitle}"?`)) return;
     // TODO: Implement page deletion
-    console.log("Delete page:", pageId);
+    // console.log("Delete page:", pageId);
   };
 
   const loadSite = useCallback(

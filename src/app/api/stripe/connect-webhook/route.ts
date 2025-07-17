@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
-  console.log(`Processing webhook event: ${event.type} (ID: ${event.id})`);
+  // console.log(`Processing webhook event: ${event.type} (ID: ${event.id})`);
 
   const data = event.data.object;
 
@@ -43,13 +43,13 @@ export async function POST(request: Request) {
             stripeConnectAccountId: account.id,
           },
         });
-        console.log(`Updated user ${account.metadata.userId} with Stripe Connect account ${account.id}`);
+        // console.log(`Updated user ${account.metadata.userId} with Stripe Connect account ${account.id}`);
       }
       break;
     }
 
     default:
-      console.log(`Unhandled event type ${event.type}`);
+      // console.log(`Unhandled event type ${event.type}`);
   }
 
   return NextResponse.json({ received: true });

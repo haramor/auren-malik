@@ -524,7 +524,7 @@ export default function BrandBuilderFlow() {
 
   useEffect(() => {
     if (stepHistory.length > 0) {
-      console.log("Step history updated:", stepHistory);
+      // console.log("Step history updated:", stepHistory);
     }
   }, [stepHistory]);
 

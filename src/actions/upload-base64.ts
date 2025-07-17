@@ -9,14 +9,14 @@ import { v4 as uuidv4 } from "uuid";
 export async function uploadBase64ToS3(
     base64DataUrl: string,
 ): Promise<string | null> {
-    console.log('=== uploadBase64ToS3 called ===');
-    console.log('Base64 URL length:', base64DataUrl?.length);
-    console.log('Base64 URL preview:', base64DataUrl?.substring(0, 100));
+    // console.log('=== uploadBase64ToS3 called ===');
+    // console.log('Base64 URL length:', base64DataUrl?.length);
+    // console.log('Base64 URL preview:', base64DataUrl?.substring(0, 100));
 
     try {
         // Extract the base64 data and MIME type
         const arr = base64DataUrl.split(',');
-        console.log('Split parts:', arr.length);
+        // console.log('Split parts:', arr.length);
 
         if (arr.length !== 2) {
             console.error('❌ Invalid base64 data URL format - expected 2 parts, got:', arr.length);
@@ -26,12 +26,12 @@ export async function uploadBase64ToS3(
         const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/png';
         const base64Data = arr[1];
 
-        console.log('MIME type:', mime);
-        console.log('Base64 data length:', base64Data?.length);
+        // console.log('MIME type:', mime);
+        // console.log('Base64 data length:', base64Data?.length);
 
         // Convert base64 to buffer
         const imageBuffer = Buffer.from(base64Data, 'base64');
-        console.log('Buffer size:', imageBuffer.length, 'bytes');
+        // console.log('Buffer size:', imageBuffer.length, 'bytes');
 
         // Validate environment variables
         const requiredEnvs = {
@@ -48,7 +48,7 @@ export async function uploadBase64ToS3(
             return null;
         }
 
-        console.log('✅ Environment variables validated');
+        // console.log('✅ Environment variables validated');
 
         // Upload directly to S3 using the S3 SDK
         const s3 = new S3Client({
@@ -62,7 +62,7 @@ export async function uploadBase64ToS3(
         // Generate unique key for S3
         const fileExtension = mime.split('/')[1] || 'png';
         const key = `dev/images/${uuidv4()}.${fileExtension}`;
-        console.log('S3 key:', key);
+        // console.log('S3 key:', key);
 
         // Upload to S3
         const command = new PutObjectCommand({
@@ -72,14 +72,14 @@ export async function uploadBase64ToS3(
             ContentType: mime,
         });
 
-        console.log('🚀 Uploading to S3...');
+        // console.log('🚀 Uploading to S3...');
         await s3.send(command);
-        console.log('✅ S3 upload successful');
+        // console.log('✅ S3 upload successful');
 
         // Generate CloudFront URL
         const s3Url = `https://${process.env.CLOUDFRONT_DOMAIN}/${key}`;
 
-        console.log(`✅ Successfully converted base64 to S3 URL: ${s3Url}`);
+        // console.log(`✅ Successfully converted base64 to S3 URL: ${s3Url}`);
         return s3Url;
     } catch (error) {
         console.error('❌ Error converting base64 to S3 URL:', error);

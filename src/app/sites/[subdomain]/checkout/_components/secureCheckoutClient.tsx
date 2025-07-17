@@ -39,9 +39,8 @@ interface SecureCheckoutClientProps {
   siteId?: string;
 }
 
-export default function SecureCheckoutClient({
-  siteId,
-}: SecureCheckoutClientProps) {
+export default function SecureCheckoutClient({}: // siteId,
+SecureCheckoutClientProps) {
   const params = useParams();
   const subdomain = params?.subdomain as string;
   const [cartItemsWithDetails, setCartItemsWithDetails] = useState<
@@ -52,42 +51,42 @@ export default function SecureCheckoutClient({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  console.log("SecureCheckoutClient Debug:", {
-    siteId,
-    subdomain,
-    params,
-  });
+  // console.log("SecureCheckoutClient Debug:", {
+  //   siteId,
+  //   subdomain,
+  //   params,
+  // });
 
   const { rawCartItems } = useSecureCart(undefined, subdomain);
 
-  console.log("SecureCheckoutClient useSecureCart result:", {
-    rawCartItemsLength: rawCartItems.length,
-    rawCartItems,
-  });
+  // console.log("SecureCheckoutClient useSecureCart result:", {
+  //   rawCartItemsLength: rawCartItems.length,
+  //   rawCartItems,
+  // });
 
   // Fetch cart details when component mounts or cart changes
   useEffect(() => {
     const loadCartDetails = async () => {
-      console.log("loadCartDetails called with:", {
-        rawCartItemsLength: rawCartItems.length,
-        rawCartItems,
-      });
+      // console.log("loadCartDetails called with:", {
+      //   rawCartItemsLength: rawCartItems.length,
+      //   rawCartItems,
+      // });
 
       if (rawCartItems.length === 0) {
-        console.log("No raw cart items, setting empty cart");
-        setCartItemsWithDetails([]);
-        setIsLoading(false);
-        return;
+        // console.log("No raw cart items, setting empty cart");
+        // setCartItemsWithDetails([]);
+        // setIsLoading(false);
+        // return;
       }
 
       try {
         setIsLoading(true);
         setError(null);
 
-        console.log("Making API call to /api/cart with:", {
-          cartItems: rawCartItems,
-          subdomain,
-        });
+        // console.log("Making API call to /api/cart with:", {
+        //   cartItems: rawCartItems,
+        //   subdomain,
+        // });
 
         const response = await fetch("/api/cart", {
           method: "POST",
@@ -105,7 +104,7 @@ export default function SecureCheckoutClient({
         }
 
         const detailedItems: CartItemWithDetails[] = await response.json();
-        console.log("Checkout API response:", detailedItems);
+        // console.log("Checkout API response:", detailedItems);
         setCartItemsWithDetails(detailedItems);
       } catch (err) {
         console.error("Error fetching cart details:", err);

@@ -58,31 +58,31 @@ export function SkincareProductGridSectionComponent({
   }
 
   // Debug logging
-  console.log("🔍 SkincareProductGridSection Debug:", {
-    passedProductsCount: passedProducts?.length,
-    fetchedProductsCount: fetchedProducts?.length,
-    selectedProductsCount: section.selectedProducts?.length,
-    filteredProductsCount: products?.length,
-    currentProduct: currentProduct?.id,
-    isPreview,
-    siteId,
-    selectedProducts: section.selectedProducts,
-  });
+  // console.log("🔍 SkincareProductGridSection Debug:", {
+  //   passedProductsCount: passedProducts?.length,
+  //   fetchedProductsCount: fetchedProducts?.length,
+  //   selectedProductsCount: section.selectedProducts?.length,
+  //   filteredProductsCount: products?.length,
+  //   currentProduct: currentProduct?.id,
+  //   isPreview,
+  //   siteId,
+  //   selectedProducts: section.selectedProducts,
+  // });
 
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
-    const originalCount = products.length;
+    // const originalCount = products.length;
     products = products.filter((product: Product) => {
       const currentId = currentProduct.id ?? currentProduct.id;
       const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
-    console.log(
-      "🔍 Filtered skincare products:",
-      originalCount,
-      "->",
-      products.length
-    );
+    // console.log(
+    //   "🔍 Filtered skincare products:",
+    //   originalCount,
+    //   "->",
+    //   products.length
+    // );
   }
 
   return (

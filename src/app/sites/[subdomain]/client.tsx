@@ -160,11 +160,11 @@ export default function SubdomainClient({
         setLoading(true);
         setError(null);
 
-        console.log(
-          `Loading site data for subdomain: ${subdomain} (attempt ${
-            retryAttempt + 1
-          })`
-        );
+        // console.log(
+        //   `Loading site data for subdomain: ${subdomain} (attempt ${
+        //     retryAttempt + 1
+        //   })`
+        // );
 
         const response = await builderAPI.getSiteBySubdomain(subdomain);
 
@@ -178,11 +178,11 @@ export default function SubdomainClient({
           throw new Error("No pages found for this site.");
         }
 
-        console.log("Site data loaded successfully:", {
-          siteName: response.title,
-          pageCount: response.pages.length,
-          hasHomePage: response.pages.some((p: Page) => p.isHomePage),
-        });
+        // console.log("Site data loaded successfully:", {
+        //   siteName: response.title,
+        //   pageCount: response.pages.length,
+        //   hasHomePage: response.pages.some((p: Page) => p.isHomePage),
+        // });
 
         setSite(response);
         setRetryCount(0);
@@ -201,7 +201,7 @@ export default function SubdomainClient({
             errorMessage.includes("network") ||
             errorMessage.includes("timeout"))
         ) {
-          console.log(`Retrying in ${(retryAttempt + 1) * 1000}ms...`);
+          // console.log(`Retrying in ${(retryAttempt + 1) * 1000}ms...`);
           setTimeout(() => {
             loadSiteData(retryAttempt + 1);
           }, (retryAttempt + 1) * 1000);

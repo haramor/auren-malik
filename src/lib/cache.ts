@@ -83,12 +83,12 @@ export async function getCached<T>(
 ): Promise<T | null> {
   try {
     const fullKey = options.namespace ? `${options.namespace}${key}` : key;
-    console.log('[Redis] GET', fullKey);
+    // console.log('[Redis] GET', fullKey);
     const cached = await redis.get<T>(fullKey);
     if (cached !== null && cached !== undefined) {
-      console.log('[Redis] HIT', fullKey);
+      // console.log('[Redis] HIT', fullKey);
     } else {
-      console.log('[Redis] MISS', fullKey);
+      // console.log('[Redis] MISS', fullKey);
     }
     return cached;
   } catch (error) {
@@ -108,7 +108,7 @@ export async function setCached<T>(
   try {
     const fullKey = options.namespace ? `${options.namespace}${key}` : key;
     const ttl = options.ttl || CACHE_TTL.SITE_CONTENT;
-    console.log('[Redis] SET', fullKey, 'TTL:', ttl);
+    // console.log('[Redis] SET', fullKey, 'TTL:', ttl);
     
     await redis.set(fullKey, value, { ex: ttl });
   } catch (error) {
@@ -125,7 +125,7 @@ export async function deleteCached(
 ): Promise<void> {
   try {
     const fullKey = options.namespace ? `${options.namespace}${key}` : key;
-    console.log('[Redis] DEL', fullKey);
+    // console.log('[Redis] DEL', fullKey);
     await redis.del(fullKey);
   } catch (error) {
     console.error('Cache delete error:', error);
@@ -300,7 +300,7 @@ export async function invalidateProductListCache(siteId: string): Promise<void> 
   // This pattern matches keys like products:{"siteId":"..."
   const keys = await redis.keys(pattern);
   if (keys.length > 0) {
-    console.log('[Redis] DEL (product list cache keys):', keys);
+    // console.log('[Redis] DEL (product list cache keys):', keys);
     await redis.del(...keys);
   }
 }

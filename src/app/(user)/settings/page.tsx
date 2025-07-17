@@ -8,7 +8,7 @@ export default function SettingsPage() {
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
 
   const handleUploadComplete = (url: string) => {
-    console.log("Upload completed, URL:", url);
+    // console.log("Upload completed, URL:", url);
     setImageUrl(url);
   };
 

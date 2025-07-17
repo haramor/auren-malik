@@ -91,7 +91,7 @@ HeaderProps) {
 
   const handleOpenCart = () => {
     if (isPreview) {
-      console.log("Cart clicked in preview mode");
+      // console.log("Cart clicked in preview mode");
       return;
     }
     openCart();

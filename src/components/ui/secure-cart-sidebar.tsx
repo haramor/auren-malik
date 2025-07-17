@@ -60,24 +60,24 @@ export default function SecureCartSidebar({
 
   // Debug logging
   useEffect(() => {
-    console.log("SecureCartSidebar Props:", {
-      isOpen,
-      subdomain,
-      siteId,
-    });
+    // console.log("SecureCartSidebar Props:", {
+    //   isOpen,
+    //   subdomain,
+    //   siteId,
+    // });
 
     if (isOpen) {
-      console.log("Cart Sidebar Debug:", {
-        cartCount,
-        cartItemsLength: cartItems.length,
-        rawCartItemsLength: rawCartItems.length,
-        isLoading,
-        error,
-        siteId,
-        subdomain,
-        cartItems: cartItems,
-        rawCartItems: rawCartItems,
-      });
+      // console.log("Cart Sidebar Debug:", {
+      //   cartCount,
+      //   cartItemsLength: cartItems.length,
+      //   rawCartItemsLength: rawCartItems.length,
+      //   isLoading,
+      //   error,
+      //   siteId,
+      //   subdomain,
+      //   cartItems: cartItems,
+      //   rawCartItems: rawCartItems,
+      // });
     }
   }, [
     isOpen,

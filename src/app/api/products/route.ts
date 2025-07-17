@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
         const available = searchParams.get('available')
         const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined
 
-        console.log('🔍 API GET /api/products:', { siteId, category, featured, available, limit })
+        // console.log('🔍 API GET /api/products:', { siteId, category, featured, available, limit })
 
         // Build where clause
         const whereClause: WhereClause = {}
@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
             take: limit
         })
 
-        console.log('✅ Products fetched from DB (no cache):', dbProducts.length)
+        // console.log('✅ Products fetched from DB (no cache):', dbProducts.length)
         return NextResponse.json(dbProducts)
 
     } catch (error) {
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
             seoDescription
         } = body
 
-        console.log('🔍 API POST /api/products:', { siteId, title, slug, basePrice, price })
+        // console.log('🔍 API POST /api/products:', { siteId, title, slug, basePrice, price })
 
         // Validate required fields
         if (!siteId || !title || !slug) {
@@ -154,7 +154,7 @@ export async function POST(request: NextRequest) {
         await invalidateSiteCache(siteId) // This will invalidate product lists for the site
         await invalidateProductListCache(siteId)
 
-        console.log('✅ Product created:', product.id)
+        // console.log('✅ Product created:', product.id)
         return NextResponse.json(product)
 
     } catch (error) {
@@ -173,7 +173,7 @@ export async function PUT(request: NextRequest) {
         const body = await request.json()
         const { id, ...updateData } = body
 
-        console.log('🔍 API PUT /api/products:', { id, keys: Object.keys(updateData) })
+        // console.log('🔍 API PUT /api/products:', { id, keys: Object.keys(updateData) })
 
         if (!id) {
             return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
@@ -198,7 +198,7 @@ export async function PUT(request: NextRequest) {
         // Log filtered out fields for debugging
         const filteredOutFields = Object.keys(updateData).filter(key => !validProductFields.includes(key))
         if (filteredOutFields.length > 0) {
-            console.log('🔍 Filtered out invalid Product fields:', filteredOutFields)
+            // console.log('🔍 Filtered out invalid Product fields:', filteredOutFields)
         }
 
         // Verify product ownership
@@ -224,7 +224,7 @@ export async function PUT(request: NextRequest) {
         await invalidateSiteCache(product.siteId)
         await invalidateProductListCache(product.siteId)
 
-        console.log('✅ Product updated:', updatedProduct.id)
+        // console.log('✅ Product updated:', updatedProduct.id)
         return NextResponse.json(updatedProduct)
 
     } catch (error) {
@@ -243,7 +243,7 @@ export async function DELETE(request: NextRequest) {
         const { searchParams } = new URL(request.url)
         const id = searchParams.get('id')
 
-        console.log('🔍 API DELETE /api/products:', { id })
+        // console.log('🔍 API DELETE /api/products:', { id })
 
         if (!id) {
             return NextResponse.json({ error: 'Product ID is required' }, { status: 400 })
@@ -271,7 +271,7 @@ export async function DELETE(request: NextRequest) {
         await invalidateSiteCache(product.siteId)
         await invalidateProductListCache(product.siteId)
 
-        console.log('✅ Product deleted:', id)
+        // console.log('✅ Product deleted:', id)
         return NextResponse.json({ success: true })
 
     } catch (error) {

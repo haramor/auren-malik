@@ -496,7 +496,7 @@ export async function POST(request: Request) {
         },
       ],
     });
-    console.log("entire prompt", textPromptForGemini);
+    // console.log("entire prompt", textPromptForGemini);
     // --- End of changes for token limit ---
 
     const textResponse = result.response.text();
@@ -543,24 +543,24 @@ export async function POST(request: Request) {
       (step === 'final-launch' && selectedPricing) ||
       (step === 'storefront-preview' && message.toLowerCase().includes('proceed'));
 
-    console.log('Site creation check:', {
-      shouldCreateSite,
-      step,
-      message,
-      messageLower: message.toLowerCase(),
-      includesLoveIt: message.toLowerCase().includes('love it'),
-      includesProceed: message.toLowerCase().includes('proceed'),
-      isStorefrontPreview: step === 'storefront-preview',
-      isFinalLaunch: step === 'final-launch',
-      hasSelectedPricing: !!selectedPricing,
-      hasConversationHistory: !!conversationHistory,
-      hasCurrentDesignImageUrl: !!currentDesignImageUrl,
-      conversationHistoryLength: conversationHistory?.length || 0
-    });
+    // console.log('Site creation check:', {
+    //   shouldCreateSite,
+    //   step,
+    //   message,
+    //   messageLower: message.toLowerCase(),
+    //   includesLoveIt: message.toLowerCase().includes('love it'),
+    //   includesProceed: message.toLowerCase().includes('proceed'),
+    //   isStorefrontPreview: step === 'storefront-preview',
+    //   isFinalLaunch: step === 'final-launch',
+    //   hasSelectedPricing: !!selectedPricing,
+    //   hasConversationHistory: !!conversationHistory,
+    //   hasCurrentDesignImageUrl: !!currentDesignImageUrl,
+    //   conversationHistoryLength: conversationHistory?.length || 0
+    // });
 
     if (shouldCreateSite && conversationHistory && conversationHistory.length > 0) {
       try {
-        console.log('Triggering site creation from chat...');
+        // console.log('Triggering site creation from chat...');
 
         // Get the session for site creation
         const { auth } = await import('@/lib/auth');

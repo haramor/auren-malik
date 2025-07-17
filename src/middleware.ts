@@ -161,7 +161,7 @@ export default function middleware(
         ? `/sites/${subdomain}`
         : `/sites/${subdomain}${pathname}`;
 
-    console.log(`🔍 Middleware: Rewriting ${host}${pathname} → ${rewritePath}`);
+    // console.log(`🔍 Middleware: Rewriting ${host}${pathname} → ${rewritePath}`);
     return NextResponse.rewrite(new URL(rewritePath, req.url));
   }
 

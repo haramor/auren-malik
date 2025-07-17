@@ -90,7 +90,7 @@ async function createSpreadsheet(sheets: sheets_v4.Sheets, name: string, drive: 
     // If we have a parent folder, set it during creation
     if (PARENT_FOLDER_ID) {
       requestBody.parents = [PARENT_FOLDER_ID];
-      console.log(`Creating spreadsheet in parent folder: ${PARENT_FOLDER_ID}`);
+      // console.log(`Creating spreadsheet in parent folder: ${PARENT_FOLDER_ID}`);
     }
 
     const res = await drive.files.create({
@@ -104,7 +104,7 @@ async function createSpreadsheet(sheets: sheets_v4.Sheets, name: string, drive: 
     }
 
     const spreadsheetId = res.data.id;
-    console.log("✓ Created spreadsheet:", res.data.webViewLink);
+    // console.log("✓ Created spreadsheet:", res.data.webViewLink);
 
     // Share with team@tryelevyn.com as editor
     try {
@@ -118,7 +118,7 @@ async function createSpreadsheet(sheets: sheets_v4.Sheets, name: string, drive: 
         supportsAllDrives: true,
         fields: "id",
       });
-      console.log("✓ Shared spreadsheet with team@tryelevyn.com");
+      // console.log("✓ Shared spreadsheet with team@tryelevyn.com");
     } catch (shareError) {
       console.warn("Failed to share spreadsheet with team@tryelevyn.com:", shareError);
       // Continue anyway, the spreadsheet was created
@@ -181,7 +181,7 @@ export async function appendOrderToSheet(
         order.productImage || "",
       ];
 
-    console.log(`DEBUG: PARENT_FOLDER_ID = ${PARENT_FOLDER_ID}`);
+    // console.log(`DEBUG: PARENT_FOLDER_ID = ${PARENT_FOLDER_ID}`);
     
     const auth = getAuth();
     const sheets = google.sheets({ version: "v4", auth });
@@ -192,17 +192,17 @@ export async function appendOrderToSheet(
     let spreadsheetId: string;
     
     if (!file) {
-      console.log(`Creating new spreadsheet for subdomain: ${subdomain}`);
+      // console.log(`Creating new spreadsheet for subdomain: ${subdomain}`);
       if (PARENT_FOLDER_ID) {
-        console.log(`Will move to parent folder: ${PARENT_FOLDER_ID}`);
+        // console.log(`Will move to parent folder: ${PARENT_FOLDER_ID}`);
       } else {
-        console.log(`No parent folder set - creating in root`);
+        // console.log(`No parent folder set - creating in root`);
       }
       spreadsheetId = await createSpreadsheet(sheets, subdomain, drive);
     } else {
       if (!file.id) throw new Error("Spreadsheet file found but has no id");
       spreadsheetId = file.id;
-      console.log(`Found existing spreadsheet: ${spreadsheetId}`);
+      // console.log(`Found existing spreadsheet: ${spreadsheetId}`);
     }
 
     if (!spreadsheetId) throw new Error("spreadsheetId is undefined");
@@ -221,7 +221,7 @@ export async function appendOrderToSheet(
       },
     });
 
-    console.log(`Successfully appended order to Google Sheet for subdomain: ${subdomain}`);
+    // console.log(`Successfully appended order to Google Sheet for subdomain: ${subdomain}`);
     return spreadsheetId;
   } catch (sheetErr: unknown) {
     console.error("Failed to export order to Google Sheets:", sheetErr)
@@ -239,28 +239,28 @@ export async function appendOrderToSheet(
 // Test function to check service account permissions
 export async function testServiceAccountPermissions() {
   try {
-    const auth = getAuth();
-    const drive = google.drive({ version: "v3", auth });
+    // const auth = getAuth();
+    // const drive = google.drive({ version: "v3", auth });
     
     // Test if we can list files
-    console.log("Testing service account permissions...");
-    const res = await drive.files.list({
-      pageSize: 1,
-      fields: 'files(id, name)',
-    });
+    // console.log("Testing service account permissions...");
+    // const res = await drive.files.list({
+    //   pageSize: 1,
+    //   fields: 'files(id, name)',
+    // });
     
-    console.log("✅ Service account can list files");
-    console.log("Files found:", res.data.files?.length || 0);
+    // console.log("✅ Service account can list files");
+    // console.log("Files found:", res.data.files?.length || 0);
     
     // Test if we can access the parent folder
     if (PARENT_FOLDER_ID) {
       try {
-        const folderRes = await drive.files.get({
-          fileId: PARENT_FOLDER_ID,
-          fields: 'id, name, permissions',
-          supportsAllDrives: true,
-        });
-        console.log("✅ Service account can access parent folder:", folderRes.data.name);
+        // const folderRes = await drive.files.get({
+        //   fileId: PARENT_FOLDER_ID,
+        //   fields: 'id, name, permissions',
+        //   supportsAllDrives: true,
+        // });
+        // console.log("✅ Service account can access parent folder:", folderRes.data.name);
       } catch (folderError) {
         console.error("❌ Cannot access parent folder:", folderError);
       }

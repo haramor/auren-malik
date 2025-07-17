@@ -69,13 +69,13 @@ class BuilderAPI {
 
     async getSite(siteId: string): Promise<Site> {
         try {
-            console.log('🔍 API: Fetching site with ID:', siteId)
+            // console.log('🔍 API: Fetching site with ID:', siteId)
             const url = `${this.baseUrl}?siteId=${siteId}`
-            console.log('🔍 API: Request URL:', url)
+            // console.log('🔍 API: Request URL:', url)
 
             const response = await fetch(url)
-            console.log('🔍 API: Response status:', response.status)
-            console.log('🔍 API: Response ok:', response.ok)
+            // console.log('🔍 API: Response status:', response.status)
+            // console.log('🔍 API: Response ok:', response.ok)
 
             if (!response.ok) {
                 const errorText = await response.text()
@@ -84,7 +84,7 @@ class BuilderAPI {
             }
 
             const data = await response.json()
-            console.log('🔍 API: Site data received:', data)
+            // console.log('🔍 API: Site data received:', data)
             return data
         } catch (error) {
             console.error('🔍 API: getSite error:', error)
@@ -101,7 +101,7 @@ class BuilderAPI {
     }
 
     async createSite(data: CreateSiteData): Promise<Site> {
-        console.log('Creating site with data:', data)
+        // console.log('Creating site with data:', data)
 
         const response = await fetch(this.baseUrl, {
             method: 'POST',
@@ -111,8 +111,8 @@ class BuilderAPI {
             body: JSON.stringify({ type: 'site', ...data }),
         })
 
-        console.log('Create site response status:', response.status)
-        console.log('Create site response ok:', response.ok)
+        // console.log('Create site response status:', response.status)
+        // console.log('Create site response ok:', response.ok)
 
         if (!response.ok) {
             let errorData: unknown = {}
@@ -218,7 +218,7 @@ class BuilderAPI {
 
     async getSiteBySubdomain(subdomain: string): Promise<Site> {
         try {
-            console.log('🔍 API: Fetching site with subdomain:', subdomain)
+            // console.log('🔍 API: Fetching site with subdomain:', subdomain)
 
             // Detect if we're on server or client side
             const isServer = typeof window === 'undefined'
@@ -230,12 +230,12 @@ class BuilderAPI {
             }
 
             const url = `${baseUrl}?subdomain=${subdomain}`
-            console.log('🔍 API: Request URL:', url)
-            console.log('🔍 API: Environment:', isServer ? 'server' : 'client')
+            // console.log('🔍 API: Request URL:', url)
+            // console.log('🔍 API: Environment:', isServer ? 'server' : 'client')
 
             const response = await fetch(url)
-            console.log('🔍 API: Response status:', response.status)
-            console.log('🔍 API: Response ok:', response.ok)
+            // console.log('🔍 API: Response status:', response.status)
+            // console.log('🔍 API: Response ok:', response.ok)
 
             if (!response.ok) {
                 const errorText = await response.text()
@@ -244,7 +244,7 @@ class BuilderAPI {
             }
 
             const data = await response.json()
-            console.log('🔍 API: Site data received:', data)
+            // console.log('🔍 API: Site data received:', data)
             return data
         } catch (error) {
             console.error('🔍 API: getSiteBySubdomain error:', error)

@@ -141,7 +141,7 @@ Be creative but realistic. The goal is to create a compelling online store that 
         }
 
         const siteStructure = JSON.parse(jsonMatch[0]);
-        console.log('Generated site structure:', siteStructure);
+        // console.log('Generated site structure:', siteStructure);
 
         return siteStructure;
     } catch (error) {
@@ -159,7 +159,7 @@ export async function createSiteWithProduct(
     productImageUrl?: string
 ): Promise<{ site: Awaited<ReturnType<typeof db.site.create>>; product: Awaited<ReturnType<typeof db.product.create>> }> {
     try {
-        console.log('Creating site with structure:', siteStructure);
+        // console.log('Creating site with structure:', siteStructure);
 
         // Check for subdomain availability and generate unique one if needed
         let subdomain = siteStructure.siteData.subdomain;
@@ -189,7 +189,7 @@ export async function createSiteWithProduct(
             }
         });
 
-        console.log('Site created successfully:', site.id);
+        // console.log('Site created successfully:', site.id);
 
         // Helper to build the correct section types for each template
         function buildSections(template: string, siteStructure: SiteStructure): { main: Section[]; products: Section[] } {
@@ -468,18 +468,19 @@ export async function createSiteWithProduct(
             .trim();
 
         // Process the product image URL - convert base64 to S3 if needed
-        console.log('=== Site Generator: Processing product image ===');
-        console.log('productImageUrl provided:', !!productImageUrl);
-        console.log('productImageUrl length:', productImageUrl?.length);
-        console.log('productImageUrl preview:', productImageUrl?.substring(0, 100));
-        console.log('Product title:', siteStructure.productData.title);
+        // console.log('=== Site Generator: Processing product image ===');
+        // console.log('productImageUrl provided:', !!productImageUrl);
+        // console.log('productImageUrl length:', productImageUrl?.length);
+        // console.log('productImageUrl preview:', productImageUrl?.substring(0, 100));
+        // console.log('Product title:', siteStructure.productData.title);
 
-        const processedImageUrl = await processProductImageUrl(productImageUrl, siteStructure.productData.title);
+        // const processedImageUrl = await processProductImageUrl(productImageUrl, siteStructure.productData.title);
+        const processedImageUrl = await processProductImageUrl(productImageUrl);
 
-        console.log('=== Site Generator: Image processing complete ===');
-        console.log('Original URL was base64:', productImageUrl?.startsWith('data:image/'));
-        console.log('Processed URL:', processedImageUrl);
-        console.log('Processing successful:', !!processedImageUrl);
+        // console.log('=== Site Generator: Image processing complete ===');
+        // console.log('Original URL was base64:', productImageUrl?.startsWith('data:image/'));
+        // console.log('Processed URL:', processedImageUrl);
+        // console.log('Processing successful:', !!processedImageUrl);
 
         const productImages = processedImageUrl ? [
             {
@@ -517,7 +518,7 @@ export async function createSiteWithProduct(
             }
         });
 
-        console.log('Product created successfully:', product.id);
+        // console.log('Product created successfully:', product.id);
 
         // Cache the site, product, and site structure
         await cacheSite(site.id, site);
