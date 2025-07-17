@@ -109,7 +109,8 @@ export async function GET(request: NextRequest) {
         const date = new Date(dateKey);
         formattedDate = date.toLocaleDateString('en-US', { 
           month: 'short', 
-          day: 'numeric' 
+          day: 'numeric',
+          timeZone: 'UTC'
         });
       } else {
         // For weeks, use the first day of the week
