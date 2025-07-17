@@ -125,6 +125,7 @@ export default function middleware(
     "/api/orders",
     "/api/stripe/checkout",
     "/api/stripe/webhook",
+    "/api/stripe/connect-webhook",
     "/api/waitlist",
     "/api/check-subdomain",
     "/api/site-owner",

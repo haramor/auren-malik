@@ -4,6 +4,10 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { appendOrderToSheet } from "@/lib/googleSheets";
 import { extractProductAttributesWithVariants } from "@/lib/product-attribute-extractor";
+import sgMail from '@sendgrid/mail';
+
+// Configure SendGrid
+sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
 
 /**
  * Stripe Webhook Handler
@@ -12,13 +16,96 @@ import { extractProductAttributesWithVariants } from "@/lib/product-attribute-ex
  * 
  * DUPLICATE PREVENTION STRATEGY:
  * - Uses the order's `paidAt` field as a flag to track if the order has been processed
- * - Checks `order.status === "PAID" && order.paidAt` before processing
- * - Order status updates only (no email sending to prevent duplicates)
+ * - Checks `order.status ===PAID && order.paidAt` before processing
+ * - Order status updates and email sending (with duplicate prevention)
  * - Logs all duplicate attempts for debugging purposes
  * 
  * This prevents duplicate processing when Stripe sends multiple webhook events
  * for the same payment (which can happen due to retries, network issues, etc.)
  */
+
+// Helper function to format currency
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(amount / 100);
+}
+
+// Helper function to send order confirmation email
+async function sendOrderConfirmationEmail(order: any) {
+  try {
+    const orderDate = new Date(order.createdAt).toLocaleDateString('en-US');
+    
+    // Filter out tax line items for products display
+    const productItems = order.items.filter(
+      (item: any) => !(item.productName || "").toLowerCase().startsWith("sales tax")
+    );
+
+    // Build product rows HTML
+    const productRowsHtml = productItems.map((item: any) => {
+      const eachPrice = formatCurrency(item.unitAmount);
+      const lineTotal = formatCurrency(item.totalAmount);
+      return `<tr>
+                <td style="padding:8px 0">${item.productName}<br/><small>Qty: ${item.quantity}</small></td>
+                <td style="text-align:right;padding:8px 0;">${lineTotal}<br/><small>${eachPrice} each</small></td>
+              </tr>`;
+    }).join('');
+
+    const emailHtml = `
+      <div style="font-family: Arial, sans-serif; max-width:600px; margin:0 auto;">
+        <h2 style="color:#333;">Order Confirmation</h2>
+        <p>Thanks for your purchase! Here are your order details.</p>
+
+        <h3>Order Details</h3>
+        <p><strong>Order Number:</strong> ${order.orderConfirmation}<br/>
+           <strong>Status:</strong> Paid<br/>
+           <strong>Order Date:</strong> ${orderDate}<br/>
+           <strong>Payment:</strong> Paid</p>
+
+        <h3>Customer Information</h3>
+        <p><strong>Name:</strong> ${order.customerFirstName} ${order.customerLastName}<br/>
+           <strong>Email:</strong> ${order.customerEmail}</p>
+
+        <h3>Shipping Address</h3>
+        <p>${order.shippingAddressLine1}${order.shippingAddressLine2 ? ', ' + order.shippingAddressLine2 : ''}, ${order.shippingCity}, ${order.shippingState} ${order.shippingZipCode}</p>
+
+        <h3>Order Items</h3>
+        <table width="100%" style="border-collapse:collapse;">
+          ${productRowsHtml}
+          <tr><td colspan="2" style="border-top:1px solid #e5e5e5;"></td></tr>
+          <tr>
+            <td style="padding:8px 0;"><strong>Subtotal</strong></td>
+            <td style="text-align:right;padding:8px 0;">${formatCurrency(order.subtotalAmount)}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 0;"><strong>Tax</strong></td>
+            <td style="text-align:right;padding:8px 0;">${formatCurrency(order.taxAmount || 0)}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 0;"><strong>Total</strong></td>
+            <td style="text-align:right;padding:8px 0;"><strong>${formatCurrency(order.totalAmount)}</strong></td>
+          </tr>
+        </table>
+
+        <p style="margin-top:24;">If you have any questions, simply reply to this email.</p>
+      </div>
+    `;
+
+    const msg = {
+      to: order.customerEmail,
+      from: process.env.SENDGRID_FROM_EMAIL || 'team@tryelevyn.com',
+      subject: `Order Confirmation - ${order.orderConfirmation}`,
+      html: emailHtml,
+    };
+
+    await sgMail.send(msg);
+    console.log(`Order confirmation email sent to ${order.customerEmail} for order ${order.orderConfirmation}`);
+  } catch (error) {
+    console.error('Failed to send order confirmation email:', error);
+    // Don't throw error - we don't want email failures to break the webhook
+  }
+}
 
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
@@ -26,15 +113,26 @@ export async function POST(request: Request) {
 
   let event: Stripe.Event;
 
+  // Try platform webhook secret first, then Connect webhook secret
   try {
     event = stripe.webhooks.constructEvent(
       body,
       signature!,
       process.env.STRIPE_WEBHOOK_SECRET!
     );
-  } catch (err : unknown) {
-    console.error("Webhook signature verification failed:", err);
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  } catch (err: unknown) {
+    // If platform secret fails, try Connect secret
+    try {
+      event = stripe.webhooks.constructEvent(
+        body,
+        signature!,
+        process.env.STRIPE_CONNECT_WEBHOOK_SECRET!
+      );
+      console.log("Webhook verified with Connect secret - this is a Connect event");
+    } catch (connectErr: unknown) {
+      console.error("Webhook signature verification failed with both secrets:", err, connectErr);
+      return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    }
   }
 
   console.log(`Processing webhook event: ${event.type} (ID: ${event.id})`);
@@ -44,21 +142,6 @@ export async function POST(request: Request) {
   // https://docs.stripe.com/api/checkout/sessions
 
   switch (event.type) {
-    case "account.updated": {
-      const account = data as Stripe.Account;
-      if (account.details_submitted && account.metadata?.userId) {
-        await db.user.update({
-          where: {
-            id: account.metadata.userId,
-          },
-          data: {
-            stripeConnectAccountId: account.id,
-          },
-        });
-      }
-      break;
-    }
-
     case "checkout.session.completed": {
       const session = data as Stripe.Checkout.Session
       
@@ -151,7 +234,6 @@ export async function POST(request: Request) {
         })
 
         console.log(`Order ${order.orderConfirmation} marked as PAID`)
-
         // --- INVENTORY DECREMENT LOGIC ---
         for (const item of orderForExport.items as OrderItem[]) {
           // Find the product in the database by productId
@@ -184,6 +266,8 @@ export async function POST(request: Request) {
         }
         // Email sending removed to prevent duplicates
         // Order status updates only
+        // Send order confirmation email (only for newly paid orders)
+        await sendOrderConfirmationEmail(orderForExport);
       } else {
         console.log(`Order ${order.orderConfirmation} was already paid, skipping duplicate processing`)
         // Order already includes items from the initial query
