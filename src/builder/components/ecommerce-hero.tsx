@@ -186,12 +186,12 @@ export default function EcommerceHero({
               )}
             </div>
             {heroImage?.src && heroImage.src.trim() && (
-              <div className="!mt-16 relative max-w-[400px] mx-auto">
+              <div className="!mt-16 relative max-w-[600px] mx-auto">
                 <Image
                   src={heroImage.src}
                   alt={heroImage.alt}
-                  width={heroImage.width || 400}
-                  height={heroImage.height || 400}
+                  width={heroImage.width || 600}
+                  height={heroImage.height || 600}
                   className="w-full h-auto"
                 />
               </div>
@@ -263,12 +263,12 @@ export default function EcommerceHero({
           </div>
           {heroImage?.src && heroImage.src.trim() && (
             <div className="hidden lg:block relative">
-              <div className="w-full max-w-[400px] lg:w-[400px] rounded-2xl flex items-center justify-center">
+              <div className="w-full max-w-[600px] lg:w-[600px] rounded-2xl flex items-center justify-center">
                 <Image
                   src={heroImage.src}
                   alt={heroImage.alt}
-                  width={heroImage.width || 400}
-                  height={heroImage.height || 400}
+                  width={heroImage.width || 600}
+                  height={heroImage.height || 600}
                   className="w-full h-auto"
                 />
               </div>

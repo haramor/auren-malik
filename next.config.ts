@@ -1,8 +1,10 @@
-import type { NextConfig } from "next";
+/** @type {import('next').NextConfig} */
 
-const nextConfig: NextConfig = {
-  serverActions: {
-    bodySizeLimit: '3mb',
+module.exports = {
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '3mb',
+    },
   },
   images: {
     remotePatterns: [
@@ -24,5 +26,3 @@ const nextConfig: NextConfig = {
     ],
   },
 };
-
-export default nextConfig;
