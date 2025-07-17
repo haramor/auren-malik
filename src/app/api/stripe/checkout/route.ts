@@ -379,8 +379,6 @@ export async function POST(request: NextRequest) {
               if (variant && variant.sku) sku = variant.sku;
             }
             return {
-              productId: cartItem.productId,
-              variantId: cartItem.variantId || null,
               productName: item.price_data.product_data.name,
               productDescription: item.price_data.product_data.description || null,
               productImages: item.price_data.product_data.images || [],
