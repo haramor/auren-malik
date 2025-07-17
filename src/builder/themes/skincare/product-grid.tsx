@@ -52,6 +52,11 @@ export function SkincareProductGridSectionComponent({
     products = orderedProducts as Product[];
   }
 
+  // If selectedProducts is defined and empty, show no products
+  if (section.selectedProducts && section.selectedProducts.length === 0) {
+    products = [];
+  }
+
   // Debug logging
   console.log("🔍 SkincareProductGridSection Debug:", {
     passedProductsCount: passedProducts?.length,
@@ -158,7 +163,6 @@ export default function SkincareProductGrid({
   // showWishlistButton = true,
   emptyStateMessage = "No products available yet.",
   maxProducts = 6,
-  selectedProducts = [],
   showFeaturedOnly = false,
   site,
   className = "",
@@ -167,18 +171,12 @@ export default function SkincareProductGrid({
 // primaryColor,
 // secondaryColor,
 SkincareProductGridProps) {
-  // Filter and limit products
+  // Only filter by showFeaturedOnly and maxProducts, not selectedProducts
   let filteredProducts: Product[] = products ?? [];
 
   if (showFeaturedOnly) {
     filteredProducts = filteredProducts.filter(
       (product: Product) => product.featured
-    );
-  }
-
-  if (selectedProducts.length > 0) {
-    filteredProducts = filteredProducts.filter((product: Product) =>
-      selectedProducts.includes((product.id ?? product.id) as string)
     );
   }
 

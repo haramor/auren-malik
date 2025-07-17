@@ -388,7 +388,6 @@ export interface Product {
         }>;
         inventory?: {
             quantity: number;
-            lowStockAlert: number;
         };
     }>;
     specifications?: Array<{
@@ -421,7 +420,6 @@ export interface CreateProductData {
     inventory?: {
         trackQuantity: boolean
         quantity?: number
-        lowStockAlert?: number
     }
     hasVariants?: boolean
     variantDimensions?: Array<{
@@ -441,7 +439,6 @@ export interface CreateProductData {
         }>;
         inventory?: {
             quantity: number;
-            lowStockAlert: number;
         };
     }>;
     specifications?: Array<{
@@ -472,7 +469,6 @@ export interface UpdateProductData {
     inventory?: {
         trackQuantity: boolean
         quantity?: number
-        lowStockAlert?: number
     }
     hasVariants?: boolean
     variantDimensions?: Array<{
@@ -492,7 +488,6 @@ export interface UpdateProductData {
         }>;
         inventory?: {
             quantity: number;
-            lowStockAlert: number;
         };
     }>;
     specifications?: Array<{

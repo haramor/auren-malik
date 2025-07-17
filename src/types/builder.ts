@@ -225,6 +225,7 @@ export interface EcommerceHeroSection extends BaseSection {
         text: string
         variant?: "default" | "secondary" | "destructive" | "outline"
         color?: string
+        textColor?: string
     }
     title: string
     subtitle?: string

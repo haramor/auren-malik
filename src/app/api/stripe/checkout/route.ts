@@ -286,6 +286,40 @@ export async function POST(request: NextRequest) {
     // const taxAmount = 0 // Will be calculated by Stripe Tax
     const totalWithTax = validatedCartTotal // Will be updated by Stripe Tax
 
+    // Validate total cart item quantities against inventory before creating the order
+    const productVariantTotals: Record<string, number> = {};
+    for (const cartItem of validCartItems) {
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      productVariantTotals[key] = (productVariantTotals[key] || 0) + cartItem.quantity;
+    }
+    for (const cartItem of validCartItems) {
+      const product = products.find((p: any) => p.id === cartItem.productId);
+      if (!product) continue;
+      let inventory: any = product.inventory;
+      if (typeof inventory === "string") {
+        try {
+          inventory = JSON.parse(inventory);
+        } catch {
+          continue;
+        }
+      }
+      if (!inventory || inventory.trackQuantity === false) continue;
+      let available = 0;
+      if (product.hasVariants && inventory.variants && cartItem.selectedOptions) {
+        const variantKey = Object.values(cartItem.selectedOptions).join("-");
+        available = inventory.variants[variantKey] ?? 0;
+      } else {
+        available = inventory.quantity ?? 0;
+      }
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      if (productVariantTotals[key] > available) {
+        return NextResponse.json({
+          error: `Requested quantity for ${product.title} exceeds available stock (${available})`,
+          productId: product.id,
+        }, { status: 400 });
+      }
+    }
+
     // Calculate application fee
     const defaultFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
     const applicationFeeRate =
@@ -338,13 +372,15 @@ export async function POST(request: NextRequest) {
                 variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => v._key === cartItem.variantId || v.name === cartItem.variantId);
               } else if (cartItem.selectedOptions) {
                 const selectedOptions = cartItem.selectedOptions || {};
-                                  variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => {
-                    return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions![k] === vOpt);
-                  });
+                variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => {
+                  return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions![k] === vOpt);
+                });
               }
               if (variant && variant.sku) sku = variant.sku;
             }
             return {
+              productId: cartItem.productId,
+              variantId: cartItem.variantId || null,
               productName: item.price_data.product_data.name,
               productDescription: item.price_data.product_data.description || null,
               productImages: item.price_data.product_data.images || [],
@@ -357,6 +393,9 @@ export async function POST(request: NextRequest) {
         }
       }
     })
+
+    // --- INVENTORY UPDATE LOGIC ---
+    // (Removed: Inventory will now be decremented in the webhook after payment is confirmed)
 
     // Create the customer **on the platform account** (no stripeAccount param)
     const customer = await stripe.customers.create({

@@ -297,6 +297,17 @@ export async function PUT(request: NextRequest) {
                 }
             })
 
+            // Invalidate site cache since page structure changed
+            await invalidateSiteCache(page.siteId)
+
+            // Also invalidate the public_site:<subdomain> cache key
+            const site = await db.site.findFirst({ where: { id: page.siteId } });
+            if (site?.subdomain) {
+              const { Redis } = await import('@upstash/redis');
+              const redis = Redis.fromEnv();
+              await redis.del(`public_site:${site.subdomain}`);
+            }
+
             console.log('Page updated successfully:', updatedPage.id)
             return NextResponse.json(updatedPage)
         } else {

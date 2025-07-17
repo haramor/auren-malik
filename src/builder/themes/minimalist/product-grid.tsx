@@ -70,6 +70,11 @@ export function MinimalistProductGridSectionComponent({
     products = orderedProducts as DisplayProduct[];
   }
 
+  // If selectedProducts is defined and empty, show no products
+  if (section.selectedProducts && section.selectedProducts.length === 0) {
+    products = [];
+  }
+
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
     products = products.filter((product: DisplayProduct) => {
@@ -110,6 +115,7 @@ export default function MinimalistProductGrid({
   isPreview?: boolean;
   site?: { subdomain: string };
 }) {
+  // Only filter by maxProducts, not selectedProducts
   const getGridColsClass = (cols: number) => {
     switch (cols) {
       case 1:
@@ -136,13 +142,16 @@ export default function MinimalistProductGrid({
     }).format(priceInCents / 100);
   };
 
+  // Only filter by maxProducts
+  const displayProducts = products.slice(0, _maxProducts || 8);
+
   return (
     <section className="bg-white">
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-16">
         {/* Products Grid */}
-        {products && products.length > 0 ? (
+        {displayProducts && displayProducts.length > 0 ? (
           <div className={`grid gap-8 ${getGridColsClass(gridCols || 4)}`}>
-            {products.map((product) => {
+            {displayProducts.map((product) => {
               const productId = getProductId(product);
               const productName = product.name || product.title || "";
               const productSlug =
@@ -294,7 +303,7 @@ export default function MinimalistProductGrid({
             })}
           </div>
         ) : (
-          <div className="text-center py-20">
+          <div className="text-center py-8">
             <div className="max-w-md mx-auto">
               <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
                 <svg

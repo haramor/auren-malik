@@ -83,6 +83,11 @@ export function PerformanceProductGridSectionComponent({
     products = orderedProducts as DisplayProduct[];
   }
 
+  // If selectedProducts is defined and empty, show no products
+  if (section.selectedProducts && section.selectedProducts.length === 0) {
+    products = [];
+  }
+
   // Filter out current product if specified (for related products sections)
   if (currentProduct) {
     products = products.filter(
@@ -142,6 +147,7 @@ export default function PerformanceProductGrid({
     }
   };
 
+  // Only display the products array as-is
   const displayProducts = products || [];
 
   return (

@@ -29,7 +29,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -156,6 +156,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const { siteId } = use(params);
   const user = useCurrentUser();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const pageIdFromQuery = searchParams.get("pageId");
 
   // Memoize router functions to prevent unnecessary re-renders
   const navigate = useMemo(
@@ -238,9 +240,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         }))
       );
 
-      // Set current page to home page or first page
+      // Set current page: prefer pageId from query, then home, then first
       let currentPage =
-        site.pages?.find((p) => p.isHomePage) || site.pages?.[0];
+        (pageIdFromQuery &&
+          site.pages?.find((p) => p.id === pageIdFromQuery)) ||
+        site.pages?.find((p) => p.isHomePage) ||
+        site.pages?.[0];
       console.log(
         "🔍 LOAD: Current page selected:",
         currentPage?.id,
@@ -283,32 +288,65 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         }
       }
 
-      setBuilderState((prevState) => ({
-        ...prevState,
-        site,
-        currentPage: currentPage || null,
-      }));
+      return site; // Return the site object
     } catch (err) {
       setError("Failed to load site data");
       console.error("Error loading site:", err);
+      return null; // Return null on error
     } finally {
       setIsLoading(false);
     }
-  }, [siteId]);
+  }, [siteId, pageIdFromQuery]);
 
-  // Load site data
+  // 1. Save drafts to localStorage on builderState change
+  useEffect(() => {
+    // Only save if we have a site and currentPage (prevents saving empty state on initial mount)
+    if (builderState.site && builderState.currentPage) {
+      localStorage.setItem(
+        `builderDraft_${builderState.site.id}`,
+        JSON.stringify(builderState)
+      );
+    }
+  }, [builderState]);
+
+  // 2. Load drafts from localStorage on mount
   useEffect(() => {
     if (!user) {
       navigate.toSignIn();
       return;
     }
-
     if (!siteId) {
       navigate.toDashboard();
       return;
     }
-
-    loadSiteData();
+    setIsLoading(true);
+    loadSiteData().then((siteData) => {
+      if (!siteData) {
+        setIsLoading(false);
+        return;
+      }
+      const draft = localStorage.getItem(`builderDraft_${siteId}`);
+      if (draft) {
+        const draftState = JSON.parse(draft);
+        // Merge: use siteData for site/pages, but draft for currentPage/sections
+        setBuilderState({
+          ...draftState,
+          site: {
+            ...siteData,
+            pages: siteData.pages, // always use latest pages array
+          },
+        });
+      } else {
+        setBuilderState({
+          site: siteData,
+          currentPage: siteData.pages?.[0] || null,
+          selectedSection: null,
+          isPreviewMode: false,
+          isDragging: false,
+        });
+      }
+      setIsLoading(false);
+    });
   }, [user, siteId, loadSiteData, navigate]);
 
   const handleSectionSelect = (sectionId: string) => {
@@ -565,17 +603,42 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       console.log("Updated site from API:", updatedSite);
       console.log("Updated page from API:", updatedPage);
 
-      setBuilderState((prevState) => ({
-        ...prevState,
-        site: updatedSite || prevState.site,
-        currentPage: updatedPage || prevState.currentPage,
-      }));
+      setBuilderState((prevState) => {
+        // Merge the updated page into the pages array
+        let updatedPages = prevState.site?.pages || [];
+        if (updatedPage) {
+          const pageIndex = updatedPages.findIndex(
+            (p) => p.id === updatedPage.id
+          );
+          if (pageIndex !== -1) {
+            updatedPages = [
+              ...updatedPages.slice(0, pageIndex),
+              updatedPage,
+              ...updatedPages.slice(pageIndex + 1),
+            ];
+          } else {
+            updatedPages = [...updatedPages, updatedPage];
+          }
+        }
+
+        return {
+          ...prevState,
+          site: updatedSite
+            ? { ...updatedSite, pages: updatedPages }
+            : prevState.site
+            ? { ...prevState.site, pages: updatedPages }
+            : prevState.site,
+          currentPage: updatedPage || prevState.currentPage,
+        };
+      });
 
       // Show success feedback
       toast.success("Site saved successfully!", {
         description: "All changes have been saved to the cloud.",
         duration: 3000,
       });
+      // After successful save
+      localStorage.removeItem(`builderDraft_${builderState.site.id}`);
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : "Unknown error occurred";
@@ -610,6 +673,10 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         currentPage: page,
         selectedSection: null,
       });
+      // Update the URL with the new pageId (replace, not push, to avoid history spam)
+      const url = new URL(window.location.href);
+      url.searchParams.set("pageId", pageId);
+      router.replace(url.pathname + url.search);
     }
   };
 

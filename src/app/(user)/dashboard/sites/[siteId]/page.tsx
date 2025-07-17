@@ -158,8 +158,34 @@ export default function SiteDetailsPage({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Quick Actions column (skinnier) */}
+          <div className="w-full lg:w-64 flex-shrink-0">
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
+              <div className="space-y-3">
+                <Link
+                  href={`/dashboard/sites/${siteId!}/builder`}
+                  className="block"
+                >
+                  <Button className="w-full justify-start">
+                    🎨 Edit Design
+                  </Button>
+                </Link>
+                <Link
+                  href={`/dashboard/sites/${siteId!}/products`}
+                  className="block"
+                >
+                  <Button variant="outline" className="w-full justify-start">
+                    📦 Manage Products
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Site Information/Pages column (move this to the right) */}
+          <div className="flex-1">
             <div className="bg-white rounded-lg shadow p-6 mb-6">
               <h2 className="text-xl font-semibold mb-4">Site Information</h2>
               <div className="grid grid-cols-2 gap-4">
@@ -274,48 +300,6 @@ export default function SiteDetailsPage({
                   ))}
                 </div>
               )}
-            </div>
-          </div>
-
-          <div>
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-              <div className="space-y-3">
-                <Link
-                  href={`/dashboard/sites/${siteId!}/builder`}
-                  className="block"
-                >
-                  <Button className="w-full justify-start">
-                    🎨 Edit Design
-                  </Button>
-                </Link>
-                <Link
-                  href={`/dashboard/sites/${siteId!}/products`}
-                  className="block"
-                >
-                  <Button variant="outline" className="w-full justify-start">
-                    📦 Manage Products
-                  </Button>
-                </Link>
-                {site.isPublished && (
-                  <a
-                    href={`https://${site.subdomain}.tryelevyn.com`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block"
-                  >
-                    <Button variant="outline" className="w-full justify-start">
-                      👀 View Site
-                    </Button>
-                  </a>
-                )}
-                <Button variant="outline" className="w-full justify-start">
-                  ⚙️ Site Settings
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  📊 Analytics
-                </Button>
-              </div>
             </div>
           </div>
         </div>

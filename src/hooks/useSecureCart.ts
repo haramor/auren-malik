@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { SecureCartItem, CartItemWithDetails } from "@/types/cart";
+import { toast } from "sonner";
 
 const CART_STORAGE_KEY = "secure_cart_items";
 
@@ -77,6 +78,11 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       });
 
       if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (errorData.error) {
+          toast.error(errorData.error);
+          return; // Don't update cart state on error
+        }
         throw new Error('Failed to fetch cart details');
       }
 
@@ -200,7 +206,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       },
     }));
 
-    return updatedItems;
+    return true;
   }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain, fetchCartDetails]);
 
   // Remove item from cart
