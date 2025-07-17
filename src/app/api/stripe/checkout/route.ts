@@ -379,6 +379,8 @@ export async function POST(request: NextRequest) {
               if (variant && variant.sku) sku = variant.sku;
             }
             return {
+              productId: cartItem.productId,
+              variantId: cartItem.variantId || null,
               productName: item.price_data.product_data.name,
               productDescription: item.price_data.product_data.description || null,
               productImages: item.price_data.product_data.images || [],
@@ -393,48 +395,7 @@ export async function POST(request: NextRequest) {
     })
 
     // --- INVENTORY UPDATE LOGIC ---
-    // Helper to get variant key (e.g., "Red-Small")
-    function getVariantKey(selectedOptions: Record<string, string>) {
-      return Object.values(selectedOptions).join("-");
-    }
-
-    for (const cartItem of validCartItems) {
-      const product = products.find((p: any) => p.id === cartItem.productId);
-      if (!product) continue;
-
-      // Ensure inventory is an object
-      let inventory: any = product.inventory;
-      if (typeof inventory === "string") {
-        try {
-          inventory = JSON.parse(inventory);
-        } catch {
-          continue; // skip if inventory is malformed
-        }
-      }
-      if (!inventory || inventory.trackQuantity === false) continue; // Dropshipped or no inventory tracking
-
-      if (product.hasVariants && cartItem.selectedOptions && inventory.variants) {
-        // Variant product
-        const variantKey = getVariantKey(cartItem.selectedOptions);
-        if (inventory.variants[variantKey] !== undefined) {
-          const oldQty = inventory.variants[variantKey];
-          inventory.variants[variantKey] = Math.max(0, inventory.variants[variantKey] - cartItem.quantity);
-          console.log(`[INVENTORY UPDATE] Product ${product.id} Variant ${variantKey}: ${oldQty} -> ${inventory.variants[variantKey]}`);
-        }
-      } else if (typeof inventory.quantity === "number") {
-        // Simple product
-        const oldQty = inventory.quantity;
-        inventory.quantity = Math.max(0, inventory.quantity - cartItem.quantity);
-        console.log(`[INVENTORY UPDATE] Product ${product.id} Simple: ${oldQty} -> ${inventory.quantity}`);
-      }
-
-      // Save updated inventory
-      const updateResult = await db.product.update({
-        where: { id: product.id },
-        data: { inventory },
-      });
-      console.log(`[INVENTORY UPDATE] db.product.update result for ${product.id}:`, updateResult.inventory);
-    }
+    // (Removed: Inventory will now be decremented in the webhook after payment is confirmed)
 
     // Create the customer **on the platform account** (no stripeAccount param)
     const customer = await stripe.customers.create({

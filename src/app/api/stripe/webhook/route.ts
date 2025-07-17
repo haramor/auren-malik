@@ -152,6 +152,36 @@ export async function POST(request: Request) {
 
         console.log(`Order ${order.orderConfirmation} marked as PAID`)
 
+        // --- INVENTORY DECREMENT LOGIC ---
+        for (const item of orderForExport.items as OrderItem[]) {
+          // Find the product in the database by productId
+          if (!item.productId) continue;
+          const product = await db.product.findFirst({ where: { id: item.productId } });
+          if (!product) continue;
+          let inventory: any = product.inventory;
+          if (typeof inventory === "string") {
+            try {
+              inventory = JSON.parse(inventory);
+            } catch {
+              continue;
+            }
+          }
+          if (!inventory || inventory.trackQuantity === false) continue;
+          if (product.hasVariants && item.variantId && inventory.variants) {
+            // Variant product: use variantId as key if possible
+            const variantKey = item.variantId;
+            if (inventory.variants[variantKey] !== undefined) {
+              inventory.variants[variantKey] = Math.max(0, inventory.variants[variantKey] - (item.quantity || 1));
+              console.log(`[WEBHOOK INVENTORY] Product ${product.id} Variant ${variantKey}: decremented by ${item.quantity}`);
+            }
+          } else if (typeof inventory.quantity === "number") {
+            // Simple product
+            inventory.quantity = Math.max(0, inventory.quantity - (item.quantity || 1));
+            console.log(`[WEBHOOK INVENTORY] Product ${product.id} decremented by ${item.quantity}`);
+          }
+          // Save updated inventory
+          await db.product.update({ where: { id: product.id }, data: { inventory } });
+        }
         // Email sending removed to prevent duplicates
         // Order status updates only
       } else {
@@ -296,4 +326,6 @@ type OrderItem = {
   quantity: number; 
   sku?: string; 
   productImages: string[];
+  productId?: string; // Added productId
+  variantId?: string; // Added variantId
 };
