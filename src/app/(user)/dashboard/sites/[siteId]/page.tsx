@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, FileText, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 export default function SiteDetailsPage({
   params,
@@ -198,6 +199,38 @@ export default function SiteDetailsPage({
                       <span className="text-gray-600">Draft</span>
                     )}
                   </p>
+                </div>
+                {/* Site Logo Upload */}
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Site Logo</p>
+                  <ImageUpload
+                    label="Upload Logo"
+                    value={site.logo?.src || ""}
+                    onChange={async (url) => {
+                      await builderAPI.updateSite(site.id, {
+                        logo: {
+                          src: url,
+                          alt: site.logo?.alt || site.title + " logo",
+                        },
+                      });
+                      // Reload site data to reflect new logo
+                      loadSite(site.id);
+                    }}
+                    onRemove={async () => {
+                      await builderAPI.updateSite(site.id, {
+                        logo: { src: "", alt: "" },
+                      });
+                      loadSite(site.id);
+                    }}
+                    accept="image/*"
+                    maxSizeMB={2}
+                    heightClass="h-24"
+                  />
+                  {site.logo?.src && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Displayed in your site header/footer
+                    </p>
+                  )}
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Template</p>
