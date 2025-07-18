@@ -86,10 +86,17 @@ export async function GET(request: NextRequest) {
         return `${year}-W${weekNumber}`;
       };
 
-      // Initialize weeks
-      for (let d = new Date(startDate); d <= now; d.setDate(d.getDate() + 7)) {
+      // Initialize weeks (including the current partial week)
+      const d = new Date(startDate);
+      while (d <= now) {
         const weekKey = getWeekKey(d);
         salesData[weekKey] = { sales: 0, revenue: 0 };
+        d.setDate(d.getDate() + 7);
+      }
+      // Ensure the current week (up to today) is included
+      const currentWeekKey = getWeekKey(now);
+      if (!salesData[currentWeekKey]) {
+        salesData[currentWeekKey] = { sales: 0, revenue: 0 };
       }
 
       orders.forEach(order => {
