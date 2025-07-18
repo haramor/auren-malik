@@ -54,6 +54,7 @@ import { Page, Section } from "@/types/builder";
 import ManualSidebar from "./ManualSidebar";
 import AISidebar from "./AISidebar";
 import * as Tooltip from "@radix-ui/react-tooltip";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 
 interface BuilderPageProps {
   params: Promise<{
@@ -182,9 +183,6 @@ export default function BuilderPage({ params }: BuilderPageProps) {
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [devicePreview, setDevicePreview] = useState<
-    "desktop" | "tablet" | "mobile"
-  >("desktop");
 
   // Sidebar mode: 'manual' or 'ai'
   const [sidebarMode, setSidebarMode] = useState<"manual" | "ai">("manual");
@@ -688,17 +686,6 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     }
   };
 
-  const getDeviceClass = () => {
-    switch (devicePreview) {
-      case "mobile":
-        return "max-w-sm mx-auto";
-      case "tablet":
-        return "max-w-2xl mx-auto";
-      default:
-        return "w-full";
-    }
-  };
-
   const handlePageSelect = (pageId: string) => {
     if (!builderState.site) return;
     const page = builderState.site.pages?.find((p) => p.id === pageId);
@@ -793,19 +780,19 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   return (
     <div className="h-screen flex flex-col bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <header className="bg-white border-b border-gray-200 px-6 py-1">
         <Tooltip.Provider delayDuration={100}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <Link href={`/dashboard/sites/${siteId}`}>
-                <Button variant="ghost" size="sm">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Site
-                </Button>
+              <Link
+                href={`/dashboard/sites/${siteId}`}
+                className="flex items-center group"
+              >
+                <ArrowLeft className="w-4 h-4 mr-1 text-gray-500 group-hover:text-gray-700 transition-colors" />
+                <span className="text-lg font-bold text-gray-900 group-hover:underline">
+                  {builderState.site?.title || "Website Builder"}
+                </span>
               </Link>
-              <h1 className="text-xl font-semibold text-gray-900">
-                {builderState.site?.title || "Website Builder"}
-              </h1>
               <div className="flex items-center space-x-2 text-sm text-gray-500">
                 <Globe className="w-4 h-4" />
                 {builderState.site?.isPublished ? (
@@ -826,63 +813,6 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             {error && <div className="text-red-600 text-sm">{error}</div>}
 
             <div className="flex items-center space-x-3">
-              {/* Device Preview Selector */}
-              <div className="flex items-center bg-gray-100 rounded-lg p-1">
-                <Tooltip.Root>
-                  <Tooltip.Trigger asChild>
-                    <button
-                      onClick={() => setDevicePreview("desktop")}
-                      className={`p-2 rounded ${
-                        devicePreview === "desktop" ? "bg-white shadow-sm" : ""
-                      }`}
-                    >
-                      <Monitor className="w-4 h-4" />
-                    </button>
-                  </Tooltip.Trigger>
-                  <Tooltip.Content
-                    side="bottom"
-                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
-                  >
-                    Desktop Preview
-                  </Tooltip.Content>
-                </Tooltip.Root>
-                <Tooltip.Root>
-                  <Tooltip.Trigger asChild>
-                    <button
-                      onClick={() => setDevicePreview("tablet")}
-                      className={`p-2 rounded ${
-                        devicePreview === "tablet" ? "bg-white shadow-sm" : ""
-                      }`}
-                    >
-                      <Smartphone className="w-4 h-4 rotate-90" />
-                    </button>
-                  </Tooltip.Trigger>
-                  <Tooltip.Content
-                    side="bottom"
-                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
-                  >
-                    Tablet Preview
-                  </Tooltip.Content>
-                </Tooltip.Root>
-                <Tooltip.Root>
-                  <Tooltip.Trigger asChild>
-                    <button
-                      onClick={() => setDevicePreview("mobile")}
-                      className={`p-2 rounded ${
-                        devicePreview === "mobile" ? "bg-white shadow-sm" : ""
-                      }`}
-                    >
-                      <Smartphone className="w-4 h-4" />
-                    </button>
-                  </Tooltip.Trigger>
-                  <Tooltip.Content
-                    side="bottom"
-                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
-                  >
-                    Mobile Preview
-                  </Tooltip.Content>
-                </Tooltip.Root>
-              </div>
               {/* Manual/AI Toggle Button Group - icon only with tooltips */}
               <div className="flex items-center gap-2">
                 <Tooltip.Root>
@@ -982,72 +912,85 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       </header>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
-        {!builderState.isPreviewMode && (
-          <aside className="w-80 bg-white border-r border-gray-200 flex flex-col overflow-hidden">
-            {/* Conditional Sidebar Content */}
-            {sidebarMode === "manual" ? (
-              <ManualSidebar
-                builderState={builderState}
-                setBuilderState={setBuilderState}
-                availableSections={availableSections}
-                handleCreatePage={handleCreatePage}
-                handlePageSelect={handlePageSelect}
-                handleAddSection={handleAddSection}
-                handleSectionSelect={handleSectionSelect}
-                handleDeleteSection={handleDeleteSection}
-                handleDuplicateSection={handleDuplicateSection}
-                handleDragEnd={handleDragEnd}
-                sensors={sensors}
-              />
-            ) : (
-              <AISidebar />
-            )}
-          </aside>
-        )}
+        <PanelGroup direction="horizontal" className="w-full h-full">
+          {/* Sidebar Panel */}
+          {!builderState.isPreviewMode && (
+            <Panel
+              defaultSize={16}
+              minSize={12}
+              maxSize={40}
+              className="h-full"
+            >
+              <aside className="h-full bg-white border-r border-gray-200 flex flex-col overflow-hidden">
+                {sidebarMode === "manual" ? (
+                  <ManualSidebar
+                    builderState={builderState}
+                    setBuilderState={setBuilderState}
+                    availableSections={availableSections}
+                    handleCreatePage={handleCreatePage}
+                    handlePageSelect={handlePageSelect}
+                    handleAddSection={handleAddSection}
+                    handleSectionSelect={handleSectionSelect}
+                    handleDeleteSection={handleDeleteSection}
+                    handleDuplicateSection={handleDuplicateSection}
+                    handleDragEnd={handleDragEnd}
+                    sensors={sensors}
+                  />
+                ) : (
+                  <AISidebar />
+                )}
+              </aside>
+            </Panel>
+          )}
+          {/* Resize Handle */}
+          {!builderState.isPreviewMode && (
+            <PanelResizeHandle className="w-1 bg-gray-200 hover:bg-blue-400 transition-colors cursor-col-resize" />
+          )}
+          {/* Main Canvas Panel */}
+          <Panel minSize={40} defaultSize={78} className="h-full">
+            <main className="flex-1 overflow-auto bg-gray-100 h-full">
+              <div className="w-full h-full">
+                <div className="bg-white min-h-full shadow-lg">
+                  {builderState.currentPage?.sections.map((section, index) => (
+                    <SectionComponent
+                      key={`${section._key}_${index}`} // Use index as fallback for uniqueness
+                      section={section}
+                      isPreview={builderState.isPreviewMode}
+                      primaryColor={builderState.site?.primaryColor}
+                      secondaryColor={builderState.site?.secondaryColor}
+                      isSelected={builderState.selectedSection === section._key}
+                      onSelect={handleSectionSelect}
+                      siteId={builderState.site?.id}
+                    />
+                  ))}
 
-        {/* Main Canvas */}
-        <main className="flex-1 overflow-auto bg-gray-100">
-          <div className={`${getDeviceClass()} h-full`}>
-            <div className="bg-white min-h-full shadow-lg">
-              {builderState.currentPage?.sections.map((section, index) => (
-                <SectionComponent
-                  key={`${section._key}_${index}`} // Use index as fallback for uniqueness
-                  section={section}
-                  isPreview={builderState.isPreviewMode}
-                  primaryColor={builderState.site?.primaryColor}
-                  secondaryColor={builderState.site?.secondaryColor}
-                  isSelected={builderState.selectedSection === section._key}
-                  onSelect={handleSectionSelect}
-                  siteId={builderState.site?.id}
-                />
-              ))}
-
-              {/* Empty state */}
-              {(!builderState.currentPage?.sections ||
-                builderState.currentPage.sections.length === 0) && (
-                <div className="flex items-center justify-center h-screen">
-                  <div className="text-center">
-                    <div className="text-6xl mb-4">🎨</div>
-                    <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                      Start Building Your Site
-                    </h2>
-                    <p className="text-gray-600 mb-6">
-                      Add sections from the sidebar to get started
-                    </p>
-                    <Button
-                      onClick={() => handleAddSection("hero")}
-                      className="flex items-center gap-2"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Add Hero Section
-                    </Button>
-                  </div>
+                  {/* Empty state */}
+                  {(!builderState.currentPage?.sections ||
+                    builderState.currentPage.sections.length === 0) && (
+                    <div className="flex items-center justify-center h-screen">
+                      <div className="text-center">
+                        <div className="text-6xl mb-4">🎨</div>
+                        <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                          Start Building Your Site
+                        </h2>
+                        <p className="text-gray-600 mb-6">
+                          Add sections from the sidebar to get started
+                        </p>
+                        <Button
+                          onClick={() => handleAddSection("hero")}
+                          className="flex items-center gap-2"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Add Hero Section
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
-        </main>
+              </div>
+            </main>
+          </Panel>
+        </PanelGroup>
       </div>
     </div>
   );

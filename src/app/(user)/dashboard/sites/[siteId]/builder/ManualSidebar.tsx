@@ -1,5 +1,14 @@
 import { Button } from "@/components/ui/button";
-import { Plus, Settings, Copy, Trash2, GripVertical } from "lucide-react";
+import {
+  Plus,
+  Settings,
+  Copy,
+  Trash2,
+  GripVertical,
+  FileText,
+  ChevronDown,
+  //   ChevronRight,
+} from "lucide-react";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -9,7 +18,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { SectionEditor } from "@/builder/components/section-editor";
 import { Section, BuilderState } from "@/types/builder";
-import React from "react";
+import React, { useState } from "react";
 
 // Sortable Section Item Component
 function SortableSectionItem({
@@ -135,44 +144,183 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
   handleDragEnd,
   sensors,
 }) => {
+  const [pagesOpen, setPagesOpen] = useState(false);
+  const [sectionsOpen, setSectionsOpen] = useState(true);
+  const [showAddSectionDropdown, setShowAddSectionDropdown] = useState(false);
+  const pages = (builderState.site?.pages || [])
+    .filter((p) => !!p && !!p.id)
+    .filter((p, idx, arr) => arr.findIndex((pg) => pg.id === p.id) === idx);
+
   return (
-    <>
+    <div className="flex flex-col h-full">
       {/* Pages Panel */}
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-gray-900">Pages</h2>
-          <Button size="sm" variant="outline" onClick={handleCreatePage}>
-            <Plus className="w-4 h-4" />
-          </Button>
+      <div className="p-4 border-b border-gray-200 flex-none">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <FileText className="w-4 h-4 text-gray-700" />
+            <span className="font-semibold text-gray-900 text-base">
+              {builderState.currentPage?.title || "No Page Selected"}
+            </span>
+          </div>
+          <button
+            className="p-1 rounded hover:bg-gray-100 transition-colors"
+            onClick={() => setPagesOpen((v) => !v)}
+            aria-expanded={pagesOpen}
+            aria-controls="pages-list"
+            title={pagesOpen ? "Collapse pages" : "Expand pages"}
+          >
+            <ChevronDown
+              className={`w-4 h-4 text-gray-600 transition-transform ${
+                pagesOpen ? "rotate-180" : "rotate-0"
+              }`}
+            />
+          </button>
         </div>
-        <select
-          value={builderState.currentPage?.id || ""}
-          onChange={(e) => handlePageSelect(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-        >
-          <option value="" disabled>
-            Select a page
-          </option>
-          {(builderState.site?.pages || [])
-            .filter((p) => !!p && !!p.id)
-            .filter(
-              (p, idx, arr) => arr.findIndex((pg) => pg.id === p.id) === idx
-            )
-            .map((page) => (
-              <option key={page.id} value={page.id}>
-                {page.title}
-              </option>
+        {pagesOpen && (
+          <ul id="pages-list" className="space-y-1 mt-2">
+            {pages.length === 0 && (
+              <li className="text-gray-400 text-sm px-2 py-1">No pages yet</li>
+            )}
+            {pages.map((page) => (
+              <li key={page.id}>
+                <button
+                  className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                    builderState.currentPage?.id === page.id
+                      ? "bg-blue-50 text-blue-700 font-semibold"
+                      : "hover:bg-gray-100 text-gray-900"
+                  }`}
+                  onClick={() => handlePageSelect(page.id)}
+                >
+                  {page.title}
+                </button>
+              </li>
             ))}
-          {(!builderState.site?.pages ||
-            builderState.site.pages.length === 0) && (
-            <option value="" disabled>
-              No pages yet
-            </option>
-          )}
-        </select>
+            <li>
+              <button
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-gray-700 hover:bg-gray-100 mt-1 border border-dashed border-gray-300 justify-center"
+                onClick={handleCreatePage}
+              >
+                <Plus className="w-4 h-4" /> Add Page
+              </button>
+            </li>
+          </ul>
+        )}
+      </div>
+      {/* Page Sections Panel */}
+      <div className="p-4 border-b border-gray-200 overflow-y-auto flex-none">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold text-gray-900">Page Sections</h2>
+          <button
+            className="p-1 rounded hover:bg-gray-100 transition-colors"
+            onClick={() => setSectionsOpen((v) => !v)}
+            aria-expanded={sectionsOpen}
+            title={sectionsOpen ? "Collapse sections" : "Expand sections"}
+          >
+            <ChevronDown
+              className={`w-4 h-4 text-gray-600 transition-transform ${
+                sectionsOpen ? "rotate-180" : "rotate-0"
+              }`}
+            />
+          </button>
+        </div>
+        {sectionsOpen && (
+          <>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={
+                  builderState.currentPage?.sections.map((s) => s._key) || []
+                }
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="space-y-2 mt-2">
+                  {builderState.currentPage?.sections.map((section, index) => {
+                    const keys =
+                      builderState.currentPage?.sections.map((s) => s._key) ||
+                      [];
+                    const duplicateKeys = keys.filter(
+                      (key, i) => keys.indexOf(key) !== i
+                    );
+                    if (duplicateKeys.length > 0) {
+                      console.warn(
+                        "🚨 Duplicate section keys detected:",
+                        duplicateKeys
+                      );
+                      console.warn("🚨 All section keys:", keys);
+                    }
+                    return (
+                      <SortableSectionItem
+                        key={`${section._key}_${index}`}
+                        section={section}
+                        isSelected={
+                          builderState.selectedSection === section._key
+                        }
+                        onSelect={handleSectionSelect}
+                        onDuplicate={handleDuplicateSection}
+                        onDelete={handleDeleteSection}
+                      />
+                    );
+                  })}
+                </div>
+              </SortableContext>
+            </DndContext>
+            {/* Add Section Button */}
+            <div className="mt-3">
+              <button
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-blue-50 hover:bg-blue-100 border border-blue-200 hover:border-blue-300 transition-all duration-150 text-blue-700 hover:text-blue-800 font-medium"
+                onClick={() =>
+                  setShowAddSectionDropdown(!showAddSectionDropdown)
+                }
+              >
+                <Plus className="w-4 h-4" />
+                Add Section
+                <ChevronDown
+                  className={`w-3 h-3 ml-auto transition-transform ${
+                    showAddSectionDropdown ? "rotate-180" : "rotate-0"
+                  }`}
+                />
+              </button>
+              {showAddSectionDropdown && (
+                <div className="mt-2 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                  <div className="p-2">
+                    <div className="text-xs font-medium text-gray-500 mb-2 px-2">
+                      Choose Section Type
+                    </div>
+                    <div className="space-y-1">
+                      {availableSections.map((sectionType) => (
+                        <button
+                          key={sectionType}
+                          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-gray-50 text-gray-700 hover:text-gray-900 transition-colors"
+                          onClick={() => {
+                            handleAddSection(
+                              sectionType as Parameters<
+                                typeof import("@/builder/utils").createSection
+                              >[0]
+                            );
+                            setShowAddSectionDropdown(false);
+                          }}
+                        >
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span>
+                            {sectionType
+                              .replace(/([A-Z])/g, " $1")
+                              .replace(/^./, (str) => str.toUpperCase())}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
       {/* Edit Section Panel */}
-      {builderState.selectedSection ? (
+      {builderState.selectedSection && (
         <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-gray-900">Edit Section</h2>
@@ -214,73 +362,8 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
             onDuplicate={handleDuplicateSection}
           />
         </div>
-      ) : (
-        <div className="p-4 border-b border-gray-200">
-          <h2 className="font-semibold text-gray-900 mb-3">Add Sections</h2>
-          <div className="space-y-2">
-            {availableSections.map((sectionType) => (
-              <Button
-                key={sectionType}
-                variant="outline"
-                onClick={() =>
-                  handleAddSection(
-                    sectionType as Parameters<
-                      typeof import("@/builder/utils").createSection
-                    >[0]
-                  )
-                }
-                className="w-full justify-start"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                {sectionType
-                  .replace(/([A-Z])/g, " $1")
-                  .replace(/^./, (str) => str.toUpperCase())}
-              </Button>
-            ))}
-          </div>
-        </div>
       )}
-      <div className="flex-1 p-4 overflow-y-auto">
-        <h2 className="font-semibold text-gray-900 mb-3">Page Sections</h2>
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={builderState.currentPage?.sections.map((s) => s._key) || []}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="space-y-2">
-              {builderState.currentPage?.sections.map((section, index) => {
-                const keys =
-                  builderState.currentPage?.sections.map((s) => s._key) || [];
-                const duplicateKeys = keys.filter(
-                  (key, i) => keys.indexOf(key) !== i
-                );
-                if (duplicateKeys.length > 0) {
-                  console.warn(
-                    "🚨 Duplicate section keys detected:",
-                    duplicateKeys
-                  );
-                  console.warn("🚨 All section keys:", keys);
-                }
-                return (
-                  <SortableSectionItem
-                    key={`${section._key}_${index}`}
-                    section={section}
-                    isSelected={builderState.selectedSection === section._key}
-                    onSelect={handleSectionSelect}
-                    onDuplicate={handleDuplicateSection}
-                    onDelete={handleDeleteSection}
-                  />
-                );
-              })}
-            </div>
-          </SortableContext>
-        </DndContext>
-      </div>
-    </>
+    </div>
   );
 };
 
