@@ -226,16 +226,16 @@ export default function SiteDetailsPage({
                     maxSizeMB={2}
                     heightClass="h-24"
                   />
-                  {site.logo?.src && (
+                  {/* {site.logo?.src && (
                     <p className="text-xs text-gray-500 mt-1">
                       Displayed in your site header/footer
                     </p>
-                  )}
+                  )} */}
                 </div>
-                <div>
+                {/* <div>
                   <p className="text-sm text-gray-600">Template</p>
                   <p className="font-medium capitalize">{site.template}</p>
-                </div>
+                </div> */}
                 <div>
                   <p className="text-sm text-gray-600">Created</p>
                   <p className="font-medium">

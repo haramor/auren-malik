@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, use, useMemo } from "react";
 import { BuilderState } from "@/types/builder";
 import { Section as SectionComponent } from "@/builder/components/section";
-import { SectionEditor } from "@/builder/components/section-editor";
+// import { SectionEditor } from "@/builder/components/section-editor";
 import {
   createSection,
   getTemplate,
@@ -27,14 +27,15 @@ import {
   Trash2,
   Copy,
   GripVertical,
+  Bot,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
-  DndContext,
-  closestCenter,
+  // DndContext,
+  // closestCenter,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -43,13 +44,16 @@ import {
 } from "@dnd-kit/core";
 import {
   arrayMove,
-  SortableContext,
+  // SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
+  // verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+// import { useSortable } from "@dnd-kit/sortable";
+// import { CSS } from "@dnd-kit/utilities";
 import { Page, Section } from "@/types/builder";
+import ManualSidebar from "./ManualSidebar";
+import AISidebar from "./AISidebar";
+import * as Tooltip from "@radix-ui/react-tooltip";
 
 interface BuilderPageProps {
   params: Promise<{
@@ -58,99 +62,99 @@ interface BuilderPageProps {
 }
 
 // Sortable Section Item Component
-function SortableSectionItem({
-  section,
-  isSelected,
-  onSelect,
-  onDuplicate,
-  onDelete,
-}: {
-  section: Section;
-  isSelected: boolean;
-  onSelect: (key: string) => void;
-  onDuplicate: (key: string) => void;
-  onDelete: (key: string) => void;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: section._key });
+// function SortableSectionItem({
+//   section,
+//   isSelected,
+//   onSelect,
+//   onDuplicate,
+//   onDelete,
+// }: {
+//   section: Section;
+//   isSelected: boolean;
+//   onSelect: (key: string) => void;
+//   onDuplicate: (key: string) => void;
+//   onDelete: (key: string) => void;
+// }) {
+//   const {
+//     attributes,
+//     listeners,
+//     setNodeRef,
+//     transform,
+//     transition,
+//     isDragging,
+//   } = useSortable({ id: section._key });
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
+//   const style = {
+//     transform: CSS.Transform.toString(transform),
+//     transition,
+//     opacity: isDragging ? 0.5 : 1,
+//   };
 
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`group p-3 rounded-md border ${
-        isSelected
-          ? "border-blue-500 bg-blue-50"
-          : "border-gray-200 hover:border-gray-300"
-      } ${isDragging ? "shadow-lg" : ""}`}
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 flex-1">
-          <div
-            {...attributes}
-            {...listeners}
-            className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-            title="Drag to reorder"
-          >
-            <GripVertical className="w-4 h-4" />
-          </div>
-          <div
-            className="flex-1 cursor-pointer"
-            onClick={() => onSelect(section._key)}
-          >
-            <span className="font-medium text-sm capitalize">
-              {section._type}
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(section._key);
-            }}
-            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-            title="Edit section"
-          >
-            <Settings className="w-3 h-3" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDuplicate(section._key);
-            }}
-            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-            title="Duplicate section"
-          >
-            <Copy className="w-3 h-3" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(section._key);
-            }}
-            className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
-            title="Delete section"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+//   return (
+//     <div
+//       ref={setNodeRef}
+//       style={style}
+//       className={`group p-3 rounded-md border ${
+//         isSelected
+//           ? "border-blue-500 bg-blue-50"
+//           : "border-gray-200 hover:border-gray-300"
+//       } ${isDragging ? "shadow-lg" : ""}`}
+//     >
+//       <div className="flex items-center justify-between">
+//         <div className="flex items-center gap-2 flex-1">
+//           <div
+//             {...attributes}
+//             {...listeners}
+//             className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+//             title="Drag to reorder"
+//           >
+//             <GripVertical className="w-4 h-4" />
+//           </div>
+//           <div
+//             className="flex-1 cursor-pointer"
+//             onClick={() => onSelect(section._key)}
+//           >
+//             <span className="font-medium text-sm capitalize">
+//               {section._type}
+//             </span>
+//           </div>
+//         </div>
+//         <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+//           <button
+//             onClick={(e) => {
+//               e.stopPropagation();
+//               onSelect(section._key);
+//             }}
+//             className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+//             title="Edit section"
+//           >
+//             <Settings className="w-3 h-3" />
+//           </button>
+//           <button
+//             onClick={(e) => {
+//               e.stopPropagation();
+//               onDuplicate(section._key);
+//             }}
+//             className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+//             title="Duplicate section"
+//           >
+//             <Copy className="w-3 h-3" />
+//           </button>
+//           <button
+//             onClick={(e) => {
+//               e.stopPropagation();
+//               onDelete(section._key);
+//             }}
+//             className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
+//             title="Delete section"
+//           >
+//             <Trash2 className="w-3 h-3" />
+//           </button>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
 
 export default function BuilderPage({ params }: BuilderPageProps) {
   const { siteId } = use(params);
@@ -181,6 +185,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const [devicePreview, setDevicePreview] = useState<
     "desktop" | "tablet" | "mobile"
   >("desktop");
+
+  // Sidebar mode: 'manual' or 'ai'
+  const [sidebarMode, setSidebarMode] = useState<"manual" | "ai">("manual");
 
   const currentTemplateId = builderState.site?.template;
   const currentTemplate = templates.find((t) => t.id === currentTemplateId);
@@ -348,6 +355,27 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       setIsLoading(false);
     });
   }, [user, siteId, loadSiteData, navigate]);
+
+  // Disable all <a> tag navigation in builder mode
+  useEffect(() => {
+    if (builderState.isPreviewMode) return;
+    function handleLinkClick(e: MouseEvent) {
+      let el = e.target as HTMLElement | null;
+      // Traverse up to find <a> tag in case of nested elements
+      while (el && el !== document.body) {
+        if (el.tagName === "A") {
+          e.preventDefault();
+          e.stopPropagation();
+          break;
+        }
+        el = el.parentElement;
+      }
+    }
+    document.addEventListener("click", handleLinkClick, true);
+    return () => {
+      document.removeEventListener("click", handleLinkClick, true);
+    };
+  }, [builderState.isPreviewMode]);
 
   const handleSectionSelect = (sectionId: string) => {
     setBuilderState({
@@ -766,299 +794,215 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     <div className="h-screen flex flex-col bg-gray-50">
       {/* Header */}
       <header className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Link href={`/dashboard/sites/${siteId}`}>
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Site
-              </Button>
-            </Link>
-            <h1 className="text-xl font-semibold text-gray-900">
-              {builderState.site?.title || "Website Builder"}
-            </h1>
-            <div className="flex items-center space-x-2 text-sm text-gray-500">
-              <Globe className="w-4 h-4" />
-              {builderState.site?.isPublished ? (
-                <a
-                  href={`https://${builderState.site?.subdomain}.tryelevyn.com`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline text-blue-600"
+        <Tooltip.Provider delayDuration={100}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Link href={`/dashboard/sites/${siteId}`}>
+                <Button variant="ghost" size="sm">
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Site
+                </Button>
+              </Link>
+              <h1 className="text-xl font-semibold text-gray-900">
+                {builderState.site?.title || "Website Builder"}
+              </h1>
+              <div className="flex items-center space-x-2 text-sm text-gray-500">
+                <Globe className="w-4 h-4" />
+                {builderState.site?.isPublished ? (
+                  <a
+                    href={`https://${builderState.site?.subdomain}.tryelevyn.com`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline text-blue-600"
+                  >
+                    {builderState.site?.subdomain}.tryelevyn.com
+                  </a>
+                ) : (
+                  <span>{builderState.site?.subdomain}.tryelevyn.com</span>
+                )}
+              </div>
+            </div>
+
+            {error && <div className="text-red-600 text-sm">{error}</div>}
+
+            <div className="flex items-center space-x-3">
+              {/* Device Preview Selector */}
+              <div className="flex items-center bg-gray-100 rounded-lg p-1">
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <button
+                      onClick={() => setDevicePreview("desktop")}
+                      className={`p-2 rounded ${
+                        devicePreview === "desktop" ? "bg-white shadow-sm" : ""
+                      }`}
+                    >
+                      <Monitor className="w-4 h-4" />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content
+                    side="bottom"
+                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                  >
+                    Desktop Preview
+                  </Tooltip.Content>
+                </Tooltip.Root>
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <button
+                      onClick={() => setDevicePreview("tablet")}
+                      className={`p-2 rounded ${
+                        devicePreview === "tablet" ? "bg-white shadow-sm" : ""
+                      }`}
+                    >
+                      <Smartphone className="w-4 h-4 rotate-90" />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content
+                    side="bottom"
+                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                  >
+                    Tablet Preview
+                  </Tooltip.Content>
+                </Tooltip.Root>
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <button
+                      onClick={() => setDevicePreview("mobile")}
+                      className={`p-2 rounded ${
+                        devicePreview === "mobile" ? "bg-white shadow-sm" : ""
+                      }`}
+                    >
+                      <Smartphone className="w-4 h-4" />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content
+                    side="bottom"
+                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                  >
+                    Mobile Preview
+                  </Tooltip.Content>
+                </Tooltip.Root>
+              </div>
+              {/* Manual/AI Toggle Button Group - icon only with tooltips */}
+              <div className="flex items-center gap-2">
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <button
+                      className={`p-2 rounded-l-md font-medium border transition-colors duration-150 ${
+                        sidebarMode === "manual"
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                      }`}
+                      onClick={() => setSidebarMode("manual")}
+                      aria-label="Manual Edit Mode"
+                    >
+                      <Settings className="w-4 h-4" />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content
+                    side="bottom"
+                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                  >
+                    Manual Edit Mode
+                  </Tooltip.Content>
+                </Tooltip.Root>
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <button
+                      className={`p-2 rounded-r-md font-medium border transition-colors duration-150 ${
+                        sidebarMode === "ai"
+                          ? "bg-gray-900 text-white border-gray-900"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                      }`}
+                      onClick={() => setSidebarMode("ai")}
+                      aria-label="AI Edit Mode"
+                    >
+                      <Bot className="w-4 h-4" />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content
+                    side="bottom"
+                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                  >
+                    AI Edit Mode
+                  </Tooltip.Content>
+                </Tooltip.Root>
+              </div>
+              {/* Preview Button - icon only with tooltip */}
+              <Tooltip.Root>
+                <Tooltip.Trigger asChild>
+                  <Button
+                    variant="outline"
+                    onClick={handlePreviewToggle}
+                    className="flex items-center gap-2 p-2"
+                    aria-label={
+                      builderState.isPreviewMode
+                        ? "Switch to Edit Mode"
+                        : "Preview"
+                    }
+                  >
+                    {builderState.isPreviewMode ? (
+                      <Edit3 className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </Button>
+                </Tooltip.Trigger>
+                <Tooltip.Content
+                  side="bottom"
+                  className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
                 >
-                  {builderState.site?.subdomain}.tryelevyn.com
-                </a>
-              ) : (
-                <span>{builderState.site?.subdomain}.tryelevyn.com</span>
-              )}
+                  {builderState.isPreviewMode
+                    ? "Switch to Edit Mode"
+                    : "Preview"}
+                </Tooltip.Content>
+              </Tooltip.Root>
+              {/* Save Button - icon only with tooltip */}
+              <Tooltip.Root>
+                <Tooltip.Trigger asChild>
+                  <Button
+                    onClick={handleSave}
+                    disabled={isLoading}
+                    className="flex items-center gap-2 p-2"
+                    aria-label="Save"
+                  >
+                    <Save className="w-4 h-4" />
+                  </Button>
+                </Tooltip.Trigger>
+                <Tooltip.Content
+                  side="bottom"
+                  className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                >
+                  Save
+                </Tooltip.Content>
+              </Tooltip.Root>
             </div>
           </div>
-
-          {error && <div className="text-red-600 text-sm">{error}</div>}
-
-          <div className="flex items-center space-x-3">
-            {/* Device Preview Selector */}
-            <div className="flex items-center bg-gray-100 rounded-lg p-1">
-              <button
-                onClick={() => setDevicePreview("desktop")}
-                className={`p-2 rounded ${
-                  devicePreview === "desktop" ? "bg-white shadow-sm" : ""
-                }`}
-              >
-                <Monitor className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setDevicePreview("tablet")}
-                className={`p-2 rounded ${
-                  devicePreview === "tablet" ? "bg-white shadow-sm" : ""
-                }`}
-              >
-                <Smartphone className="w-4 h-4 rotate-90" />
-              </button>
-              <button
-                onClick={() => setDevicePreview("mobile")}
-                className={`p-2 rounded ${
-                  devicePreview === "mobile" ? "bg-white shadow-sm" : ""
-                }`}
-              >
-                <Smartphone className="w-4 h-4" />
-              </button>
-            </div>
-
-            <Button
-              variant="outline"
-              onClick={handlePreviewToggle}
-              className="flex items-center gap-2"
-            >
-              {builderState.isPreviewMode ? (
-                <Edit3 className="w-4 h-4" />
-              ) : (
-                <Eye className="w-4 h-4" />
-              )}
-              {builderState.isPreviewMode ? "Edit" : "Preview"}
-            </Button>
-
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={handleSave}
-                disabled={isLoading}
-                className="flex items-center gap-2"
-              >
-                <Save className="w-4 h-4" />
-                {isLoading ? "Saving..." : "Save"}
-              </Button>
-            </div>
-          </div>
-        </div>
+        </Tooltip.Provider>
       </header>
 
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar */}
         {!builderState.isPreviewMode && (
           <aside className="w-80 bg-white border-r border-gray-200 flex flex-col overflow-hidden">
-            {/* Pages Panel */}
-            <div className="p-4 border-b border-gray-200">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="font-semibold text-gray-900">Pages</h2>
-                <Button size="sm" variant="outline" onClick={handleCreatePage}>
-                  <Plus className="w-4 h-4" />
-                </Button>
-              </div>
-              <select
-                value={builderState.currentPage?.id || ""}
-                onChange={(e) => handlePageSelect(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="" disabled>
-                  Select a page
-                </option>
-                {(builderState.site?.pages || [])
-                  .filter((p) => !!p && !!p.id)
-                  .filter(
-                    (p, idx, arr) =>
-                      arr.findIndex((pg) => pg.id === p.id) === idx
-                  )
-                  .map((page) => (
-                    <option key={page.id} value={page.id}>
-                      {page.title}
-                    </option>
-                  ))}
-                {(!builderState.site?.pages ||
-                  builderState.site.pages.length === 0) && (
-                  <option value="" disabled>
-                    No pages yet
-                  </option>
-                )}
-              </select>
-            </div>
-            {/* Edit Section Panel */}
-            {builderState.selectedSection ? (
-              <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-semibold text-gray-900">Edit Section</h2>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setBuilderState({
-                        ...builderState,
-                        selectedSection: null,
-                      })
-                    }
-                  >
-                    ✕
-                  </Button>
-                </div>
-                <SectionEditor
-                  section={builderState.currentPage?.sections.find(
-                    (s) => s._key === builderState.selectedSection
-                  )}
-                  pages={builderState.site?.pages || []}
-                  siteId={builderState.site?.id}
-                  onUpdate={(updatedSection) => {
-                    if (builderState.currentPage) {
-                      const updatedSections =
-                        builderState.currentPage.sections.map((s) =>
-                          s._key === builderState.selectedSection
-                            ? updatedSection
-                            : s
-                        );
-                      setBuilderState({
-                        ...builderState,
-                        currentPage: {
-                          ...builderState.currentPage,
-                          sections: updatedSections,
-                        },
-                      });
-                    }
-                  }}
-                  onDelete={handleDeleteSection}
-                  onDuplicate={handleDuplicateSection}
-                />
-              </div>
-            ) : (
-              <div className="p-4 border-b border-gray-200">
-                <h2 className="font-semibold text-gray-900 mb-3">
-                  Add Sections
-                </h2>
-                <div className="space-y-2">
-                  {availableSections.map((sectionType) => (
-                    <Button
-                      key={sectionType}
-                      variant="outline"
-                      onClick={() => handleAddSection(sectionType)}
-                      className="w-full justify-start"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      {sectionType
-                        .replace(/([A-Z])/g, " $1")
-                        .replace(/^./, (str) => str.toUpperCase())}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* <div className="p-4 border-b border-gray-200">
-              <h2 className="font-semibold text-gray-900 mb-3">Site Settings</h2>
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Site Title
-                  </label>
-                  <input
-                    type="text"
-                    value={builderState.site?.title || ''}
-                    onChange={(e) => {
-                      if (builderState.site) {
-                        setBuilderState({
-                          ...builderState,
-                          site: { ...builderState.site, title: e.target.value }
-                        })
-                      }
-                    }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="Enter site title"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Primary Color
-                  </label>
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="color"
-                      value={builderState.site?.primaryColor || '#000000'}
-                      onChange={(e) => {
-                        if (builderState.site) {
-                          setBuilderState({
-                            ...builderState,
-                            site: { ...builderState.site, primaryColor: e.target.value }
-                          })
-                        }
-                      }}
-                      className="w-8 h-8 rounded border border-gray-300"
-                    />
-                    <span className="text-sm text-gray-600">
-                      {builderState.site?.primaryColor || '#000000'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-            <div className="flex-1 p-4 overflow-y-auto">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Page Sections
-              </h2>
-              <DndContext
+            {/* Conditional Sidebar Content */}
+            {sidebarMode === "manual" ? (
+              <ManualSidebar
+                builderState={builderState}
+                setBuilderState={setBuilderState}
+                availableSections={availableSections}
+                handleCreatePage={handleCreatePage}
+                handlePageSelect={handlePageSelect}
+                handleAddSection={handleAddSection}
+                handleSectionSelect={handleSectionSelect}
+                handleDeleteSection={handleDeleteSection}
+                handleDuplicateSection={handleDuplicateSection}
+                handleDragEnd={handleDragEnd}
                 sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <SortableContext
-                  items={
-                    builderState.currentPage?.sections.map((s) => s._key) || []
-                  }
-                  strategy={verticalListSortingStrategy}
-                >
-                  <div className="space-y-2">
-                    {builderState.currentPage?.sections.map(
-                      (section, index) => {
-                        // Debug: Log potential duplicate keys
-                        const keys =
-                          builderState.currentPage?.sections.map(
-                            (s) => s._key
-                          ) || [];
-                        const duplicateKeys = keys.filter(
-                          (key, i) => keys.indexOf(key) !== i
-                        );
-                        if (duplicateKeys.length > 0) {
-                          console.warn(
-                            "🚨 Duplicate section keys detected:",
-                            duplicateKeys
-                          );
-                          console.warn("🚨 All section keys:", keys);
-                        }
-
-                        return (
-                          <SortableSectionItem
-                            key={`${section._key}_${index}`} // Use index as fallback for uniqueness
-                            section={section}
-                            isSelected={
-                              builderState.selectedSection === section._key
-                            }
-                            onSelect={handleSectionSelect}
-                            onDuplicate={handleDuplicateSection}
-                            onDelete={handleDeleteSection}
-                          />
-                        );
-                      }
-                    )}
-                  </div>
-                </SortableContext>
-              </DndContext>
-            </div>
+              />
+            ) : (
+              <AISidebar />
+            )}
           </aside>
         )}
 
