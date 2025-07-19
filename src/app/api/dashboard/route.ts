@@ -12,6 +12,11 @@ export async function GET(_request: NextRequest) {
 
     const userId = session.user.id;
 
+    // Add debugging for database connection
+    console.log('🔍 Dashboard API - User ID:', userId);
+    console.log('🔍 Dashboard API - Environment:', process.env.NODE_ENV);
+    console.log('🔍 Dashboard API - DATABASE_URL exists:', !!process.env.DATABASE_URL);
+
     const now = new Date();
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);

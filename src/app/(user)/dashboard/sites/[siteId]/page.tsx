@@ -33,6 +33,7 @@ export default function SiteDetailsPage({
   const [site, setSite] = useState<Site | null>(null);
   const [loading, setLoading] = useState(true);
   const [_showCreatePageForm, setShowCreatePageForm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleDeletePage = async (pageId: string, pageTitle: string) => {
     if (!confirm(`Are you sure you want to delete "${pageTitle}"?`)) return;
@@ -44,12 +45,46 @@ export default function SiteDetailsPage({
     async (id: string) => {
       if (!user || !id) return;
 
+      // Add debugging information
+      console.log("🔍 Loading site:", {
+        siteId: id,
+        userId: user.id,
+        userEmail: user.email,
+      });
+
       try {
         const siteData = await builderAPI.getSite(id);
+        console.log("🔍 Site loaded successfully:", {
+          siteId: id,
+          siteTitle: siteData.title,
+        });
         setSite(siteData);
       } catch (error) {
-        console.error("Failed to load site:", error);
-        router.push("/dashboard");
+        console.error("🔍 Failed to load site:", {
+          siteId: id,
+          userId: user.id,
+          error: error instanceof Error ? error.message : "Unknown error",
+          stack: error instanceof Error ? error.stack : undefined,
+        });
+
+        // Don't automatically redirect on error - show error state instead
+        // This helps debug production issues
+        setError(
+          `Failed to load site: ${
+            error instanceof Error ? error.message : "Unknown error"
+          }`
+        );
+
+        // Only redirect if it's a 401/403 authentication error
+        if (
+          error instanceof Error &&
+          (error.message.includes("401") ||
+            error.message.includes("403") ||
+            error.message.includes("Unauthorized"))
+        ) {
+          console.log("🔍 Redirecting due to authentication error");
+          router.push("/dashboard");
+        }
       } finally {
         setLoading(false);
       }
@@ -96,6 +131,35 @@ export default function SiteDetailsPage({
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
           <p>Loading site...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center max-w-md">
+          <h1 className="text-2xl font-bold mb-4 text-red-600">
+            Error Loading Site
+          </h1>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <div className="space-y-3">
+            <Button
+              onClick={() => {
+                setError(null);
+                if (siteId) loadSite(siteId);
+              }}
+              className="w-full"
+            >
+              Try Again
+            </Button>
+            <Link href="/dashboard">
+              <Button variant="outline" className="w-full">
+                ← Back to Dashboard
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     );

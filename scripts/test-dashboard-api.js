@@ -1,153 +1,158 @@
+#!/usr/bin/env node
+
+/**
+ * Test script to simulate dashboard API calls
+ * Run this script to see what data is being returned
+ */
+
 import { PrismaClient } from '@prisma/client';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load environment variables
+dotenv.config({ path: path.resolve(__dirname, '..', '.env.local') });
 
 const prisma = new PrismaClient();
 
-async function testDashboardAPI() {
+async function testDashboardData() {
+  console.log('🔍 Testing Dashboard Data');
+  console.log('========================\n');
+  
   try {
-    console.log('🔍 Testing Dashboard API Logic...\n');
-
-    // Get the user ID for yanfei.fan@gmail.com (which has orders)
-    const user = await prisma.user.findFirst({
-      where: { email: 'yanfei.fan@gmail.com' }
+    // Get all users
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        createdAt: true,
+        _count: {
+          select: {
+            sites: true,
+            orders: true
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
     });
-
-    if (!user) {
-      console.log('❌ User not found');
-      return;
-    }
-
-    console.log(`👤 Found user: ${user.email} (ID: ${user.id})\n`);
-
-    const userId = user.id;
-    const now = new Date();
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
-
-    console.log('📅 Date ranges:');
-    console.log(`   Now: ${now.toISOString()}`);
-    console.log(`   30 days ago: ${thirtyDaysAgo.toISOString()}`);
-    console.log(`   60 days ago: ${sixtyDaysAgo.toISOString()}\n`);
-
-    // Test the exact same queries as the dashboard API
-    const [
-      currentPeriodOrders,
-      previousPeriodOrders
-    ] = await Promise.all([
-      // Current period orders (last 30 days)
-      prisma.order.findMany({
-        where: {
-          siteOwnerId: userId,
-          createdAt: { gte: thirtyDaysAgo },
-        },
-        select: {
-          id: true,
-          totalAmount: true,
-          status: true,
-          customerEmail: true,
-        },
-      }),
+    
+    console.log('Users in database:');
+    users.forEach((user, index) => {
+      console.log(`${index + 1}. ${user.email} (${user.name || 'No name'})`);
+      console.log(`   ID: ${user.id}`);
+      console.log(`   Sites: ${user._count.sites}`);
+      console.log(`   Orders: ${user._count.orders}`);
+      console.log(`   Created: ${user.createdAt.toISOString()}`);
+      console.log('');
+    });
+    
+    // Test with a specific user (first user)
+    if (users.length > 0) {
+      const testUser = users[0];
+      console.log(`Testing dashboard data for user: ${testUser.email}`);
+      console.log('===============================================\n');
       
-      // Previous period orders (30-60 days ago)
-      prisma.order.findMany({
-        where: {
-          siteOwnerId: userId,
-          createdAt: { gte: sixtyDaysAgo, lt: thirtyDaysAgo },
+      // Get user's sites
+      const userSites = await prisma.site.findMany({
+        where: { userId: testUser.id },
+        include: {
+          pages: {
+            orderBy: { createdAt: 'asc' }
+          },
+          _count: {
+            select: { pages: true }
+          }
         },
+        orderBy: { createdAt: 'desc' }
+      });
+      
+      console.log(`Sites for user ${testUser.email}:`);
+      userSites.forEach((site, index) => {
+        console.log(`${index + 1}. ${site.title} (${site.subdomain})`);
+        console.log(`   ID: ${site.id}`);
+        console.log(`   Pages: ${site._count.pages}`);
+        console.log(`   Published: ${site.isPublished}`);
+        console.log(`   Created: ${site.createdAt.toISOString()}`);
+        console.log('');
+      });
+      
+      // Get user's orders
+      const userOrders = await prisma.order.findMany({
+        where: { siteOwnerId: testUser.id },
         select: {
           id: true,
+          orderConfirmation: true,
           totalAmount: true,
           status: true,
           customerEmail: true,
+          createdAt: true
         },
-      }),
-    ]);
-
-    console.log(`📊 Current Period Orders (last 30 days): ${currentPeriodOrders.length}`);
-    console.log(`📊 Previous Period Orders (30-60 days ago): ${previousPeriodOrders.length}\n`);
-
-    if (currentPeriodOrders.length > 0) {
-      console.log('📋 Current Period Orders:');
-      currentPeriodOrders.forEach((order, index) => {
-        console.log(`${index + 1}. ${order.id} - $${(order.totalAmount / 100).toFixed(2)} - ${order.status} - ${order.customerEmail}`);
+        orderBy: { createdAt: 'desc' },
+        take: 5
+      });
+      
+      console.log(`Recent orders for user ${testUser.email}:`);
+      userOrders.forEach((order, index) => {
+        console.log(`${index + 1}. Order ${order.orderConfirmation}`);
+        console.log(`   Amount: $${(order.totalAmount / 100).toFixed(2)}`);
+        console.log(`   Status: ${order.status}`);
+        console.log(`   Customer: ${order.customerEmail}`);
+        console.log(`   Created: ${order.createdAt.toISOString()}`);
+        console.log('');
       });
     }
-
-    // Calculate analytics metrics from fetched data
-    const currentRevenue = currentPeriodOrders.reduce((sum, order) => sum + order.totalAmount, 0);
-    const currentOrderCount = currentPeriodOrders.length;
-    const currentPendingCount = currentPeriodOrders.filter(order => order.status === 'PENDING').length;
-    const currentCustomerCount = new Set(currentPeriodOrders.map(order => order.customerEmail)).size;
-
-    const previousRevenue = previousPeriodOrders.reduce((sum, order) => sum + order.totalAmount, 0);
-    const previousOrderCount = previousPeriodOrders.length;
-    const previousPendingCount = previousPeriodOrders.filter(order => order.status === 'PENDING').length;
-    const previousCustomerCount = new Set(previousPeriodOrders.map(order => order.customerEmail)).size;
-
-    const calculateChange = (current, previous) => {
-      if (previous === 0) return current > 0 ? 100 : 0;
-      return ((current - previous) / previous) * 100;
-    };
-
-    const analytics = {
-      totalRevenue: currentRevenue,
-      totalOrders: currentOrderCount,
-      uniqueCustomers: currentCustomerCount,
-      pendingOrders: currentPendingCount,
-      revenueChange: Math.round(calculateChange(currentRevenue, previousRevenue) * 100) / 100,
-      ordersChange: Math.round(calculateChange(currentOrderCount, previousOrderCount) * 100) / 100,
-      customersChange: Math.round(calculateChange(currentCustomerCount, previousCustomerCount) * 100) / 100,
-      pendingChange: Math.round(calculateChange(currentPendingCount, previousPendingCount) * 100) / 100,
-    };
-
-    console.log('📈 Calculated Analytics:');
-    console.log(`   Total Revenue: $${(analytics.totalRevenue / 100).toFixed(2)}`);
-    console.log(`   Total Orders: ${analytics.totalOrders}`);
-    console.log(`   Unique Customers: ${analytics.uniqueCustomers}`);
-    console.log(`   Pending Orders: ${analytics.pendingOrders}`);
-    console.log(`   Revenue Change: ${analytics.revenueChange}%`);
-    console.log(`   Orders Change: ${analytics.ordersChange}%`);
-    console.log(`   Customers Change: ${analytics.customersChange}%`);
-    console.log(`   Pending Change: ${analytics.pendingChange}%\n`);
-
-    // Test top products query
-    const topProducts = await prisma.orderItem.groupBy({
-      by: ['productName'],
-      where: {
-        order: {
-          siteOwnerId: userId,
-          status: {
-            in: ['PAID', 'SHIPPED', 'DELIVERED'],
-          },
-        },
-      },
-      _sum: {
-        quantity: true,
-        totalAmount: true,
-      },
-      _avg: {
-        unitAmount: true,
-      },
-      orderBy: {
-        _sum: {
-          totalAmount: 'desc',
-        },
-      },
-      take: 4,
-    });
-
-    console.log(`🏆 Top Products: ${topProducts.length}`);
-    topProducts.forEach((product, index) => {
-      console.log(`${index + 1}. ${product.productName}`);
-      console.log(`   Total Sales: ${product._sum.quantity || 0}`);
-      console.log(`   Total Revenue: $${((product._sum.totalAmount || 0) / 100).toFixed(2)}`);
-      console.log(`   Avg Price: $${((product._avg.unitAmount || 0) / 100).toFixed(2)}`);
-    });
-
+    
   } catch (error) {
-    console.error('❌ Error testing dashboard API:', error);
-  } finally {
-    await prisma.$disconnect();
+    console.error('❌ Error testing dashboard data:', error.message);
   }
 }
 
-testDashboardAPI(); 
+async function testProductionAPI() {
+  console.log('🔍 Testing Production API');
+  console.log('========================\n');
+  
+  try {
+    // Test the health endpoint
+    const healthResponse = await fetch('https://tryelevyn.com/api/health');
+    const healthData = await healthResponse.json();
+    
+    console.log('Production health data:', healthData);
+    console.log('');
+    
+    // Test the builder API (this will fail without auth, but we can see the response)
+    try {
+      const builderResponse = await fetch('https://tryelevyn.com/api/builder');
+      console.log('Builder API response status:', builderResponse.status);
+      
+      if (builderResponse.status === 401) {
+        console.log('Builder API requires authentication (expected)');
+      } else {
+        const builderData = await builderResponse.json();
+        console.log('Builder API data:', builderData);
+      }
+    } catch (error) {
+      console.log('Builder API error (expected without auth):', error.message);
+    }
+    
+  } catch (error) {
+    console.error('❌ Error testing production API:', error.message);
+  }
+}
+
+async function main() {
+  console.log('🚀 Dashboard API Test Script');
+  console.log('============================\n');
+  
+  await testDashboardData();
+  await testProductionAPI();
+  
+  console.log('✅ Test script completed');
+  
+  await prisma.$disconnect();
+}
+
+main().catch(console.error); 
