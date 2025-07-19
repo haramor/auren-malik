@@ -23,6 +23,7 @@ interface DbProduct {
   hasVariants: boolean;
   variantDimensions: unknown;
   variants: unknown;
+  inventory: unknown;
   siteId: string;
   site: {
     subdomain: string;
@@ -44,6 +45,11 @@ interface FetchedProduct {
     options: string[];
   }>;
   variants?: ProductVariant[];
+  inventory?: {
+    trackQuantity: boolean;
+    quantity?: number;
+    variants?: Record<string, number>;
+  };
   siteId: string;
   site?: {
     subdomain: string;
@@ -131,6 +137,11 @@ export async function POST(request: NextRequest) {
         hasVariants: product.hasVariants,
         variantDimensions: product.variantDimensions as Array<{ name: string; options: string[] }>,
         variants: product.variants as ProductVariant[],
+        inventory: product.inventory as {
+          trackQuantity: boolean;
+          quantity?: number;
+          variants?: Record<string, number>;
+        } | undefined,
         siteId: product.siteId,
         site: product.site
       }));
@@ -162,6 +173,11 @@ export async function POST(request: NextRequest) {
         hasVariants: product.hasVariants,
         variantDimensions: product.variantDimensions as Array<{ name: string; options: string[] }>,
         variants: product.variants as ProductVariant[],
+        inventory: product.inventory as {
+          trackQuantity: boolean;
+          quantity?: number;
+          variants?: Record<string, number>;
+        } | undefined,
         siteId: product.siteId,
         site: product.site
       }));
@@ -190,6 +206,11 @@ export async function POST(request: NextRequest) {
         hasVariants: product.hasVariants,
         variantDimensions: product.variantDimensions as Array<{ name: string; options: string[] }>,
         variants: product.variants as ProductVariant[],
+        inventory: product.inventory as {
+          trackQuantity: boolean;
+          quantity?: number;
+          variants?: Record<string, number>;
+        } | undefined,
         siteId: product.siteId,
         site: product.site
       }));
@@ -217,7 +238,7 @@ export async function POST(request: NextRequest) {
     for (const cartItem of cartItems) {
       const product = products.find((p) => p.id === cartItem.productId);
       if (!product) continue;
-      const inventory: any = (product as any).inventory;
+      const inventory = product.inventory;
       if (!inventory || inventory.trackQuantity === false) continue;
       let available = 0;
       if (product.hasVariants && inventory.variants && cartItem.selectedOptions) {

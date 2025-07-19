@@ -203,8 +203,18 @@ export default function ProductsPage({ params }: ProductsPageProps) {
           quantity?: number;
         };
         // Remove top-level quantity for variant products if it exists
-        if (typeof (inventory as any).quantity !== "undefined") {
-          delete (inventory as any).quantity;
+        if (
+          inventory &&
+          "quantity" in inventory &&
+          typeof inventory.quantity !== "undefined"
+        ) {
+          delete (
+            inventory as {
+              quantity?: number;
+              variants?: Record<string, number>;
+              trackQuantity?: boolean;
+            }
+          ).quantity;
         }
       }
 

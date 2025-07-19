@@ -9,7 +9,7 @@ import {
   ChevronDown,
   //   ChevronRight,
 } from "lucide-react";
-import { DndContext, closestCenter } from "@dnd-kit/core";
+import { DndContext, closestCenter, DragEndEvent } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -127,8 +127,8 @@ interface ManualSidebarProps {
   handleSectionSelect: (sectionId: string) => void;
   handleDeleteSection: (sectionKey: string) => void;
   handleDuplicateSection: (sectionKey: string) => void;
-  handleDragEnd: (event: any) => void;
-  sensors: any;
+  handleDragEnd: (event: DragEndEvent) => void;
+  sensors: ReturnType<typeof import("@dnd-kit/core").useSensors>;
   hasUnsavedChanges: boolean;
   onSave: () => void;
   isLoading: boolean;
@@ -146,9 +146,9 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
   handleDuplicateSection,
   handleDragEnd,
   sensors,
-  hasUnsavedChanges,
-  onSave,
-  isLoading,
+  hasUnsavedChanges: _hasUnsavedChanges,
+  onSave: _onSave,
+  isLoading: _isLoading,
 }) => {
   const [pagesOpen, setPagesOpen] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState(true);
@@ -351,7 +351,7 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-gray-900">Edit Section</h2>
             <div className="flex items-center gap-2">
-              {hasUnsavedChanges && (
+              {_hasUnsavedChanges && (
                 <div className="flex items-center gap-1 text-xs text-yellow-600">
                   <div className="w-1.5 h-1.5 bg-yellow-500 rounded-full animate-pulse"></div>
                   Save edits

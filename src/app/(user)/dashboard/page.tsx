@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Site, builderAPI } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +39,31 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+// Add proper types for dashboard and chart data
+interface DashboardData {
+  totalRevenue: number;
+  totalOrders: number;
+  totalProducts: number;
+  revenueChange: number;
+  ordersChange: number;
+  uniqueCustomers: number;
+  customersChange: number;
+  pendingOrders: number;
+  pendingChange: number;
+  topProducts: Array<{
+    productName: string;
+    subdomain: string;
+    totalRevenue: number;
+    totalSales: number;
+    avgOrderValue: number;
+  }>;
+}
+
+interface ChartData {
+  labels: string[];
+  data: number[];
+}
+
 export default function DashboardPage() {
   const user = useCurrentUser();
   const _router = useRouter();
@@ -51,15 +76,19 @@ export default function DashboardPage() {
     id: string;
     name: string;
   } | null>(null);
+
+  // Chart state
   const [chartTimeframe, setChartTimeframe] = useState<
     "7d" | "14d" | "30d" | "90d"
   >("7d");
   const [activeView, setActiveView] = useState<"analytics" | "sites">(
     "analytics"
   );
-  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(
+    null
+  );
   const [dashboardLoading, setDashboardLoading] = useState(true);
-  const [chartData, setChartData] = useState<any>(null);
+  const [chartData, setChartData] = useState<ChartData | null>(null);
   const [chartLoading, setChartLoading] = useState(false);
 
   // Create site form state
@@ -89,19 +118,38 @@ export default function DashboardPage() {
     error: null as string | null,
   });
 
+  const loadChartData = useCallback(async () => {
+    try {
+      setChartLoading(true);
+      const response = await fetch(
+        `/api/dashboard/sales?timeframe=${chartTimeframe}`
+      );
+      if (!response.ok) {
+        throw new Error("Failed to fetch chart data");
+      }
+      const data = await response.json();
+      setChartData(data.salesData);
+    } catch (err) {
+      console.error("Error loading chart data:", err);
+      setError("Failed to load chart data");
+    } finally {
+      setChartLoading(false);
+    }
+  }, [chartTimeframe]);
+
   useEffect(() => {
     if (user) {
       loadSites();
       loadDashboardData();
       loadChartData();
     }
-  }, [user]);
+  }, [user, loadChartData]);
 
   useEffect(() => {
     if (user) {
       loadChartData();
     }
-  }, [chartTimeframe, user]);
+  }, [chartTimeframe, user, loadChartData]);
 
   // Debounced subdomain checking
   useEffect(() => {
@@ -162,25 +210,6 @@ export default function DashboardPage() {
       setError("Failed to load dashboard data");
     } finally {
       setDashboardLoading(false);
-    }
-  };
-
-  const loadChartData = async () => {
-    try {
-      setChartLoading(true);
-      const response = await fetch(
-        `/api/dashboard/sales?timeframe=${chartTimeframe}`
-      );
-      if (!response.ok) {
-        throw new Error("Failed to fetch chart data");
-      }
-      const data = await response.json();
-      setChartData(data.salesData);
-    } catch (err) {
-      console.error("Error loading chart data:", err);
-      setError("Failed to load chart data");
-    } finally {
-      setChartLoading(false);
     }
   };
 
@@ -546,7 +575,7 @@ export default function DashboardPage() {
                         <p className="text-2xl font-bold text-gray-900">
                           $
                           {(
-                            (dashboardData?.analytics?.totalRevenue || 0) / 100
+                            (dashboardData?.totalRevenue || 0) / 100
                           ).toLocaleString("en-US", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
@@ -560,15 +589,13 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.analytics?.revenueChange || 0) > 0
+                          (dashboardData?.revenueChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.analytics?.revenueChange || 0) > 0
-                          ? "+"
-                          : ""}
-                        {dashboardData?.analytics?.revenueChange || 0}%
+                        {(dashboardData?.revenueChange || 0) > 0 ? "+" : ""}
+                        {dashboardData?.revenueChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -583,9 +610,7 @@ export default function DashboardPage() {
                           Total Orders
                         </p>
                         <p className="text-2xl font-bold text-gray-900">
-                          {(
-                            dashboardData?.analytics?.totalOrders || 0
-                          ).toLocaleString()}
+                          {(dashboardData?.totalOrders || 0).toLocaleString()}
                         </p>
                       </div>
                       <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -595,15 +620,13 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.analytics?.ordersChange || 0) > 0
+                          (dashboardData?.ordersChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.analytics?.ordersChange || 0) > 0
-                          ? "+"
-                          : ""}
-                        {dashboardData?.analytics?.ordersChange || 0}%
+                        {(dashboardData?.ordersChange || 0) > 0 ? "+" : ""}
+                        {dashboardData?.ordersChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -619,7 +642,7 @@ export default function DashboardPage() {
                         </p>
                         <p className="text-2xl font-bold text-gray-900">
                           {(
-                            dashboardData?.analytics?.uniqueCustomers || 0
+                            dashboardData?.uniqueCustomers || 0
                           ).toLocaleString()}
                         </p>
                       </div>
@@ -630,15 +653,13 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.analytics?.customersChange || 0) > 0
+                          (dashboardData?.customersChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.analytics?.customersChange || 0) > 0
-                          ? "+"
-                          : ""}
-                        {dashboardData?.analytics?.customersChange || 0}%
+                        {(dashboardData?.customersChange || 0) > 0 ? "+" : ""}
+                        {dashboardData?.customersChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -653,9 +674,7 @@ export default function DashboardPage() {
                           Pending Orders
                         </p>
                         <p className="text-2xl font-bold text-gray-900">
-                          {(
-                            dashboardData?.analytics?.pendingOrders || 0
-                          ).toLocaleString()}
+                          {(dashboardData?.pendingOrders || 0).toLocaleString()}
                         </p>
                       </div>
                       <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
@@ -665,15 +684,13 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.analytics?.pendingChange || 0) > 0
+                          (dashboardData?.pendingChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.analytics?.pendingChange || 0) > 0
-                          ? "+"
-                          : ""}
-                        {dashboardData?.analytics?.pendingChange || 0}%
+                        {(dashboardData?.pendingChange || 0) > 0 ? "+" : ""}
+                        {dashboardData?.pendingChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -721,56 +738,29 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
-                      <LineChart data={chartData || []}>
+                      <LineChart data={chartData?.data || []}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                         <XAxis
-                          dataKey="date"
-                          stroke="#6b7280"
+                          dataKey="name"
+                          stroke="#888888"
                           fontSize={12}
                           tickLine={false}
                           axisLine={false}
                         />
                         <YAxis
-                          stroke="#6b7280"
+                          stroke="#888888"
                           fontSize={12}
                           tickLine={false}
                           axisLine={false}
-                          tickFormatter={(value) => `${value}`}
+                          tickFormatter={(value) => `$${value}`}
                         />
-                        <Tooltip
-                          content={({ active, payload, label }) => {
-                            if (active && payload && payload.length) {
-                              return (
-                                <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
-                                  <p className="font-medium text-gray-900">
-                                    {label}
-                                  </p>
-                                  <p className="text-blue-600">
-                                    Sales: {payload[0].value}
-                                  </p>
-                                  <p className="text-green-600">
-                                    Revenue: $
-                                    {(
-                                      (payload[0].payload.revenue || 0) / 100
-                                    ).toFixed(2)}
-                                  </p>
-                                </div>
-                              );
-                            }
-                            return null;
-                          }}
-                        />
+                        <Tooltip />
                         <Line
                           type="monotone"
-                          dataKey="sales"
-                          stroke="#3b82f6"
+                          dataKey="value"
+                          stroke="#8884d8"
                           strokeWidth={2}
-                          dot={{ fill: "#3b82f6", strokeWidth: 2, r: 4 }}
-                          activeDot={{
-                            r: 6,
-                            stroke: "#3b82f6",
-                            strokeWidth: 2,
-                          }}
+                          dot={false}
                         />
                       </LineChart>
                     </ResponsiveContainer>
@@ -809,7 +799,10 @@ export default function DashboardPage() {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       {(dashboardData?.topProducts || []).map(
-                        (product: any, index: number) => (
+                        (
+                          product: DashboardData["topProducts"][0],
+                          index: number
+                        ) => (
                           <div
                             key={product.productName}
                             className="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-gray-300 transition-colors"

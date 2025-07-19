@@ -37,7 +37,7 @@ interface AIChatRequest {
     description: string;
   };
   initialState?: {
-    sections: any[];
+    sections: Section[];
     title: string;
     slug: string;
     isHomePage: boolean;
@@ -657,7 +657,7 @@ async function executeAction(
             // Update the page in database
             await db.page.update({
               where: { id: page.id },
-              data: { sections: sections as unknown as any }
+              data: { sections: sections as unknown as any } // eslint-disable-line @typescript-eslint/no-explicit-any
             });
             
             // Invalidate cache to ensure changes are reflected
@@ -692,22 +692,22 @@ async function executeAction(
           
           // Handle different AI response formats
           let sectionType: string;
-          let sectionData: any;
+          let sectionData: Record<string, unknown>;
           
           // Check if _type is in the action itself (incorrect format from AI)
           if ('_type' in action) {
-            sectionType = (action as any)._type;
-            sectionData = action.data;
+            sectionType = (action as Record<string, unknown>)._type as string;
+            sectionData = action.data as Record<string, unknown>;
           }
           // Check if _type is in the data object (correct format)
           else if (action.data && typeof action.data === 'object' && '_type' in action.data) {
-            sectionType = (action.data as any)._type;
-            sectionData = action.data;
+            sectionType = (action.data as Record<string, unknown>)._type as string;
+            sectionData = action.data as Record<string, unknown>;
           }
           // Fallback - try to extract type from data
           else {
-            sectionType = (action.data as any)._type;
-            sectionData = action.data;
+            sectionType = (action.data as Record<string, unknown>)._type as string;
+            sectionData = action.data as Record<string, unknown>;
           }
           
           // Validate that the section type is allowed by the template
@@ -742,7 +742,7 @@ async function executeAction(
           
           await db.page.update({
             where: { id: page.id },
-            data: { sections: sections as unknown as any }
+            data: { sections: sections as unknown as any } // eslint-disable-line @typescript-eslint/no-explicit-any
           });
           
           // Invalidate cache
@@ -770,7 +770,7 @@ async function executeAction(
             
             await db.page.update({
               where: { id: page.id },
-              data: { sections: sections as unknown as any }
+              data: { sections: sections as unknown as any } // eslint-disable-line @typescript-eslint/no-explicit-any
             });
             
             // Invalidate cache
@@ -813,7 +813,7 @@ async function executeAction(
             
             await db.page.update({
               where: { id: page.id },
-              data: { sections: sections as unknown as any }
+              data: { sections: sections as unknown as any } // eslint-disable-line @typescript-eslint/no-explicit-any
             });
             
             // Invalidate cache
@@ -863,7 +863,12 @@ async function executeAction(
 }
 
 // Function to revert a page to its initial state
-async function revertToInitialState(siteId: string, userId: string, pageId: string, initialState?: any) {
+async function revertToInitialState(siteId: string, userId: string, pageId: string, initialState?: {
+  sections: Section[];
+  title: string;
+  slug: string;
+  isHomePage: boolean;
+}) {
   // Get the original page data from the database
   const page = await db.page.findFirst({
     where: { 
@@ -932,7 +937,7 @@ async function revertToInitialState(siteId: string, userId: string, pageId: stri
   await db.page.update({
     where: { id: page.id },
     data: { 
-      sections: sectionsToRestore as unknown as any,
+      sections: sectionsToRestore as unknown as any, // eslint-disable-line @typescript-eslint/no-explicit-any
       title: initialState?.title || page.title,
       slug: initialState?.slug || page.slug,
       isHomePage: initialState?.isHomePage !== undefined ? initialState.isHomePage : page.isHomePage

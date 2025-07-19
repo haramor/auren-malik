@@ -20,7 +20,6 @@ import {
 import {
   ChatHistoryManager,
   createChatMessage,
-  formatChatTime,
   type ChatMessage,
 } from "@/lib/chat-history-utils";
 
@@ -446,12 +445,14 @@ const AISidebar: React.FC<AISidebarProps> = ({
         );
 
         // Create checkpoint with the changes
-        const checkpointChanges = data.actions.map((action: any) => ({
-          type: action.type,
-          target: action.target,
-          data: action.data,
-          description: `Modified ${action.type.replace("_", " ")}`,
-        }));
+        const checkpointChanges = data.actions.map(
+          (action: Checkpoint["changes"][0]) => ({
+            type: action.type,
+            target: action.target,
+            data: action.data,
+            description: `Modified ${action.type.replace("_", " ")}`,
+          })
+        );
 
         createdCheckpoint = createCheckpointFromActions(
           checkpointChanges,
