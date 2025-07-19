@@ -5,9 +5,11 @@ export interface Checkpoint {
   pageId: string;
   pageTitle: string;
   changes: {
-    type: 'update_section' | 'add_section' | 'delete_section' | 'update_site' | 'update_page';
+    type: 'update_section' | 'add_section' | 'delete_section' | 'move_section' | 'update_site' | 'update_page';
     target?: string;
     data?: unknown;
+    sourceIndex?: number;
+    targetIndex?: number;
     description: string;
   }[];
   initialState?: {
@@ -117,7 +119,11 @@ export function createCheckpointFromActions(
       type: action.type,
       target: action.target,
       data: action.data,
-      description: `Modified ${action.type.replace('_', ' ')}`
+      sourceIndex: action.sourceIndex,
+      targetIndex: action.targetIndex,
+      description: action.type === 'move_section' 
+        ? `Moved section from position ${action.sourceIndex} to ${action.targetIndex}`
+        : `Modified ${action.type.replace('_', ' ')}`
     })),
     initialState
   };

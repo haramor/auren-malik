@@ -5,7 +5,7 @@ import {
   User,
   Loader2,
   ChevronDown,
-  Save,
+  // Save,
   RotateCcw,
   Clock,
 } from "lucide-react";
@@ -135,27 +135,27 @@ const AISidebar: React.FC<AISidebarProps> = ({
     };
   }, []);
 
-  const createCheckpoint = (
-    changes: Checkpoint["changes"],
-    description: string
-  ) => {
-    if (!currentPage || !checkpointManager.current) return;
+  // const createCheckpoint = (
+  //   changes: Checkpoint["changes"],
+  //   description: string
+  // ) => {
+  //   if (!currentPage || !checkpointManager.current) return;
 
-    const checkpoint = createCheckpointFromActions(
-      changes.map((change) => ({
-        type: change.type,
-        target: change.target,
-        data: change.data,
-      })),
-      description,
-      currentPage.id,
-      currentPage.title
-    );
+  //   const checkpoint = createCheckpointFromActions(
+  //     changes.map((change) => ({
+  //       type: change.type,
+  //       target: change.target,
+  //       data: change.data,
+  //     })),
+  //     description,
+  //     currentPage.id,
+  //     currentPage.title
+  //   );
 
-    const updatedCheckpoints =
-      checkpointManager.current.addCheckpoint(checkpoint);
-    setCheckpoints(updatedCheckpoints);
-  };
+  //   const updatedCheckpoints =
+  //     checkpointManager.current.addCheckpoint(checkpoint);
+  //   setCheckpoints(updatedCheckpoints);
+  // };
 
   const revertToCheckpoint = async (checkpoint: Checkpoint) => {
     const isInitial = isInitialCheckpoint(checkpoint);

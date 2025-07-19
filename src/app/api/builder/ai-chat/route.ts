@@ -2,13 +2,28 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import type { Section, Site, Page } from '@/types/builder';
-import { createSection } from '@/builder/utils';
+import type { Section, SectionType } from '@/types/builder';
+import { createSection, getTemplate } from '@/builder/utils';
 import { invalidateSiteCache } from '@/lib/cache';
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+// Type guard to check if a string is a valid SectionType
+function isValidSectionType(type: string): type is SectionType {
+  const validTypes: SectionType[] = [
+    'hero', 'about', 'services', 'portfolio', 'testimonials', 'contact', 'blog', 'custom',
+    'ecommerceHero', 'productGrid', 'categoryGrid', 'productDetails', 'header', 'footer',
+    'fashionHeader', 'fashionEcommerceHero', 'fashionProductGrid', 'fashionFooter',
+    'skincareHeader', 'skincareEcommerceHero', 'skincareProductGrid', 'skincareFooter',
+    'fitnessHeader', 'fitnessEcommerceHero', 'fitnessProductGrid', 'fitnessFooter',
+    'performanceHeader', 'performanceEcommerceHero', 'performanceProductGrid', 'performanceFooter',
+    'taviHeader', 'taviEcommerceHero', 'taviProductGrid', 'taviFooter',
+    'minimalistHeader', 'minimalistEcommerceHero', 'minimalistProductGrid', 'minimalistFooter'
+  ];
+  return validTypes.includes(type as SectionType);
+}
 
 interface AIChatRequest {
   message: string;
@@ -16,7 +31,7 @@ interface AIChatRequest {
   pageId: string;
   conversationHistory?: Array<{ role: string; content: string }>;
   revertAction?: {
-    type: 'update_section' | 'add_section' | 'delete_section' | 'update_site' | 'update_page';
+    type: 'update_section' | 'add_section' | 'delete_section' | 'move_section' | 'update_site' | 'update_page';
     target?: string;
     data?: unknown;
     description: string;
@@ -32,9 +47,11 @@ interface AIChatRequest {
 interface AIChatResponse {
   reply: string;
   actions?: Array<{
-    type: 'update_section' | 'add_section' | 'delete_section' | 'update_site' | 'update_page';
+    type: 'update_section' | 'add_section' | 'delete_section' | 'move_section' | 'update_site' | 'update_page';
     target?: string;
     data?: unknown;
+    sourceIndex?: number;
+    targetIndex?: number;
   }>;
 }
 
@@ -46,11 +63,12 @@ Your capabilities:
 1. Update existing section content (headlines, text, colors, images, buttons, etc.)
 2. Add new sections to pages  
 3. Delete sections from pages
-4. Update site-wide settings (colors, title, description)
-5. Update page settings (title, description, SEO)
-6. Reference and work with product information (prices, descriptions, images, variants, etc.)
+4. Move sections from one position to another on the page
+5. Update site-wide settings (colors, title, description)
+6. Update page settings (title, description, SEO)
+7. Reference and work with product information (prices, descriptions, images, variants, etc.)
 
-Available section types:
+Available section types (restricted by template):
 - hero: Main landing section with headline, subheadline, background image, CTA
 - about: About section with title, content, image
 - services: Services section with title and service items
@@ -62,6 +80,54 @@ Available section types:
 - categoryGrid: Category-based product grid
 - header: Site header with logo and navigation
 - footer: Site footer with links and info
+- fashionHeader, fashionEcommerceHero, fashionProductGrid, fashionFooter: Fashion theme sections
+- skincareHeader, skincareEcommerceHero, skincareProductGrid, skincareFooter: Skincare theme sections
+- fitnessHeader, fitnessEcommerceHero, fitnessProductGrid, fitnessFooter: Fitness theme sections
+- performanceHeader, performanceEcommerceHero, performanceProductGrid, performanceFooter: Performance theme sections
+- taviHeader, taviEcommerceHero, taviProductGrid, taviFooter: Tavi theme sections
+- minimalistHeader, minimalistEcommerceHero, minimalistProductGrid, minimalistFooter: Minimalist theme sections
+
+TEMPLATE RESTRICTIONS:
+- You can ONLY add sections that are allowed by the current template
+- The template information will be provided in the context
+- If a user requests a section not in the template, suggest an alternative or explain the limitation
+
+SECTION MAPPING GUIDANCE:
+When users request sections not in the template, map them to the most appropriate available section:
+
+E-commerce Templates (ecomm):
+- "hero" → "ecommerceHero" (product-focused hero section)
+- "about" → "productGrid" (showcase products with descriptions)
+- "services" → "productGrid" (products as services)
+- "portfolio" → "productGrid" (products as portfolio items)
+- "testimonials" → "productGrid" (products with reviews)
+- "blog" → "productGrid" (featured products with descriptions)
+- "contact" → "footer" (contact info in footer)
+
+Fashion Templates:
+- "hero" → "fashionEcommerceHero" (fashion-focused hero)
+- "about" → "fashionProductGrid" (showcase fashion items)
+- "services" → "fashionProductGrid" (fashion items as services)
+- "portfolio" → "fashionProductGrid" (fashion collection showcase)
+- "testimonials" → "fashionProductGrid" (fashion items with reviews)
+
+Skincare/Wellness Templates:
+- "hero" → "skincareEcommerceHero" (wellness-focused hero)
+- "about" → "skincareProductGrid" (wellness products showcase)
+- "services" → "skincareProductGrid" (wellness products as services)
+- "portfolio" → "skincareProductGrid" (wellness product collection)
+
+Fitness Templates:
+- "hero" → "fitnessEcommerceHero" (fitness-focused hero)
+- "about" → "fitnessProductGrid" (fitness products showcase)
+- "services" → "fitnessProductGrid" (fitness products as services)
+
+Performance Templates:
+- "hero" → "performanceEcommerceHero" (performance-focused hero)
+- "about" → "performanceProductGrid" (performance products showcase)
+- "services" → "performanceProductGrid" (performance products as services)
+
+Always suggest the most contextually appropriate alternative and explain why it's a good fit for the template's purpose.
 
 PRODUCT INFORMATION:
 You have access to complete product data including:
@@ -73,12 +139,24 @@ You have access to complete product data including:
 
 You can reference specific products by their ID when updating product grids or sections.
 
+SECTION POSITIONING:
+- Sections are stored in an array with 0-based indexing
+- Position 0 is the top/first section on the page
+- When moving sections, use sourceIndex (current position) and targetIndex (new position)
+- Example: To move the first section (position 0) to the third position, use sourceIndex: 0, targetIndex: 2
+
 IMPORTANT RULES:
 1. ALWAYS include an "actions" array in your JSON response when changes are requested
 2. Use the exact section _key from the site data when updating existing sections
 3. For section updates, use the _key as the target, not the _type
 4. Include ALL necessary data fields when updating sections
 5. When working with product grids, you can reference products by their ID
+6. For moving sections, use sourceIndex and targetIndex (0-based positions in the sections array)
+7. When moving sections, ensure the indices are valid (0 to sections.length-1)
+8. CRITICAL: You can ONLY add sections that are listed in the ALLOWED SECTIONS for the current template
+9. If a user requests a section not in the template, explain the limitation and suggest alternatives
+10. Always check the template's allowed sections before attempting to add any new section
+11. CRITICAL: When adding sections, put the _type inside the data object, not at the action level
 
 Response format:
 {
@@ -88,6 +166,49 @@ Response format:
       "type": "update_section",
       "target": "section_key_here", 
       "data": { "headline": "New Headline" }
+    },
+    {
+      "type": "add_section",
+      "data": {
+        "_type": "ecommerceHero",
+        "title": "Section Title",
+        "description": "Section description"
+      }
+    },
+    {
+      "type": "move_section",
+      "sourceIndex": 0,
+      "targetIndex": 2
+    }
+  ]
+}
+
+Template restriction examples:
+If user asks to add a "hero" section to an E-commerce template (which only allows header, ecommerceHero, productGrid, footer):
+{
+  "reply": "I can't add a hero section to this E-commerce template. This template only supports: header, ecommerceHero, productGrid, and footer. Would you like me to add an ecommerceHero section instead? It's the equivalent hero section for e-commerce sites and will showcase your products prominently.",
+  "actions": []
+}
+
+If user asks to add a "services" section to an E-commerce template:
+{
+  "reply": "I can't add a services section to this E-commerce template. This template only supports: header, ecommerceHero, productGrid, and footer. Would you like me to add a productGrid section instead? It can showcase your products as services, which is perfect for an e-commerce site.",
+  "actions": []
+}
+
+CORRECT SECTION ADDITION FORMAT:
+When adding an ecommerceHero section, use this format:
+{
+  "reply": "I've added an ecommerceHero section to showcase your products.",
+  "actions": [
+    {
+      "type": "add_section",
+      "data": {
+        "_type": "ecommerceHero",
+        "title": "Smart gear for developers",
+        "subtitle": "The 2025 Collection",
+        "description": "Premium products for tech enthusiasts"
+      }
     }
   ]
 }
@@ -96,6 +217,7 @@ Action types:
 - update_section: Update existing section by _key
 - add_section: Add new section with _type
 - delete_section: Delete section by _key  
+- move_section: Move section from one position to another (use sourceIndex and targetIndex)
 - update_site: Update site-wide settings
 - update_page: Update page settings`;
 
@@ -134,6 +256,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
+    // Get template information
+    const template = getTemplate(site.template);
+    const allowedSections = template?.sections || [];
+
     // Prepare context for AI - only the current page and basic site info
     const pageContext = {
       site: {
@@ -153,6 +279,12 @@ export async function POST(request: NextRequest) {
         slug: currentPage.slug,
         isHomePage: currentPage.isHomePage,
         sections: currentPage.sections as unknown as Section[],
+      },
+      template: {
+        id: template?.id,
+        name: template?.name,
+        description: template?.description,
+        allowedSections: allowedSections,
       },
       totalPages: site.pages.length,
       products: site.products.map(product => ({
@@ -222,6 +354,12 @@ export async function POST(request: NextRequest) {
 - Secondary Color: ${pageContext.site.secondaryColor}
 - Published: ${pageContext.site.isPublished}
 - Total Pages: ${pageContext.totalPages}
+
+TEMPLATE INFO:
+- Template ID: ${pageContext.template.id}
+- Template Name: ${pageContext.template.name}
+- Template Description: ${pageContext.template.description}
+- ALLOWED SECTIONS: ${pageContext.template.allowedSections.join(', ')}
 
 CURRENT PAGE: "${pageContext.currentPage.title}" (${pageContext.currentPage.slug})${pageContext.currentPage.isHomePage ? ' [HOME PAGE]' : ''}
 Sections (${pageContext.currentPage.sections.length} total):
@@ -299,7 +437,13 @@ Product ID: ${product.id}
           console.log('Action executed successfully');
         } catch (error) {
           console.error('Failed to execute action:', action, error);
-          aiResponse.reply += "\n\nNote: Some changes couldn't be applied automatically. You may need to make them manually.";
+          
+          // Provide specific error messages for template restrictions
+          if (error instanceof Error && error.message.includes('not allowed by the current template')) {
+            aiResponse.reply = `❌ ${error.message}. Please choose from the available sections for this template.`;
+          } else {
+            aiResponse.reply += "\n\nNote: Some changes couldn't be applied automatically. You may need to make them manually.";
+          }
         }
       }
     } else {
@@ -323,6 +467,17 @@ async function executeAction(
   userId: string,
   pageId: string
 ) {
+  // Get template information for validation
+  const site = await db.site.findFirst({
+    where: { id: siteId, userId }
+  });
+  
+  if (!site) {
+    throw new Error('Site not found');
+  }
+  
+  const template = getTemplate(site.template);
+  const allowedSections = template?.sections || [];
   switch (action.type) {
     case 'update_section':
       if (action.target && action.data) {
@@ -378,19 +533,50 @@ async function executeAction(
         if (page) {
           const sections = page.sections as unknown as Section[];
           
-          // If action.data has a _type, create a proper section
-          if (action.data && typeof action.data === 'object' && '_type' in action.data) {
-            const sectionType = (action.data as any)._type;
+          // Handle different AI response formats
+          let sectionType: string;
+          let sectionData: any;
+          
+          // Check if _type is in the action itself (incorrect format from AI)
+          if ('_type' in action) {
+            sectionType = (action as any)._type;
+            sectionData = action.data;
+          }
+          // Check if _type is in the data object (correct format)
+          else if (action.data && typeof action.data === 'object' && '_type' in action.data) {
+            sectionType = (action.data as any)._type;
+            sectionData = action.data;
+          }
+          // Fallback - try to extract type from data
+          else {
+            sectionType = (action.data as any)._type;
+            sectionData = action.data;
+          }
+          
+          // Validate that the section type is allowed by the template
+          if (sectionType && !allowedSections.includes(sectionType as SectionType)) {
+            throw new Error(`Section type '${sectionType}' is not allowed by the current template. Allowed sections: ${allowedSections.join(', ')}`);
+          }
+          
+          if (sectionType && isValidSectionType(sectionType) && allowedSections.includes(sectionType)) {
+            // Create a proper section with the validated type
             const newSection = createSection(sectionType);
             
-            // Override with any custom data provided
-            Object.assign(newSection, action.data);
+            // Override with any custom data provided, but preserve the correct _type
+            if (sectionData) {
+              const { _type, ...dataWithoutType } = sectionData;
+              Object.assign(newSection, dataWithoutType);
+            }
+            
+            // Ensure the _type is correctly set
+            newSection._type = sectionType;
             
             sections.push(newSection);
+            console.log(`✅ Created section with type: ${sectionType}`, newSection);
           } else {
-            // Fallback for custom data
+            // Fallback for custom data without _type
             const newSection = {
-              ...action.data,
+              ...sectionData,
               _key: `section_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
             } as Section;
             
@@ -432,6 +618,46 @@ async function executeAction(
             
             // Invalidate cache
             await invalidateSiteCache(siteId);
+          }
+        }
+      }
+      break;
+
+    case 'move_section':
+      if (action.sourceIndex !== undefined && action.targetIndex !== undefined) {
+        // Move section from one position to another
+        const page = await db.page.findFirst({
+          where: { 
+            id: pageId,
+            site: { id: siteId, userId }
+          }
+        });
+        
+        if (page) {
+          const sections = page.sections as unknown as Section[];
+          
+          // Validate indices
+          if (action.sourceIndex >= 0 && action.sourceIndex < sections.length &&
+              action.targetIndex >= 0 && action.targetIndex < sections.length) {
+            
+            // Get the section to move
+            const sectionToMove = sections[action.sourceIndex];
+            
+            // Remove from source position
+            sections.splice(action.sourceIndex, 1);
+            
+            // Insert at target position
+            sections.splice(action.targetIndex, 0, sectionToMove);
+            
+            await db.page.update({
+              where: { id: page.id },
+              data: { sections: sections as unknown as any }
+            });
+            
+            // Invalidate cache
+            await invalidateSiteCache(siteId);
+            
+            console.log(`✅ Moved section from position ${action.sourceIndex} to ${action.targetIndex}`);
           }
         }
       }
