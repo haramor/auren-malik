@@ -4,24 +4,23 @@ import { PerformanceFooterSection } from "@/types/builder";
 
 export default function PerformanceFooter({
   logo = {
-    text: "yourbrand"
+    text: "yourbrand",
   },
   description = "Unlock your potential with premium athletic wear designed for peak performance.",
   socialLinks = [],
   companyLinks = [
     { name: "About Us", href: "/about" },
-    { name: "Contact Us", href: "/contact" }
+    { name: "Contact Us", href: "/contact" },
   ],
   supportLinks = [
     { name: "Help Center", href: "/help" },
-    { name: "Size Guide", href: "/size-guide" }
+    { name: "Size Guide", href: "/size-guide" },
   ],
   legalLinks = [
     { name: "Privacy Policy", href: "/privacy" },
-    { name: "Terms of Service", href: "/terms" }
-  ]
+    { name: "Terms of Service", href: "/terms" },
+  ],
 }: PerformanceFooterSection) {
-  
   return (
     <footer className="bg-black text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-6">
@@ -33,15 +32,13 @@ export default function PerformanceFooter({
                 {logo?.text}
               </h3>
             </div>
-            <p className="text-gray-400 mb-6 leading-relaxed">
-              {description}
-            </p>
+            <p className="text-gray-400 mb-6 leading-relaxed">{description}</p>
             {socialLinks.length > 0 && (
               <div className="flex gap-4">
                 {socialLinks.map((link, index) => (
                   <a
                     key={index}
-                    href={link.href}
+                    href={link.href || "#"}
                     className="w-10 h-10 bg-gray-800 hover:bg-white hover:text-black rounded-full flex items-center justify-center transition-colors duration-200"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -64,7 +61,7 @@ export default function PerformanceFooter({
               {companyLinks.map((link, index) => (
                 <li key={index}>
                   <a
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-gray-400 hover:text-white transition-colors duration-200 uppercase text-sm tracking-wide"
                   >
                     {link.name}
@@ -83,7 +80,7 @@ export default function PerformanceFooter({
               {supportLinks.map((link, index) => (
                 <li key={index}>
                   <a
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-gray-400 hover:text-white transition-colors duration-200 uppercase text-sm tracking-wide"
                   >
                     {link.name}
@@ -127,7 +124,7 @@ export default function PerformanceFooter({
               {legalLinks.map((link, index) => (
                 <a
                   key={index}
-                  href={link.href}
+                  href={link.href || "#"}
                   className="text-gray-400 hover:text-white text-sm transition-colors duration-200 uppercase tracking-wide"
                 >
                   {link.name}

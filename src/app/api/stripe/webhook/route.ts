@@ -6,6 +6,36 @@ import { appendOrderToSheet } from "@/lib/googleSheets";
 import { extractProductAttributesWithVariants } from "@/lib/product-attribute-extractor";
 import sgMail from '@sendgrid/mail';
 
+// Types for order and inventory data
+interface OrderWithItems {
+  id: string;
+  orderConfirmation: string;
+  status: string;
+  paidAt?: Date | null;
+  createdAt: Date;
+  customerFirstName: string;
+  customerLastName: string;
+  customerEmail: string;
+  shippingAddressLine1: string;
+  shippingAddressLine2?: string | null;
+  shippingCity: string;
+  shippingState: string;
+  shippingZipCode: string;
+  subtotalAmount: number;
+  taxAmount?: number | null;
+  totalAmount: number;
+  subdomain: string;
+  customerPhone?: string | null;
+  shippedAt?: Date | null;
+  items: OrderItem[];
+}
+
+interface ProductInventory {
+  trackQuantity?: boolean;
+  quantity?: number;
+  variants?: Record<string, number>;
+}
+
 // Configure SendGrid
 sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
 
@@ -33,17 +63,17 @@ function formatCurrency(amount: number): string {
 }
 
 // Helper function to send order confirmation email
-async function sendOrderConfirmationEmail(order: any) {
+async function sendOrderConfirmationEmail(order: OrderWithItems) {
   try {
     const orderDate = new Date(order.createdAt).toLocaleDateString('en-US');
     
     // Filter out tax line items for products display
     const productItems = order.items.filter(
-      (item: any) => !(item.productName || "").toLowerCase().startsWith("sales tax")
+      (item: OrderItem) => !(item.productName || "").toLowerCase().startsWith("sales tax")
     );
 
     // Build product rows HTML
-    const productRowsHtml = productItems.map((item: any) => {
+    const productRowsHtml = productItems.map((item: OrderItem) => {
       const eachPrice = formatCurrency(item.unitAmount);
       const lineTotal = formatCurrency(item.totalAmount);
       return `<tr>
@@ -240,29 +270,30 @@ export async function POST(request: Request) {
           if (!item.productId) continue;
           const product = await db.product.findFirst({ where: { id: item.productId } });
           if (!product) continue;
-          let inventory: any = product.inventory;
+          let inventory: unknown = product.inventory;
           if (typeof inventory === "string") {
             try {
-              inventory = JSON.parse(inventory);
+              inventory = JSON.parse(inventory) as ProductInventory;
             } catch {
               continue;
             }
           }
-          if (!inventory || inventory.trackQuantity === false) continue;
-          if (product.hasVariants && item.variantId && inventory.variants) {
+          const typedInventory = inventory as ProductInventory;
+          if (!typedInventory || typedInventory.trackQuantity === false) continue;
+          if (product.hasVariants && item.variantId && typedInventory.variants) {
             // Variant product: use variantId as key if possible
             const variantKey = item.variantId;
-            if (inventory.variants[variantKey] !== undefined) {
-              inventory.variants[variantKey] = Math.max(0, inventory.variants[variantKey] - (item.quantity || 1));
+            if (typedInventory.variants[variantKey] !== undefined) {
+              typedInventory.variants[variantKey] = Math.max(0, typedInventory.variants[variantKey] - (item.quantity || 1));
               // console.log(`[WEBHOOK INVENTORY] Product ${product.id} Variant ${variantKey}: decremented by ${item.quantity}`);
             }
-          } else if (typeof inventory.quantity === "number") {
+          } else if (typeof typedInventory.quantity === "number") {
             // Simple product
-            inventory.quantity = Math.max(0, inventory.quantity - (item.quantity || 1));
+            typedInventory.quantity = Math.max(0, typedInventory.quantity - (item.quantity || 1));
             // console.log(`[WEBHOOK INVENTORY] Product ${product.id} decremented by ${item.quantity}`);
           }
           // Save updated inventory
-          await db.product.update({ where: { id: product.id }, data: { inventory } });
+          await db.product.update({ where: { id: product.id }, data: { inventory: typedInventory as unknown as any } }); // eslint-disable-line @typescript-eslint/no-explicit-any
         }
         // Email sending removed to prevent duplicates
         // Order status updates only
@@ -408,8 +439,10 @@ export async function POST(request: Request) {
 type OrderItem = { 
   productName: string; 
   quantity: number; 
-  sku?: string; 
+  sku?: string | null; 
   productImages: string[];
   productId?: string; // Added productId
   variantId?: string; // Added variantId
+  unitAmount: number;
+  totalAmount: number;
 };

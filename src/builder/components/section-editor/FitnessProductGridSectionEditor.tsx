@@ -3,6 +3,14 @@ import { FitnessProductGridSection, Page } from "@/types/builder";
 import { ProductSelector } from "../product-selector";
 import LinkPicker from "../link-picker";
 
+// Type for grid columns
+type GridCols = 1 | 2 | 3 | 4 | 5 | 6;
+
+// Type guard to check if a number is a valid grid column value
+function isValidGridCols(value: number): value is GridCols {
+  return [1, 2, 3, 4, 5, 6].includes(value);
+}
+
 interface FitnessProductGridSectionEditorProps {
   section: FitnessProductGridSection;
   onUpdate: (section: FitnessProductGridSection) => void;
@@ -78,12 +86,9 @@ export default function FitnessProductGridSectionEditor({
           value={localSection.gridCols}
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
-            const allowed: Array<1 | 2 | 3 | 4 | 5 | 6> = [1, 2, 3, 4, 5, 6];
             const updated = {
               ...localSection,
-              gridCols: allowed.includes(val as any)
-                ? (val as 1 | 2 | 3 | 4 | 5 | 6)
-                : 4,
+              gridCols: isValidGridCols(val) ? val : 4,
             };
             setLocalSection(updated);
             onUpdate(updated);

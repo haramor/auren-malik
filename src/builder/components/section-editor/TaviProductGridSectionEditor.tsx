@@ -2,6 +2,14 @@ import { useState, useEffect } from "react";
 import { TaviProductGridSection, Page } from "@/types/builder";
 import { ProductSelector } from "../product-selector";
 
+// Type for grid columns
+type GridCols = 1 | 2 | 3 | 4 | 5 | 6;
+
+// Type guard to check if a number is a valid grid column value
+function isValidGridCols(value: number): value is GridCols {
+  return [1, 2, 3, 4, 5, 6].includes(value);
+}
+
 interface TaviProductGridSectionEditorProps {
   section: TaviProductGridSection;
   onUpdate: (section: TaviProductGridSection) => void;
@@ -68,12 +76,9 @@ export default function TaviProductGridSectionEditor({
           value={localSection.gridCols || 4}
           onChange={(e) => {
             const val = parseInt(e.target.value, 10);
-            const allowed: Array<1 | 2 | 3 | 4 | 5 | 6> = [1, 2, 3, 4, 5, 6];
             const updatedSection = {
               ...localSection,
-              gridCols: allowed.includes(val as any)
-                ? (val as 1 | 2 | 3 | 4 | 5 | 6)
-                : 4,
+              gridCols: isValidGridCols(val) ? val : 4,
             };
             setLocalSection(updatedSection);
             onUpdate(updatedSection);

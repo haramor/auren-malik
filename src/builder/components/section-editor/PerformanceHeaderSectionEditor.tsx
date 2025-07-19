@@ -2,6 +2,12 @@ import { useState, useEffect } from "react";
 import { PerformanceHeaderSection } from "@/types/builder";
 import { ImageUpload } from "@/components/ui/image-upload";
 
+// Type for navigation links
+interface NavigationLink {
+  name: string;
+  href: string;
+}
+
 interface PerformanceHeaderSectionEditorProps {
   section: PerformanceHeaderSection;
   onUpdate: (section: PerformanceHeaderSection) => void;
@@ -66,59 +72,61 @@ export default function PerformanceHeaderSectionEditor({
           Navigation Menu
         </label>
         <div className="space-y-2">
-          {(localSection.navigation || []).map((link: any, index: number) => (
-            <div key={index} className="flex gap-2">
-              <input
-                type="text"
-                value={link.name || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.navigation || [])];
-                  newLinks[index] = { ...link, name: e.target.value };
-                  const updatedSection = {
-                    ...localSection,
-                    navigation: newLinks,
-                  };
-                  setLocalSection(updatedSection);
-                  onUpdate(updatedSection);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="Menu item (e.g., WOMEN)"
-              />
-              <input
-                type="text"
-                value={link.href || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.navigation || [])];
-                  newLinks[index] = { ...link, href: e.target.value };
-                  const updatedSection = {
-                    ...localSection,
-                    navigation: newLinks,
-                  };
-                  setLocalSection(updatedSection);
-                  onUpdate(updatedSection);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/women"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  const newLinks = (localSection.navigation || []).filter(
-                    (_: any, i: number) => i !== index
-                  );
-                  const updatedSection = {
-                    ...localSection,
-                    navigation: newLinks,
-                  };
-                  setLocalSection(updatedSection);
-                  onUpdate(updatedSection);
-                }}
-                className="px-3 py-2 text-red-600 hover:text-red-800"
-              >
-                ×
-              </button>
-            </div>
-          ))}
+          {(localSection.navigation || []).map(
+            (link: NavigationLink, index: number) => (
+              <div key={index} className="flex gap-2">
+                <input
+                  type="text"
+                  value={link.name || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.navigation || [])];
+                    newLinks[index] = { ...link, name: e.target.value };
+                    const updatedSection = {
+                      ...localSection,
+                      navigation: newLinks,
+                    };
+                    setLocalSection(updatedSection);
+                    onUpdate(updatedSection);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="Menu item (e.g., WOMEN)"
+                />
+                <input
+                  type="text"
+                  value={link.href || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.navigation || [])];
+                    newLinks[index] = { ...link, href: e.target.value };
+                    const updatedSection = {
+                      ...localSection,
+                      navigation: newLinks,
+                    };
+                    setLocalSection(updatedSection);
+                    onUpdate(updatedSection);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/women"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newLinks = (localSection.navigation || []).filter(
+                      (_: NavigationLink, i: number) => i !== index
+                    );
+                    const updatedSection = {
+                      ...localSection,
+                      navigation: newLinks,
+                    };
+                    setLocalSection(updatedSection);
+                    onUpdate(updatedSection);
+                  }}
+                  className="px-3 py-2 text-red-600 hover:text-red-800"
+                >
+                  ×
+                </button>
+              </div>
+            )
+          )}
           <button
             type="button"
             onClick={() => {

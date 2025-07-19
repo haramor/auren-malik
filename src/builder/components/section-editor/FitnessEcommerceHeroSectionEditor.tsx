@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
+import { FitnessEcommerceHeroSection } from "@/types/builder";
 
 interface FitnessEcommerceHeroSectionEditorProps {
-  section: any;
-  onUpdate: (section: any) => void;
+  section: FitnessEcommerceHeroSection;
+  onUpdate: (section: FitnessEcommerceHeroSection) => void;
 }
 
 export default function FitnessEcommerceHeroSectionEditor({

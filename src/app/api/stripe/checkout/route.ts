@@ -22,6 +22,12 @@ interface ProductImage {
   caption?: string;
 }
 
+interface ProductInventory {
+  trackQuantity?: boolean;
+  quantity?: number;
+  variants?: Record<string, number>;
+}
+
 // Type for the product as returned from the database query
 type DbProductWithSite = {
   id: string;
@@ -293,23 +299,24 @@ export async function POST(request: NextRequest) {
       productVariantTotals[key] = (productVariantTotals[key] || 0) + cartItem.quantity;
     }
     for (const cartItem of validCartItems) {
-      const product = products.find((p: any) => p.id === cartItem.productId);
+      const product = products.find((p: DbProductWithSite) => p.id === cartItem.productId);
       if (!product) continue;
-      let inventory: any = product.inventory;
+      let inventory: unknown = product.inventory;
       if (typeof inventory === "string") {
         try {
-          inventory = JSON.parse(inventory);
+          inventory = JSON.parse(inventory) as ProductInventory;
         } catch {
           continue;
         }
       }
-      if (!inventory || inventory.trackQuantity === false) continue;
+      const typedInventory = inventory as ProductInventory;
+      if (!typedInventory || typedInventory.trackQuantity === false) continue;
       let available = 0;
-      if (product.hasVariants && inventory.variants && cartItem.selectedOptions) {
+      if (product.hasVariants && typedInventory.variants && cartItem.selectedOptions) {
         const variantKey = Object.values(cartItem.selectedOptions).join("-");
-        available = inventory.variants[variantKey] ?? 0;
+        available = typedInventory.variants[variantKey] ?? 0;
       } else {
-        available = inventory.quantity ?? 0;
+        available = typedInventory.quantity ?? 0;
       }
       const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
       if (productVariantTotals[key] > available) {

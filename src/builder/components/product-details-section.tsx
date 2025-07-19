@@ -12,6 +12,14 @@ import remarkGfm from "remark-gfm";
 import { ProductDetailsSection } from "@/types/builder";
 import type { Product } from "@/lib/api";
 import { useSecureCart } from "@/hooks/useSecureCart";
+
+// Extended inventory type to include variants for multi-variant products
+interface ProductInventory {
+  trackQuantity: boolean;
+  quantity?: number;
+  lowStockAlert?: number;
+  variants?: Record<string, number>;
+}
 // import { getVariantByDimensions } from "@/lib/utils";
 
 type DisplayProduct = Product & {
@@ -138,11 +146,14 @@ export function ProductDetailsSectionComponent({
     }
     if (
       currentProduct.hasVariants &&
-      (currentProduct.inventory as any).variants &&
+      (currentProduct.inventory as ProductInventory).variants &&
       selectedDimensions
     ) {
       const variantKey = Object.values(selectedDimensions).join("-");
-      return (currentProduct.inventory as any).variants[variantKey] ?? 0;
+      return (
+        (currentProduct.inventory as ProductInventory).variants![variantKey] ??
+        0
+      );
     }
     return currentProduct.inventory.quantity ?? 0;
   };

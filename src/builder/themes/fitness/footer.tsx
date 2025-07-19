@@ -35,7 +35,7 @@ export default function FitnessFooter({
             {socialLinks.map((link, i) => (
               <a
                 key={i}
-                href={link.href}
+                href={link.href || "#"}
                 className="hover:text-orange-400 text-2xl transition-colors duration-200"
               >
                 <span className={`icon-${link.icon}`}>{link.name[0]}</span>
@@ -50,7 +50,7 @@ export default function FitnessFooter({
               {companyLinks.map((link, i) => (
                 <li key={i}>
                   <a
-                    href={link.href}
+                    href={link.href || "#"}
                     className="hover:text-orange-400 transition-colors duration-200"
                   >
                     {link.name}
@@ -65,7 +65,7 @@ export default function FitnessFooter({
               {supportLinks.map((link, i) => (
                 <li key={i}>
                   <a
-                    href={link.href}
+                    href={link.href || "#"}
                     className="hover:text-orange-400 transition-colors duration-200"
                   >
                     {link.name}
@@ -80,7 +80,7 @@ export default function FitnessFooter({
               {legalLinks.map((link, i) => (
                 <li key={i}>
                   <a
-                    href={link.href}
+                    href={link.href || "#"}
                     className="hover:text-orange-400 transition-colors duration-200"
                   >
                     {link.name}

@@ -85,7 +85,7 @@ export default function SkincareFooter({
               ].map((link) => (
                 <li key={link.name}>
                   <Link
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-gray-600 hover:text-green-600 font-light transition-colors duration-300"
                   >
                     {link.name}
@@ -110,7 +110,7 @@ export default function SkincareFooter({
               ].map((link) => (
                 <li key={link.name}>
                   <Link
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-gray-600 hover:text-green-600 font-light transition-colors duration-300"
                   >
                     {link.name}
