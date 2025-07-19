@@ -28,6 +28,7 @@ import {
   Copy,
   GripVertical,
   Bot,
+  Package,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -813,6 +814,27 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             {error && <div className="text-red-600 text-sm">{error}</div>}
 
             <div className="flex items-center space-x-3">
+              {/* Manage Products Button */}
+              <Tooltip.Root>
+                <Tooltip.Trigger asChild>
+                  <Link href={`/dashboard/sites/${siteId}/products`}>
+                    <Button
+                      variant="outline"
+                      className="flex items-center gap-2 p-2"
+                      aria-label="Manage Products"
+                    >
+                      <Package className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </Tooltip.Trigger>
+                <Tooltip.Content
+                  side="bottom"
+                  className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                >
+                  Manage Products
+                </Tooltip.Content>
+              </Tooltip.Root>
+
               {/* Manual/AI Toggle Button Group - icon only with tooltips */}
               <div className="flex items-center gap-2">
                 <Tooltip.Root>
@@ -937,7 +959,35 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                     sensors={sensors}
                   />
                 ) : (
-                  <AISidebar />
+                  <AISidebar
+                    siteId={siteId}
+                    pages={builderState.site?.pages || []}
+                    currentPage={builderState.currentPage}
+                    onSiteUpdate={async () => {
+                      console.log(
+                        "🔄 AI triggered site update - reloading data..."
+                      );
+                      const siteData = await loadSiteData();
+                      if (siteData) {
+                        console.log(
+                          "🔄 Site data reloaded, updating builder state..."
+                        );
+                        setBuilderState((prev) => ({
+                          ...prev,
+                          site: siteData,
+                          currentPage:
+                            siteData.pages?.find(
+                              (p) => p.id === prev.currentPage?.id
+                            ) ||
+                            siteData.pages?.find((p) => p.isHomePage) ||
+                            siteData.pages?.[0] ||
+                            null,
+                        }));
+                        console.log("🔄 Builder state updated!");
+                      }
+                    }}
+                    onPageSelect={handlePageSelect}
+                  />
                 )}
               </aside>
             </Panel>
