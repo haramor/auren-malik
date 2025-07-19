@@ -16,7 +16,7 @@ export interface Site {
     id: string
     userId: string
     subdomain: string
-    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
     title: string
     description?: string
     logo?: {
@@ -64,14 +64,7 @@ export interface Page {
 
 // Section Types
 export type SectionType =
-    | 'hero'
-    | 'about'
-    | 'services'
-    | 'portfolio'
-    | 'testimonials'
-    | 'contact'
-    | 'blog'
-    | 'custom'
+      | 'hero'
     | 'ecommerceHero'
     | 'productGrid'
     | 'categoryGrid'
@@ -121,102 +114,7 @@ export interface HeroSection extends BaseSection {
     layout: 'center' | 'left' | 'right'
 }
 
-export interface AboutSection extends BaseSection {
-    _type: 'about'
-    title: string
-    content: RichTextBlock[] // Rich text blocks
-    image?: {
-        src: string
-        alt: string
-    }
-    layout: 'image-left' | 'image-right' | 'image-top'
-}
 
-export interface Service {
-    title: string
-    description: string
-    icon?: string
-    price?: string
-}
-
-export interface ServicesSection extends BaseSection {
-    _type: 'services'
-    title: string
-    description?: string
-    services: Service[]
-}
-
-export interface Project {
-    title: string
-    description: string
-    image?: {
-        src: string
-        alt: string
-    }
-    link?: string
-    tags: string[]
-}
-
-export interface PortfolioSection extends BaseSection {
-    _type: 'portfolio'
-    title: string
-    description?: string
-    projects: Project[]
-}
-
-export interface Testimonial {
-    name: string
-    role: string
-    company: string
-    testimonial: string
-    avatar?: {
-        src: string
-        alt: string
-    }
-    rating: number
-}
-
-export interface TestimonialsSection extends BaseSection {
-    _type: 'testimonials'
-    title: string
-    testimonials: Testimonial[]
-}
-
-export interface ContactSection extends BaseSection {
-    _type: 'contact'
-    title: string
-    description?: string
-    email?: string
-    phone?: string
-    address?: string
-    showForm: boolean
-}
-
-export interface BlogPost {
-    title: string
-    excerpt: string
-    image?: {
-        src: string
-        alt: string
-    }
-    date: string
-    slug: string
-}
-
-export interface BlogSection extends BaseSection {
-    _type: 'blog'
-    title: string
-    description?: string
-    posts: BlogPost[]
-}
-
-export interface CustomSection extends BaseSection {
-    _type: 'custom'
-    title?: string
-    content: RichTextBlock[] // Rich text blocks
-    backgroundColor?: string
-    textColor?: string
-}
 
 // E-commerce Section Types
 export interface EcommerceHeroSection extends BaseSection {
@@ -884,13 +782,6 @@ export interface MinimalistFooterSection extends BaseSection {
 
 export type Section =
     | HeroSection
-    | AboutSection
-    | ServicesSection
-    | PortfolioSection
-    | TestimonialsSection
-    | ContactSection
-    | BlogSection
-    | CustomSection
     | EcommerceHeroSection
     | ProductGridSection
     | CategoryGridSection
@@ -955,7 +846,7 @@ export interface APIResponse<T = unknown> {
 }
 
 export interface SiteCreateRequest {
-    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
     title: string
     subdomain: string
 }

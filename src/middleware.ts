@@ -136,16 +136,16 @@ export default function middleware(
   if (pathname.startsWith("/api/builder")) {
     const url = new URL(req.url);
     const subdomain = url.searchParams.get('subdomain');
-    const siteId = url.searchParams.get('siteId');
+    // const siteId = url.searchParams.get('siteId');
     
     // If it's a subdomain request (public), allow it
     if (subdomain) {
-      console.log("🔍 Middleware: Allowing public subdomain request:", subdomain);
+      // console.log("🔍 Middleware: Allowing public subdomain request:", subdomain);
       return NextResponse.next();
     }
     
     // For all other /api/builder requests (siteId, pageId, etc.), require auth
-    console.log("🔍 Middleware: Requiring auth for builder request:", { siteId, pathname });
+    // console.log("🔍 Middleware: Requiring auth for builder request:", { siteId, pathname });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return mainDomainAuth(req, ctx as any);
   }

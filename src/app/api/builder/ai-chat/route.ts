@@ -13,7 +13,7 @@ const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 // Type guard to check if a string is a valid SectionType
 function isValidSectionType(type: string): type is SectionType {
   const validTypes: SectionType[] = [
-    'hero', 'about', 'services', 'portfolio', 'testimonials', 'contact', 'blog', 'custom',
+    'hero',
     'ecommerceHero', 'productGrid', 'categoryGrid', 'productDetails', 'header', 'footer',
     'fashionHeader', 'fashionEcommerceHero', 'fashionProductGrid', 'fashionFooter',
     'skincareHeader', 'skincareEcommerceHero', 'skincareProductGrid', 'skincareFooter',
@@ -70,11 +70,7 @@ Your capabilities:
 
 Available section types (restricted by template):
 - hero: Main landing section with headline, subheadline, background image, CTA
-- about: About section with title, content, image
-- services: Services section with title and service items
-- portfolio: Portfolio section with projects
-- testimonials: Testimonials section with customer reviews
-- contact: Contact section with form and contact info
+
 - ecommerceHero: E-commerce hero section with product focus (uses titleColor, subtitleColor, descriptionColor)
 - productGrid: Grid of products (can reference specific products by ID)
 - categoryGrid: Category-based product grid
@@ -470,19 +466,19 @@ export async function POST(request: NextRequest) {
 
     // Handle revert action if provided
     if (revertAction) {
-      console.log('Executing revert action:', revertAction);
+      // console.log('Executing revert action:', revertAction);
       try {
         // Special handling for initial checkpoint revert
         if (revertAction.description.includes('Initial state')) {
           await revertToInitialState(siteId, session.user.id, pageId, initialState);
-          console.log('Initial state revert executed successfully');
+          // console.log('Initial state revert executed successfully');
           return NextResponse.json({
             reply: `✅ Successfully reverted to initial state: ${revertAction.description}`,
             actions: [revertAction]
           });
         } else {
           await executeAction(revertAction, siteId, session.user.id, pageId);
-          console.log('Revert action executed successfully');
+          // console.log('Revert action executed successfully');
           return NextResponse.json({
             reply: `✅ Successfully reverted: ${revertAction.description}`,
             actions: [revertAction]
@@ -566,19 +562,19 @@ Product ID: ${product.id}
     // Parse AI response
     let aiResponse: AIChatResponse;
     try {
-      console.log('Raw AI response:', text);
+      // console.log('Raw AI response:', text);
       
       // Extract JSON from response (handle cases where AI includes extra text)
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         aiResponse = JSON.parse(jsonMatch[0]);
-        console.log('Parsed AI response:', aiResponse);
+        // console.log('Parsed AI response:', aiResponse);
       } else {
         throw new Error('No JSON found in response');
       }
-    } catch (error) {
-      console.error('Failed to parse AI response:', error);
-      console.error('Raw response was:', text);
+    } catch (_error) {
+      // console.error('Failed to parse AI response:', error);
+      // console.error('Raw response was:', text);
       aiResponse = {
         reply: "I understand what you want to do, but I'm having trouble processing the request. Could you try rephrasing it?",
       };
@@ -586,14 +582,14 @@ Product ID: ${product.id}
 
     // Execute actions if provided
     if (aiResponse.actions && aiResponse.actions.length > 0) {
-      console.log(`Executing ${aiResponse.actions.length} actions:`, aiResponse.actions);
+      // console.log(`Executing ${aiResponse.actions.length} actions:`, aiResponse.actions);
       for (const action of aiResponse.actions) {
         try {
-          console.log('Executing action:', action);
+          // console.log('Executing action:', action);
           await executeAction(action, siteId, session.user.id, pageId);
-          console.log('Action executed successfully');
+          // console.log('Action executed successfully');
         } catch (error) {
-          console.error('Failed to execute action:', action, error);
+          // console.error('Failed to execute action:', action, error);
           
           // Provide specific error messages for template restrictions
           if (error instanceof Error && error.message.includes('not allowed by the current template')) {
@@ -604,7 +600,7 @@ Product ID: ${product.id}
         }
       }
     } else {
-      console.log('No actions to execute');
+      // console.log('No actions to execute');
     }
 
     return NextResponse.json(aiResponse);
@@ -671,7 +667,7 @@ async function executeAction(
               await redis.del(`public_site:${siteData.subdomain}`);
             }
             
-            console.log('✅ Cache invalidated for site:', siteId);
+            // console.log('✅ Cache invalidated for site:', siteId);
           }
         }
       }
@@ -729,7 +725,7 @@ async function executeAction(
             newSection._type = sectionType;
             
             sections.push(newSection);
-            console.log(`✅ Created section with type: ${sectionType}`, newSection);
+            // console.log(`✅ Created section with type: ${sectionType}`, newSection);
           } else {
             // Fallback for custom data without _type
             const newSection = {
@@ -797,8 +793,8 @@ async function executeAction(
           if (action.sourceIndex >= 0 && action.sourceIndex < sections.length &&
               action.targetIndex >= 0 && action.targetIndex < sections.length) {
             
-            console.log(`🔄 Moving section from position ${action.sourceIndex} to ${action.targetIndex}`);
-            console.log(`📋 Before move:`, sections.map((s, i) => `${i}: ${s._type}`));
+            // console.log(`🔄 Moving section from position ${action.sourceIndex} to ${action.targetIndex}`);
+            // console.log(`📋 Before move:`, sections.map((s, i) => `${i}: ${s._type}`));
             
             // Get the section to move
             const sectionToMove = sections[action.sourceIndex];
@@ -809,7 +805,7 @@ async function executeAction(
             // Insert at target position
             sections.splice(action.targetIndex, 0, sectionToMove);
             
-            console.log(`📋 After move:`, sections.map((s, i) => `${i}: ${s._type}`));
+            // console.log(`📋 After move:`, sections.map((s, i) => `${i}: ${s._type}`));
             
             await db.page.update({
               where: { id: page.id },
@@ -819,9 +815,9 @@ async function executeAction(
             // Invalidate cache
             await invalidateSiteCache(siteId);
             
-            console.log(`✅ Moved section from position ${action.sourceIndex} to ${action.targetIndex}`);
+            // console.log(`✅ Moved section from position ${action.sourceIndex} to ${action.targetIndex}`);
           } else {
-            console.error(`❌ Invalid indices: sourceIndex=${action.sourceIndex}, targetIndex=${action.targetIndex}, sections.length=${sections.length}`);
+            // console.error(`❌ Invalid indices: sourceIndex=${action.sourceIndex}, targetIndex=${action.targetIndex}, sections.length=${sections.length}`);
           }
         }
       }
@@ -896,38 +892,27 @@ async function revertToInitialState(siteId: string, userId: string, pageId: stri
   if (initialState && initialState.sections) {
     // Use the stored initial state
     sectionsToRestore = initialState.sections as Section[];
-    console.log('Restoring from stored initial state:', initialState);
+    // console.log('Restoring from stored initial state:', initialState);
   } else {
     // Fall back to creating default sections based on the page type
     if (page.isHomePage) {
       sectionsToRestore = [
-        createSection('hero'),
-        createSection('about'),
-        createSection('footer')
-      ];
-    } else if (page.slug === 'products' || page.title.toLowerCase().includes('product')) {
-      sectionsToRestore = [
+        createSection('header'),
         createSection('ecommerceHero'),
         createSection('productGrid'),
         createSection('footer')
       ];
-    } else if (page.slug === 'about' || page.title.toLowerCase().includes('about')) {
+    } else if (page.slug === 'products' || page.title.toLowerCase().includes('product')) {
       sectionsToRestore = [
-        createSection('hero'),
-        createSection('about'),
-        createSection('contact'),
-        createSection('footer')
-      ];
-    } else if (page.slug === 'contact' || page.title.toLowerCase().includes('contact')) {
-      sectionsToRestore = [
-        createSection('hero'),
-        createSection('contact'),
+        createSection('header'),
+        createSection('productGrid'),
         createSection('footer')
       ];
     } else {
       sectionsToRestore = [
-        createSection('hero'),
-        createSection('about'),
+        createSection('header'),
+        createSection('ecommerceHero'),
+        createSection('productGrid'),
         createSection('footer')
       ];
     }
@@ -954,5 +939,5 @@ async function revertToInitialState(siteId: string, userId: string, pageId: stri
     await redis.del(`public_site:${site.subdomain}`);
   }
   
-  console.log('✅ Page reverted to initial state:', pageId);
+  // console.log('✅ Page reverted to initial state:', pageId);
 } 

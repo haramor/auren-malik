@@ -160,14 +160,14 @@ const AISidebar: React.FC<AISidebarProps> = ({
             checkpoint: initialCheckpoint,
           };
 
-          console.log(
-            "🔍 Initial checkpoint created (first time):",
-            initialCheckpoint
-          );
-          console.log(
-            "🔍 Message with checkpoint (first time):",
-            messageWithCheckpoint
-          );
+          // console.log(
+          //   "🔍 Initial checkpoint created (first time):",
+          //   initialCheckpoint
+          // );
+          // console.log(
+          //   "🔍 Message with checkpoint (first time):",
+          //   messageWithCheckpoint
+          // );
 
           setMessages([messageWithCheckpoint]);
           chatHistoryManager.current.saveChatHistory(currentPage.id, [
@@ -307,8 +307,8 @@ const AISidebar: React.FC<AISidebarProps> = ({
           throw new Error("Failed to revert to initial state");
         }
 
-        const data = await response.json();
-        console.log("Initial state revert response:", data);
+        // const data = await response.json();
+        // console.log("Initial state revert response:", data);
       } else {
         // For regular checkpoints, apply the changes in reverse order
         for (const change of [...checkpoint.changes].reverse()) {
@@ -440,9 +440,9 @@ const AISidebar: React.FC<AISidebarProps> = ({
       // If actions were performed, create a checkpoint and trigger site update
       let createdCheckpoint: Checkpoint | undefined;
       if (data.actions && data.actions.length > 0) {
-        console.log(
-          "🔄 Actions executed, creating checkpoint and triggering UI refresh..."
-        );
+        // console.log(
+        //   "🔄 Actions executed, creating checkpoint and triggering UI refresh..."
+        // );
 
         // Create checkpoint with the changes
         const checkpointChanges = data.actions.map(

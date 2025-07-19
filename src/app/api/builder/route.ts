@@ -2,6 +2,71 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 
+// Helper function to create theme-specific sections
+function createThemeSections(template: string) {
+    const baseSections = {
+        home: [
+            {
+                _key: 'header',
+                _type: `${template}Header`,
+                title: 'Header',
+                logo: '',
+                navigation: []
+            },
+            {
+                _key: 'hero',
+                _type: `${template}EcommerceHero`,
+                title: 'Welcome to Our Store',
+                subtitle: 'Discover amazing products',
+                ctaText: 'Shop Now',
+                ctaLink: '/products',
+                backgroundImage: ''
+            },
+            {
+                _key: 'grid',
+                _type: `${template}ProductGrid`,
+                title: 'Featured Products',
+                subtitle: 'Our best sellers',
+                products: [],
+                columns: 3
+            },
+            {
+                _key: 'footer',
+                _type: `${template}Footer`,
+                title: 'Footer',
+                links: [],
+                socialLinks: []
+            }
+        ],
+        product: [
+            {
+                _key: 'header',
+                _type: `${template}Header`,
+                title: 'Header',
+                logo: '',
+                navigation: []
+            },
+            {
+                _key: 'grid',
+                _type: `${template}ProductGrid`,
+                title: 'All Products',
+                subtitle: 'Browse our collection',
+                products: [],
+                columns: 3
+            },
+            {
+                _key: 'footer',
+                _type: `${template}Footer`,
+                title: 'Footer',
+                links: [],
+                socialLinks: []
+            }
+        ]
+    };
+
+    return baseSections;
+}
+
 // GET - Fetch sites, specific site, or specific page
 export async function GET(request: NextRequest) {
     try {
@@ -174,7 +239,7 @@ export async function POST(request: NextRequest) {
                     data: {
                         userId: session.user.id,
                         subdomain: data.subdomain,
-                        template: data.template || 'portfolio',
+                        template: data.template || 'fashion',
                         title: data.title,
                         description: data.description || '',
                         primaryColor: data.primaryColor || '#000000',
@@ -196,18 +261,32 @@ export async function POST(request: NextRequest) {
                              title: 'Home',
                              slug: 'home',
                              description: site.description || '',
-                             sections: [],
+                             sections: createThemeSections(site.template).home,
                              seoTitle: site.title,
                              seoDescription: site.description,
                              isHomePage: true,
                          }
                      })
-                     // console.log('Default home page created for e-commerce site', _homePage.id)
+                    //  console.log('Default home page created for e-commerce site', _homePage.id)
+
+                     // Create default product page for e-commerce templates
+                     const _productPage = await db.page.create({
+                         data: {
+                             siteId: site.id,
+                             title: 'Products',
+                             slug: 'products',
+                             description: 'Browse our product collection',
+                             sections: createThemeSections(site.template).product,
+                             seoTitle: `${site.title} - Products`,
+                             seoDescription: 'Browse our product collection',
+                             isHomePage: false,
+                         }
+                     })
+                    //  console.log('Default product page created for e-commerce site', _productPage.id)
                  }
 
-                            // No caching - site created successfully
-
-                return NextResponse.json(site)
+                 // No caching - site created successfully
+                 return NextResponse.json(site)
             } catch (_error) {
                 // console.error('Error creating site:', error)
                 return NextResponse.json({ error: 'Failed to create site' }, { status: 500 })

@@ -436,7 +436,7 @@ export async function POST(request: Request) {
 
           if (siteResponse.ok) {
             siteCreationResult = await siteResponse.json();
-            console.log('Site created successfully:', siteCreationResult.site?.title);
+            // console.log('Site created successfully:', siteCreationResult.site?.title);
           } else {
             console.error('Site creation failed:', await siteResponse.text());
           }

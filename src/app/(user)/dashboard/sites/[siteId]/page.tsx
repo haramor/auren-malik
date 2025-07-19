@@ -46,26 +46,26 @@ export default function SiteDetailsPage({
       if (!user || !id) return;
 
       // Add debugging information
-      console.log("🔍 Loading site:", {
-        siteId: id,
-        userId: user.id,
-        userEmail: user.email,
-      });
+      // console.log("🔍 Loading site:", {
+      //   siteId: id,
+      //   userId: user.id,
+      //   userEmail: user.email,
+      // });
 
       try {
         const siteData = await builderAPI.getSite(id);
-        console.log("🔍 Site loaded successfully:", {
-          siteId: id,
-          siteTitle: siteData.title,
-        });
+        // console.log("🔍 Site loaded successfully:", {
+        //   siteId: id,
+        //   siteTitle: siteData.title,
+        // });
         setSite(siteData);
       } catch (error) {
-        console.error("🔍 Failed to load site:", {
-          siteId: id,
-          userId: user.id,
-          error: error instanceof Error ? error.message : "Unknown error",
-          stack: error instanceof Error ? error.stack : undefined,
-        });
+        // console.error("🔍 Failed to load site:", {
+        //   siteId: id,
+        //   userId: user.id,
+        //   error: error instanceof Error ? error.message : "Unknown error",
+        //   stack: error instanceof Error ? error.stack : undefined,
+        // });
 
         // Don't automatically redirect on error - show error state instead
         // This helps debug production issues
@@ -82,7 +82,7 @@ export default function SiteDetailsPage({
             error.message.includes("403") ||
             error.message.includes("Unauthorized"))
         ) {
-          console.log("🔍 Redirecting due to authentication error");
+          // console.log("🔍 Redirecting due to authentication error");
           router.push("/dashboard");
         }
       } finally {

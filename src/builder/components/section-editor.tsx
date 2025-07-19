@@ -1,7 +1,6 @@
 import {
   Section,
   HeroSection,
-  AboutSection,
   EcommerceHeroSection,
   ProductGridSection,
   CategoryGridSection,
@@ -40,7 +39,7 @@ import { Trash2, Copy } from "lucide-react";
 // import { Label } from "@/components/ui/label";
 // import { ImageUpload } from "@/components/ui/image-upload";
 import HeroSectionEditor from "./section-editor/HeroSectionEditor";
-import AboutSectionEditor from "./section-editor/AboutSectionEditor";
+
 import EcommerceHeroSectionEditor from "./section-editor/EcommerceHeroSectionEditor";
 import ProductGridSectionEditor from "./section-editor/ProductGridSectionEditor";
 import CategoryGridSectionEditor from "./section-editor/CategoryGridSectionEditor";
@@ -106,13 +105,7 @@ export function SectionEditor({
             pages={pages}
           />
         );
-      case "about":
-        return (
-          <AboutSectionEditor
-            section={section as AboutSection}
-            onUpdate={onUpdate}
-          />
-        );
+
       case "ecommerceHero":
         return (
           <EcommerceHeroSectionEditor

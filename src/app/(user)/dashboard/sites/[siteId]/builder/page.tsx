@@ -1063,14 +1063,14 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                     pages={builderState.site?.pages || []}
                     currentPage={builderState.currentPage}
                     onSiteUpdate={async () => {
-                      console.log(
-                        "🔄 AI triggered site update - reloading data..."
-                      );
+                      // console.log(
+                      //   "🔄 AI triggered site update - reloading data..."
+                      // );
                       const siteData = await loadSiteData();
                       if (siteData) {
-                        console.log(
-                          "🔄 Site data reloaded, updating builder state..."
-                        );
+                        // console.log(
+                        //   "🔄 Site data reloaded, updating builder state..."
+                        // );
                         setBuilderState((prev) => ({
                           ...prev,
                           site: siteData,
@@ -1082,7 +1082,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                             siteData.pages?.[0] ||
                             null,
                         }));
-                        console.log("🔄 Builder state updated!");
+                        // console.log("🔄 Builder state updated!");
                       }
                     }}
                     onPageSelect={handlePageSelect}
