@@ -186,7 +186,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   const [error, setError] = useState<string | null>(null);
 
   // Sidebar mode: 'manual' or 'ai'
-  const [sidebarMode, setSidebarMode] = useState<"manual" | "ai">("manual");
+  const [sidebarMode, setSidebarMode] = useState<"manual" | "ai">("ai");
 
   const currentTemplateId = builderState.site?.template;
   const currentTemplate = templates.find((t) => t.id === currentTemplateId);
@@ -938,9 +938,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           {/* Sidebar Panel */}
           {!builderState.isPreviewMode && (
             <Panel
-              defaultSize={16}
-              minSize={12}
-              maxSize={40}
+              defaultSize={26}
+              minSize={16}
+              maxSize={45}
               className="h-full"
             >
               <aside className="h-full bg-white border-r border-gray-200 flex flex-col overflow-hidden">

@@ -21,6 +21,12 @@ interface AIChatRequest {
     data?: unknown;
     description: string;
   };
+  initialState?: {
+    sections: any[];
+    title: string;
+    slug: string;
+    isHomePage: boolean;
+  };
 }
 
 interface AIChatResponse {
@@ -100,7 +106,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { message, siteId, pageId, conversationHistory, revertAction }: AIChatRequest = await request.json();
+    const { message, siteId, pageId, conversationHistory, revertAction, initialState }: AIChatRequest = await request.json();
 
     // Verify user owns the site
     const site = await db.site.findFirst({
@@ -180,7 +186,7 @@ export async function POST(request: NextRequest) {
       try {
         // Special handling for initial checkpoint revert
         if (revertAction.description.includes('Initial state')) {
-          await revertToInitialState(siteId, session.user.id, pageId);
+          await revertToInitialState(siteId, session.user.id, pageId, initialState);
           console.log('Initial state revert executed successfully');
           return NextResponse.json({
             reply: `✅ Successfully reverted to initial state: ${revertAction.description}`,
@@ -467,7 +473,7 @@ async function executeAction(
 }
 
 // Function to revert a page to its initial state
-async function revertToInitialState(siteId: string, userId: string, pageId: string) {
+async function revertToInitialState(siteId: string, userId: string, pageId: string, initialState?: any) {
   // Get the original page data from the database
   const page = await db.page.findFirst({
     where: { 
@@ -489,56 +495,57 @@ async function revertToInitialState(siteId: string, userId: string, pageId: stri
     throw new Error('Site not found');
   }
 
-  // Create a fresh page with default sections based on the page type
-  let defaultSections: Section[] = [];
+  // Use provided initial state or fall back to default sections
+  let sectionsToRestore: Section[] = [];
   
-  // Create default sections based on the page type and template
-  if (page.isHomePage) {
-    // Default home page sections
-    defaultSections = [
-      createSection('hero'),
-      createSection('about'),
-      createSection('footer')
-    ];
-  } else if (page.slug === 'products' || page.title.toLowerCase().includes('product')) {
-    // Default products page sections
-    defaultSections = [
-      createSection('ecommerceHero'),
-      createSection('productGrid'),
-      createSection('footer')
-    ];
-  } else if (page.slug === 'about' || page.title.toLowerCase().includes('about')) {
-    // About page sections
-    defaultSections = [
-      createSection('hero'),
-      createSection('about'),
-      createSection('contact'),
-      createSection('footer')
-    ];
-  } else if (page.slug === 'contact' || page.title.toLowerCase().includes('contact')) {
-    // Contact page sections
-    defaultSections = [
-      createSection('hero'),
-      createSection('contact'),
-      createSection('footer')
-    ];
+  if (initialState && initialState.sections) {
+    // Use the stored initial state
+    sectionsToRestore = initialState.sections as Section[];
+    console.log('Restoring from stored initial state:', initialState);
   } else {
-    // Default generic page sections
-    defaultSections = [
-      createSection('hero'),
-      createSection('about'),
-      createSection('footer')
-    ];
+    // Fall back to creating default sections based on the page type
+    if (page.isHomePage) {
+      sectionsToRestore = [
+        createSection('hero'),
+        createSection('about'),
+        createSection('footer')
+      ];
+    } else if (page.slug === 'products' || page.title.toLowerCase().includes('product')) {
+      sectionsToRestore = [
+        createSection('ecommerceHero'),
+        createSection('productGrid'),
+        createSection('footer')
+      ];
+    } else if (page.slug === 'about' || page.title.toLowerCase().includes('about')) {
+      sectionsToRestore = [
+        createSection('hero'),
+        createSection('about'),
+        createSection('contact'),
+        createSection('footer')
+      ];
+    } else if (page.slug === 'contact' || page.title.toLowerCase().includes('contact')) {
+      sectionsToRestore = [
+        createSection('hero'),
+        createSection('contact'),
+        createSection('footer')
+      ];
+    } else {
+      sectionsToRestore = [
+        createSection('hero'),
+        createSection('about'),
+        createSection('footer')
+      ];
+    }
   }
 
-  // Update the page with default sections
+  // Update the page with the restored sections
   await db.page.update({
     where: { id: page.id },
     data: { 
-      sections: defaultSections as unknown as any,
-      title: page.title, // Keep the original title
-      slug: page.slug,   // Keep the original slug
-      isHomePage: page.isHomePage // Keep the home page status
+      sections: sectionsToRestore as unknown as any,
+      title: initialState?.title || page.title,
+      slug: initialState?.slug || page.slug,
+      isHomePage: initialState?.isHomePage !== undefined ? initialState.isHomePage : page.isHomePage
     }
   });
 

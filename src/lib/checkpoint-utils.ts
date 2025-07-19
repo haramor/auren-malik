@@ -10,6 +10,12 @@ export interface Checkpoint {
     data?: unknown;
     description: string;
   }[];
+  initialState?: {
+    sections: any[];
+    title: string;
+    slug: string;
+    isHomePage: boolean;
+  };
 }
 
 export class CheckpointManager {
@@ -98,7 +104,8 @@ export function createCheckpointFromActions(
   actions: any[],
   description: string,
   pageId: string,
-  pageTitle: string
+  pageTitle: string,
+  initialState?: any
 ): Checkpoint {
   return {
     id: `checkpoint_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -111,7 +118,8 @@ export function createCheckpointFromActions(
       target: action.target,
       data: action.data,
       description: `Modified ${action.type.replace('_', ' ')}`
-    }))
+    })),
+    initialState
   };
 }
 
