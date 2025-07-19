@@ -41,15 +41,16 @@ import {
 
 // Add proper types for dashboard and chart data
 interface DashboardData {
-  totalRevenue: number;
-  totalOrders: number;
-  totalProducts: number;
-  revenueChange: number;
-  ordersChange: number;
-  uniqueCustomers: number;
-  customersChange: number;
-  pendingOrders: number;
-  pendingChange: number;
+  analytics: {
+    totalRevenue: number;
+    totalOrders: number;
+    uniqueCustomers: number;
+    pendingOrders: number;
+    revenueChange: number;
+    ordersChange: number;
+    customersChange: number;
+    pendingChange: number;
+  };
   topProducts: Array<{
     productName: string;
     subdomain: string;
@@ -59,10 +60,13 @@ interface DashboardData {
   }>;
 }
 
-interface ChartData {
-  labels: string[];
-  data: number[];
+interface ChartDataItem {
+  name: string;
+  value: number;
+  sales: number;
 }
+
+type ChartData = ChartDataItem[];
 
 export default function DashboardPage() {
   const user = useCurrentUser();
@@ -128,7 +132,13 @@ export default function DashboardPage() {
         throw new Error("Failed to fetch chart data");
       }
       const data = await response.json();
-      setChartData(data.salesData);
+      // Transform the data to match the chart expectations
+      const transformedData = data.salesData.map((item: any) => ({
+        name: item.date,
+        value: item.revenue / 100, // Convert cents to dollars
+        sales: item.sales,
+      }));
+      setChartData(transformedData);
     } catch (err) {
       console.error("Error loading chart data:", err);
       setError("Failed to load chart data");
@@ -137,14 +147,16 @@ export default function DashboardPage() {
     }
   }, [chartTimeframe]);
 
+  // Load initial data when user changes
   useEffect(() => {
     if (user) {
       loadSites();
       loadDashboardData();
       loadChartData();
     }
-  }, [user, loadChartData]);
+  }, [user]);
 
+  // Load chart data when timeframe changes
   useEffect(() => {
     if (user) {
       loadChartData();
@@ -575,7 +587,7 @@ export default function DashboardPage() {
                         <p className="text-2xl font-bold text-gray-900">
                           $
                           {(
-                            (dashboardData?.totalRevenue || 0) / 100
+                            (dashboardData?.analytics?.totalRevenue || 0) / 100
                           ).toLocaleString("en-US", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
@@ -589,13 +601,15 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.revenueChange || 0) > 0
+                          (dashboardData?.analytics?.revenueChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.revenueChange || 0) > 0 ? "+" : ""}
-                        {dashboardData?.revenueChange || 0}%
+                        {(dashboardData?.analytics?.revenueChange || 0) > 0
+                          ? "+"
+                          : ""}
+                        {dashboardData?.analytics?.revenueChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -610,7 +624,9 @@ export default function DashboardPage() {
                           Total Orders
                         </p>
                         <p className="text-2xl font-bold text-gray-900">
-                          {(dashboardData?.totalOrders || 0).toLocaleString()}
+                          {(
+                            dashboardData?.analytics?.totalOrders || 0
+                          ).toLocaleString()}
                         </p>
                       </div>
                       <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -620,13 +636,15 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.ordersChange || 0) > 0
+                          (dashboardData?.analytics?.ordersChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.ordersChange || 0) > 0 ? "+" : ""}
-                        {dashboardData?.ordersChange || 0}%
+                        {(dashboardData?.analytics?.ordersChange || 0) > 0
+                          ? "+"
+                          : ""}
+                        {dashboardData?.analytics?.ordersChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -642,7 +660,7 @@ export default function DashboardPage() {
                         </p>
                         <p className="text-2xl font-bold text-gray-900">
                           {(
-                            dashboardData?.uniqueCustomers || 0
+                            dashboardData?.analytics?.uniqueCustomers || 0
                           ).toLocaleString()}
                         </p>
                       </div>
@@ -653,13 +671,15 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.customersChange || 0) > 0
+                          (dashboardData?.analytics?.customersChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.customersChange || 0) > 0 ? "+" : ""}
-                        {dashboardData?.customersChange || 0}%
+                        {(dashboardData?.analytics?.customersChange || 0) > 0
+                          ? "+"
+                          : ""}
+                        {dashboardData?.analytics?.customersChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -674,7 +694,9 @@ export default function DashboardPage() {
                           Pending Orders
                         </p>
                         <p className="text-2xl font-bold text-gray-900">
-                          {(dashboardData?.pendingOrders || 0).toLocaleString()}
+                          {(
+                            dashboardData?.analytics?.pendingOrders || 0
+                          ).toLocaleString()}
                         </p>
                       </div>
                       <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
@@ -684,13 +706,15 @@ export default function DashboardPage() {
                     <div className="mt-4 flex items-center">
                       <span
                         className={`text-sm font-medium ${
-                          (dashboardData?.pendingChange || 0) > 0
+                          (dashboardData?.analytics?.pendingChange || 0) > 0
                             ? "text-green-600"
                             : "text-red-600"
                         }`}
                       >
-                        {(dashboardData?.pendingChange || 0) > 0 ? "+" : ""}
-                        {dashboardData?.pendingChange || 0}%
+                        {(dashboardData?.analytics?.pendingChange || 0) > 0
+                          ? "+"
+                          : ""}
+                        {dashboardData?.analytics?.pendingChange || 0}%
                       </span>
                       <span className="text-sm text-gray-600 ml-2">
                         from last month
@@ -738,7 +762,7 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
-                      <LineChart data={chartData?.data || []}>
+                      <LineChart data={chartData || []}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                         <XAxis
                           dataKey="name"
