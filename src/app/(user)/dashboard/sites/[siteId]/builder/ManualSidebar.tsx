@@ -129,6 +129,9 @@ interface ManualSidebarProps {
   handleDuplicateSection: (sectionKey: string) => void;
   handleDragEnd: (event: any) => void;
   sensors: any;
+  hasUnsavedChanges: boolean;
+  onSave: () => void;
+  isLoading: boolean;
 }
 
 const ManualSidebar: React.FC<ManualSidebarProps> = ({
@@ -143,6 +146,9 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
   handleDuplicateSection,
   handleDragEnd,
   sensors,
+  hasUnsavedChanges,
+  onSave,
+  isLoading,
 }) => {
   const [pagesOpen, setPagesOpen] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState(true);
@@ -153,6 +159,26 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
 
   return (
     <div className="flex flex-col h-full">
+      {/* Save Indicator */}
+      {/* {hasUnsavedChanges && (
+        <div className="p-3 bg-yellow-50 border-b border-yellow-200 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
+            <span className="text-sm font-medium text-yellow-800">
+              Unsaved changes
+            </span>
+          </div>
+          <Button
+            onClick={onSave}
+            disabled={isLoading}
+            size="sm"
+            className="bg-yellow-600 hover:bg-yellow-700 text-white"
+          >
+            {isLoading ? "Saving..." : "Save"}
+          </Button>
+        </div>
+      )} */}
+
       {/* Pages Panel */}
       <div className="p-4 border-b border-gray-200 flex-none">
         <div className="flex items-center justify-between">
@@ -324,18 +350,26 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
         <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-gray-900">Edit Section</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                setBuilderState({
-                  ...builderState,
-                  selectedSection: null,
-                })
-              }
-            >
-              ✕
-            </Button>
+            <div className="flex items-center gap-2">
+              {hasUnsavedChanges && (
+                <div className="flex items-center gap-1 text-xs text-yellow-600">
+                  <div className="w-1.5 h-1.5 bg-yellow-500 rounded-full animate-pulse"></div>
+                  Save edits
+                </div>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setBuilderState({
+                    ...builderState,
+                    selectedSection: null,
+                  })
+                }
+              >
+                ✕
+              </Button>
+            </div>
           </div>
           <SectionEditor
             section={builderState.currentPage?.sections.find(

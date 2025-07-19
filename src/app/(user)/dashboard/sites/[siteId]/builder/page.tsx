@@ -32,7 +32,6 @@ import {
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { toast } from "sonner";
 import {
   // DndContext,
@@ -181,6 +180,10 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     isPreviewMode: false,
     isDragging: false,
   });
+
+  // Track changes for save indicators
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [lastSavedState, setLastSavedState] = useState<string>("");
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -342,6 +345,23 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             pages: siteData.pages, // always use latest pages array
           },
         });
+
+        // Initialize last saved state with the draft state
+        const draftSavedState = JSON.stringify({
+          sections: draftState.currentPage?.sections || [],
+          title: draftState.currentPage?.title || "",
+          slug: draftState.currentPage?.slug || "",
+          description: draftState.currentPage?.description || "",
+          seoTitle: draftState.currentPage?.seoTitle || "",
+          seoDescription: draftState.currentPage?.seoDescription || "",
+          isHomePage: draftState.currentPage?.isHomePage || false,
+          siteTitle: draftState.site?.title || siteData.title || "",
+          primaryColor:
+            draftState.site?.primaryColor || siteData.primaryColor || "",
+          secondaryColor:
+            draftState.site?.secondaryColor || siteData.secondaryColor || "",
+        });
+        setLastSavedState(draftSavedState);
       } else {
         setBuilderState({
           site: siteData,
@@ -351,6 +371,24 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           isDragging: false,
         });
       }
+
+      // Initialize last saved state
+      if (siteData) {
+        const initialSavedState = JSON.stringify({
+          sections: siteData.pages?.[0]?.sections || [],
+          title: siteData.pages?.[0]?.title || "",
+          slug: siteData.pages?.[0]?.slug || "",
+          description: siteData.pages?.[0]?.description || "",
+          seoTitle: siteData.pages?.[0]?.seoTitle || "",
+          seoDescription: siteData.pages?.[0]?.seoDescription || "",
+          isHomePage: siteData.pages?.[0]?.isHomePage || false,
+          siteTitle: siteData.title || "",
+          primaryColor: siteData.primaryColor || "",
+          secondaryColor: siteData.secondaryColor || "",
+        });
+        setLastSavedState(initialSavedState);
+      }
+
       setIsLoading(false);
     });
   }, [user, siteId, loadSiteData, navigate]);
@@ -518,6 +556,33 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     });
   };
 
+  // Function to check if there are unsaved changes
+  const checkForChanges = useCallback(() => {
+    if (!builderState.currentPage || !builderState.site) return false;
+
+    const currentState = JSON.stringify({
+      sections: builderState.currentPage.sections,
+      title: builderState.currentPage.title,
+      slug: builderState.currentPage.slug,
+      description: builderState.currentPage.description,
+      seoTitle: builderState.currentPage.seoTitle,
+      seoDescription: builderState.currentPage.seoDescription,
+      isHomePage: builderState.currentPage.isHomePage,
+      siteTitle: builderState.site.title,
+      primaryColor: builderState.site.primaryColor,
+      secondaryColor: builderState.site.secondaryColor,
+    });
+
+    const hasChanges = currentState !== lastSavedState;
+    setHasUnsavedChanges(hasChanges);
+    return hasChanges;
+  }, [builderState, lastSavedState]);
+
+  // Check for changes whenever builderState changes
+  useEffect(() => {
+    checkForChanges();
+  }, [checkForChanges]);
+
   const handleSave = async () => {
     if (!builderState.currentPage || !builderState.site) {
       alert("Nothing to save");
@@ -671,6 +736,29 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         description: "All changes have been saved to the cloud.",
         duration: 3000,
       });
+
+      // Update last saved state
+      const newSavedState = JSON.stringify({
+        sections: updatedPage?.sections || builderState.currentPage?.sections,
+        title: updatedPage?.title || builderState.currentPage?.title,
+        slug: updatedPage?.slug || builderState.currentPage?.slug,
+        description:
+          updatedPage?.description || builderState.currentPage?.description,
+        seoTitle: updatedPage?.seoTitle || builderState.currentPage?.seoTitle,
+        seoDescription:
+          updatedPage?.seoDescription ||
+          builderState.currentPage?.seoDescription,
+        isHomePage:
+          updatedPage?.isHomePage || builderState.currentPage?.isHomePage,
+        siteTitle: updatedSite?.title || builderState.site?.title,
+        primaryColor:
+          updatedSite?.primaryColor || builderState.site?.primaryColor,
+        secondaryColor:
+          updatedSite?.secondaryColor || builderState.site?.secondaryColor,
+      });
+      setLastSavedState(newSavedState);
+      setHasUnsavedChanges(false);
+
       // After successful save
       localStorage.removeItem(`builderDraft_${builderState.site.id}`);
     } catch (err: unknown) {
@@ -770,9 +858,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       <div className="h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <p className="text-red-600 mb-4">{error}</p>
-          <Link href="/dashboard">
-            <Button variant="outline">← Back to Dashboard</Button>
-          </Link>
+          <Button variant="outline" onClick={() => router.push("/dashboard")}>
+            ← Back to Dashboard
+          </Button>
         </div>
       </div>
     );
@@ -785,15 +873,15 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         <Tooltip.Provider delayDuration={100}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <Link
-                href={`/dashboard/sites/${siteId}`}
+              <button
+                onClick={() => router.push(`/dashboard/sites/${siteId}`)}
                 className="flex items-center group"
               >
                 <ArrowLeft className="w-4 h-4 mr-1 text-gray-500 group-hover:text-gray-700 transition-colors" />
                 <span className="text-lg font-bold text-gray-900 group-hover:underline">
                   {builderState.site?.title || "Website Builder"}
                 </span>
-              </Link>
+              </button>
               <div className="flex items-center space-x-2 text-sm text-gray-500">
                 <Globe className="w-4 h-4" />
                 {builderState.site?.isPublished ? (
@@ -817,15 +905,16 @@ export default function BuilderPage({ params }: BuilderPageProps) {
               {/* Manage Products Button */}
               <Tooltip.Root>
                 <Tooltip.Trigger asChild>
-                  <Link href={`/dashboard/sites/${siteId}/products`}>
-                    <Button
-                      variant="outline"
-                      className="flex items-center gap-2 p-2"
-                      aria-label="Manage Products"
-                    >
-                      <Package className="w-4 h-4" />
-                    </Button>
-                  </Link>
+                  <Button
+                    variant="outline"
+                    className="flex items-center gap-2 p-2"
+                    aria-label="Manage Products"
+                    onClick={() =>
+                      router.push(`/dashboard/sites/${siteId}/products`)
+                    }
+                  >
+                    <Package className="w-4 h-4" />
+                  </Button>
                 </Tooltip.Trigger>
                 <Tooltip.Content
                   side="bottom"
@@ -915,17 +1004,24 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   <Button
                     onClick={handleSave}
                     disabled={isLoading}
-                    className="flex items-center gap-2 p-2"
+                    className={`flex items-center gap-2 p-2 ${
+                      hasUnsavedChanges
+                        ? "bg-yellow-600 hover:bg-yellow-700 text-white"
+                        : ""
+                    }`}
                     aria-label="Save"
                   >
                     <Save className="w-4 h-4" />
+                    {hasUnsavedChanges && (
+                      <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div>
+                    )}
                   </Button>
                 </Tooltip.Trigger>
                 <Tooltip.Content
                   side="bottom"
                   className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
                 >
-                  Save
+                  {hasUnsavedChanges ? "Save changes" : "Save"}
                 </Tooltip.Content>
               </Tooltip.Root>
             </div>
@@ -957,6 +1053,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                     handleDuplicateSection={handleDuplicateSection}
                     handleDragEnd={handleDragEnd}
                     sensors={sensors}
+                    hasUnsavedChanges={hasUnsavedChanges}
+                    onSave={handleSave}
+                    isLoading={isLoading}
                   />
                 ) : (
                   <AISidebar

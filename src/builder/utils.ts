@@ -110,7 +110,9 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         layout: 'split',
         showGlowEffects: true,
         backgroundColor: 'bg-gray-950',
-        // textColor: 'text-gray-50'
+        titleColor: '#ffffff',
+        subtitleColor: '#e5e7eb',
+        descriptionColor: '#d1d5db'
     },
     productGrid: {
         _type: 'productGrid',

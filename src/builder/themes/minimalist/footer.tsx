@@ -78,7 +78,7 @@ export default function MinimalistFooter({
                   {socialLinks.map((social) => (
                     <Link
                       key={social.name}
-                      href={social.href}
+                      href={social.href || "#"}
                       className="text-gray-400 hover:text-gray-600 transition-colors"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -107,7 +107,7 @@ export default function MinimalistFooter({
                       {companyLinks.map((link) => (
                         <li key={link.name}>
                           <Link
-                            href={link.href}
+                            href={link.href || "#"}
                             className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
                           >
                             {link.name}
@@ -128,7 +128,7 @@ export default function MinimalistFooter({
                       {supportLinks.map((link) => (
                         <li key={link.name}>
                           <Link
-                            href={link.href}
+                            href={link.href || "#"}
                             className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
                           >
                             {link.name}
@@ -156,7 +156,7 @@ export default function MinimalistFooter({
                 {legalLinks.map((link) => (
                   <Link
                     key={link.name}
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-xs text-gray-500 hover:text-gray-700 transition-colors"
                   >
                     {link.name}

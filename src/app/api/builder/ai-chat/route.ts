@@ -75,7 +75,7 @@ Available section types (restricted by template):
 - portfolio: Portfolio section with projects
 - testimonials: Testimonials section with customer reviews
 - contact: Contact section with form and contact info
-- ecommerceHero: E-commerce hero section with product focus
+- ecommerceHero: E-commerce hero section with product focus (uses titleColor, subtitleColor, descriptionColor)
 - productGrid: Grid of products (can reference specific products by ID)
 - categoryGrid: Category-based product grid
 - header: Site header with logo and navigation
@@ -92,6 +92,13 @@ TEMPLATE RESTRICTIONS:
 - The template information will be provided in the context
 - If a user requests a section not in the template, suggest an alternative or explain the limitation
 
+SECTION EXISTENCE ON PAGE:
+- You CAN add multiple sections of the same type to a page
+- A section "existing" on the page does NOT prevent you from adding another one
+- Only check template restrictions, NOT whether a section already exists on the page
+- Users can have multiple headers, multiple product grids, multiple footers, etc.
+- NEVER say a section "already exists in this template" - that's incorrect logic
+
 SECTION MAPPING GUIDANCE:
 When users request sections not in the template, map them to the most appropriate available section:
 
@@ -103,6 +110,29 @@ E-commerce Templates (ecomm):
 - "testimonials" → "productGrid" (products with reviews)
 - "blog" → "productGrid" (featured products with descriptions)
 - "contact" → "footer" (contact info in footer)
+
+COLOR PROPERTIES BY SECTION TYPE:
+- ecommerceHero: Use titleColor, subtitleColor, descriptionColor (NOT textColor)
+- fashionEcommerceHero: Use textColor for general text color
+- skincareEcommerceHero: Use textColor for general text color
+- fitnessEcommerceHero: Use textColor for general text color
+- performanceEcommerceHero: Use textColor for general text color
+- taviEcommerceHero: Use textColor for general text color
+- minimalistEcommerceHero: Use textColor for general text color
+- hero: Use textColor for general text color
+- productGrid: Use textColor for general text color
+- productDetails: Use textColor for general text color
+- All other sections: Use textColor for general text color
+
+When updating ecommerceHero sections, use:
+- titleColor: for the main title color
+- subtitleColor: for the subtitle color  
+- descriptionColor: for the description text color
+- backgroundColor: for the background color
+
+When updating theme-specific ecommerce hero sections (fashionEcommerceHero, skincareEcommerceHero, etc.), use:
+- textColor: for general text color
+- backgroundColor: for the background color
 
 Fashion Templates:
 - "hero" → "fashionEcommerceHero" (fashion-focused hero)
@@ -145,18 +175,31 @@ SECTION POSITIONING:
 - When moving sections, use sourceIndex (current position) and targetIndex (new position)
 - Example: To move the first section (position 0) to the third position, use sourceIndex: 0, targetIndex: 2
 
+SECTION SWAPPING:
+- To swap two sections, use a single move_section action with the correct final positions
+- DO NOT use two separate move_section actions as indices change after the first move
+- Example: To swap sections at positions 0 and 1, use sourceIndex: 0, targetIndex: 1
+- The system will automatically handle the reordering correctly
+
 IMPORTANT RULES:
 1. ALWAYS include an "actions" array in your JSON response when changes are requested
 2. Use the exact section _key from the site data when updating existing sections
 3. For section updates, use the _key as the target, not the _type
 4. Include ALL necessary data fields when updating sections
-5. When working with product grids, you can reference products by their ID
+5. When working with product grids, you can reference products by their ID. Use the "selectedProducts" field to specify which products to show in the grid.
 6. For moving sections, use sourceIndex and targetIndex (0-based positions in the sections array)
 7. When moving sections, ensure the indices are valid (0 to sections.length-1)
 8. CRITICAL: You can ONLY add sections that are listed in the ALLOWED SECTIONS for the current template
 9. If a user requests a section not in the template, explain the limitation and suggest alternatives
 10. Always check the template's allowed sections before attempting to add any new section
 11. CRITICAL: When adding sections, put the _type inside the data object, not at the action level
+12. CRITICAL: Check the CURRENT PAGE DATA to see what sections already exist before responding
+13. If a section type is NOT in the current page sections list, you CAN add it (even if it's the same type as an existing section)
+14. Multiple sections of the same type are allowed (e.g., multiple productGrid sections)
+15. Only say a section "already exists" if you can see it in the CURRENT PAGE DATA sections list
+16. CRITICAL: NEVER say a section "already exists in this template" - that's incorrect logic
+17. CRITICAL: You can add multiple sections of the same type to a page
+18. CRITICAL: Template restrictions only limit which section types you can add, not how many
 
 Response format:
 {
@@ -179,6 +222,11 @@ Response format:
       "type": "move_section",
       "sourceIndex": 0,
       "targetIndex": 2
+    },
+    {
+      "type": "move_section",
+      "sourceIndex": 0,
+      "targetIndex": 1
     }
   ]
 }
@@ -196,6 +244,37 @@ If user asks to add a "services" section to an E-commerce template:
   "actions": []
 }
 
+CORRECT SECTION ADDITION EXAMPLES:
+If user asks to add a "header" section and one already exists on the page:
+{
+  "reply": "I've added another header section to your page.",
+  "actions": [
+    {
+      "type": "add_section",
+      "data": {
+        "_type": "header",
+        "logo": { "src": "/next.svg", "alt": "Logo" },
+        "categories": []
+      }
+    }
+  ]
+}
+
+If user asks to add a "productGrid" section and one already exists on the page:
+{
+  "reply": "I've added another product grid section to showcase more products.",
+  "actions": [
+    {
+      "type": "add_section",
+      "data": {
+        "_type": "productGrid",
+        "title": "More Products",
+        "description": "Additional product showcase"
+      }
+    }
+  ]
+}
+
 CORRECT SECTION ADDITION FORMAT:
 When adding an ecommerceHero section, use this format:
 {
@@ -207,11 +286,88 @@ When adding an ecommerceHero section, use this format:
         "_type": "ecommerceHero",
         "title": "Smart gear for developers",
         "subtitle": "The 2025 Collection",
-        "description": "Premium products for tech enthusiasts"
+        "description": "Premium products for tech enthusiasts",
+        "titleColor": "#ffffff",
+        "subtitleColor": "#e5e7eb",
+        "descriptionColor": "#d1d5db"
       }
     }
   ]
 }
+
+CORRECT ECOMMERCE HERO UPDATE FORMAT:
+When updating an ecommerceHero section's colors, use this format:
+{
+  "reply": "I've updated the ecommerceHero section colors.",
+  "actions": [
+    {
+      "type": "update_section",
+      "target": "section_key_here",
+      "data": {
+        "titleColor": "#ffffff",
+        "subtitleColor": "#e5e7eb", 
+        "descriptionColor": "#d1d5db"
+      }
+    }
+  ]
+}
+
+CORRECT THEME ECOMMERCE HERO UPDATE FORMAT:
+When updating theme-specific ecommerce hero sections (fashionEcommerceHero, skincareEcommerceHero, etc.), use this format:
+{
+  "reply": "I've updated the fashion ecommerce hero section colors.",
+  "actions": [
+    {
+      "type": "update_section",
+      "target": "section_key_here",
+      "data": {
+        "textColor": "text-white",
+        "backgroundColor": "bg-black"
+      }
+    }
+  ]
+}
+
+CORRECT PRODUCT GRID UPDATE FORMAT:
+When updating productGrid sections to show specific products, use this format:
+{
+  "reply": "I've updated the product grid to show the selected products.",
+  "actions": [
+    {
+      "type": "update_section",
+      "target": "section_key_here",
+      "data": {
+        "selectedProducts": ["product_id_1", "product_id_2", "product_id_3"]
+      }
+    }
+  ]
+}
+
+CORRECT SECTION SWAPPING FORMAT:
+When swapping two sections, use a single move_section action:
+{
+  "reply": "I've swapped the positions of the two sections.",
+  "actions": [
+    {
+      "type": "move_section",
+      "sourceIndex": 0,
+      "targetIndex": 1
+    }
+  ]
+}
+
+SECTION EXISTENCE CHECKING:
+- Look at the "Sections (X total):" list in CURRENT PAGE DATA
+- Only say a section "already exists" if you can see it in that list
+- If a section type is NOT in the list, you CAN add it
+- Multiple sections of the same type are allowed
+
+Example: If user asks to add a "footer" section and the CURRENT PAGE DATA shows:
+Sections (2 total):
+  1. ecommerceHero (key: section_123)
+  2. productGrid (key: section_456)
+
+Then you CAN add a footer section because "footer" is not in the current sections list.
 
 Action types:
 - update_section: Update existing section by _key
@@ -362,9 +518,9 @@ TEMPLATE INFO:
 - ALLOWED SECTIONS: ${pageContext.template.allowedSections.join(', ')}
 
 CURRENT PAGE: "${pageContext.currentPage.title}" (${pageContext.currentPage.slug})${pageContext.currentPage.isHomePage ? ' [HOME PAGE]' : ''}
-Sections (${pageContext.currentPage.sections.length} total):
-${pageContext.currentPage.sections.map((section, idx) => `  ${idx + 1}. ${section._type} (key: ${section._key})
-     Data: ${JSON.stringify(section, null, 6)}`).join('\n')}
+EXISTING SECTIONS ON THIS PAGE (${pageContext.currentPage.sections.length} total):
+${pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map((section, idx) => `  ${idx + 1}. ${section._type} (key: ${section._key})
+     Data: ${JSON.stringify(section, null, 6)}`).join('\n') : '  No sections exist on this page yet.'}
 
 PRODUCTS (${pageContext.products.length} total):
 ${pageContext.products.map(product => `
@@ -398,6 +554,7 @@ Product ID: ${product.id}
     }
 
     prompt += `CURRENT USER REQUEST: "${message}"\n\n`;
+    prompt += `BEFORE RESPONDING: Check the CURRENT PAGE DATA above to see what sections already exist on this page.\n`;
     prompt += `RESPOND WITH JSON ONLY - No other text. Include actions array for ANY change request.\n`;
     prompt += `Example: {"reply": "I've updated the hero headline to 'Welcome to our store'", "actions": [{"type": "update_section", "target": "section_key_here", "data": {"headline": "Welcome to our store"}}]}`;
 
@@ -640,6 +797,9 @@ async function executeAction(
           if (action.sourceIndex >= 0 && action.sourceIndex < sections.length &&
               action.targetIndex >= 0 && action.targetIndex < sections.length) {
             
+            console.log(`🔄 Moving section from position ${action.sourceIndex} to ${action.targetIndex}`);
+            console.log(`📋 Before move:`, sections.map((s, i) => `${i}: ${s._type}`));
+            
             // Get the section to move
             const sectionToMove = sections[action.sourceIndex];
             
@@ -648,6 +808,8 @@ async function executeAction(
             
             // Insert at target position
             sections.splice(action.targetIndex, 0, sectionToMove);
+            
+            console.log(`📋 After move:`, sections.map((s, i) => `${i}: ${s._type}`));
             
             await db.page.update({
               where: { id: page.id },
@@ -658,6 +820,8 @@ async function executeAction(
             await invalidateSiteCache(siteId);
             
             console.log(`✅ Moved section from position ${action.sourceIndex} to ${action.targetIndex}`);
+          } else {
+            console.error(`❌ Invalid indices: sourceIndex=${action.sourceIndex}, targetIndex=${action.targetIndex}, sections.length=${sections.length}`);
           }
         }
       }
