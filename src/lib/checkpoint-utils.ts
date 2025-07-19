@@ -1,23 +1,42 @@
+import type { Section } from '@/types/builder';
+
+// Type for checkpoint changes
+interface CheckpointChange {
+  type: 'update_section' | 'add_section' | 'delete_section' | 'move_section' | 'update_site' | 'update_page';
+  target?: string;
+  data?: unknown;
+  sourceIndex?: number;
+  targetIndex?: number;
+  description: string;
+}
+
+// Type for initial state
+interface InitialState {
+  sections: Section[];
+  title: string;
+  slug: string;
+  isHomePage: boolean;
+}
+
+// Type for stored checkpoint (with timestamp as string)
+interface StoredCheckpoint {
+  id: string;
+  name: string;
+  timestamp: string; // ISO string format
+  pageId: string;
+  pageTitle: string;
+  changes: CheckpointChange[];
+  initialState?: InitialState;
+}
+
 export interface Checkpoint {
   id: string;
   name: string;
   timestamp: Date;
   pageId: string;
   pageTitle: string;
-  changes: {
-    type: 'update_section' | 'add_section' | 'delete_section' | 'move_section' | 'update_site' | 'update_page';
-    target?: string;
-    data?: unknown;
-    sourceIndex?: number;
-    targetIndex?: number;
-    description: string;
-  }[];
-  initialState?: {
-    sections: any[];
-    title: string;
-    slug: string;
-    isHomePage: boolean;
-  };
+  changes: CheckpointChange[];
+  initialState?: InitialState;
 }
 
 export class CheckpointManager {
@@ -37,8 +56,8 @@ export class CheckpointManager {
       const saved = localStorage.getItem(this.storageKey);
       if (!saved) return [];
       
-      const parsed = JSON.parse(saved);
-      return parsed.map((cp: any) => ({
+      const parsed = JSON.parse(saved) as StoredCheckpoint[];
+      return parsed.map((cp: StoredCheckpoint) => ({
         ...cp,
         timestamp: new Date(cp.timestamp)
       }));
@@ -103,11 +122,11 @@ export class CheckpointManager {
 
 // Utility function to create a checkpoint from AI actions
 export function createCheckpointFromActions(
-  actions: any[],
+  actions: CheckpointChange[],
   description: string,
   pageId: string,
   pageTitle: string,
-  initialState?: any
+  initialState?: InitialState
 ): Checkpoint {
   return {
     id: `checkpoint_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -115,7 +134,7 @@ export function createCheckpointFromActions(
     timestamp: new Date(),
     pageId,
     pageTitle,
-    changes: actions.map((action: any) => ({
+    changes: actions.map((action: CheckpointChange) => ({
       type: action.type,
       target: action.target,
       data: action.data,

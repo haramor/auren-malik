@@ -6,6 +6,23 @@ export interface ChatMessage {
   checkpointId?: string;
 }
 
+// Type for stored chat message (with timestamp as string)
+interface StoredChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: string; // ISO string format
+  checkpointId?: string;
+}
+
+// Type for page history in storage
+type PageHistory = StoredChatMessage[];
+
+// Type for the entire storage structure
+interface ChatHistoryStorage {
+  [pageId: string]: PageHistory;
+}
+
 export class ChatHistoryManager {
   private siteId: string;
   private storageKey: string;
@@ -21,11 +38,11 @@ export class ChatHistoryManager {
       const stored = localStorage.getItem(this.storageKey);
       if (!stored) return [];
 
-      const allHistory = JSON.parse(stored);
+      const allHistory = JSON.parse(stored) as ChatHistoryStorage;
       const pageHistory = allHistory[pageId] || [];
       
       // Convert timestamps back to Date objects
-      return pageHistory.map((msg: any) => ({
+      return pageHistory.map((msg: StoredChatMessage) => ({
         ...msg,
         timestamp: new Date(msg.timestamp)
       }));
@@ -39,7 +56,7 @@ export class ChatHistoryManager {
   saveChatHistory(pageId: string, messages: ChatMessage[]): void {
     try {
       const stored = localStorage.getItem(this.storageKey);
-      const allHistory = stored ? JSON.parse(stored) : {};
+      const allHistory = stored ? JSON.parse(stored) as ChatHistoryStorage : {} as ChatHistoryStorage;
       
       // Convert Date objects to strings for storage
       const messagesForStorage = messages.map(msg => ({
@@ -68,7 +85,7 @@ export class ChatHistoryManager {
       const stored = localStorage.getItem(this.storageKey);
       if (!stored) return;
 
-      const allHistory = JSON.parse(stored);
+      const allHistory = JSON.parse(stored) as ChatHistoryStorage;
       delete allHistory[pageId];
       localStorage.setItem(this.storageKey, JSON.stringify(allHistory));
     } catch (error) {
@@ -91,7 +108,7 @@ export class ChatHistoryManager {
       const stored = localStorage.getItem(this.storageKey);
       if (!stored) return [];
 
-      const allHistory = JSON.parse(stored);
+      const allHistory = JSON.parse(stored) as ChatHistoryStorage;
       return Object.keys(allHistory);
     } catch (error) {
       console.error('Failed to get pages with history:', error);
@@ -111,9 +128,9 @@ export class ChatHistoryManager {
       const stored = localStorage.getItem(this.storageKey);
       if (!stored) return 0;
 
-      const allHistory = JSON.parse(stored);
-      return Object.values(allHistory).reduce((total: number, pageHistory: any) => {
-        return total + (Array.isArray(pageHistory) ? pageHistory.length : 0);
+      const allHistory = JSON.parse(stored) as ChatHistoryStorage;
+      return Object.values(allHistory).reduce((total: number, pageHistory: PageHistory) => {
+        return total + pageHistory.length;
       }, 0);
     } catch (error) {
       console.error('Failed to get total message count:', error);

@@ -1,9 +1,16 @@
 import { useState, useEffect } from "react";
+import { FitnessHeaderSection } from "@/types/builder";
 import { ImageUpload } from "@/components/ui/image-upload";
 
+// Type for navigation links
+interface NavigationLink {
+  name: string;
+  href: string;
+}
+
 interface FitnessHeaderSectionEditorProps {
-  section: any;
-  onUpdate: (section: any) => void;
+  section: FitnessHeaderSection;
+  onUpdate: (section: FitnessHeaderSection) => void;
 }
 
 export default function FitnessHeaderSectionEditor({
@@ -79,50 +86,52 @@ export default function FitnessHeaderSectionEditor({
           Navigation Menu
         </label>
         <div className="space-y-2">
-          {(localSection.navigation || []).map((link: any, index: number) => (
-            <div key={index} className="flex gap-2">
-              <input
-                type="text"
-                value={link.name || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.navigation || [])];
-                  newLinks[index] = { ...link, name: e.target.value };
-                  const updated = { ...localSection, navigation: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="Menu item (e.g., Shop)"
-              />
-              <input
-                type="text"
-                value={link.href || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.navigation || [])];
-                  newLinks[index] = { ...link, href: e.target.value };
-                  const updated = { ...localSection, navigation: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/shop"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  const newLinks = (localSection.navigation || []).filter(
-                    (_: any, i: number) => i !== index
-                  );
-                  const updated = { ...localSection, navigation: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="px-2 py-2 text-red-600 hover:text-red-700"
-              >
-                ×
-              </button>
-            </div>
-          ))}
+          {(localSection.navigation || []).map(
+            (link: NavigationLink, index: number) => (
+              <div key={index} className="flex gap-2">
+                <input
+                  type="text"
+                  value={link.name || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.navigation || [])];
+                    newLinks[index] = { ...link, name: e.target.value };
+                    const updated = { ...localSection, navigation: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="Menu item (e.g., Shop)"
+                />
+                <input
+                  type="text"
+                  value={link.href || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.navigation || [])];
+                    newLinks[index] = { ...link, href: e.target.value };
+                    const updated = { ...localSection, navigation: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/shop"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newLinks = (localSection.navigation || []).filter(
+                      (_: NavigationLink, i: number) => i !== index
+                    );
+                    const updated = { ...localSection, navigation: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="px-2 py-2 text-red-600 hover:text-red-700"
+                >
+                  ×
+                </button>
+              </div>
+            )
+          )}
           <button
             type="button"
             onClick={() => {
