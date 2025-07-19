@@ -1,6 +1,22 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Loader2, ChevronDown } from "lucide-react";
+import {
+  Send,
+  Bot,
+  User,
+  Loader2,
+  ChevronDown,
+  Save,
+  RotateCcw,
+  Clock,
+} from "lucide-react";
 import type { Page } from "@/types/builder";
+import {
+  CheckpointManager,
+  createCheckpointFromActions,
+  formatCheckpointTime,
+  isInitialCheckpoint,
+  type Checkpoint,
+} from "@/lib/checkpoint-utils";
 
 interface Message {
   id: string;
@@ -29,7 +45,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
       id: "1",
       role: "assistant",
       content:
-        'Hi! I\'m your AI assistant. I can help you modify your website using natural language. Try saying things like:\n\n• "Change the hero headline to \'Welcome to our store\'"\n• "Add an about section"\n• "Change the site colors to blue and white"\n• "Update the hero background image"\n• "Add a product grid with featured products"\n• "Show only products under $50"\n\nI have access to all your products and can help with product-related sections. Use the page selector above to switch between pages.',
+        'Hi! I\'m your AI assistant. I can help you modify your website using natural language. Try saying things like:\n\n• "Change the hero headline to \'Welcome to our store\'"\n• "Add an about section"\n• "Change the site colors to blue and white"\n• "Update the hero background image"\n• "Add a product grid with featured products"\n• "Show only products under $50"\n\nI have access to all your products and can help with product-related sections. Use the page selector above to switch between pages.\n\n💾 I\'ve created an initial checkpoint for you - you can always revert to this starting point using the clock icon above!',
       timestamp: new Date(),
     },
   ]);
@@ -37,9 +53,12 @@ const AISidebar: React.FC<AISidebarProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isPageDropdownOpen, setIsPageDropdownOpen] = useState(false);
+  const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
+  const [showCheckpoints, setShowCheckpoints] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const checkpointManager = useRef<CheckpointManager | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -48,6 +67,33 @@ const AISidebar: React.FC<AISidebarProps> = ({
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Initialize checkpoint manager and load checkpoints
+  useEffect(() => {
+    checkpointManager.current = new CheckpointManager(siteId);
+    const savedCheckpoints = checkpointManager.current.loadCheckpoints();
+    setCheckpoints(savedCheckpoints);
+
+    // Create initial checkpoint if this is the first time editing this page
+    if (currentPage && savedCheckpoints.length === 0) {
+      const initialCheckpoint = createCheckpointFromActions(
+        [],
+        `Initial state of "${currentPage.title}"`,
+        currentPage.id,
+        currentPage.title
+      );
+      const updatedCheckpoints =
+        checkpointManager.current.addCheckpoint(initialCheckpoint);
+      setCheckpoints(updatedCheckpoints);
+    }
+  }, [siteId, currentPage]);
+
+  // Save checkpoints to localStorage whenever they change
+  useEffect(() => {
+    if (checkpointManager.current) {
+      checkpointManager.current.saveCheckpoints(checkpoints);
+    }
+  }, [checkpoints]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -65,6 +111,120 @@ const AISidebar: React.FC<AISidebarProps> = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  const createCheckpoint = (
+    changes: Checkpoint["changes"],
+    description: string
+  ) => {
+    if (!currentPage || !checkpointManager.current) return;
+
+    const checkpoint = createCheckpointFromActions(
+      changes.map((change) => ({
+        type: change.type,
+        target: change.target,
+        data: change.data,
+      })),
+      description,
+      currentPage.id,
+      currentPage.title
+    );
+
+    const updatedCheckpoints =
+      checkpointManager.current.addCheckpoint(checkpoint);
+    setCheckpoints(updatedCheckpoints);
+  };
+
+  const revertToCheckpoint = async (checkpoint: Checkpoint) => {
+    const isInitial = isInitialCheckpoint(checkpoint);
+    const confirmMessage = isInitial
+      ? `Revert to initial state of "${checkpoint.pageTitle}"? This will reset the page to its original state and remove all changes.`
+      : `Revert to checkpoint: "${checkpoint.name}"? This will undo all changes made after this point.`;
+
+    if (!confirm(confirmMessage)) {
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      if (isInitial) {
+        // For initial checkpoint, just send one revert action
+        const response = await fetch("/api/builder/ai-chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            message: `Revert to initial state: ${checkpoint.name}`,
+            siteId,
+            pageId: checkpoint.pageId,
+            conversationHistory: [],
+            revertAction: {
+              type: "update_page",
+              description: checkpoint.name,
+            },
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to revert to initial state");
+        }
+
+        const data = await response.json();
+        console.log("Initial state revert response:", data);
+      } else {
+        // For regular checkpoints, apply the changes in reverse order
+        for (const change of [...checkpoint.changes].reverse()) {
+          await fetch("/api/builder/ai-chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              message: `Revert: ${change.description}`,
+              siteId,
+              pageId: checkpoint.pageId,
+              conversationHistory: [],
+              revertAction: change,
+            }),
+          });
+        }
+      }
+
+      // Refresh the site data
+      await onSiteUpdate?.();
+
+      // Add a message about the revert
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          role: "assistant",
+          content: `✅ Reverted to checkpoint: "${checkpoint.name}"`,
+          timestamp: new Date(),
+        },
+      ]);
+    } catch (error) {
+      console.error("Failed to revert checkpoint:", error);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          role: "assistant",
+          content: "❌ Failed to revert checkpoint. Please try again.",
+          timestamp: new Date(),
+        },
+      ]);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const deleteCheckpoint = (checkpointId: string) => {
+    if (!checkpointManager.current) return;
+    const updatedCheckpoints =
+      checkpointManager.current.deleteCheckpoint(checkpointId);
+    setCheckpoints(updatedCheckpoints);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,14 +273,27 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
       setMessages((prev) => [...prev, assistantMessage]);
 
-      // If actions were performed, trigger site update with a small delay
+      // If actions were performed, create a checkpoint and trigger site update
       if (data.actions && data.actions.length > 0) {
-        console.log("🔄 Actions executed, triggering UI refresh...");
+        console.log(
+          "🔄 Actions executed, creating checkpoint and triggering UI refresh..."
+        );
+
+        // Create checkpoint with the changes
+        const checkpointChanges = data.actions.map((action: any) => ({
+          type: action.type,
+          target: action.target,
+          data: action.data,
+          description: `Modified ${action.type.replace("_", " ")}`,
+        }));
+
+        createCheckpoint(checkpointChanges, userMessage.content);
+
         setIsUpdating(true);
         setTimeout(async () => {
           await onSiteUpdate?.();
           setIsUpdating(false);
-        }, 500); // Small delay to ensure database changes are committed
+        }, 500);
       }
     } catch (error) {
       console.error("AI Chat error:", error);
@@ -147,14 +320,37 @@ const AISidebar: React.FC<AISidebarProps> = ({
   const handlePageSelect = (pageId: string) => {
     onPageSelect?.(pageId);
     setIsPageDropdownOpen(false);
+
+    // Check if we have any checkpoints for this page
+    const selectedPage = pages.find((p) => p.id === pageId);
+    if (selectedPage && checkpointManager.current) {
+      const pageCheckpoints = checkpoints.filter((cp) => cp.pageId === pageId);
+      const hasInitialCheckpoint = pageCheckpoints.some((cp) =>
+        isInitialCheckpoint(cp)
+      );
+
+      // Create initial checkpoint if this is the first time editing this page
+      if (pageCheckpoints.length === 0 || !hasInitialCheckpoint) {
+        const initialCheckpoint = createCheckpointFromActions(
+          [],
+          `Initial state of "${selectedPage.title}"`,
+          selectedPage.id,
+          selectedPage.title
+        );
+        const updatedCheckpoints =
+          checkpointManager.current.addCheckpoint(initialCheckpoint);
+        setCheckpoints(updatedCheckpoints);
+      }
+    }
+
     // Clear chat when switching pages
     setMessages([
       {
         id: "1",
         role: "assistant",
         content: `Now editing: ${
-          pages.find((p) => p.id === pageId)?.title || "Unknown Page"
-        }\n\nI can help you modify this page. Try saying things like:\n\n• "Change the hero headline"\n• "Add a new section"\n• "Update the page title"\n• "Remove the about section"\n• "Add a product grid"\n• "Show featured products only"`,
+          selectedPage?.title || "Unknown Page"
+        }\n\nI can help you modify this page. Try saying things like:\n\n• "Change the hero headline"\n• "Add a new section"\n• "Update the page title"\n• "Remove the about section"\n• "Add a product grid"\n• "Show featured products only"\n\n💾 Initial checkpoint created - you can always revert to this starting point!`,
         timestamp: new Date(),
       },
     ]);
@@ -162,16 +358,84 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
   return (
     <div className="flex flex-col flex-1 bg-[#181818] text-white h-full relative">
-      {/* Top bar with page selector */}
+      {/* Top bar with page selector and checkpoint controls */}
       <div className="flex items-center px-4 py-3 border-b border-[#232323]">
         <span className="font-semibold text-base flex-1">AI Assistant</span>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowCheckpoints(!showCheckpoints)}
+            className="p-1 rounded hover:bg-[#2a2a2a] transition-colors"
+            title="Checkpoints"
+          >
+            <Clock className="w-4 h-4 text-blue-400" />
+          </button>
           <Bot className="w-4 h-4 text-blue-400" />
           <span className="text-xs text-gray-400">
             {isLoading ? "Thinking..." : isUpdating ? "Updating..." : "Ready"}
           </span>
         </div>
       </div>
+
+      {/* Checkpoints panel */}
+      {showCheckpoints && (
+        <div className="px-4 py-2 border-b border-[#232323] bg-[#1a1a1a]">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium">Checkpoints</h3>
+            <span className="text-xs text-gray-400">
+              {checkpoints.length}/10
+            </span>
+          </div>
+          <div className="max-h-32 overflow-y-auto space-y-1">
+            {checkpoints.length === 0 ? (
+              <p className="text-xs text-gray-400">
+                No checkpoints yet. Changes will be saved automatically.
+              </p>
+            ) : (
+              checkpoints.map((checkpoint) => (
+                <div
+                  key={checkpoint.id}
+                  className={`flex items-center justify-between p-2 rounded text-xs ${
+                    isInitialCheckpoint(checkpoint)
+                      ? "bg-[#1a3a1a] border border-green-600"
+                      : "bg-[#232323]"
+                  }`}
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium truncate">{checkpoint.name}</p>
+                      {isInitialCheckpoint(checkpoint) && (
+                        <span className="text-xs bg-green-600 text-white px-1 rounded">
+                          Initial
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-gray-400 truncate">
+                      {checkpoint.pageTitle} •{" "}
+                      {formatCheckpointTime(checkpoint.timestamp)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 ml-2">
+                    <button
+                      onClick={() => revertToCheckpoint(checkpoint)}
+                      className="p-1 rounded hover:bg-blue-600 transition-colors"
+                      title="Revert to this checkpoint"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                    </button>
+                    <button
+                      onClick={() => deleteCheckpoint(checkpoint.id)}
+                      className="p-1 rounded hover:bg-red-600 transition-colors"
+                      title="Delete checkpoint"
+                    >
+                      <span className="text-red-400 hover:text-red-200">×</span>
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Page selector */}
       <div className="px-4 py-2 border-b border-[#232323]">

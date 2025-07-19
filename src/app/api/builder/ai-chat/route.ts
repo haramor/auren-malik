@@ -15,6 +15,12 @@ interface AIChatRequest {
   siteId: string;
   pageId: string;
   conversationHistory?: Array<{ role: string; content: string }>;
+  revertAction?: {
+    type: 'update_section' | 'add_section' | 'delete_section' | 'update_site' | 'update_page';
+    target?: string;
+    data?: unknown;
+    description: string;
+  };
 }
 
 interface AIChatResponse {
@@ -94,7 +100,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { message, siteId, pageId, conversationHistory }: AIChatRequest = await request.json();
+    const { message, siteId, pageId, conversationHistory, revertAction }: AIChatRequest = await request.json();
 
     // Verify user owns the site
     const site = await db.site.findFirst({
@@ -167,6 +173,35 @@ export async function POST(request: NextRequest) {
         updatedAt: product.updatedAt,
       }))
     };
+
+    // Handle revert action if provided
+    if (revertAction) {
+      console.log('Executing revert action:', revertAction);
+      try {
+        // Special handling for initial checkpoint revert
+        if (revertAction.description.includes('Initial state')) {
+          await revertToInitialState(siteId, session.user.id, pageId);
+          console.log('Initial state revert executed successfully');
+          return NextResponse.json({
+            reply: `✅ Successfully reverted to initial state: ${revertAction.description}`,
+            actions: [revertAction]
+          });
+        } else {
+          await executeAction(revertAction, siteId, session.user.id, pageId);
+          console.log('Revert action executed successfully');
+          return NextResponse.json({
+            reply: `✅ Successfully reverted: ${revertAction.description}`,
+            actions: [revertAction]
+          });
+        }
+      } catch (error) {
+        console.error('Failed to execute revert action:', error);
+        return NextResponse.json({
+          reply: `❌ Failed to revert: ${revertAction.description}`,
+          error: 'Revert failed'
+        });
+      }
+    }
 
     // Build comprehensive prompt with current page data
     let prompt = `${SYSTEM_PROMPT}\n\n=== CURRENT PAGE DATA ===\n`;
@@ -429,4 +464,93 @@ async function executeAction(
       }
       break;
   }
+}
+
+// Function to revert a page to its initial state
+async function revertToInitialState(siteId: string, userId: string, pageId: string) {
+  // Get the original page data from the database
+  const page = await db.page.findFirst({
+    where: { 
+      id: pageId,
+      site: { id: siteId, userId }
+    }
+  });
+  
+  if (!page) {
+    throw new Error('Page not found');
+  }
+
+  // Get the site to understand the template structure
+  const site = await db.site.findFirst({
+    where: { id: siteId, userId }
+  });
+
+  if (!site) {
+    throw new Error('Site not found');
+  }
+
+  // Create a fresh page with default sections based on the page type
+  let defaultSections: Section[] = [];
+  
+  // Create default sections based on the page type and template
+  if (page.isHomePage) {
+    // Default home page sections
+    defaultSections = [
+      createSection('hero'),
+      createSection('about'),
+      createSection('footer')
+    ];
+  } else if (page.slug === 'products' || page.title.toLowerCase().includes('product')) {
+    // Default products page sections
+    defaultSections = [
+      createSection('ecommerceHero'),
+      createSection('productGrid'),
+      createSection('footer')
+    ];
+  } else if (page.slug === 'about' || page.title.toLowerCase().includes('about')) {
+    // About page sections
+    defaultSections = [
+      createSection('hero'),
+      createSection('about'),
+      createSection('contact'),
+      createSection('footer')
+    ];
+  } else if (page.slug === 'contact' || page.title.toLowerCase().includes('contact')) {
+    // Contact page sections
+    defaultSections = [
+      createSection('hero'),
+      createSection('contact'),
+      createSection('footer')
+    ];
+  } else {
+    // Default generic page sections
+    defaultSections = [
+      createSection('hero'),
+      createSection('about'),
+      createSection('footer')
+    ];
+  }
+
+  // Update the page with default sections
+  await db.page.update({
+    where: { id: page.id },
+    data: { 
+      sections: defaultSections as unknown as any,
+      title: page.title, // Keep the original title
+      slug: page.slug,   // Keep the original slug
+      isHomePage: page.isHomePage // Keep the home page status
+    }
+  });
+
+  // Invalidate cache to ensure changes are reflected
+  await invalidateSiteCache(siteId);
+  
+  // Also invalidate public site cache
+  const { Redis } = await import('@upstash/redis');
+  const redis = Redis.fromEnv();
+  if (site.subdomain) {
+    await redis.del(`public_site:${site.subdomain}`);
+  }
+  
+  console.log('✅ Page reverted to initial state:', pageId);
 } 
