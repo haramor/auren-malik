@@ -599,6 +599,89 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             { name: 'Privacy Policy', href: '/privacy' },
             { name: 'Terms of Service', href: '/terms' }
         ]
+    },
+    // Drinks theme defaults
+    drinksHeader: {
+        _type: 'drinksHeader',
+        title: 'COMPANY',
+        logo: {
+            text: 'COMPANY'
+        },
+        navigation: [
+            { name: 'SHOP', href: '/shop' },
+            { name: 'ABOUT', href: '/about' },
+            { name: 'CONTACT', href: '/contact' }
+        ],
+        showCart: true,
+        showAccount: true,
+        showSearch: true
+    },
+    drinksEcommerceHero: {
+        _type: 'drinksEcommerceHero',
+        title: 'Refreshing Energy',
+        subtitle: 'Premium Crafted Beverages',
+        description: 'Discover the perfect blend of premium ingredients and sparkling refreshment. Naturally flavored, zero sugar, maximum enjoyment for every moment.',
+        badge: {
+            text: 'NEW FLAVOR',
+            color: '#F6FF54'
+        },
+        primaryButton: {
+            text: 'SHOP NOW',
+            href: '/shop'
+        },
+        secondaryButton: {
+            text: 'LEARN MORE',
+            href: '/about'
+        },
+        layout: 'split',
+        showGlowEffects: true,
+        backgroundColor: 'bg-blue-900',
+        textColor: 'text-white'
+    },
+    drinksProductGrid: {
+        _type: 'drinksProductGrid',
+        title: 'OUR FLAVORS',
+        description: 'Discover our premium collection of refreshing vodka sodas',
+        showTitle: true,
+        showDescription: true,
+        showViewAllButton: true,
+        viewAllLink: '/shop',
+        viewAllText: 'VIEW ALL FLAVORS',
+        gridCols: 3,
+        showCategory: false,
+        emptyStateMessage: 'No flavors available',
+        maxProducts: 6,
+        selectedProducts: []
+    },
+    drinksFooter: {
+        _type: 'drinksFooter',
+        logo: {
+            text: 'COMPANY'
+        },
+        description: 'Premium vodka soda crafted for those who live life at full speed. Zero sugar, maximum flavor.',
+        socialLinks: [
+            { name: 'Instagram', href: '#', icon: 'instagram' },
+            { name: 'Twitter', href: '#', icon: 'twitter' },
+            { name: 'Facebook', href: '#', icon: 'facebook' },
+            { name: 'YouTube', href: '#', icon: 'youtube' }
+        ],
+        companyLinks: [
+            { name: 'About Us', href: '/about' },
+            { name: 'Our Story', href: '/story' },
+            { name: 'Careers', href: '/careers' },
+            { name: 'Press', href: '/press' }
+        ],
+        supportLinks: [
+            { name: 'Contact', href: '/contact' },
+            { name: 'FAQ', href: '/faq' },
+            { name: 'Shipping', href: '/shipping' },
+            { name: 'Returns', href: '/returns' }
+        ],
+        legalLinks: [
+            { name: 'Privacy Policy', href: '/privacy' },
+            { name: 'Terms of Service', href: '/terms' },
+            { name: 'Cookie Policy', href: '/cookies' }
+        ]
     }
 }
 
@@ -694,6 +777,14 @@ export const templates: Template[] = [
         preview: '/templates/minimalist-preview.jpg',
         sections: ['minimalistHeader', 'minimalistEcommerceHero', 'minimalistProductGrid', 'minimalistFooter'],
         defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'drinks',
+        name: 'Drinks & Beverages',
+        description: 'Energetic, vibrant design perfect for beverage brands with bold colors and dynamic styling',
+        preview: '/templates/drinks-preview.jpg',
+        sections: ['drinksHeader', 'drinksEcommerceHero', 'drinksProductGrid', 'drinksFooter'],
+        defaultSections: [] // Will be generated on demand
     }
 ]
 
@@ -771,6 +862,10 @@ export function validateSection(section: Section): boolean {
         case 'minimalistEcommerceHero':
         case 'minimalistProductGrid':
         case 'minimalistFooter':
+        case 'drinksHeader':
+        case 'drinksEcommerceHero':
+        case 'drinksProductGrid':
+        case 'drinksFooter':
             return true // Always valid
         default:
             return false

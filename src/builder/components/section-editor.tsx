@@ -29,6 +29,10 @@ import {
   FitnessFooterSection,
   FitnessHeaderSection,
   FitnessEcommerceHeroSection,
+  DrinksHeaderSection,
+  DrinksEcommerceHeroSection,
+  DrinksProductGridSection,
+  DrinksFooterSection,
 } from "@/types/builder";
 import { Button } from "@/components/ui/button";
 // import { useState, useEffect } from "react";
@@ -67,6 +71,10 @@ import MinimalistProductGridSectionEditor from "./section-editor/MinimalistProdu
 import MinimalistFooterSectionEditor from "./section-editor/MinimalistFooterSectionEditor";
 import FitnessProductGridSectionEditor from "./section-editor/FitnessProductGridSectionEditor";
 import FitnessFooterSectionEditor from "./section-editor/FitnessFooterSectionEditor";
+import DrinksHeaderSectionEditor from "./section-editor/DrinksHeaderSectionEditor";
+import DrinksEcommerceHeroSectionEditor from "./section-editor/DrinksEcommerceHeroSectionEditor";
+import DrinksProductGridSectionEditor from "./section-editor/DrinksProductGridSectionEditor";
+import DrinksFooterSectionEditor from "./section-editor/DrinksFooterSectionEditor";
 
 interface SectionEditorProps {
   section?: Section;
@@ -308,6 +316,35 @@ export function SectionEditor({
         return (
           <MinimalistFooterSectionEditor
             section={section as MinimalistFooterSection}
+            onUpdate={onUpdate}
+          />
+        );
+      case "drinksHeader":
+        return (
+          <DrinksHeaderSectionEditor
+            section={section as DrinksHeaderSection}
+            onUpdate={onUpdate}
+          />
+        );
+      case "drinksEcommerceHero":
+        return (
+          <DrinksEcommerceHeroSectionEditor
+            section={section as DrinksEcommerceHeroSection}
+            onUpdate={onUpdate}
+          />
+        );
+      case "drinksProductGrid":
+        return (
+          <DrinksProductGridSectionEditor
+            section={section as DrinksProductGridSection}
+            onUpdate={onUpdate}
+            siteId={siteId}
+          />
+        );
+      case "drinksFooter":
+        return (
+          <DrinksFooterSectionEditor
+            section={section as DrinksFooterSection}
             onUpdate={onUpdate}
           />
         );

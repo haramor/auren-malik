@@ -224,7 +224,7 @@ export async function POST(request: NextRequest) {
                 // console.log('Site created successfully:', site.id)
 
                                  // Handle template-specific setup
-                 if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist'].includes(site.template)) {
+                 if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist', 'drinks'].includes(site.template)) {
                      // Create default home page for e-commerce templates
                      const _homePage = await db.page.create({
                          data: {
