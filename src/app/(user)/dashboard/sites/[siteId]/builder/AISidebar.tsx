@@ -670,9 +670,9 @@ const AISidebar: React.FC<AISidebarProps> = ({
     }
   };
 
-  const isInitialIntroMessage = (message: Message) => {
-    return message.content.toLowerCase().includes("initial checkpoint");
-  };
+  // const isInitialIntroMessage = (message: Message) => {
+  //   return message.content.toLowerCase().includes("initial checkpoint");
+  // };
 
   const initialCheckpointForPage = currentPage
     ? getInitialCheckpoint(checkpoints, currentPage.id)

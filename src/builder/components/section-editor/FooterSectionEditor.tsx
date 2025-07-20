@@ -12,20 +12,20 @@ interface SocialLink {
   icon: string;
 }
 
-interface CompanyLink {
-  name: string;
-  href: string;
-}
+// interface CompanyLink {
+//   name: string;
+//   href: string;
+// }
 
-interface SupportLink {
-  name: string;
-  href: string;
-}
+// interface SupportLink {
+//   name: string;
+//   href: string;
+// }
 
-interface LegalLink {
-  name: string;
-  href: string;
-}
+// interface LegalLink {
+//   name: string;
+//   href: string;
+// }
 
 interface FooterSectionEditorProps {
   section: FooterSection;
