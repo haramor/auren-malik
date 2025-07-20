@@ -43,7 +43,7 @@ export async function generateMetadata({
   const host = headersList.get("host") || "";
 
   let extractedSubdomain = "";
-  if (host.includes(".tryelevyn.com")) {
+  if (host.includes(".auren.co")) {
     const parts = host.split(".");
     if (parts.length >= 3 && parts[0] !== "www") {
       extractedSubdomain = parts[0];
@@ -67,7 +67,7 @@ export async function generateMetadata({
   } catch {
     return {
       title: "Site",
-      description: "A beautiful site powered by Elevyn",
+      description: "A beautiful site powered by Auren",
     };
   }
 }

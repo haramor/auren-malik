@@ -16,7 +16,7 @@ export const Header = () => {
             priority
           />
           <span className="absolute left-[16px] md:left-[22px] top-[-5px] md:top-[-6px] font-medium text-gray-800 text-lg md:text-xl">
-            elevyn
+            auren
           </span>
         </div>
       </div>
@@ -54,4 +54,4 @@ export const Header = () => {
       </div>
     </div>
   );
-}; 
+};

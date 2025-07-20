@@ -172,7 +172,7 @@ export default function FashionProductGrid({
                   href={
                     isPreview
                       ? "#"
-                      : `https://${site?.subdomain}.tryelevyn.com/products/${
+                      : `https://${site?.subdomain}.auren.co/products/${
                           product.slug || product.slug
                         }`
                   }

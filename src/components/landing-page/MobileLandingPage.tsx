@@ -77,7 +77,7 @@ const MobileLandingPage = () => {
           <nav className="px-4 sm:px-6 lg:px-8 py-2">
             <div className="text-center">
               <div className="text-sm font-display tracking-wide text-black">
-                elevyn
+                auren
               </div>
             </div>
           </nav>

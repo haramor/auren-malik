@@ -437,7 +437,7 @@ export default function DashboardPage() {
                           required
                         />
                         <span className="px-3 py-2 bg-gray-100 border border-l-0 border-gray-300 rounded-r-md text-gray-600">
-                          .tryelevyn.com
+                          .auren.co
                         </span>
                       </div>
 
@@ -482,51 +482,51 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Template
-                </label>
-                <select
-                  value={newSite.template}
-                  onChange={(e) =>
-                    setNewSite({
-                      ...newSite,
-                      template: e.target.value as
-                        | "ecomm"
-                        | "fashion"
-                        | "skincare"
-                        | "fitness"
-                        | "performance"
-                        | "tavi"
-                        | "minimalist"
-                        | "portfolio"
-                        | "business"
-                        | "blog",
-                    })
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                  required
-                >
-                  <optgroup label="E-commerce Templates">
-                    <option value="ecomm">E-commerce (Generic)</option>
-                    <option value="fashion">Fashion Store</option>
-                    <option value="skincare">Beauty & Wellness</option>
-                    <option value="fitness">Fitness Store</option>
-                    <option value="performance">Performance</option>
-                    <option value="tavi">Tavi</option>
-                    <option value="minimalist">Minimalist</option>
-                    <option value="drinks">Drinks & Beverages</option>
-                  </optgroup>
-                  <optgroup label="Business Templates">
-                    <option value="portfolio">Portfolio</option>
-                    <option value="business">Business Services</option>
-                    <option value="blog">Blog</option>
-                  </optgroup>
-                </select>
-                <p className="text-xs text-gray-500 mt-1">
-                  Choose a template that best fits your website's purpose
-                </p>
-              </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Template
+                  </label>
+                  <select
+                    value={newSite.template}
+                    onChange={(e) =>
+                      setNewSite({
+                        ...newSite,
+                        template: e.target.value as
+                          | "ecomm"
+                          | "fashion"
+                          | "skincare"
+                          | "fitness"
+                          | "performance"
+                          | "tavi"
+                          | "minimalist"
+                          | "portfolio"
+                          | "business"
+                          | "blog",
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                    required
+                  >
+                    <optgroup label="E-commerce Templates">
+                      <option value="ecomm">E-commerce (Generic)</option>
+                      <option value="fashion">Fashion Store</option>
+                      <option value="skincare">Beauty & Wellness</option>
+                      <option value="fitness">Fitness Store</option>
+                      <option value="performance">Performance</option>
+                      <option value="tavi">Tavi</option>
+                      <option value="minimalist">Minimalist</option>
+                      <option value="drinks">Drinks & Beverages</option>
+                    </optgroup>
+                    <optgroup label="Business Templates">
+                      <option value="portfolio">Portfolio</option>
+                      <option value="business">Business Services</option>
+                      <option value="blog">Blog</option>
+                    </optgroup>
+                  </select>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Choose a template that best fits your website's purpose
+                  </p>
+                </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -954,16 +954,16 @@ export default function DashboardPage() {
                               <Globe className="w-4 h-4 mr-1 flex-shrink-0" />
                               {site.isPublished ? (
                                 <a
-                                  href={`https://${site.subdomain}.tryelevyn.com`}
+                                  href={`https://${site.subdomain}.auren.co`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="hover:underline text-blue-600 truncate"
                                 >
-                                  {site.subdomain}.tryelevyn.com
+                                  {site.subdomain}.auren.co
                                 </a>
                               ) : (
                                 <span className="text-gray-500 truncate">
-                                  {site.subdomain}.tryelevyn.com
+                                  {site.subdomain}.auren.co
                                 </span>
                               )}
                             </p>
@@ -1006,7 +1006,7 @@ export default function DashboardPage() {
                           </Link>
                           {site.isPublished && (
                             <a
-                              href={`https://${site.subdomain}.tryelevyn.com`}
+                              href={`https://${site.subdomain}.auren.co`}
                               target="_blank"
                               rel="noopener noreferrer"
                             >

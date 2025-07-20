@@ -76,9 +76,7 @@ function TaviProductGrid({
     filteredProducts = filteredProducts.slice(0, maxProducts);
   }
 
-  const baseUrl = site?.subdomain
-    ? `https://${site.subdomain}.tryelevyn.com`
-    : "";
+  const baseUrl = site?.subdomain ? `https://${site.subdomain}.auren.co` : "";
 
   return (
     <section className="py-16 px-4 bg-white">

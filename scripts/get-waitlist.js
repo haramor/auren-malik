@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Configuration
-const BASE_URL = process.env.SITE_URL || 'https://tryelevyn.com';
+const BASE_URL = process.env.SITE_URL || 'https://auren.co';
 const OUTPUT_FILE = path.join(__dirname, 'waitlist-export.json');
 
 async function fetchWaitlist() {

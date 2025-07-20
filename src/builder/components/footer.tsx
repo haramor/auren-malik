@@ -40,7 +40,7 @@ export default function Footer({
     width: 110,
     height: 110,
   },
-  description = "Store powered by Elevyn.",
+  description = "Store powered by Auren.",
   socialLinks = [],
   companyLinks = [],
   supportLinks = [],

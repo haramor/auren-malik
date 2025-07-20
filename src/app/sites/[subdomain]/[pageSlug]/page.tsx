@@ -78,7 +78,7 @@ export default function PublicPage({ params }: PublicPageProps) {
             {error || "This page is not available."}
           </p>
           <a
-            href={`https://${subdomain}.tryelevyn.com`}
+            href={`https://${subdomain}.auren.co`}
             className="inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
           >
             Back to Site
@@ -118,7 +118,7 @@ export default function PublicPage({ params }: PublicPageProps) {
           <div className="max-w-6xl mx-auto px-4 text-center">
             <p className="text-sm opacity-75">
               Powered by{" "}
-              <a href="https://tryelevyn.com" className="hover:underline">
+              <a href="https://auren.co" className="hover:underline">
                 Elevyn
               </a>
             </p>

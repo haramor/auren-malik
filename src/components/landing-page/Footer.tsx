@@ -18,15 +18,15 @@ export const Footer = () => {
             Terms of Service
           </Link>
           <a
-            href="mailto:team@tryelevyn.com"
+            href="mailto:team@auren.co"
             className="text-gray-600 hover:text-gray-900 transition-colors"
           >
-            team@tryelevyn.com
+            team@auren.co
           </a>
         </div>
         <div className="flex items-center justify-center gap-4">
           <p className="text-gray-500 text-sm">
-            © 2025 Elevyn. All rights reserved.
+            © 2025 Auren. All rights reserved.
           </p>
           <span className="text-gray-500 text-sm">•</span>
           <p className="text-gray-500 text-sm font-medium">

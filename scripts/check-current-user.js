@@ -11,7 +11,7 @@ async function checkCurrentUser() {
   
   try {
     // Test the session endpoint
-    const sessionResponse = await fetch('https://tryelevyn.com/api/auth/session');
+    const sessionResponse = await fetch('https://auren.co/api/auth/session');
     console.log('Session API response status:', sessionResponse.status);
     
     if (sessionResponse.ok) {
@@ -41,7 +41,7 @@ async function testBuilderAPIWithAuth() {
   
   try {
     // This will fail without proper auth, but we can see the response
-    const builderResponse = await fetch('https://tryelevyn.com/api/builder', {
+    const builderResponse = await fetch('https://auren.co/api/builder', {
       headers: {
         'Cookie': 'next-auth.session-token=test' // This won't work, but shows the attempt
       }

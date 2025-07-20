@@ -165,7 +165,7 @@ export default function middleware(
   }
 
   const host = req.headers.get("host") || "";
-  const subdomainMatch = host.match(/^([^.]+)\.tryelevyn\.com$/);
+  const subdomainMatch = host.match(/^([^.]+)\.auren\.co$/);
 
   if (
     subdomainMatch &&

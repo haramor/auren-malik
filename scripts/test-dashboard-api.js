@@ -117,7 +117,7 @@ async function testProductionAPI() {
   
   try {
     // Test the health endpoint
-    const healthResponse = await fetch('https://tryelevyn.com/api/health');
+    const healthResponse = await fetch('https://auren.co/api/health');
     const healthData = await healthResponse.json();
     
     console.log('Production health data:', healthData);
@@ -125,7 +125,7 @@ async function testProductionAPI() {
     
     // Test the builder API (this will fail without auth, but we can see the response)
     try {
-      const builderResponse = await fetch('https://tryelevyn.com/api/builder');
+      const builderResponse = await fetch('https://auren.co/api/builder');
       console.log('Builder API response status:', builderResponse.status);
       
       if (builderResponse.status === 401) {

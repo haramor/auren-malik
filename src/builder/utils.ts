@@ -106,7 +106,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             width: 110,
             height: 40
         },
-        description: 'Store powered by Elevyn.',
+        description: 'Store powered by Auren.',
         socialLinks: [],
         companyLinks: [],
         supportLinks: [],
@@ -174,7 +174,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             width: 110,
             height: 40
         },
-        description: 'Luxury fashion powered by Elevyn.',
+        description: 'Luxury fashion powered by Auren.',
         socialLinks: [],
         companyLinks: [],
         supportLinks: [],
@@ -241,7 +241,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             width: 110,
             height: 40
         },
-        description: 'Natural beauty powered by Elevyn.',
+        description: 'Natural beauty powered by Auren.',
         socialLinks: [],
         companyLinks: [],
         supportLinks: [],
@@ -305,7 +305,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
             image: '/next.svg',
             text: 'Energetic'
         },
-        description: 'Energetic fitness powered by Elevyn.',
+        description: 'Energetic fitness powered by Auren.',
         socialLinks: [],
         companyLinks: [],
         supportLinks: [],

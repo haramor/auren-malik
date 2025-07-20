@@ -22,8 +22,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Elevyn",
-  description: "Powered by Elevyn",
+  title: "Auren",
+  description: "Powered by Auren",
   metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
   // icons: {
   //   icon: '/4eb21e35-0019-41b4-9254-85c87efe2f45.png',
@@ -41,8 +41,8 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon-circle.png",
   },
   openGraph: {
-    title: "Elevyn",
-    description: "Powered by Elevyn",
+    title: "Auren",
+    description: "Powered by Auren",
     images: ["/elevynlogo-circle.png"],
   },
 };

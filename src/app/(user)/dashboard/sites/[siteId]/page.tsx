@@ -193,17 +193,15 @@ export default function SiteDetailsPage({
             <p className="text-gray-600 mt-1">
               {site.isPublished ? (
                 <a
-                  href={`https://${site.subdomain}.tryelevyn.com`}
+                  href={`https://${site.subdomain}.auren.co`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline text-blue-600"
                 >
-                  {site.subdomain}.tryelevyn.com
+                  {site.subdomain}.auren.co
                 </a>
               ) : (
-                <span className="text-gray-500">
-                  {site.subdomain}.tryelevyn.com
-                </span>
+                <span className="text-gray-500">{site.subdomain}.auren.co</span>
               )}
             </p>
           </div>
@@ -213,7 +211,7 @@ export default function SiteDetailsPage({
             </Link>
             {site.isPublished && (
               <a
-                href={`https://${site.subdomain}.tryelevyn.com`}
+                href={`https://${site.subdomain}.auren.co`}
                 target="_blank"
                 rel="noopener noreferrer"
               >

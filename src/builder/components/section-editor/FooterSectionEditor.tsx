@@ -101,7 +101,7 @@ export default function FooterSectionEditor({
           }}
           rows={2}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="Store powered by Elevyn."
+          placeholder="Store powered by Auren."
         />
       </div>
       {/* Social Links Section */}

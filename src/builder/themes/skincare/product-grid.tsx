@@ -317,7 +317,7 @@ SkincareProductGridProps) {
                 <Link
                   href={
                     site
-                      ? `https://${site.subdomain}.tryelevyn.com/products/${
+                      ? `https://${site.subdomain}.auren.co/products/${
                           typeof product.slug === "string"
                             ? product.slug
                             : product.slug?.current || "untitled"

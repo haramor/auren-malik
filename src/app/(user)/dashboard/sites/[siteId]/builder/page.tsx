@@ -886,15 +886,15 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                 <Globe className="w-4 h-4" />
                 {builderState.site?.isPublished ? (
                   <a
-                    href={`https://${builderState.site?.subdomain}.tryelevyn.com`}
+                    href={`https://${builderState.site?.subdomain}.auren.co`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline text-blue-600"
                   >
-                    {builderState.site?.subdomain}.tryelevyn.com
+                    {builderState.site?.subdomain}.auren.co
                   </a>
                 ) : (
-                  <span>{builderState.site?.subdomain}.tryelevyn.com</span>
+                  <span>{builderState.site?.subdomain}.auren.co</span>
                 )}
               </div>
             </div>

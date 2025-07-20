@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     // Extract subdomain from host header
     const host = request.headers.get("host");
     let subdomain: string | undefined = undefined;
-    if (host && host.endsWith("tryelevyn.com")) {
+    if (host && host.endsWith("auren.co")) {
       const parts = host.split(".");
       if (parts.length >= 3) {
         subdomain = parts[0]; // e.g., "abcde"

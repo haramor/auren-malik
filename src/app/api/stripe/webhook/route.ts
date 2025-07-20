@@ -124,7 +124,7 @@ async function sendOrderConfirmationEmail(order: OrderWithItems) {
 
     const msg = {
       to: order.customerEmail,
-      from: process.env.SENDGRID_FROM_EMAIL || 'team@tryelevyn.com',
+      from: process.env.SENDGRID_FROM_EMAIL || 'team@auren.co',
       subject: `Order Confirmation - ${order.orderConfirmation}`,
       html: emailHtml,
     };

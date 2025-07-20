@@ -1583,7 +1583,7 @@ export default function BrandBuilderFlow() {
                   <span className="font-medium text-gray-900">Website</span>
                 </div>
                 <p className="text-sm text-gray-600 mb-3">
-                  {msg.site?.subdomain}.tryelevyn.com
+                  {msg.site?.subdomain}.auren.co
                 </p>
                 <a
                   href={msg.site?.url}

@@ -109,7 +109,7 @@ async function checkProductionHealth() {
   console.log('==========================');
   
   try {
-    const response = await fetch('https://tryelevyn.com/api/health');
+    const response = await fetch('https://auren.co/api/health');
     const healthData = await response.json();
     
     console.log('Production health status:', healthData.status);

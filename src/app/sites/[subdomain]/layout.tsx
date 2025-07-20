@@ -38,7 +38,7 @@ export async function generateMetadata({
     // Fallback to default favicon if site data can't be loaded
     return {
       title: "Site",
-      description: "A beautiful site powered by Elevyn",
+      description: "A beautiful site powered by Auren",
       icons: {
         icon: "/android-chrome-512x512-circle.png",
         shortcut: "/android-chrome-512x512-circle.png",

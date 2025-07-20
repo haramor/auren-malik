@@ -79,7 +79,7 @@ interface DriveFileRequestBody {
   parents?: string[];
 }
 
-// Helper to create a new spreadsheet and share with team@tryelevyn.com
+// Helper to create a new spreadsheet and share with team@auren.co
 async function createSpreadsheet(sheets: sheets_v4.Sheets, name: string, drive: drive_v3.Drive): Promise<string> {
   try {
     const requestBody: DriveFileRequestBody = {
@@ -106,21 +106,21 @@ async function createSpreadsheet(sheets: sheets_v4.Sheets, name: string, drive: 
     const spreadsheetId = res.data.id;
     // console.log("✓ Created spreadsheet:", res.data.webViewLink);
 
-    // Share with team@tryelevyn.com as editor
+    // Share with team@auren.co as editor
     try {
       await drive.permissions.create({
         fileId: spreadsheetId,
         requestBody: {
           type: "user",
           role: "writer",
-          emailAddress: "team@tryelevyn.com",
+          emailAddress: "team@auren.co",
         },
         supportsAllDrives: true,
         fields: "id",
       });
-      // console.log("✓ Shared spreadsheet with team@tryelevyn.com");
+      // console.log("✓ Shared spreadsheet with team@auren.co");
     } catch (shareError) {
-      console.warn("Failed to share spreadsheet with team@tryelevyn.com:", shareError);
+      console.warn("Failed to share spreadsheet with team@auren.co:", shareError);
       // Continue anyway, the spreadsheet was created
     }
 

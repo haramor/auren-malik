@@ -91,7 +91,7 @@ export default function FashionFooterSectionEditor({
           }}
           rows={2}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="Luxury fashion powered by Elevyn."
+          placeholder="Luxury fashion powered by Auren."
         />
       </div>
       {/* Social Links Section */}

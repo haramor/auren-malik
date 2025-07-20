@@ -8,7 +8,7 @@
 const https = require('https');
 const http = require('http');
 
-const PRODUCTION_URL = 'https://tryelevyn.com';
+const PRODUCTION_URL = 'https://auren.co';
 const TEST_ENDPOINTS = [
   '/api/health',
   '/api/auth/session',
