@@ -164,6 +164,11 @@ export default function DashboardPage() {
     }
   }, [chartTimeframe, user, loadChartData]);
 
+  // Reset create form when switching tabs
+  useEffect(() => {
+    setShowCreateForm(false);
+  }, [activeView]);
+
   // Debounced subdomain checking
   useEffect(() => {
     if (!newSite.subdomain || newSite.subdomain.length < 2) {
