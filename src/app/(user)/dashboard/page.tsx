@@ -107,6 +107,7 @@ export default function DashboardPage() {
       | "performance"
       | "tavi"
       | "minimalist"
+      | "drinks"
       | "portfolio"
       | "business"
       | "blog",
@@ -249,6 +250,8 @@ export default function DashboardPage() {
           | "fitness"
           | "performance"
           | "tavi"
+          | "minimalist"
+          | "drinks"
           | "portfolio"
           | "business"
           | "blog",
@@ -474,50 +477,51 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Template
-                  </label>
-                  <select
-                    value={newSite.template}
-                    onChange={(e) =>
-                      setNewSite({
-                        ...newSite,
-                        template: e.target.value as
-                          | "ecomm"
-                          | "fashion"
-                          | "skincare"
-                          | "fitness"
-                          | "performance"
-                          | "tavi"
-                          | "minimalist"
-                          | "portfolio"
-                          | "business"
-                          | "blog",
-                      })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md"
-                    required
-                  >
-                    <optgroup label="E-commerce Templates">
-                      <option value="ecomm">E-commerce (Generic)</option>
-                      <option value="fashion">Fashion Store</option>
-                      <option value="skincare">Beauty & Wellness</option>
-                      <option value="fitness">Fitness Store</option>
-                      <option value="performance">Performance</option>
-                      <option value="tavi">Tavi</option>
-                      <option value="minimalist">Minimalist</option>
-                    </optgroup>
-                    <optgroup label="Business Templates">
-                      <option value="portfolio">Portfolio</option>
-                      <option value="business">Business Services</option>
-                      <option value="blog">Blog</option>
-                    </optgroup>
-                  </select>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Choose a template that best fits your website's purpose
-                  </p>
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Template
+                </label>
+                <select
+                  value={newSite.template}
+                  onChange={(e) =>
+                    setNewSite({
+                      ...newSite,
+                      template: e.target.value as
+                        | "ecomm"
+                        | "fashion"
+                        | "skincare"
+                        | "fitness"
+                        | "performance"
+                        | "tavi"
+                        | "minimalist"
+                        | "portfolio"
+                        | "business"
+                        | "blog",
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  required
+                >
+                  <optgroup label="E-commerce Templates">
+                    <option value="ecomm">E-commerce (Generic)</option>
+                    <option value="fashion">Fashion Store</option>
+                    <option value="skincare">Beauty & Wellness</option>
+                    <option value="fitness">Fitness Store</option>
+                    <option value="performance">Performance</option>
+                    <option value="tavi">Tavi</option>
+                    <option value="minimalist">Minimalist</option>
+                    <option value="drinks">Drinks & Beverages</option>
+                  </optgroup>
+                  <optgroup label="Business Templates">
+                    <option value="portfolio">Portfolio</option>
+                    <option value="business">Business Services</option>
+                    <option value="blog">Blog</option>
+                  </optgroup>
+                </select>
+                <p className="text-xs text-gray-500 mt-1">
+                  Choose a template that best fits your website's purpose
+                </p>
+              </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">

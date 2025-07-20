@@ -397,6 +397,41 @@ export async function createSiteWithProduct(
                             { _type: 'minimalistFooter', _key: 'products-footer', logo: { image: '' } }
                         ]
                     };
+                case 'drinks':
+                    return {
+                        main: [
+                            {
+                                _type: 'drinksHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { text: siteStructure.siteData.title }
+                            },
+                            {
+                                _type: 'drinksEcommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext,
+                                primaryButton: { text: 'SHOP NOW', href: '/' },
+                                secondaryButton: { text: 'LEARN MORE', href: '/about' }
+                            },
+                            {
+                                _type: 'drinksProductGrid',
+                                _key: 'main-grid',
+                                title: 'Our Flavors',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'drinksFooter',
+                                _key: 'main-footer',
+                                logo: { text: siteStructure.siteData.title }
+                            }
+                        ],
+                        products: [
+                            { _type: 'drinksHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
+                            { _type: 'drinksProductGrid', _key: 'products-grid', title: 'All Flavors', showTitle: true },
+                            { _type: 'drinksFooter', _key: 'products-footer', logo: { text: siteStructure.siteData.title } }
+                        ]
+                    };
                 default:
                     // ecomm and fallback
                     return {

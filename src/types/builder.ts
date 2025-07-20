@@ -16,7 +16,7 @@ export interface Site {
     id: string
     userId: string
     subdomain: string
-    template: 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
+    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks'
     title: string
     description?: string
     logo?: {
@@ -95,6 +95,10 @@ export type SectionType =
     | 'minimalistEcommerceHero'
     | 'minimalistProductGrid'
     | 'minimalistFooter'
+    | 'drinksHeader'
+    | 'drinksEcommerceHero'
+    | 'drinksProductGrid'
+    | 'drinksFooter'
 
 export interface BaseSection {
     _type: SectionType
@@ -151,6 +155,12 @@ export interface EcommerceHeroSection extends BaseSection {
     layout?: "centered" | "split"
     showGlowEffects?: boolean
     fontFamily?: string // <-- Add this line for custom font support
+    showBadge?: boolean
+    showSubtitle?: boolean
+    showDescription?: boolean
+    showPrimaryButton?: boolean
+    showSecondaryButton?: boolean
+    showHeroImage?: boolean
 }
 
 export interface ProductGridSection extends BaseSection {
@@ -780,6 +790,113 @@ export interface MinimalistFooterSection extends BaseSection {
     }>
 }
 
+export interface DrinksHeaderSection extends BaseSection {
+    _type: 'drinksHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+    showSearch?: boolean
+}
+
+export interface DrinksEcommerceHeroSection extends BaseSection {
+    _type: 'drinksEcommerceHero'
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split"
+    showGlowEffects?: boolean
+    showBadge?: boolean
+    showSubtitle?: boolean
+    showDescription?: boolean
+    showPrimaryButton?: boolean
+    showSecondaryButton?: boolean
+    showHeroImage?: boolean
+}
+
+export interface DrinksProductGridSection extends BaseSection {
+    _type: 'drinksProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface DrinksFooterSection extends BaseSection {
+    _type: 'drinksFooter'
+    logo?: {
+        text?: string
+        image?: string
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+    newsletter?: {
+        title?: string
+        description?: string
+    }
+    copyright?: string
+    showNewsletter?: boolean
+    showSocialLinks?: boolean
+    showCompanyLinks?: boolean
+    showSupportLinks?: boolean
+    showLegalLinks?: boolean
+    showCopyright?: boolean
+}
+
 export type Section =
     | HeroSection
     | EcommerceHeroSection
@@ -812,6 +929,10 @@ export type Section =
     | MinimalistEcommerceHeroSection
     | MinimalistProductGridSection
     | MinimalistFooterSection
+    | DrinksHeaderSection
+    | DrinksEcommerceHeroSection
+    | DrinksProductGridSection
+    | DrinksFooterSection
 
 // Template Types
 export interface Template {
@@ -846,7 +967,7 @@ export interface APIResponse<T = unknown> {
 }
 
 export interface SiteCreateRequest {
-    template: 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks'
     title: string
     subdomain: string
 }

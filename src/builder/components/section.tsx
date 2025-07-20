@@ -33,6 +33,10 @@ import MinimalistHeader from "@/builder/themes/minimalist/header";
 import MinimalistEcommerceHero from "@/builder/themes/minimalist/ecommerce-hero";
 import { MinimalistProductGridSectionComponent } from "@/builder/themes/minimalist/product-grid";
 import MinimalistFooter from "@/builder/themes/minimalist/footer";
+import DrinksHeader from "@/builder/themes/drinks/header";
+import DrinksEcommerceHero from "@/builder/themes/drinks/ecommerce-hero";
+import { DrinksProductGridSectionComponent } from "@/builder/themes/drinks/product-grid";
+import DrinksFooter from "@/builder/themes/drinks/footer";
 
 interface SectionProps {
   section: SectionType;
@@ -199,6 +203,22 @@ export function Section({
         );
       case "minimalistFooter":
         return <MinimalistFooter {...section} {...baseProps} />;
+      // Drinks theme cases
+      case "drinksHeader":
+        return <DrinksHeader {...section} {...baseProps} />;
+      case "drinksEcommerceHero":
+        return <DrinksEcommerceHero {...section} {...baseProps} />;
+      case "drinksProductGrid":
+        return (
+          <DrinksProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "drinksFooter":
+        return <DrinksFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">
