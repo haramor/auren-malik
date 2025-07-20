@@ -56,7 +56,7 @@ export default function TaviFooter({
                 {socialLinks.map((link, index) => (
                   <a
                     key={index}
-                    href={link.href}
+                    href={link.href || "#"}
                     className="w-10 h-10 bg-white hover:bg-slate-100 rounded-full flex items-center justify-center transition-colors duration-300 shadow-md hover:shadow-lg border border-slate-200"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -80,7 +80,7 @@ export default function TaviFooter({
                 {companyLinks.map((link, index) => (
                   <li key={index}>
                     <a
-                      href={link.href}
+                      href={link.href || "#"}
                       className="text-gray-600 hover:text-slate-700 transition-colors duration-300 font-light"
                     >
                       {link.name}
@@ -101,7 +101,7 @@ export default function TaviFooter({
                 {supportLinks.map((link, index) => (
                   <li key={index}>
                     <a
-                      href={link.href}
+                      href={link.href || "#"}
                       className="text-gray-600 hover:text-slate-700 transition-colors duration-300 font-light"
                     >
                       {link.name}
@@ -142,6 +142,7 @@ export default function TaviFooter({
             {/* Copyright */}
             <p className="text-gray-600 text-sm font-light">
               © {new Date().getFullYear()} {logo?.text}. All rights reserved.
+              Domestic sales only.
             </p>
 
             {/* Legal Links */}
@@ -150,7 +151,7 @@ export default function TaviFooter({
                 {legalLinks.map((link, index) => (
                   <a
                     key={index}
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-gray-600 hover:text-slate-700 text-sm transition-colors duration-300 font-light"
                   >
                     {link.name}

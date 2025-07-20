@@ -318,7 +318,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       setCartCount(0);
       // console.log('Opening cart with no items');
     }
-  }, [cartItems, fetchCartDetails, siteId, subdomain]);
+  }, [cartItems, fetchCartDetails]);
 
   const closeCart = useCallback(() => {
     setIsCartOpen(false);

@@ -59,7 +59,7 @@ FashionFooterProps) {
                 {socialLinks.map((social, index) => (
                   <a
                     key={index}
-                    href={social.href}
+                    href={social.href || "#"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-gray-400 hover:text-pink-400 transition-colors duration-200 text-lg"
@@ -82,7 +82,7 @@ FashionFooterProps) {
                 {companyLinks.map((link, index) => (
                   <li key={index}>
                     <Link
-                      href={link.href}
+                      href={link.href || "#"}
                       className="text-gray-300 hover:text-white transition-colors duration-200 font-medium"
                     >
                       {link.name}
@@ -103,7 +103,7 @@ FashionFooterProps) {
                 {supportLinks.map((link, index) => (
                   <li key={index}>
                     <Link
-                      href={link.href}
+                      href={link.href || "#"}
                       className="text-gray-300 hover:text-white transition-colors duration-200 font-medium"
                     >
                       {link.name}
@@ -163,7 +163,7 @@ FashionFooterProps) {
                 {legalLinks.map((link, index) => (
                   <Link
                     key={index}
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-gray-400 hover:text-white text-sm transition-colors duration-200"
                   >
                     {link.name}

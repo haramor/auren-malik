@@ -117,50 +117,7 @@ function hydrateSectionsWithContent(
                     ctaText: content.heroCta || section.ctaText
                 }
 
-            case 'about':
-                return {
-                    ...section,
-                    title: content.aboutTitle || section.title,
-                    content: content.aboutContent ? [
-                        {
-                            _type: 'block',
-                            children: [{ _type: 'span', text: content.aboutContent }]
-                        }
-                    ] : section.content
-                }
 
-            case 'services':
-                return {
-                    ...section,
-                    title: content.servicesTitle || section.title,
-                    description: content.servicesDescription || section.description,
-                    services: content.services || section.services
-                }
-
-            case 'portfolio':
-                return {
-                    ...section,
-                    title: content.portfolioTitle || section.title,
-                    description: content.portfolioDescription || section.description,
-                    projects: content.projects || section.projects
-                }
-
-            case 'testimonials':
-                return {
-                    ...section,
-                    title: content.testimonialsTitle || section.title,
-                    testimonials: content.testimonials || section.testimonials
-                }
-
-            case 'contact':
-                return {
-                    ...section,
-                    title: content.contactTitle || section.title,
-                    description: content.contactDescription || section.description,
-                    email: content.email || section.email,
-                    phone: content.phone || section.phone,
-                    address: content.address || section.address
-                }
 
             default:
                 return section

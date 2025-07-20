@@ -17,79 +17,7 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         layout: 'center',
         ctaText: 'Get Started',
     },
-    about: {
-        _type: 'about',
-        title: 'About Us',
-        content: [
-            {
-                _type: 'block',
-                children: [
-                    {
-                        _type: 'span',
-                        text: 'Tell your story and connect with your audience. Share what makes you unique and why people should choose you.',
-                    }
-                ]
-            }
-        ],
-        layout: 'image-left',
-    },
-    services: {
-        _type: 'services',
-        title: 'Our Services',
-        description: 'Discover what we can do for you',
-        services: [
-            {
-                title: 'Service 1',
-                description: 'Description of your first service',
-                icon: 'Star',
-                price: '$99'
-            },
-            {
-                title: 'Service 2',
-                description: 'Description of your second service',
-                icon: 'Heart',
-                price: '$199'
-            }
-        ]
-    },
-    portfolio: {
-        _type: 'portfolio',
-        title: 'Our Work',
-        description: 'Check out some of our recent projects',
-        projects: []
-    },
-    testimonials: {
-        _type: 'testimonials',
-        title: 'What Clients Say',
-        testimonials: []
-    },
-    contact: {
-        _type: 'contact',
-        title: 'Get In Touch',
-        description: 'Ready to work together? Let\'s talk!',
-        showForm: true
-    },
-    blog: {
-        _type: 'blog',
-        title: 'Latest Posts',
-        description: 'Stay updated with our latest thoughts and insights',
-        posts: []
-    },
-    custom: {
-        _type: 'custom',
-        title: 'Custom Section',
-        content: [
-            {
-                _type: 'block',
-                children: [
-                    {
-                        _type: 'span',
-                        text: 'Add your custom content here. This section can be anything you want it to be.',
-                    }
-                ]
-            }
-        ]
-    },
+
     ecommerceHero: {
         _type: 'ecommerceHero',
         title: 'Smart gear for developers',
@@ -110,7 +38,9 @@ export const defaultSectionData: Record<SectionType, Partial<Section>> = {
         layout: 'split',
         showGlowEffects: true,
         backgroundColor: 'bg-gray-950',
-        // textColor: 'text-gray-50'
+        titleColor: '#ffffff',
+        subtitleColor: '#e5e7eb',
+        descriptionColor: '#d1d5db'
     },
     productGrid: {
         _type: 'productGrid',
@@ -722,30 +652,7 @@ export const templates: Template[] = [
         sections: ['skincareHeader', 'skincareEcommerceHero', 'skincareProductGrid', 'skincareFooter'],
         defaultSections: [] // Will be generated on demand
     },
-    {
-        id: 'portfolio',
-        name: 'Portfolio',
-        description: 'Perfect for creatives, designers, and freelancers',
-        preview: '/templates/portfolio-preview.jpg',
-        sections: ['hero', 'about', 'portfolio', 'testimonials', 'contact'],
-        defaultSections: [] // Will be generated on demand
-    },
-    {
-        id: 'business',
-        name: 'Business Services',
-        description: 'Ideal for service-based businesses and consultants',
-        preview: '/templates/business-preview.jpg',
-        sections: ['hero', 'about', 'services', 'testimonials', 'contact'],
-        defaultSections: [] // Will be generated on demand
-    },
-    {
-        id: 'blog',
-        name: 'Blog',
-        description: 'Great for bloggers, writers, and content creators',
-        preview: '/templates/blog-preview.jpg',
-        sections: ['hero', 'about', 'blog', 'contact'],
-        defaultSections: [] // Will be generated on demand
-    },
+
     {
         id: 'fitness',
         name: 'Fitness Store',
@@ -823,12 +730,6 @@ export function validateSection(section: Section): boolean {
     switch (section._type) {
         case 'hero':
             return hasNonEmptyStringProp(section, 'headline')
-        case 'about':
-        case 'services':
-        case 'portfolio':
-        case 'testimonials':
-        case 'contact':
-        case 'blog':
         case 'ecommerceHero':
         case 'productGrid':
         case 'fashionEcommerceHero':
@@ -844,7 +745,6 @@ export function validateSection(section: Section): boolean {
             return hasNonEmptyStringProp(section, 'title')
         case 'categoryGrid':
             return hasNonEmptyStringProp(section, 'categoryName')
-        case 'custom':
         case 'productDetails':
         case 'header':
         case 'footer':

@@ -80,6 +80,7 @@ export default function PerformanceFooterSectionEditor({
           placeholder="Unlock your potential with premium athletic wear designed for peak performance."
         />
       </div>
+      {/* You can add more fields for socialLinks, companyLinks, supportLinks, legalLinks, etc. as needed */}
     </div>
   );
 }

@@ -185,15 +185,15 @@ export async function PUT(request: NextRequest) {
             'images', 'category', 'sku', 'available', 'inventory', 
             'hasVariants', 'variantDimensions', 'variants', 'specifications', 
             'featured', 'tags', 'seoTitle', 'seoDescription'
-        ]
+        ];
 
         // Filter updateData to only include valid Product fields
         const filteredUpdateData = Object.keys(updateData)
             .filter(key => validProductFields.includes(key))
-            .reduce((obj: any, key) => {
-                obj[key] = updateData[key]
-                return obj
-            }, {})
+            .reduce((obj: Record<string, unknown>, key) => {
+                obj[key] = updateData[key];
+                return obj;
+            }, {});
 
         // Log filtered out fields for debugging
         const filteredOutFields = Object.keys(updateData).filter(key => !validProductFields.includes(key))

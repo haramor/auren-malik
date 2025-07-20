@@ -78,9 +78,31 @@ class BuilderAPI {
             // console.log('🔍 API: Response ok:', response.ok)
 
             if (!response.ok) {
-                const errorText = await response.text()
-                console.error('🔍 API: Error response body:', errorText)
-                throw new Error(`Failed to fetch site: ${response.status} ${response.statusText}`)
+                let errorMessage = `Failed to fetch site: ${response.status} ${response.statusText}`
+                
+                try {
+                    const errorData = await response.json()
+                    if (errorData.error) {
+                        errorMessage = errorData.error
+                    }
+                } catch (_parseError) {
+                    // If we can't parse JSON, use the text response
+                    const errorText = await response.text()
+                    console.error('🔍 API: Error response body:', errorText)
+                }
+
+                // Provide more specific error messages based on status code
+                if (response.status === 401) {
+                    errorMessage = 'Authentication required. Please log in again.'
+                } else if (response.status === 403) {
+                    errorMessage = 'Access denied. You may not have permission to view this site.'
+                } else if (response.status === 404) {
+                    errorMessage = 'Site not found. It may have been deleted or you may not have access.'
+                } else if (response.status === 500) {
+                    errorMessage = 'Server error. Please try again later.'
+                }
+
+                throw new Error(errorMessage)
             }
 
             const data = await response.json()

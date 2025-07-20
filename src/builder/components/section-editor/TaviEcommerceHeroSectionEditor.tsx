@@ -72,7 +72,7 @@ export default function TaviEcommerceHeroSectionEditor({
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           rows={3}
-          placeholder="Discover our curated collection of feminine pieces that blend comfort with sophisticated style."
+          placeholder="Discover our latest collection of summer essentials."
         />
       </div>
       <div>

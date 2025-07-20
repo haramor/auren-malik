@@ -87,7 +87,7 @@ FooterProps) {
                 {companyLinks.map((link, index) => (
                   <li key={index}>
                     <Link
-                      href={isPreview ? "#" : link.href}
+                      href={isPreview ? "#" : link.href || "#"}
                       className="text-muted-foreground"
                     >
                       {link.name}
@@ -106,7 +106,7 @@ FooterProps) {
                 {supportLinks.map((link, index) => (
                   <li key={index}>
                     <Link
-                      href={isPreview ? "#" : link.href}
+                      href={isPreview ? "#" : link.href || "#"}
                       className="text-muted-foreground"
                     >
                       {link.name}
@@ -125,7 +125,7 @@ FooterProps) {
                 {legalLinks.map((link, index) => (
                   <li key={index}>
                     <Link
-                      href={isPreview ? "#" : link.href}
+                      href={isPreview ? "#" : link.href || "#"}
                       className="text-muted-foreground"
                     >
                       {link.name}
@@ -154,7 +154,7 @@ FooterProps) {
                 {socialLinks.map((social, index) => (
                   <Link
                     key={index}
-                    href={isPreview ? "#" : social.href}
+                    href={isPreview ? "#" : social.href || "#"}
                     className="text-muted-foreground"
                   >
                     <span className="sr-only">{social.name}</span>

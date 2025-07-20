@@ -1,12 +1,4 @@
 import { Section as SectionType } from "@/types/builder";
-import { Hero } from "@/builder/components/hero";
-import { About } from "@/builder/components/about";
-import { Services } from "@/builder/components/services";
-import { Portfolio } from "@/builder/components/portfolio";
-import { Testimonials } from "@/builder/components/testimonials";
-import { Contact } from "@/builder/components/contact";
-import { Blog } from "@/builder/components/blog";
-import { Custom } from "@/builder/components/custom";
 import { EcommerceHeroSectionComponent } from "@/builder/components/ecommerce-hero-section";
 import { ProductGridSectionComponent } from "@/builder/components/product-grid-section";
 import { CategoryGridSectionComponent } from "@/builder/components/category-grid-section";
@@ -88,22 +80,6 @@ export function Section({
 
   const renderSection = () => {
     switch (section._type) {
-      case "hero":
-        return <Hero {...section} {...baseProps} />;
-      case "about":
-        return <About {...section} {...baseProps} />;
-      case "services":
-        return <Services {...section} {...baseProps} />;
-      case "portfolio":
-        return <Portfolio {...section} {...baseProps} />;
-      case "testimonials":
-        return <Testimonials {...section} {...baseProps} />;
-      case "contact":
-        return <Contact {...section} {...baseProps} />;
-      case "blog":
-        return <Blog {...section} {...baseProps} />;
-      case "custom":
-        return <Custom {...section} {...baseProps} />;
       case "ecommerceHero":
         return <EcommerceHeroSectionComponent {...section} {...baseProps} />;
       case "productGrid":
@@ -266,7 +242,7 @@ export function Section({
       {/* Edit Overlay (shown when not in preview AND onSelect is provided) */}
       {!isPreview && onSelect && (
         <div className="absolute inset-0 bg-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-          <div className="bg-white px-3 py-1 rounded-md shadow-md text-sm font-medium text-gray-700">
+          <div className="bg-white px-3 py-1 rounded-md shadow-md text-sm font-medium text-gray-700 z-10000">
             Click to edit {section._type}
           </div>
         </div>

@@ -119,7 +119,6 @@ export default function middleware(
     "/api/auth",
     "/api/health",
     "/api/sites/",
-    "/api/builder",        // includes "/api/builder/**"
     "/api/products",
     "/api/cart",
     "/api/orders",
@@ -132,6 +131,24 @@ export default function middleware(
     "/api/instagram",      // optional
     "/api/image-gen",      // optional
   ];
+
+  // Special handling for /api/builder - only public for subdomain requests
+  if (pathname.startsWith("/api/builder")) {
+    const url = new URL(req.url);
+    const subdomain = url.searchParams.get('subdomain');
+    // const siteId = url.searchParams.get('siteId');
+    
+    // If it's a subdomain request (public), allow it
+    if (subdomain) {
+      // console.log("🔍 Middleware: Allowing public subdomain request:", subdomain);
+      return NextResponse.next();
+    }
+    
+    // For all other /api/builder requests (siteId, pageId, etc.), require auth
+    // console.log("🔍 Middleware: Requiring auth for builder request:", { siteId, pathname });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mainDomainAuth(req, ctx as any);
+  }
 
   // request is public if path starts with any prefix above
   const isPublicApiRoute = PUBLIC_API_PREFIXES.some(p => pathname.startsWith(p));

@@ -4,6 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/ui/image-upload";
 
+// Type for external links
+interface ExternalLink {
+  name: string;
+  href: string;
+  external?: boolean;
+}
+
 interface HeaderSectionEditorProps {
   section: HeaderSection;
   onUpdate: (section: HeaderSection) => void;
@@ -72,7 +79,7 @@ export default function HeaderSectionEditor({
         </label>
         <div className="space-y-2">
           {(localSection.externalLinks || []).map(
-            (link: any, index: number) => (
+            (link: ExternalLink, index: number) => (
               <div key={index} className="flex gap-2">
                 <input
                   type="text"
@@ -110,7 +117,7 @@ export default function HeaderSectionEditor({
                   type="button"
                   onClick={() => {
                     const newLinks = (localSection.externalLinks || []).filter(
-                      (_: any, i: number) => i !== index
+                      (_: ExternalLink, i: number) => i !== index
                     );
                     const updated = {
                       ...localSection,

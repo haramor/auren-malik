@@ -1,0 +1,926 @@
+import React, { useState, useRef, useEffect } from "react";
+import {
+  Send,
+  Bot,
+  User,
+  Loader2,
+  ChevronDown,
+  // Save,
+  RotateCcw,
+  Clock,
+} from "lucide-react";
+import type { Page } from "@/types/builder";
+import {
+  CheckpointManager,
+  createCheckpointFromActions,
+  formatCheckpointTime,
+  isInitialCheckpoint,
+  type Checkpoint,
+  getInitialCheckpoint,
+} from "@/lib/checkpoint-utils";
+import {
+  ChatHistoryManager,
+  createChatMessage,
+  type ChatMessage,
+} from "@/lib/chat-history-utils";
+
+interface Message extends ChatMessage {
+  checkpoint?: Checkpoint;
+}
+
+interface AISidebarProps {
+  siteId: string;
+  pages: Page[];
+  currentPage: Page | null;
+  onSiteUpdate?: () => void;
+  onPageSelect?: (pageId: string) => void;
+}
+
+const AISidebar: React.FC<AISidebarProps> = ({
+  siteId,
+  pages,
+  currentPage,
+  onSiteUpdate,
+  onPageSelect,
+}) => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputValue, setInputValue] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isPageDropdownOpen, setIsPageDropdownOpen] = useState(false);
+  const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
+  const [showCheckpoints, setShowCheckpoints] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const checkpointManager = useRef<CheckpointManager | null>(null);
+  const chatHistoryManager = useRef<ChatHistoryManager | null>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  // Initialize checkpoint manager and load checkpoints
+  useEffect(() => {
+    checkpointManager.current = new CheckpointManager(siteId);
+    chatHistoryManager.current = new ChatHistoryManager(siteId);
+
+    const savedCheckpoints = checkpointManager.current.loadCheckpoints();
+    setCheckpoints(savedCheckpoints);
+    console.log("🔍 Loaded saved checkpoints:", savedCheckpoints);
+
+    // Load chat history for current page
+    if (currentPage && chatHistoryManager.current) {
+      const savedMessages = chatHistoryManager.current.loadChatHistory(
+        currentPage.id
+      );
+
+      if (savedMessages.length > 0) {
+        // Convert ChatMessage to Message by adding checkpoint info
+        const pageCheckpoints = savedCheckpoints.filter(
+          (cp) => cp.pageId === currentPage.id
+        );
+        const initialCheckpoint = pageCheckpoints.find((cp) =>
+          isInitialCheckpoint(cp)
+        );
+
+        const messagesWithCheckpoints = savedMessages.map((msg) => {
+          let checkpoint = savedCheckpoints.find(
+            (cp) => cp.id === msg.checkpointId
+          );
+
+          // If this is the first assistant message and no checkpoint is attached,
+          // but we have an initial checkpoint, attach it
+          if (
+            !checkpoint &&
+            msg.role === "assistant" &&
+            msg.content.includes("Initial checkpoint available") &&
+            initialCheckpoint
+          ) {
+            checkpoint = initialCheckpoint;
+            // Update the saved message to include the checkpoint ID
+            msg.checkpointId = initialCheckpoint.id;
+          }
+
+          return {
+            ...msg,
+            checkpoint,
+          } as Message;
+        });
+
+        // Save the updated messages back to localStorage
+        if (chatHistoryManager.current) {
+          chatHistoryManager.current.saveChatHistory(
+            currentPage.id,
+            messagesWithCheckpoints
+          );
+        }
+
+        setMessages(messagesWithCheckpoints);
+      } else {
+        console.log("🔍 No saved messages, checking for initial checkpoint...");
+        // Create initial checkpoint if this is the first time editing this page
+        const pageCheckpoints = savedCheckpoints.filter(
+          (cp) => cp.pageId === currentPage.id
+        );
+        console.log("🔍 Page checkpoints:", pageCheckpoints);
+        const hasInitialCheckpoint = pageCheckpoints.some((cp) =>
+          isInitialCheckpoint(cp)
+        );
+        console.log("🔍 Has initial checkpoint:", hasInitialCheckpoint);
+
+        if (!hasInitialCheckpoint) {
+          // Capture the current page state as the initial state
+          const initialState = {
+            sections: currentPage.sections,
+            title: currentPage.title,
+            slug: currentPage.slug,
+            isHomePage: currentPage.isHomePage,
+          };
+
+          const initialCheckpoint = createCheckpointFromActions(
+            [],
+            `Initial state of "${currentPage.title}"`,
+            currentPage.id,
+            currentPage.title,
+            initialState
+          );
+          const updatedCheckpoints =
+            checkpointManager.current.addCheckpoint(initialCheckpoint);
+          setCheckpoints(updatedCheckpoints);
+
+          // Create initial welcome message with checkpoint
+          const welcomeMessage = createChatMessage(
+            "assistant",
+            `Hi! I'm your AI assistant. I can help you modify your website using natural language. Try saying things like:\n\n• "Change the hero headline to 'Welcome to our store'"\n• "Add an about section"\n• "Change the site colors to blue and white"\n• "Update the hero background image"\n• "Add a product grid with featured products"\n• "Show only products under $50"\n\nI have access to all your products and can help with product-related sections. Use the page selector above to switch between pages.\n\n💾 I've created an initial checkpoint for you - you can always revert to this starting point using the button below!`,
+            initialCheckpoint.id
+          );
+
+          const messageWithCheckpoint: Message = {
+            ...welcomeMessage,
+            checkpoint: initialCheckpoint,
+          };
+
+          // console.log(
+          //   "🔍 Initial checkpoint created (first time):",
+          //   initialCheckpoint
+          // );
+          // console.log(
+          //   "🔍 Message with checkpoint (first time):",
+          //   messageWithCheckpoint
+          // );
+
+          setMessages([messageWithCheckpoint]);
+          chatHistoryManager.current.saveChatHistory(currentPage.id, [
+            messageWithCheckpoint,
+          ]);
+        } else {
+          // If we have checkpoints but no messages, create welcome message
+          // Find the initial checkpoint for this page
+          const pageCheckpoints = savedCheckpoints.filter(
+            (cp) => cp.pageId === currentPage.id
+          );
+          const initialCheckpoint = pageCheckpoints.find((cp) =>
+            isInitialCheckpoint(cp)
+          );
+
+          // If no initial checkpoint exists for this page, create one
+          let finalInitialCheckpoint = initialCheckpoint;
+          if (!initialCheckpoint) {
+            const initialState = {
+              sections: currentPage.sections,
+              title: currentPage.title,
+              slug: currentPage.slug,
+              isHomePage: currentPage.isHomePage,
+            };
+            finalInitialCheckpoint = createCheckpointFromActions(
+              [],
+              `Initial state of "${currentPage.title}"`,
+              currentPage.id,
+              currentPage.title,
+              initialState
+            );
+            const updatedCheckpoints = checkpointManager.current.addCheckpoint(
+              finalInitialCheckpoint
+            );
+            setCheckpoints(updatedCheckpoints);
+          }
+
+          const welcomeMessage = createChatMessage(
+            "assistant",
+            `Now editing: ${currentPage.title}\n\nI can help you modify this page. Try saying things like:\n\n• "Change the hero headline"\n• "Add a new section"\n• "Update the page title"\n• "Remove the about section"\n• "Add a product grid"\n• "Show featured products only"\n\n💾 Initial checkpoint available - you can always revert to this starting point!`,
+            finalInitialCheckpoint?.id
+          );
+
+          const messageWithCheckpoint: Message = {
+            ...welcomeMessage,
+            checkpoint: finalInitialCheckpoint,
+          };
+
+          setMessages([messageWithCheckpoint]);
+          chatHistoryManager.current.saveChatHistory(currentPage.id, [
+            messageWithCheckpoint,
+          ]);
+        }
+      }
+    }
+  }, [siteId, currentPage]);
+
+  // Ensure initial checkpoint exists for current page
+  useEffect(() => {
+    if (!currentPage || !checkpointManager.current) return;
+
+    const pageCheckpoints = checkpoints.filter(
+      (cp) => cp.pageId === currentPage.id
+    );
+    const hasInitialCheckpoint = pageCheckpoints.some((cp) =>
+      isInitialCheckpoint(cp)
+    );
+
+    if (!hasInitialCheckpoint) {
+      console.log(
+        "🔍 Creating missing initial checkpoint for page:",
+        currentPage.title
+      );
+
+      // Capture the current page state as the initial state
+      const initialState = {
+        sections: currentPage.sections,
+        title: currentPage.title,
+        slug: currentPage.slug,
+        isHomePage: currentPage.isHomePage,
+      };
+
+      const initialCheckpoint = createCheckpointFromActions(
+        [],
+        `Initial state of "${currentPage.title}"`,
+        currentPage.id,
+        currentPage.title,
+        initialState
+      );
+
+      const updatedCheckpoints =
+        checkpointManager.current.addCheckpoint(initialCheckpoint);
+      setCheckpoints(updatedCheckpoints);
+      console.log("🔍 Created initial checkpoint:", initialCheckpoint);
+    }
+  }, [currentPage, checkpoints]);
+
+  // Save checkpoints to localStorage whenever they change
+  useEffect(() => {
+    if (checkpointManager.current) {
+      checkpointManager.current.saveCheckpoints(checkpoints);
+    }
+  }, [checkpoints]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsPageDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // const createCheckpoint = (
+  //   changes: Checkpoint["changes"],
+  //   description: string
+  // ) => {
+  //   if (!currentPage || !checkpointManager.current) return;
+
+  //   const checkpoint = createCheckpointFromActions(
+  //     changes.map((change) => ({
+  //       type: change.type,
+  //       target: change.target,
+  //       data: change.data,
+  //     })),
+  //     description,
+  //     currentPage.id,
+  //     currentPage.title
+  //   );
+
+  //   const updatedCheckpoints =
+  //     checkpointManager.current.addCheckpoint(checkpoint);
+  //   setCheckpoints(updatedCheckpoints);
+  // };
+
+  const revertToCheckpoint = async (checkpoint: Checkpoint) => {
+    const isInitial = isInitialCheckpoint(checkpoint);
+    const confirmMessage = isInitial
+      ? `Revert to initial state of "${checkpoint.pageTitle}"? This will reset the page to its original state and remove all changes and messages after this point.`
+      : `Revert to checkpoint: "${checkpoint.name}"? This will undo all changes made after this point and remove all subsequent messages.`;
+
+    if (!confirm(confirmMessage)) {
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      if (isInitial) {
+        // For initial checkpoint, send the stored initial state
+        const response = await fetch("/api/builder/ai-chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            message: `Revert to initial state: ${checkpoint.name}`,
+            siteId,
+            pageId: checkpoint.pageId,
+            conversationHistory: [],
+            revertAction: {
+              type: "update_page",
+              description: checkpoint.name,
+            },
+            initialState: checkpoint.initialState,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to revert to initial state");
+        }
+
+        // const data = await response.json();
+        // console.log("Initial state revert response:", data);
+      } else {
+        // For regular checkpoints, apply the changes in reverse order
+        for (const change of [...checkpoint.changes].reverse()) {
+          await fetch("/api/builder/ai-chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              message: `Revert: ${change.description}`,
+              siteId,
+              pageId: checkpoint.pageId,
+              conversationHistory: [],
+              revertAction: change,
+            }),
+          });
+        }
+      }
+
+      // Refresh the site data
+      await onSiteUpdate?.();
+
+      // Clean up checkpoints and messages after this checkpoint
+      if (checkpointManager.current) {
+        // Remove all checkpoints that came after this one
+        const currentCheckpoints = checkpoints;
+        const checkpointIndex = currentCheckpoints.findIndex(
+          (cp) => cp.id === checkpoint.id
+        );
+
+        if (checkpointIndex !== -1) {
+          // Keep only checkpoints up to and including the target checkpoint
+          const updatedCheckpoints = currentCheckpoints.slice(
+            0,
+            checkpointIndex + 1
+          );
+          checkpointManager.current.saveCheckpoints(updatedCheckpoints);
+          setCheckpoints(updatedCheckpoints);
+        }
+      }
+
+      // Remove all messages that came after this checkpoint
+      const checkpointMessageIndex = messages.findIndex(
+        (msg) => msg.checkpoint && msg.checkpoint.id === checkpoint.id
+      );
+
+      if (checkpointMessageIndex !== -1) {
+        // Keep only messages up to and including the checkpoint message
+        const updatedMessages = messages.slice(0, checkpointMessageIndex + 1);
+        setMessages(updatedMessages);
+
+        // Save the truncated chat history
+        if (chatHistoryManager.current) {
+          chatHistoryManager.current.saveChatHistory(
+            checkpoint.pageId,
+            updatedMessages
+          );
+        }
+      }
+    } catch (error) {
+      console.error("Failed to revert checkpoint:", error);
+      const errorMessage = createChatMessage(
+        "assistant",
+        "❌ Failed to revert checkpoint. Please try again."
+      );
+      const errorMessageWithCheckpoint: Message = {
+        ...errorMessage,
+      };
+      setMessages((prev) => [...prev, errorMessageWithCheckpoint]);
+
+      // Save error message to chat history
+      if (chatHistoryManager.current) {
+        chatHistoryManager.current.addMessage(checkpoint.pageId, errorMessage);
+      }
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const deleteCheckpoint = (checkpointId: string) => {
+    if (!checkpointManager.current) return;
+    const updatedCheckpoints =
+      checkpointManager.current.deleteCheckpoint(checkpointId);
+    setCheckpoints(updatedCheckpoints);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim() || isLoading || !currentPage) return;
+
+    const userMessage = createChatMessage("user", inputValue.trim());
+    const messageWithCheckpoint: Message = {
+      ...userMessage,
+    };
+
+    setMessages((prev) => [...prev, messageWithCheckpoint]);
+
+    // Save user message to chat history
+    if (chatHistoryManager.current) {
+      chatHistoryManager.current.addMessage(currentPage.id, userMessage);
+    }
+
+    setInputValue("");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/builder/ai-chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: userMessage.content,
+          siteId,
+          pageId: currentPage.id,
+          conversationHistory: messages.map((msg) => ({
+            role: msg.role,
+            content: msg.content,
+          })),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to get AI response");
+      }
+
+      const data = await response.json();
+
+      // If actions were performed, create a checkpoint and trigger site update
+      let createdCheckpoint: Checkpoint | undefined;
+      if (data.actions && data.actions.length > 0) {
+        // console.log(
+        //   "🔄 Actions executed, creating checkpoint and triggering UI refresh..."
+        // );
+
+        // Create checkpoint with the changes
+        const checkpointChanges = data.actions.map(
+          (action: Checkpoint["changes"][0]) => ({
+            type: action.type,
+            target: action.target,
+            data: action.data,
+            description: `Modified ${action.type.replace("_", " ")}`,
+          })
+        );
+
+        createdCheckpoint = createCheckpointFromActions(
+          checkpointChanges,
+          userMessage.content,
+          currentPage.id,
+          currentPage.title
+        );
+
+        const updatedCheckpoints =
+          checkpointManager.current?.addCheckpoint(createdCheckpoint);
+        setCheckpoints(updatedCheckpoints || []);
+
+        setIsUpdating(true);
+        setTimeout(async () => {
+          await onSiteUpdate?.();
+          setIsUpdating(false);
+        }, 500);
+      }
+
+      const assistantMessage = createChatMessage(
+        "assistant",
+        data.reply,
+        createdCheckpoint?.id
+      );
+      const assistantMessageWithCheckpoint: Message = {
+        ...assistantMessage,
+        checkpoint: createdCheckpoint,
+      };
+
+      setMessages((prev) => [...prev, assistantMessageWithCheckpoint]);
+
+      // Save assistant message to chat history
+      if (chatHistoryManager.current) {
+        chatHistoryManager.current.addMessage(currentPage.id, assistantMessage);
+      }
+    } catch (error) {
+      console.error("AI Chat error:", error);
+      const errorMessage = createChatMessage(
+        "assistant",
+        "Sorry, I encountered an error while processing your request. Please try again."
+      );
+      const errorMessageWithCheckpoint: Message = {
+        ...errorMessage,
+      };
+      setMessages((prev) => [...prev, errorMessageWithCheckpoint]);
+
+      // Save error message to chat history
+      if (chatHistoryManager.current) {
+        chatHistoryManager.current.addMessage(currentPage.id, errorMessage);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e);
+    }
+  };
+
+  const handlePageSelect = (pageId: string) => {
+    onPageSelect?.(pageId);
+    setIsPageDropdownOpen(false);
+
+    // Check if we have any checkpoints for this page
+    const selectedPage = pages.find((p) => p.id === pageId);
+    if (selectedPage && checkpointManager.current) {
+      const pageCheckpoints = checkpoints.filter((cp) => cp.pageId === pageId);
+      const hasInitialCheckpoint = pageCheckpoints.some((cp) =>
+        isInitialCheckpoint(cp)
+      );
+
+      // Create initial checkpoint if this is the first time editing this page
+      if (pageCheckpoints.length === 0 || !hasInitialCheckpoint) {
+        // Capture the current page state as the initial state
+        const currentPageData = pages.find((p) => p.id === pageId);
+        const initialState = currentPageData
+          ? {
+              sections: currentPageData.sections,
+              title: currentPageData.title,
+              slug: currentPageData.slug,
+              isHomePage: currentPageData.isHomePage,
+            }
+          : undefined;
+
+        const initialCheckpoint = createCheckpointFromActions(
+          [],
+          `Initial state of "${selectedPage.title}"`,
+          selectedPage.id,
+          selectedPage.title,
+          initialState
+        );
+        const updatedCheckpoints =
+          checkpointManager.current.addCheckpoint(initialCheckpoint);
+        setCheckpoints(updatedCheckpoints);
+      }
+    }
+
+    // Load chat history for the selected page
+    if (chatHistoryManager.current) {
+      const savedMessages = chatHistoryManager.current.loadChatHistory(pageId);
+
+      if (savedMessages.length > 0) {
+        // Convert ChatMessage to Message by adding checkpoint info
+        const pageCheckpoints = checkpoints.filter(
+          (cp) => cp.pageId === pageId
+        );
+        const initialCheckpoint = pageCheckpoints.find((cp) =>
+          isInitialCheckpoint(cp)
+        );
+
+        const messagesWithCheckpoints = savedMessages.map((msg) => {
+          let checkpoint = checkpoints.find((cp) => cp.id === msg.checkpointId);
+
+          // If this is the first assistant message and no checkpoint is attached,
+          // but we have an initial checkpoint, attach it
+          if (
+            !checkpoint &&
+            msg.role === "assistant" &&
+            msg.content.includes("Initial checkpoint available") &&
+            initialCheckpoint
+          ) {
+            checkpoint = initialCheckpoint;
+            // Update the saved message to include the checkpoint ID
+            msg.checkpointId = initialCheckpoint.id;
+          }
+
+          return {
+            ...msg,
+            checkpoint,
+          } as Message;
+        });
+
+        // Save the updated messages back to localStorage
+        chatHistoryManager.current.saveChatHistory(
+          pageId,
+          messagesWithCheckpoints
+        );
+
+        setMessages(messagesWithCheckpoints);
+      } else {
+        // Create welcome message for new page
+        const pageCheckpoints = checkpoints.filter(
+          (cp) => cp.pageId === pageId
+        );
+        const initialCheckpoint = pageCheckpoints.find((cp) =>
+          isInitialCheckpoint(cp)
+        );
+
+        const welcomeMessage = createChatMessage(
+          "assistant",
+          `Now editing: ${
+            selectedPage?.title || "Unknown Page"
+          }\n\nI can help you modify this page. Try saying things like:\n\n• "Change the hero headline"\n• "Add a new section"\n• "Update the page title"\n• "Remove the about section"\n• "Add a product grid"\n• "Show featured products only"\n\n💾 Initial checkpoint available - you can always revert to this starting point!`,
+          initialCheckpoint?.id
+        );
+
+        const messageWithCheckpoint: Message = {
+          ...welcomeMessage,
+          checkpoint: initialCheckpoint,
+        };
+
+        setMessages([messageWithCheckpoint]);
+        chatHistoryManager.current.saveChatHistory(pageId, [
+          messageWithCheckpoint,
+        ]);
+      }
+    }
+  };
+
+  // const isInitialIntroMessage = (message: Message) => {
+  //   return message.content.toLowerCase().includes("initial checkpoint");
+  // };
+
+  const initialCheckpointForPage = currentPage
+    ? getInitialCheckpoint(checkpoints, currentPage.id)
+    : null;
+
+  return (
+    <div className="flex flex-col flex-1 bg-[#181818] text-white h-full relative">
+      {/* Top bar with page selector and checkpoint controls */}
+      <div className="flex items-center px-4 py-3 border-b border-[#232323]">
+        <span className="font-semibold text-base flex-1">AI Assistant</span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowCheckpoints(!showCheckpoints)}
+            className="p-1 rounded hover:bg-[#2a2a2a] transition-colors"
+            title="Checkpoints"
+          >
+            <Clock className="w-4 h-4 text-blue-400" />
+          </button>
+
+          <Bot className="w-4 h-4 text-blue-400" />
+          <span className="text-xs text-gray-400">
+            {isLoading ? "Thinking..." : isUpdating ? "Updating..." : "Ready"}
+          </span>
+        </div>
+      </div>
+
+      {/* Checkpoints panel */}
+      {showCheckpoints && (
+        <div className="px-4 py-2 border-b border-[#232323] bg-[#1a1a1a]">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-medium">Checkpoints</h3>
+            <span className="text-xs text-gray-400">
+              {checkpoints.filter((cp) => cp.pageId === currentPage?.id).length}
+              /10
+            </span>
+          </div>
+          <div className="max-h-32 overflow-y-auto space-y-1">
+            {checkpoints.length === 0 ? (
+              <p className="text-xs text-gray-400">
+                No checkpoints yet. Changes will be saved automatically.
+              </p>
+            ) : (
+              checkpoints
+                .filter((checkpoint) => checkpoint.pageId === currentPage?.id)
+                .map((checkpoint) => (
+                  <div
+                    key={checkpoint.id}
+                    className={`flex items-center justify-between p-2 rounded text-xs ${
+                      isInitialCheckpoint(checkpoint)
+                        ? "bg-[#1a3a1a] border border-green-600"
+                        : "bg-[#232323]"
+                    }`}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium truncate">
+                          {checkpoint.name}
+                        </p>
+                        {isInitialCheckpoint(checkpoint) && (
+                          <span className="text-xs bg-green-600 text-white px-1 rounded">
+                            Initial
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-gray-400 truncate">
+                        {checkpoint.pageTitle} •{" "}
+                        {formatCheckpointTime(checkpoint.timestamp)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 ml-2">
+                      <button
+                        onClick={() => revertToCheckpoint(checkpoint)}
+                        className="p-1 rounded hover:bg-blue-600 transition-colors"
+                        title="Revert to this checkpoint"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={() => deleteCheckpoint(checkpoint.id)}
+                        className="p-1 rounded hover:bg-red-600 transition-colors"
+                        title="Delete checkpoint"
+                      >
+                        <span className="text-red-400 hover:text-red-200">
+                          ×
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Page selector */}
+      <div className="px-4 py-2 border-b border-[#232323]">
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setIsPageDropdownOpen(!isPageDropdownOpen)}
+            className="w-full flex items-center justify-between bg-[#232323] rounded-lg px-3 py-2 text-sm hover:bg-[#2a2a2a] transition-colors"
+          >
+            <span className="truncate">
+              {currentPage ? currentPage.title : "Select Page"}
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${
+                isPageDropdownOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {isPageDropdownOpen && (
+            <div className="absolute top-full left-0 right-0 mt-1 bg-[#232323] rounded-lg border border-[#333] z-10 max-h-48 overflow-y-auto">
+              {pages.map((page) => (
+                <button
+                  key={page.id}
+                  onClick={() => handlePageSelect(page.id)}
+                  className={`w-full text-left px-3 py-2 text-sm hover:bg-[#2a2a2a] transition-colors ${
+                    currentPage?.id === page.id
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-200"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span>{page.title}</span>
+                    {page.isHomePage && (
+                      <span className="text-xs bg-blue-500 text-white px-1 rounded">
+                        Home
+                      </span>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Chat area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {messages.map((message) => {
+            const initialCP = initialCheckpointForPage;
+            const targetCheckpoint = message.checkpoint || initialCP;
+            return (
+              <div
+                key={message.id}
+                className={`flex ${
+                  message.role === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
+                <div
+                  className={`max-w-[80%] rounded-lg px-3 py-2 ${
+                    message.role === "user"
+                      ? "bg-blue-600 text-white"
+                      : "bg-[#232323] text-gray-100"
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    {message.role === "assistant" && (
+                      <Bot className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                    )}
+                    <div className="whitespace-pre-wrap text-sm">
+                      {message.content}
+                    </div>
+                    {message.role === "user" && (
+                      <User className="w-4 h-4 text-blue-200 mt-0.5 flex-shrink-0" />
+                    )}
+                  </div>
+
+                  {/* Checkpoint button for assistant messages */}
+                  {message.role === "assistant" && targetCheckpoint && (
+                    <div className="mt-2 flex justify-end">
+                      <button
+                        onClick={() =>
+                          revertToCheckpoint(targetCheckpoint! as Checkpoint)
+                        }
+                        className="flex items-center gap-1 px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
+                        title={`Revert to: ${targetCheckpoint!.name}`}
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Restore checkpoint
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {isLoading && (
+            <div className="flex justify-start">
+              <div className="bg-[#232323] text-gray-100 rounded-lg px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <Bot className="w-4 h-4 text-blue-400" />
+                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                  <span className="text-sm">Processing...</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {isUpdating && (
+            <div className="flex justify-start">
+              <div className="bg-blue-900 text-blue-100 rounded-lg px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <Bot className="w-4 h-4 text-blue-300" />
+                  <Loader2 className="w-4 h-4 animate-spin text-blue-300" />
+                  <span className="text-sm">Updating your website...</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+      </div>
+
+      {/* Chat input */}
+      <div className="border-t border-[#232323] p-4">
+        <form onSubmit={handleSubmit} className="flex items-center gap-2">
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder={
+              currentPage
+                ? `Ask me to modify "${currentPage.title}"...`
+                : "Select a page first..."
+            }
+            className="flex-1 bg-[#232323] border border-[#333] rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
+            disabled={isLoading || isUpdating || !currentPage}
+          />
+          <button
+            type="submit"
+            disabled={
+              !inputValue.trim() || isLoading || isUpdating || !currentPage
+            }
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg p-2 transition-colors"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default AISidebar;

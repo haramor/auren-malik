@@ -5,6 +5,28 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/ui/image-upload";
 
+// Types for footer links
+interface SocialLink {
+  name: string;
+  href: string;
+  icon: string;
+}
+
+// interface CompanyLink {
+//   name: string;
+//   href: string;
+// }
+
+// interface SupportLink {
+//   name: string;
+//   href: string;
+// }
+
+// interface LegalLink {
+//   name: string;
+//   href: string;
+// }
+
 interface FooterSectionEditorProps {
   section: FooterSection;
   onUpdate: (section: FooterSection) => void;
@@ -88,60 +110,58 @@ export default function FooterSectionEditor({
           Social Links
         </label>
         <div className="space-y-2">
-          {(localSection.socialLinks || []).map((link: any, index: number) => (
-            <div key={index} className="flex gap-2">
-              <input
-                type="text"
-                value={link.name || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.socialLinks || [])];
-                  newLinks[index] = { ...link, name: e.target.value };
-                  const updated = { ...localSection, socialLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="Platform name (e.g., Twitter)"
-              />
-              <input
-                type="text"
-                value={link.href || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.socialLinks || [])];
-                  newLinks[index] = { ...link, href: e.target.value };
-                  const updated = { ...localSection, socialLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="https://twitter.com/..."
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  const newLinks = (localSection.socialLinks || []).filter(
-                    (_: any, i: number) => i !== index
-                  );
-                  const updated = { ...localSection, socialLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="px-2 py-2 text-red-600 hover:text-red-700"
-              >
-                ×
-              </button>
-            </div>
-          ))}
+          {(localSection.socialLinks || []).map(
+            (link: SocialLink, index: number) => (
+              <div key={index} className="flex gap-2">
+                <input
+                  type="text"
+                  value={link.name || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.socialLinks || [])];
+                    newLinks[index] = { ...link, name: e.target.value };
+                    const updated = { ...localSection, socialLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="Platform name (e.g., Twitter)"
+                />
+                <input
+                  type="text"
+                  value={link.href || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.socialLinks || [])];
+                    newLinks[index] = { ...link, href: e.target.value };
+                    const updated = { ...localSection, socialLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="https://twitter.com/yourbrand"
+                />
+                <button
+                  onClick={() => {
+                    const newLinks = (localSection.socialLinks || []).filter(
+                      (_, i) => i !== index
+                    );
+                    const updated = { ...localSection, socialLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="px-2 py-1 text-red-600 hover:text-red-700"
+                >
+                  ×
+                </button>
+              </div>
+            )
+          )}
           <button
-            type="button"
             onClick={() => {
-              const updated = {
-                ...localSection,
-                socialLinks: [
-                  ...(localSection.socialLinks || []),
-                  { name: "", href: "", icon: "" },
-                ],
-              };
+              const newLinks = [
+                ...(localSection.socialLinks || []),
+                { name: "", href: "", icon: "" },
+              ];
+              const updated = { ...localSection, socialLinks: newLinks };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -151,75 +171,7 @@ export default function FooterSectionEditor({
           </button>
         </div>
       </div>
-      {/* Company Links Section */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Company Links
-        </label>
-        <div className="space-y-2">
-          {(localSection.companyLinks || []).map((link: any, index: number) => (
-            <div key={index} className="flex gap-2">
-              <input
-                type="text"
-                value={link.name || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.companyLinks || [])];
-                  newLinks[index] = { ...link, name: e.target.value };
-                  const updated = { ...localSection, companyLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="Link name (e.g., About Us)"
-              />
-              <input
-                type="text"
-                value={link.href || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.companyLinks || [])];
-                  newLinks[index] = { ...link, href: e.target.value };
-                  const updated = { ...localSection, companyLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/about"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  const newLinks = (localSection.companyLinks || []).filter(
-                    (_: any, i: number) => i !== index
-                  );
-                  const updated = { ...localSection, companyLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="px-2 py-2 text-red-600 hover:text-red-700"
-              >
-                ×
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              const updated = {
-                ...localSection,
-                companyLinks: [
-                  ...(localSection.companyLinks || []),
-                  { name: "", href: "" },
-                ],
-              };
-              setLocalSection(updated);
-              onUpdate(updated);
-            }}
-            className="text-sm text-blue-600 hover:text-blue-700"
-          >
-            + Add Company Link
-          </button>
-        </div>
-      </div>
+      {/* You can add more fields for companyLinks, supportLinks, legalLinks, etc. as needed */}
     </div>
   );
 }
