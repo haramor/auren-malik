@@ -16,6 +16,7 @@ import {
   formatCheckpointTime,
   isInitialCheckpoint,
   type Checkpoint,
+  getInitialCheckpoint,
 } from "@/lib/checkpoint-utils";
 import {
   ChatHistoryManager,
@@ -70,6 +71,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
     const savedCheckpoints = checkpointManager.current.loadCheckpoints();
     setCheckpoints(savedCheckpoints);
+    console.log("🔍 Loaded saved checkpoints:", savedCheckpoints);
 
     // Load chat history for current page
     if (currentPage && chatHistoryManager.current) {
@@ -120,13 +122,16 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
         setMessages(messagesWithCheckpoints);
       } else {
+        console.log("🔍 No saved messages, checking for initial checkpoint...");
         // Create initial checkpoint if this is the first time editing this page
         const pageCheckpoints = savedCheckpoints.filter(
           (cp) => cp.pageId === currentPage.id
         );
+        console.log("🔍 Page checkpoints:", pageCheckpoints);
         const hasInitialCheckpoint = pageCheckpoints.some((cp) =>
           isInitialCheckpoint(cp)
         );
+        console.log("🔍 Has initial checkpoint:", hasInitialCheckpoint);
 
         if (!hasInitialCheckpoint) {
           // Capture the current page state as the initial state
@@ -224,6 +229,46 @@ const AISidebar: React.FC<AISidebarProps> = ({
       }
     }
   }, [siteId, currentPage]);
+
+  // Ensure initial checkpoint exists for current page
+  useEffect(() => {
+    if (!currentPage || !checkpointManager.current) return;
+
+    const pageCheckpoints = checkpoints.filter(
+      (cp) => cp.pageId === currentPage.id
+    );
+    const hasInitialCheckpoint = pageCheckpoints.some((cp) =>
+      isInitialCheckpoint(cp)
+    );
+
+    if (!hasInitialCheckpoint) {
+      console.log(
+        "🔍 Creating missing initial checkpoint for page:",
+        currentPage.title
+      );
+
+      // Capture the current page state as the initial state
+      const initialState = {
+        sections: currentPage.sections,
+        title: currentPage.title,
+        slug: currentPage.slug,
+        isHomePage: currentPage.isHomePage,
+      };
+
+      const initialCheckpoint = createCheckpointFromActions(
+        [],
+        `Initial state of "${currentPage.title}"`,
+        currentPage.id,
+        currentPage.title,
+        initialState
+      );
+
+      const updatedCheckpoints =
+        checkpointManager.current.addCheckpoint(initialCheckpoint);
+      setCheckpoints(updatedCheckpoints);
+      console.log("🔍 Created initial checkpoint:", initialCheckpoint);
+    }
+  }, [currentPage, checkpoints]);
 
   // Save checkpoints to localStorage whenever they change
   useEffect(() => {
@@ -625,6 +670,14 @@ const AISidebar: React.FC<AISidebarProps> = ({
     }
   };
 
+  const isInitialIntroMessage = (message: Message) => {
+    return message.content.toLowerCase().includes("initial checkpoint");
+  };
+
+  const initialCheckpointForPage = currentPage
+    ? getInitialCheckpoint(checkpoints, currentPage.id)
+    : null;
+
   return (
     <div className="flex flex-col flex-1 bg-[#181818] text-white h-full relative">
       {/* Top bar with page selector and checkpoint controls */}
@@ -761,48 +814,54 @@ const AISidebar: React.FC<AISidebarProps> = ({
       {/* Chat area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${
-                message.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
+          {messages.map((message) => {
+            const initialCP = initialCheckpointForPage;
+            const targetCheckpoint = message.checkpoint || initialCP;
+            return (
               <div
-                className={`max-w-[80%] rounded-lg px-3 py-2 ${
-                  message.role === "user"
-                    ? "bg-blue-600 text-white"
-                    : "bg-[#232323] text-gray-100"
+                key={message.id}
+                className={`flex ${
+                  message.role === "user" ? "justify-end" : "justify-start"
                 }`}
               >
-                <div className="flex items-start gap-2">
-                  {message.role === "assistant" && (
-                    <Bot className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
-                  )}
-                  <div className="whitespace-pre-wrap text-sm">
-                    {message.content}
+                <div
+                  className={`max-w-[80%] rounded-lg px-3 py-2 ${
+                    message.role === "user"
+                      ? "bg-blue-600 text-white"
+                      : "bg-[#232323] text-gray-100"
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    {message.role === "assistant" && (
+                      <Bot className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                    )}
+                    <div className="whitespace-pre-wrap text-sm">
+                      {message.content}
+                    </div>
+                    {message.role === "user" && (
+                      <User className="w-4 h-4 text-blue-200 mt-0.5 flex-shrink-0" />
+                    )}
                   </div>
-                  {message.role === "user" && (
-                    <User className="w-4 h-4 text-blue-200 mt-0.5 flex-shrink-0" />
+
+                  {/* Checkpoint button for assistant messages */}
+                  {message.role === "assistant" && targetCheckpoint && (
+                    <div className="mt-2 flex justify-end">
+                      <button
+                        onClick={() =>
+                          revertToCheckpoint(targetCheckpoint! as Checkpoint)
+                        }
+                        className="flex items-center gap-1 px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
+                        title={`Revert to: ${targetCheckpoint!.name}`}
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Restore checkpoint
+                      </button>
+                    </div>
                   )}
                 </div>
-
-                {/* Checkpoint button for assistant messages */}
-                {message.role === "assistant" && message.checkpoint && (
-                  <div className="mt-2 flex justify-end">
-                    <button
-                      onClick={() => revertToCheckpoint(message.checkpoint!)}
-                      className="flex items-center gap-1 px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
-                      title={`Revert to: ${message.checkpoint.name}`}
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      Restore checkpoint
-                    </button>
-                  </div>
-                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {isLoading && (
             <div className="flex justify-start">

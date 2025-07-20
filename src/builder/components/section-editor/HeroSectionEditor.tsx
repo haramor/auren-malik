@@ -34,6 +34,7 @@ export default function HeroSectionEditor({
             onUpdate(updated);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Welcome to Your Dream Store"
         />
       </div>
       <div>
@@ -49,6 +50,7 @@ export default function HeroSectionEditor({
           }}
           rows={3}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Shop the best products, curated just for you."
         />
       </div>
       <div>
@@ -64,6 +66,7 @@ export default function HeroSectionEditor({
             onUpdate(updated);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Shop Now"
         />
       </div>
       <div>

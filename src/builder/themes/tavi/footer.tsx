@@ -142,6 +142,7 @@ export default function TaviFooter({
             {/* Copyright */}
             <p className="text-gray-600 text-sm font-light">
               © {new Date().getFullYear()} {logo?.text}. All rights reserved.
+              Domestic sales only.
             </p>
 
             {/* Legal Links */}

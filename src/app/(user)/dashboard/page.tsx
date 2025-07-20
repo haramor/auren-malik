@@ -933,33 +933,33 @@ export default function DashboardPage() {
                   {sites.map((site) => (
                     <div
                       key={site.id}
-                      className="bg-white rounded-lg shadow-sm border overflow-hidden"
+                      className="bg-white rounded-lg shadow-sm border overflow-hidden flex flex-col h-full"
                     >
-                      <div className="p-6">
+                      <div className="p-6 flex-1 flex flex-col">
                         <div className="flex items-start justify-between mb-4">
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-1 truncate">
                               {site.title}
                             </h3>
                             <p className="text-sm text-gray-600 flex items-center">
-                              <Globe className="w-4 h-4 mr-1" />
+                              <Globe className="w-4 h-4 mr-1 flex-shrink-0" />
                               {site.isPublished ? (
                                 <a
                                   href={`https://${site.subdomain}.tryelevyn.com`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="hover:underline text-blue-600"
+                                  className="hover:underline text-blue-600 truncate"
                                 >
                                   {site.subdomain}.tryelevyn.com
                                 </a>
                               ) : (
-                                <span className="text-gray-500">
+                                <span className="text-gray-500 truncate">
                                   {site.subdomain}.tryelevyn.com
                                 </span>
                               )}
                             </p>
                           </div>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 flex-shrink-0 ml-2">
                             <span
                               className={`px-2 py-1 text-xs rounded-full ${
                                 site.isPublished
@@ -972,15 +972,18 @@ export default function DashboardPage() {
                           </div>
                         </div>
 
-                        {site.description && (
-                          <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                            {site.description}
-                          </p>
-                        )}
+                        <div className="flex-1 min-h-0">
+                          {site.description ? (
+                            <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                              {site.description}
+                            </p>
+                          ) : (
+                            <div className="h-10 mb-4"></div>
+                          )}
 
-                        <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-                          {/* <span className="capitalize">{site.template}</span> */}
-                          <span>{site.pageCount || 0} pages</span>
+                          <div className="flex items-center justify-between text-sm text-gray-500">
+                            <span>{site.pageCount || 0} pages</span>
+                          </div>
                         </div>
                       </div>
 

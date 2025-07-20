@@ -100,7 +100,9 @@ export default function MinimalistHeaderSectionEditor({
                 onUpdate(updatedSection);
               }}
               className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-              placeholder="Menu Item"
+              placeholder={
+                ["Shop", "Lookbook", "About", "Contact"][index] || "Menu Item"
+              }
             />
             <input
               type="text"
@@ -116,7 +118,10 @@ export default function MinimalistHeaderSectionEditor({
                 onUpdate(updatedSection);
               }}
               className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-              placeholder="/link"
+              placeholder={
+                ["/products", "/lookbook", "/about", "/contact"][index] ||
+                "/link"
+              }
             />
             <Button
               onClick={() => {
