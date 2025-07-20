@@ -72,7 +72,7 @@ export default function PerformanceEcommerceHeroSectionEditor({
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           rows={3}
-          placeholder="Elevate your training with premium athletic wear designed for peak performance."
+          placeholder="Engineered for athletes. Designed for you."
         />
       </div>
       <div>

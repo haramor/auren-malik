@@ -59,7 +59,7 @@ export default function MinimalistProductGridSectionEditor({
         </label>
         <input
           type="number"
-          value={localSection.maxProducts || 8}
+          value={localSection.maxProducts ?? ""}
           onChange={(e) => {
             const updatedSection = {
               ...localSection,
@@ -71,6 +71,7 @@ export default function MinimalistProductGridSectionEditor({
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           min="1"
           max="20"
+          placeholder="8"
         />
       </div>
       <div className="space-y-2">

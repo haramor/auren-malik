@@ -57,7 +57,9 @@ export default function MinimalistEcommerceHeroSectionEditor({
                     onUpdate(updatedSection);
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="Link name"
+                  placeholder={
+                    ["All", "Tops", "Bottoms", "Sale"][index] || "Link name"
+                  }
                 />
               </div>
               <div className="flex-1">
@@ -79,7 +81,14 @@ export default function MinimalistEcommerceHeroSectionEditor({
                     onUpdate(updatedSection);
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="/products"
+                  placeholder={
+                    [
+                      "/products",
+                      "/products/tops",
+                      "/products/bottoms",
+                      "/products/sale",
+                    ][index] || "/products"
+                  }
                 />
               </div>
               <button

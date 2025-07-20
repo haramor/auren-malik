@@ -35,6 +35,7 @@ export default function EcommerceHeroSectionEditor({
             onUpdate(updated);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Shop the Latest Trends"
         />
       </div>
       <div>
@@ -50,6 +51,7 @@ export default function EcommerceHeroSectionEditor({
             onUpdate(updated);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Discover new arrivals and exclusive offers."
         />
       </div>
       <div>
@@ -65,6 +67,7 @@ export default function EcommerceHeroSectionEditor({
           }}
           rows={3}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Upgrade your wardrobe with our handpicked styles."
         />
       </div>
       <div>
