@@ -113,13 +113,29 @@ HeaderProps) {
             <Menu className="h-5 w-5" />
           </Button>
           <Link href="/" className="pt-1.5">
-            {logo.src && logo.src.trim() ? (
-              <Image
-                src={logo.src}
-                alt={logo.alt}
-                width={logo.width || 110}
-                height={logo.height || 110}
-              />
+            {logo.src && /^https?:\/\//.test(logo.src.trim()) ? (
+              <div
+                style={{
+                  maxHeight: 48,
+                  maxWidth: 160,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                }}
+              >
+                <Image
+                  src={logo.src}
+                  alt={logo.alt}
+                  width={logo.width || 110}
+                  height={logo.height || 48}
+                  style={{
+                    maxHeight: "48px",
+                    maxWidth: "160px",
+                    objectFit: "contain",
+                  }}
+                />
+              </div>
             ) : (
               <div
                 className="flex items-center justify-center bg-gray-100 rounded"

@@ -25,24 +25,25 @@ function isValidSectionType(type: string): type is SectionType {
   return validTypes.includes(type as SectionType);
 }
 
-interface AIChatRequest {
-  message: string;
-  siteId: string;
-  pageId: string;
-  conversationHistory?: Array<{ role: string; content: string }>;
-  revertAction?: {
-    type: 'update_section' | 'add_section' | 'delete_section' | 'move_section' | 'update_site' | 'update_page';
-    target?: string;
-    data?: unknown;
-    description: string;
-  };
-  initialState?: {
-    sections: Section[];
-    title: string;
-    slug: string;
-    isHomePage: boolean;
-  };
-}
+// interface AIChatRequest {
+//   message: string;
+//   siteId: string;
+//   pageId: string;
+//   conversationHistory?: Array<{ role: string; content: string }>;
+//   revertAction?: {
+//     type: 'update_section' | 'add_section' | 'delete_section' | 'move_section' | 'update_site' | 'update_page';
+//     target?: string;
+//     data?: unknown;
+//     description: string;
+//   };
+//   initialState?: {
+//     sections: Section[];
+//     title: string;
+//     slug: string;
+//     isHomePage: boolean;
+//   };
+//   image?: string;
+// }
 
 interface AIChatResponse {
   reply: string;
@@ -58,6 +59,10 @@ interface AIChatResponse {
 const SYSTEM_PROMPT = `You are an AI assistant that can directly modify websites through database operations. You have complete access to the current page data, site settings, and ALL product information. You must respond with specific database changes.
 
 CRITICAL: You must ALWAYS include actions in your response when the user requests changes. Never just acknowledge - always act.
+
+IMPORTANT: If an image is provided in the user request, only attach it to fields that accept images, such as logoUrl, backgroundImage, image, or images. Do NOT attach images to text fields or unsupported fields. If unsure, ask the user for clarification.
+
+IMPORTANT: When updating a logo image, always set the logo field as an object with a src property (and optionally alt, width, height). Do NOT set logo as a string or use logoUrl. Always use logo: { src: "..." }.
 
 Your capabilities:
 1. Update existing section content (headlines, text, colors, images, buttons, etc.)
@@ -380,7 +385,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { message, siteId, pageId, conversationHistory, revertAction, initialState }: AIChatRequest = await request.json();
+    const { message, siteId, pageId, conversationHistory, revertAction, initialState, image } = await request.json();
 
     // Verify user owns the site
     const site = await db.site.findFirst({
@@ -543,13 +548,19 @@ Product ID: ${product.id}
     if (conversationHistory && conversationHistory.length > 0) {
       prompt += `CONVERSATION HISTORY:\n`;
       const recentHistory = conversationHistory.slice(-6); // Last 6 messages to save tokens
-      recentHistory.forEach((msg) => {
+      recentHistory.forEach((msg: { role: string; content: string }) => {
         prompt += `${msg.role.toUpperCase()}: ${msg.content}\n`;
       });
       prompt += `\n`;
     }
 
-    prompt += `CURRENT USER REQUEST: "${message}"\n\n`;
+    prompt += `CURRENT USER REQUEST: "${message}"
+
+`;
+    if (image) {
+      prompt += `IMAGE PROVIDED: ${image}
+Use this image for any logo or image field if requested.\n`;
+    }
     prompt += `BEFORE RESPONDING: Check the CURRENT PAGE DATA above to see what sections already exist on this page.\n`;
     prompt += `RESPOND WITH JSON ONLY - No other text. Include actions array for ANY change request.\n`;
     prompt += `Example: {"reply": "I've updated the hero headline to 'Welcome to our store'", "actions": [{"type": "update_section", "target": "section_key_here", "data": {"headline": "Welcome to our store"}}]}`;
@@ -563,12 +574,11 @@ Product ID: ${product.id}
     let aiResponse: AIChatResponse;
     try {
       // console.log('Raw AI response:', text);
-      
       // Extract JSON from response (handle cases where AI includes extra text)
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         aiResponse = JSON.parse(jsonMatch[0]);
-        // console.log('Parsed AI response:', aiResponse);
+        console.log('Parsed AI response:', JSON.stringify(aiResponse, null, 2));
       } else {
         throw new Error('No JSON found in response');
       }
@@ -578,6 +588,39 @@ Product ID: ${product.id}
       aiResponse = {
         reply: "I understand what you want to do, but I'm having trouble processing the request. Could you try rephrasing it?",
       };
+    }
+
+    // Post-process AI actions to ensure images are only attached to allowed fields and logo is always an object
+    const allowedImageFields = ["logoUrl", "backgroundImage", "image", "images", "logo", "src"];
+    let imageFieldWarning = false;
+    if (aiResponse.actions && aiResponse.actions.length > 0) {
+      for (const action of aiResponse.actions) {
+        console.log('Processing action:', JSON.stringify(action, null, 2));
+        if (action.data && typeof action.data === "object") {
+          const dataObj = action.data as Record<string, any>;
+          // Fix logoUrl -> logo: { src: logoUrl }
+          if (typeof dataObj.logoUrl === "string" && dataObj.logoUrl.startsWith("http")) {
+            dataObj.logo = { src: dataObj.logoUrl };
+            delete dataObj.logoUrl;
+          }
+          // Fix logo as string -> logo: { src: logo }
+          if (typeof dataObj.logo === "string" && dataObj.logo.startsWith("http")) {
+            dataObj.logo = { src: dataObj.logo };
+          }
+          for (const key of Object.keys(dataObj)) {
+            const value = dataObj[key];
+            if (typeof value === "string" && value.startsWith("http") && value.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)) {
+              if (!allowedImageFields.includes(key)) {
+                delete dataObj[key];
+                imageFieldWarning = true;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (imageFieldWarning) {
+      aiResponse.reply = (aiResponse.reply || "") + "\n\nNote: An image was provided, but it was only attached to allowed fields (logo, logo.src, backgroundImage, image, images, src). If you want to use the image elsewhere, please clarify.";
     }
 
     // Execute actions if provided
@@ -647,18 +690,17 @@ async function executeAction(
           const sectionIndex = sections.findIndex(s => s._key === action.target);
           
           if (sectionIndex !== -1) {
+            console.log('Before update_section:', JSON.stringify(sections[sectionIndex], null, 2));
             // Update the section with new data
             sections[sectionIndex] = { ...sections[sectionIndex], ...action.data };
-            
+            console.log('After update_section:', JSON.stringify(sections[sectionIndex], null, 2));
             // Update the page in database
             await db.page.update({
               where: { id: page.id },
               data: { sections: sections as unknown as any } // eslint-disable-line @typescript-eslint/no-explicit-any
             });
-            
             // Invalidate cache to ensure changes are reflected
             await invalidateSiteCache(siteId);
-            
             // Also invalidate public site cache
             const { Redis } = await import('@upstash/redis');
             const redis = Redis.fromEnv();
@@ -666,9 +708,12 @@ async function executeAction(
             if (siteData?.subdomain) {
               await redis.del(`public_site:${siteData.subdomain}`);
             }
-            
             // console.log('✅ Cache invalidated for site:', siteId);
+          } else {
+            console.warn('update_section: Section not found for key', action.target);
           }
+        } else {
+          console.warn('update_section: Page not found for id', pageId);
         }
       }
       break;

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   Send,
   Bot,
@@ -8,6 +8,8 @@ import {
   // Save,
   RotateCcw,
   Clock,
+  Image as ImageIcon,
+  X as XIcon,
 } from "lucide-react";
 import type { Page } from "@/types/builder";
 import {
@@ -23,9 +25,12 @@ import {
   createChatMessage,
   type ChatMessage,
 } from "@/lib/chat-history-utils";
+// import { ImageUpload } from "@/components/ui/image-upload";
+import Image from "next/image";
 
 interface Message extends ChatMessage {
   checkpoint?: Checkpoint;
+  image?: string;
 }
 
 interface AISidebarProps {
@@ -45,16 +50,19 @@ const AISidebar: React.FC<AISidebarProps> = ({
 }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
+  const [inputRows, setInputRows] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isPageDropdownOpen, setIsPageDropdownOpen] = useState(false);
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
   const [showCheckpoints, setShowCheckpoints] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const checkpointManager = useRef<CheckpointManager | null>(null);
   const chatHistoryManager = useRef<ChatHistoryManager | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [isDragActive, setIsDragActive] = useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -442,11 +450,13 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || isLoading || !currentPage) return;
+    if ((!inputValue.trim() && !uploadedImage) || isLoading || !currentPage)
+      return;
 
     const userMessage = createChatMessage("user", inputValue.trim());
     const messageWithCheckpoint: Message = {
       ...userMessage,
+      image: uploadedImage || undefined,
     };
 
     setMessages((prev) => [...prev, messageWithCheckpoint]);
@@ -457,7 +467,22 @@ const AISidebar: React.FC<AISidebarProps> = ({
     }
 
     setInputValue("");
+    setInputRows(1);
+    setUploadedImage(null);
     setIsLoading(true);
+
+    const payload = {
+      message: userMessage.content,
+      siteId,
+      pageId: currentPage.id,
+      conversationHistory: messages.map((msg) => ({
+        role: msg.role,
+        content: msg.content,
+        image: msg.image,
+      })),
+      image: uploadedImage,
+    };
+    console.log("AI Chatbot payload:", payload);
 
     try {
       const response = await fetch("/api/builder/ai-chat", {
@@ -465,15 +490,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          message: userMessage.content,
-          siteId,
-          pageId: currentPage.id,
-          conversationHistory: messages.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -677,6 +694,61 @@ const AISidebar: React.FC<AISidebarProps> = ({
   const initialCheckpointForPage = currentPage
     ? getInitialCheckpoint(checkpoints, currentPage.id)
     : null;
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const textareaLineHeight = 24; // Tailwind's leading-tight/normal for text-sm
+    const minRows = 1;
+    const maxRows = 3;
+    const previousRows = e.target.rows;
+    e.target.rows = minRows; // reset number of rows in textarea
+    const currentRows = Math.floor(e.target.scrollHeight / textareaLineHeight);
+    if (currentRows === previousRows) {
+      e.target.rows = currentRows;
+    }
+    if (currentRows >= maxRows) {
+      e.target.rows = maxRows;
+      e.target.scrollTop = e.target.scrollHeight;
+    }
+    setInputValue(e.target.value);
+    setInputRows(currentRows < maxRows ? currentRows : maxRows);
+  };
+
+  // Drag and drop handlers for image upload
+  const handleDragOver = useCallback(
+    (e: React.DragEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      if (!uploadedImage && !isLoading && !isUpdating && currentPage) {
+        setIsDragActive(true);
+      }
+    },
+    [uploadedImage, isLoading, isUpdating, currentPage]
+  );
+
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsDragActive(false);
+  }, []);
+
+  const handleDrop = useCallback(
+    async (e: React.DragEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      setIsDragActive(false);
+      if (uploadedImage || isLoading || isUpdating || !currentPage) return;
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const formData = new FormData();
+      formData.append("image", file);
+      try {
+        const result = await (
+          await import("@/actions/upload")
+        ).uploadImage(formData);
+        if (result.success && result.fileInfo?.url) {
+          setUploadedImage(result.fileInfo.url);
+        }
+      } catch {}
+    },
+    [uploadedImage, isLoading, isUpdating, currentPage]
+  );
 
   return (
     <div className="flex flex-col flex-1 bg-white text-gray-900 h-full relative">
@@ -892,31 +964,115 @@ const AISidebar: React.FC<AISidebarProps> = ({
       </div>
 
       {/* Chat input */}
-      <div className="border-t border-gray-200 bg-white p-4">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder={
-              currentPage
-                ? `Ask me to modify \"${currentPage.title}\"...`
-                : "Select a page first..."
-            }
-            className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500"
-            disabled={isLoading || isUpdating || !currentPage}
-          />
-          <button
-            type="submit"
-            disabled={
-              !inputValue.trim() || isLoading || isUpdating || !currentPage
-            }
-            className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg p-2 transition-colors text-white"
-          >
-            <Send className="w-4 h-4" />
-          </button>
+      <div className="border-t border-gray-200 bg-white p-4 pb-8 relative">
+        {/* Drag overlay covers the entire box */}
+        {isDragActive && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-gray-500/60 pointer-events-none"></div>
+        )}
+        {/* Thumbnail preview above and left-aligned */}
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col w-full relative"
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          {uploadedImage && (
+            <div className="flex w-full mb-2">
+              <div className="relative">
+                <Image
+                  src={uploadedImage}
+                  alt="preview"
+                  className="w-8 h-8 rounded object-cover border border-gray-300"
+                />
+                <button
+                  type="button"
+                  onClick={() => setUploadedImage(null)}
+                  className="absolute -top-2 -right-2 bg-white border border-gray-300 rounded-full p-1 hover:bg-gray-100 shadow"
+                  tabIndex={-1}
+                  aria-label="Remove image"
+                >
+                  <XIcon className="w-3 h-3 text-gray-500" />
+                </button>
+              </div>
+            </div>
+          )}
+          <div className="w-full">
+            <textarea
+              ref={inputRef}
+              value={inputValue}
+              onChange={handleInputChange}
+              onKeyPress={handleKeyPress}
+              placeholder={
+                currentPage
+                  ? `Ask me to modify \"${currentPage.title}\"...`
+                  : "Select a page first..."
+              }
+              className="w-full bg-white rounded-lg px-3 py-2 resize-none text-sm leading-tight min-h-[40px] max-h-[96px] overflow-auto scrollbar-hide placeholder-gray-400 shadow-none focus:outline-none"
+              disabled={isLoading || isUpdating || !currentPage}
+              rows={inputRows}
+              style={{ maxHeight: 96, overflow: "auto" }}
+            />
+          </div>
+          {/* Action buttons below chatbox */}
+          <div className="flex justify-end gap-2 mt-2">
+            <label
+              className="cursor-pointer flex items-center"
+              tabIndex={-1}
+              title={
+                uploadedImage
+                  ? "Only one image allowed per message"
+                  : "Attach image"
+              }
+            >
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={
+                  isLoading ||
+                  isUpdating ||
+                  !currentPage ||
+                  Boolean(uploadedImage)
+                }
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const formData = new FormData();
+                  formData.append("image", file);
+                  try {
+                    const result = await (
+                      await import("@/actions/upload")
+                    ).uploadImage(formData);
+                    if (result.success && result.fileInfo?.url) {
+                      setUploadedImage(result.fileInfo.url);
+                    }
+                  } catch {}
+                  e.target.value = "";
+                }}
+              />
+              <ImageIcon
+                className={`w-5 h-5 transition ${
+                  uploadedImage
+                    ? "text-gray-300 cursor-not-allowed"
+                    : "text-gray-400 hover:text-blue-500"
+                }`}
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={
+                (!inputValue.trim() && !uploadedImage) ||
+                isLoading ||
+                isUpdating ||
+                !currentPage
+              }
+              className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg p-2 transition-colors text-white flex items-center justify-center"
+              style={{ minWidth: 36, minHeight: 36 }}
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
         </form>
       </div>
     </div>
