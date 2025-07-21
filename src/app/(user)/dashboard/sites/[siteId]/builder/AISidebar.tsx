@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   Send,
   Bot,
@@ -8,6 +8,8 @@ import {
   // Save,
   RotateCcw,
   Clock,
+  Image as ImageIcon,
+  X as XIcon,
 } from "lucide-react";
 import type { Page } from "@/types/builder";
 import {
@@ -23,9 +25,12 @@ import {
   createChatMessage,
   type ChatMessage,
 } from "@/lib/chat-history-utils";
+// import { ImageUpload } from "@/components/ui/image-upload";
+import Image from "next/image";
 
 interface Message extends ChatMessage {
   checkpoint?: Checkpoint;
+  image?: string;
 }
 
 interface AISidebarProps {
@@ -45,16 +50,19 @@ const AISidebar: React.FC<AISidebarProps> = ({
 }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
+  const [inputRows, setInputRows] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isPageDropdownOpen, setIsPageDropdownOpen] = useState(false);
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
   const [showCheckpoints, setShowCheckpoints] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const checkpointManager = useRef<CheckpointManager | null>(null);
   const chatHistoryManager = useRef<ChatHistoryManager | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [isDragActive, setIsDragActive] = useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -442,11 +450,13 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputValue.trim() || isLoading || !currentPage) return;
+    if ((!inputValue.trim() && !uploadedImage) || isLoading || !currentPage)
+      return;
 
     const userMessage = createChatMessage("user", inputValue.trim());
     const messageWithCheckpoint: Message = {
       ...userMessage,
+      image: uploadedImage || undefined,
     };
 
     setMessages((prev) => [...prev, messageWithCheckpoint]);
@@ -457,7 +467,22 @@ const AISidebar: React.FC<AISidebarProps> = ({
     }
 
     setInputValue("");
+    setInputRows(1);
+    setUploadedImage(null);
     setIsLoading(true);
+
+    const payload = {
+      message: userMessage.content,
+      siteId,
+      pageId: currentPage.id,
+      conversationHistory: messages.map((msg) => ({
+        role: msg.role,
+        content: msg.content,
+        image: msg.image,
+      })),
+      image: uploadedImage,
+    };
+    console.log("AI Chatbot payload:", payload);
 
     try {
       const response = await fetch("/api/builder/ai-chat", {
@@ -465,15 +490,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          message: userMessage.content,
-          siteId,
-          pageId: currentPage.id,
-          conversationHistory: messages.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -678,22 +695,77 @@ const AISidebar: React.FC<AISidebarProps> = ({
     ? getInitialCheckpoint(checkpoints, currentPage.id)
     : null;
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const textareaLineHeight = 24; // Tailwind's leading-tight/normal for text-sm
+    const minRows = 1;
+    const maxRows = 3;
+    const previousRows = e.target.rows;
+    e.target.rows = minRows; // reset number of rows in textarea
+    const currentRows = Math.floor(e.target.scrollHeight / textareaLineHeight);
+    if (currentRows === previousRows) {
+      e.target.rows = currentRows;
+    }
+    if (currentRows >= maxRows) {
+      e.target.rows = maxRows;
+      e.target.scrollTop = e.target.scrollHeight;
+    }
+    setInputValue(e.target.value);
+    setInputRows(currentRows < maxRows ? currentRows : maxRows);
+  };
+
+  // Drag and drop handlers for image upload
+  const handleDragOver = useCallback(
+    (e: React.DragEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      if (!uploadedImage && !isLoading && !isUpdating && currentPage) {
+        setIsDragActive(true);
+      }
+    },
+    [uploadedImage, isLoading, isUpdating, currentPage]
+  );
+
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsDragActive(false);
+  }, []);
+
+  const handleDrop = useCallback(
+    async (e: React.DragEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      setIsDragActive(false);
+      if (uploadedImage || isLoading || isUpdating || !currentPage) return;
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const formData = new FormData();
+      formData.append("image", file);
+      try {
+        const result = await (
+          await import("@/actions/upload")
+        ).uploadImage(formData);
+        if (result.success && result.fileInfo?.url) {
+          setUploadedImage(result.fileInfo.url);
+        }
+      } catch {}
+    },
+    [uploadedImage, isLoading, isUpdating, currentPage]
+  );
+
   return (
-    <div className="flex flex-col flex-1 bg-[#181818] text-white h-full relative">
+    <div className="flex flex-col flex-1 bg-white text-gray-900 h-full relative">
       {/* Top bar with page selector and checkpoint controls */}
-      <div className="flex items-center px-4 py-3 border-b border-[#232323]">
+      <div className="flex items-center px-4 py-3 border-b border-gray-200 bg-white">
         <span className="font-semibold text-base flex-1">AI Assistant</span>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowCheckpoints(!showCheckpoints)}
-            className="p-1 rounded hover:bg-[#2a2a2a] transition-colors"
+            className="p-1 rounded hover:bg-gray-100 transition-colors"
             title="Checkpoints"
           >
-            <Clock className="w-4 h-4 text-blue-400" />
+            <Clock className="w-4 h-4 text-blue-500" />
           </button>
 
-          <Bot className="w-4 h-4 text-blue-400" />
-          <span className="text-xs text-gray-400">
+          <Bot className="w-4 h-4 text-blue-500" />
+          <span className="text-xs text-gray-500">
             {isLoading ? "Thinking..." : isUpdating ? "Updating..." : "Ready"}
           </span>
         </div>
@@ -701,10 +773,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
       {/* Checkpoints panel */}
       {showCheckpoints && (
-        <div className="px-4 py-2 border-b border-[#232323] bg-[#1a1a1a]">
+        <div className="px-4 py-2 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-medium">Checkpoints</h3>
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-gray-500">
               {checkpoints.filter((cp) => cp.pageId === currentPage?.id).length}
               /10
             </span>
@@ -722,8 +794,8 @@ const AISidebar: React.FC<AISidebarProps> = ({
                     key={checkpoint.id}
                     className={`flex items-center justify-between p-2 rounded text-xs ${
                       isInitialCheckpoint(checkpoint)
-                        ? "bg-[#1a3a1a] border border-green-600"
-                        : "bg-[#232323]"
+                        ? "bg-green-50 border border-green-400"
+                        : "bg-white border border-gray-200"
                     }`}
                   >
                     <div className="flex-1 min-w-0">
@@ -732,12 +804,12 @@ const AISidebar: React.FC<AISidebarProps> = ({
                           {checkpoint.name}
                         </p>
                         {isInitialCheckpoint(checkpoint) && (
-                          <span className="text-xs bg-green-600 text-white px-1 rounded">
+                          <span className="text-xs bg-green-500 text-white px-1 rounded">
                             Initial
                           </span>
                         )}
                       </div>
-                      <p className="text-gray-400 truncate">
+                      <p className="text-gray-500 truncate">
                         {checkpoint.pageTitle} •{" "}
                         {formatCheckpointTime(checkpoint.timestamp)}
                       </p>
@@ -745,17 +817,17 @@ const AISidebar: React.FC<AISidebarProps> = ({
                     <div className="flex items-center gap-1 ml-2">
                       <button
                         onClick={() => revertToCheckpoint(checkpoint)}
-                        className="p-1 rounded hover:bg-blue-600 transition-colors"
+                        className="p-1 rounded hover:bg-blue-100 transition-colors"
                         title="Revert to this checkpoint"
                       >
-                        <RotateCcw className="w-3 h-3" />
+                        <RotateCcw className="w-3 h-3 text-blue-600" />
                       </button>
                       <button
                         onClick={() => deleteCheckpoint(checkpoint.id)}
-                        className="p-1 rounded hover:bg-red-600 transition-colors"
+                        className="p-1 rounded hover:bg-red-100 transition-colors"
                         title="Delete checkpoint"
                       >
-                        <span className="text-red-400 hover:text-red-200">
+                        <span className="text-red-500 hover:text-red-700">
                           ×
                         </span>
                       </button>
@@ -768,11 +840,11 @@ const AISidebar: React.FC<AISidebarProps> = ({
       )}
 
       {/* Page selector */}
-      <div className="px-4 py-2 border-b border-[#232323]">
+      <div className="px-4 py-2 border-b border-gray-200 bg-white">
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setIsPageDropdownOpen(!isPageDropdownOpen)}
-            className="w-full flex items-center justify-between bg-[#232323] rounded-lg px-3 py-2 text-sm hover:bg-[#2a2a2a] transition-colors"
+            className="w-full flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 text-sm hover:bg-gray-100 transition-colors border border-gray-200"
           >
             <span className="truncate">
               {currentPage ? currentPage.title : "Select Page"}
@@ -785,21 +857,21 @@ const AISidebar: React.FC<AISidebarProps> = ({
           </button>
 
           {isPageDropdownOpen && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-[#232323] rounded-lg border border-[#333] z-10 max-h-48 overflow-y-auto">
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg border border-gray-200 z-10 max-h-48 overflow-y-auto shadow-lg">
               {pages.map((page) => (
                 <button
                   key={page.id}
                   onClick={() => handlePageSelect(page.id)}
-                  className={`w-full text-left px-3 py-2 text-sm hover:bg-[#2a2a2a] transition-colors ${
+                  className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-100 transition-colors ${
                     currentPage?.id === page.id
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-200"
+                      ? "bg-blue-50 text-blue-700 font-semibold"
+                      : "text-gray-900"
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span>{page.title}</span>
                     {page.isHomePage && (
-                      <span className="text-xs bg-blue-500 text-white px-1 rounded">
+                      <span className="text-xs bg-blue-100 text-blue-700 px-1 rounded">
                         Home
                       </span>
                     )}
@@ -812,7 +884,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
       </div>
 
       {/* Chat area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((message) => {
             const initialCP = initialCheckpointForPage;
@@ -825,15 +897,15 @@ const AISidebar: React.FC<AISidebarProps> = ({
                 }`}
               >
                 <div
-                  className={`max-w-[80%] rounded-lg px-3 py-2 ${
+                  className={`max-w-[80%] rounded-lg px-3 py-2 border ${
                     message.role === "user"
-                      ? "bg-blue-600 text-white"
-                      : "bg-[#232323] text-gray-100"
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-gray-900 border-gray-200"
                   }`}
                 >
                   <div className="flex items-start gap-2">
                     {message.role === "assistant" && (
-                      <Bot className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                      <Bot className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
                     )}
                     <div className="whitespace-pre-wrap text-sm">
                       {message.content}
@@ -850,7 +922,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
                         onClick={() =>
                           revertToCheckpoint(targetCheckpoint! as Checkpoint)
                         }
-                        className="flex items-center gap-1 px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
+                        className="flex items-center gap-1 px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs rounded border border-blue-200 transition-colors"
                         title={`Revert to: ${targetCheckpoint!.name}`}
                       >
                         <RotateCcw className="w-3 h-3" />
@@ -865,10 +937,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-[#232323] text-gray-100 rounded-lg px-3 py-2">
+              <div className="bg-white text-gray-900 border border-gray-200 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-4 h-4 text-blue-400" />
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                  <Bot className="w-4 h-4 text-blue-500" />
+                  <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
                   <span className="text-sm">Processing...</span>
                 </div>
               </div>
@@ -877,10 +949,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
           {isUpdating && (
             <div className="flex justify-start">
-              <div className="bg-blue-900 text-blue-100 rounded-lg px-3 py-2">
+              <div className="bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-4 h-4 text-blue-300" />
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-300" />
+                  <Bot className="w-4 h-4 text-blue-500" />
+                  <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
                   <span className="text-sm">Updating your website...</span>
                 </div>
               </div>
@@ -892,31 +964,115 @@ const AISidebar: React.FC<AISidebarProps> = ({
       </div>
 
       {/* Chat input */}
-      <div className="border-t border-[#232323] p-4">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder={
-              currentPage
-                ? `Ask me to modify "${currentPage.title}"...`
-                : "Select a page first..."
-            }
-            className="flex-1 bg-[#232323] border border-[#333] rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
-            disabled={isLoading || isUpdating || !currentPage}
-          />
-          <button
-            type="submit"
-            disabled={
-              !inputValue.trim() || isLoading || isUpdating || !currentPage
-            }
-            className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg p-2 transition-colors"
-          >
-            <Send className="w-4 h-4" />
-          </button>
+      <div className="border-t border-gray-200 bg-white p-4 pb-8 relative">
+        {/* Drag overlay covers the entire box */}
+        {isDragActive && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-gray-500/60 pointer-events-none"></div>
+        )}
+        {/* Thumbnail preview above and left-aligned */}
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col w-full relative"
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          {uploadedImage && (
+            <div className="flex w-full mb-2">
+              <div className="relative">
+                <Image
+                  src={uploadedImage}
+                  alt="preview"
+                  className="w-8 h-8 rounded object-cover border border-gray-300"
+                />
+                <button
+                  type="button"
+                  onClick={() => setUploadedImage(null)}
+                  className="absolute -top-2 -right-2 bg-white border border-gray-300 rounded-full p-1 hover:bg-gray-100 shadow"
+                  tabIndex={-1}
+                  aria-label="Remove image"
+                >
+                  <XIcon className="w-3 h-3 text-gray-500" />
+                </button>
+              </div>
+            </div>
+          )}
+          <div className="w-full">
+            <textarea
+              ref={inputRef}
+              value={inputValue}
+              onChange={handleInputChange}
+              onKeyPress={handleKeyPress}
+              placeholder={
+                currentPage
+                  ? `Ask me to modify \"${currentPage.title}\"...`
+                  : "Select a page first..."
+              }
+              className="w-full bg-white rounded-lg px-3 py-2 resize-none text-sm leading-tight min-h-[40px] max-h-[96px] overflow-auto scrollbar-hide placeholder-gray-400 shadow-none focus:outline-none"
+              disabled={isLoading || isUpdating || !currentPage}
+              rows={inputRows}
+              style={{ maxHeight: 96, overflow: "auto" }}
+            />
+          </div>
+          {/* Action buttons below chatbox */}
+          <div className="flex justify-end gap-2 mt-2">
+            <label
+              className="cursor-pointer flex items-center"
+              tabIndex={-1}
+              title={
+                uploadedImage
+                  ? "Only one image allowed per message"
+                  : "Attach image"
+              }
+            >
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={
+                  isLoading ||
+                  isUpdating ||
+                  !currentPage ||
+                  Boolean(uploadedImage)
+                }
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const formData = new FormData();
+                  formData.append("image", file);
+                  try {
+                    const result = await (
+                      await import("@/actions/upload")
+                    ).uploadImage(formData);
+                    if (result.success && result.fileInfo?.url) {
+                      setUploadedImage(result.fileInfo.url);
+                    }
+                  } catch {}
+                  e.target.value = "";
+                }}
+              />
+              <ImageIcon
+                className={`w-5 h-5 transition ${
+                  uploadedImage
+                    ? "text-gray-300 cursor-not-allowed"
+                    : "text-gray-400 hover:text-blue-500"
+                }`}
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={
+                (!inputValue.trim() && !uploadedImage) ||
+                isLoading ||
+                isUpdating ||
+                !currentPage
+              }
+              className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg p-2 transition-colors text-white flex items-center justify-center"
+              style={{ minWidth: 36, minHeight: 36 }}
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
         </form>
       </div>
     </div>
