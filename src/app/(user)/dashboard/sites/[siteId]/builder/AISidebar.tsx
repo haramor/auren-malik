@@ -679,21 +679,21 @@ const AISidebar: React.FC<AISidebarProps> = ({
     : null;
 
   return (
-    <div className="flex flex-col flex-1 bg-[#181818] text-white h-full relative">
+    <div className="flex flex-col flex-1 bg-white text-gray-900 h-full relative">
       {/* Top bar with page selector and checkpoint controls */}
-      <div className="flex items-center px-4 py-3 border-b border-[#232323]">
+      <div className="flex items-center px-4 py-3 border-b border-gray-200 bg-white">
         <span className="font-semibold text-base flex-1">AI Assistant</span>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowCheckpoints(!showCheckpoints)}
-            className="p-1 rounded hover:bg-[#2a2a2a] transition-colors"
+            className="p-1 rounded hover:bg-gray-100 transition-colors"
             title="Checkpoints"
           >
-            <Clock className="w-4 h-4 text-blue-400" />
+            <Clock className="w-4 h-4 text-blue-500" />
           </button>
 
-          <Bot className="w-4 h-4 text-blue-400" />
-          <span className="text-xs text-gray-400">
+          <Bot className="w-4 h-4 text-blue-500" />
+          <span className="text-xs text-gray-500">
             {isLoading ? "Thinking..." : isUpdating ? "Updating..." : "Ready"}
           </span>
         </div>
@@ -701,10 +701,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
       {/* Checkpoints panel */}
       {showCheckpoints && (
-        <div className="px-4 py-2 border-b border-[#232323] bg-[#1a1a1a]">
+        <div className="px-4 py-2 border-b border-gray-200 bg-gray-50">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-medium">Checkpoints</h3>
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-gray-500">
               {checkpoints.filter((cp) => cp.pageId === currentPage?.id).length}
               /10
             </span>
@@ -722,8 +722,8 @@ const AISidebar: React.FC<AISidebarProps> = ({
                     key={checkpoint.id}
                     className={`flex items-center justify-between p-2 rounded text-xs ${
                       isInitialCheckpoint(checkpoint)
-                        ? "bg-[#1a3a1a] border border-green-600"
-                        : "bg-[#232323]"
+                        ? "bg-green-50 border border-green-400"
+                        : "bg-white border border-gray-200"
                     }`}
                   >
                     <div className="flex-1 min-w-0">
@@ -732,12 +732,12 @@ const AISidebar: React.FC<AISidebarProps> = ({
                           {checkpoint.name}
                         </p>
                         {isInitialCheckpoint(checkpoint) && (
-                          <span className="text-xs bg-green-600 text-white px-1 rounded">
+                          <span className="text-xs bg-green-500 text-white px-1 rounded">
                             Initial
                           </span>
                         )}
                       </div>
-                      <p className="text-gray-400 truncate">
+                      <p className="text-gray-500 truncate">
                         {checkpoint.pageTitle} •{" "}
                         {formatCheckpointTime(checkpoint.timestamp)}
                       </p>
@@ -745,17 +745,17 @@ const AISidebar: React.FC<AISidebarProps> = ({
                     <div className="flex items-center gap-1 ml-2">
                       <button
                         onClick={() => revertToCheckpoint(checkpoint)}
-                        className="p-1 rounded hover:bg-blue-600 transition-colors"
+                        className="p-1 rounded hover:bg-blue-100 transition-colors"
                         title="Revert to this checkpoint"
                       >
-                        <RotateCcw className="w-3 h-3" />
+                        <RotateCcw className="w-3 h-3 text-blue-600" />
                       </button>
                       <button
                         onClick={() => deleteCheckpoint(checkpoint.id)}
-                        className="p-1 rounded hover:bg-red-600 transition-colors"
+                        className="p-1 rounded hover:bg-red-100 transition-colors"
                         title="Delete checkpoint"
                       >
-                        <span className="text-red-400 hover:text-red-200">
+                        <span className="text-red-500 hover:text-red-700">
                           ×
                         </span>
                       </button>
@@ -768,11 +768,11 @@ const AISidebar: React.FC<AISidebarProps> = ({
       )}
 
       {/* Page selector */}
-      <div className="px-4 py-2 border-b border-[#232323]">
+      <div className="px-4 py-2 border-b border-gray-200 bg-white">
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setIsPageDropdownOpen(!isPageDropdownOpen)}
-            className="w-full flex items-center justify-between bg-[#232323] rounded-lg px-3 py-2 text-sm hover:bg-[#2a2a2a] transition-colors"
+            className="w-full flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 text-sm hover:bg-gray-100 transition-colors border border-gray-200"
           >
             <span className="truncate">
               {currentPage ? currentPage.title : "Select Page"}
@@ -785,21 +785,21 @@ const AISidebar: React.FC<AISidebarProps> = ({
           </button>
 
           {isPageDropdownOpen && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-[#232323] rounded-lg border border-[#333] z-10 max-h-48 overflow-y-auto">
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg border border-gray-200 z-10 max-h-48 overflow-y-auto shadow-lg">
               {pages.map((page) => (
                 <button
                   key={page.id}
                   onClick={() => handlePageSelect(page.id)}
-                  className={`w-full text-left px-3 py-2 text-sm hover:bg-[#2a2a2a] transition-colors ${
+                  className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-100 transition-colors ${
                     currentPage?.id === page.id
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-200"
+                      ? "bg-blue-50 text-blue-700 font-semibold"
+                      : "text-gray-900"
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span>{page.title}</span>
                     {page.isHomePage && (
-                      <span className="text-xs bg-blue-500 text-white px-1 rounded">
+                      <span className="text-xs bg-blue-100 text-blue-700 px-1 rounded">
                         Home
                       </span>
                     )}
@@ -812,7 +812,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
       </div>
 
       {/* Chat area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((message) => {
             const initialCP = initialCheckpointForPage;
@@ -825,15 +825,15 @@ const AISidebar: React.FC<AISidebarProps> = ({
                 }`}
               >
                 <div
-                  className={`max-w-[80%] rounded-lg px-3 py-2 ${
+                  className={`max-w-[80%] rounded-lg px-3 py-2 border ${
                     message.role === "user"
-                      ? "bg-blue-600 text-white"
-                      : "bg-[#232323] text-gray-100"
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-gray-900 border-gray-200"
                   }`}
                 >
                   <div className="flex items-start gap-2">
                     {message.role === "assistant" && (
-                      <Bot className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                      <Bot className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
                     )}
                     <div className="whitespace-pre-wrap text-sm">
                       {message.content}
@@ -850,7 +850,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
                         onClick={() =>
                           revertToCheckpoint(targetCheckpoint! as Checkpoint)
                         }
-                        className="flex items-center gap-1 px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors"
+                        className="flex items-center gap-1 px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs rounded border border-blue-200 transition-colors"
                         title={`Revert to: ${targetCheckpoint!.name}`}
                       >
                         <RotateCcw className="w-3 h-3" />
@@ -865,10 +865,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-[#232323] text-gray-100 rounded-lg px-3 py-2">
+              <div className="bg-white text-gray-900 border border-gray-200 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-4 h-4 text-blue-400" />
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                  <Bot className="w-4 h-4 text-blue-500" />
+                  <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
                   <span className="text-sm">Processing...</span>
                 </div>
               </div>
@@ -877,10 +877,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
           {isUpdating && (
             <div className="flex justify-start">
-              <div className="bg-blue-900 text-blue-100 rounded-lg px-3 py-2">
+              <div className="bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-4 h-4 text-blue-300" />
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-300" />
+                  <Bot className="w-4 h-4 text-blue-500" />
+                  <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
                   <span className="text-sm">Updating your website...</span>
                 </div>
               </div>
@@ -892,7 +892,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
       </div>
 
       {/* Chat input */}
-      <div className="border-t border-[#232323] p-4">
+      <div className="border-t border-gray-200 bg-white p-4">
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <input
             ref={inputRef}
@@ -902,10 +902,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
             onKeyPress={handleKeyPress}
             placeholder={
               currentPage
-                ? `Ask me to modify "${currentPage.title}"...`
+                ? `Ask me to modify \"${currentPage.title}\"...`
                 : "Select a page first..."
             }
-            className="flex-1 bg-[#232323] border border-[#333] rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
+            className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500"
             disabled={isLoading || isUpdating || !currentPage}
           />
           <button
@@ -913,7 +913,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
             disabled={
               !inputValue.trim() || isLoading || isUpdating || !currentPage
             }
-            className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg p-2 transition-colors"
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg p-2 transition-colors text-white"
           >
             <Send className="w-4 h-4" />
           </button>
