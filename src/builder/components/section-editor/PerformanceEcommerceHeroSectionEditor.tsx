@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { PerformanceEcommerceHeroSection } from "@/types/builder";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface PerformanceEcommerceHeroSectionEditorProps {
   section: PerformanceEcommerceHeroSection;
@@ -216,6 +217,168 @@ export default function PerformanceEcommerceHeroSectionEditor({
           <option value="split">Split Layout</option>
           <option value="centered">Centered Layout</option>
         </select>
+      </div>
+
+      <div className="space-y-3">
+        <h4 className="text-sm font-medium text-gray-700">Show/Hide Sections</h4>
+        
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showBadge"
+            checked={(localSection as any).showBadge !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showBadge: e.target.checked,
+              } as any;
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showBadge" className="ml-2 text-sm text-gray-700">
+            Show Badge
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showTitle"
+            checked={(localSection as any).showTitle !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showTitle: e.target.checked,
+              } as any;
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showTitle" className="ml-2 text-sm text-gray-700">
+            Show Title
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showSubtitle"
+            checked={(localSection as any).showSubtitle !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showSubtitle: e.target.checked,
+              } as any;
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showSubtitle" className="ml-2 text-sm text-gray-700">
+            Show Subtitle
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showDescription"
+            checked={(localSection as any).showDescription !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showDescription: e.target.checked,
+              } as any;
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showDescription" className="ml-2 text-sm text-gray-700">
+            Show Description
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showPrimaryButton"
+            checked={(localSection as any).showPrimaryButton !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showPrimaryButton: e.target.checked,
+              } as any;
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showPrimaryButton" className="ml-2 text-sm text-gray-700">
+            Show Primary Button
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showSecondaryButton"
+            checked={(localSection as any).showSecondaryButton !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showSecondaryButton: e.target.checked,
+              } as any;
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showSecondaryButton" className="ml-2 text-sm text-gray-700">
+            Show Secondary Button
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showImage"
+            checked={(localSection as any).showImage !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showImage: e.target.checked,
+              } as any;
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showImage" className="ml-2 text-sm text-gray-700">
+            Show Hero Image
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <ImageUpload
+          value={(localSection as any).heroImage || ""}
+          onChange={(url) => {
+            const updatedSection = {
+              ...localSection,
+              heroImage: url,
+            } as any;
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
+          label="Hero Image (optional)"
+          className="h-32"
+          heightClass="h-24"
+          maxSizeMB={10}
+        />
       </div>
     </div>
   );

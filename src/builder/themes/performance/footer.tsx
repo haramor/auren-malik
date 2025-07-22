@@ -8,25 +8,20 @@ export default function PerformanceFooter({
   },
   description = "Unlock your potential with premium athletic wear designed for peak performance.",
   socialLinks = [],
-  companyLinks = [
-    { name: "About Us", href: "/about" },
-    { name: "Contact Us", href: "/contact" },
-  ],
-  supportLinks = [
-    { name: "Help Center", href: "/help" },
-    { name: "Size Guide", href: "/size-guide" },
-  ],
   legalLinks = [
     { name: "Privacy Policy", href: "/privacy" },
     { name: "Terms of Service", href: "/terms" },
   ],
-}: PerformanceFooterSection) {
+  showNewsletter = true,
+}: PerformanceFooterSection & {
+  showNewsletter?: boolean;
+}) {
   return (
     <footer className="bg-black text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div className={`grid grid-cols-1 ${showNewsletter ? 'md:grid-cols-2' : ''} gap-8 mb-12`}>
           {/* Brand Section */}
-          <div className="lg:col-span-1">
+          <div>
             <div className="mb-6">
               <h3 className="text-2xl font-black uppercase tracking-wider">
                 {logo?.text}
@@ -52,63 +47,27 @@ export default function PerformanceFooter({
             )}
           </div>
 
-          {/* Company Links */}
-          <div>
-            <h4 className="text-lg font-bold uppercase tracking-wide mb-6">
-              Company
-            </h4>
-            <ul className="space-y-3">
-              {companyLinks.map((link, index) => (
-                <li key={index}>
-                  <a
-                    href={link.href || "#"}
-                    className="text-gray-400 hover:text-white transition-colors duration-200 uppercase text-sm tracking-wide"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support Links */}
-          <div>
-            <h4 className="text-lg font-bold uppercase tracking-wide mb-6">
-              Support
-            </h4>
-            <ul className="space-y-3">
-              {supportLinks.map((link, index) => (
-                <li key={index}>
-                  <a
-                    href={link.href || "#"}
-                    className="text-gray-400 hover:text-white transition-colors duration-200 uppercase text-sm tracking-wide"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {/* Newsletter Signup */}
-          <div>
-            <h4 className="text-lg font-bold uppercase tracking-wide mb-6">
-              Stay Updated
-            </h4>
-            <p className="text-gray-400 text-sm mb-4">
-              Get the latest updates on new products and exclusive offers.
-            </p>
-            <div className="flex flex-col gap-3">
-              <input
-                type="email"
-                placeholder="EMAIL ADDRESS"
-                className="bg-gray-900 border border-gray-700 text-white px-4 py-3 rounded focus:outline-none focus:border-white transition-colors uppercase text-sm tracking-wide placeholder-gray-500"
-              />
-              <button className="bg-white text-black hover:bg-gray-200 font-bold py-3 px-6 uppercase tracking-wide text-sm transition-colors">
-                Subscribe
-              </button>
+          {showNewsletter && (
+            <div>
+              <h4 className="text-lg font-bold uppercase tracking-wide mb-6">
+                Stay Updated
+              </h4>
+              <p className="text-gray-400 text-sm mb-4">
+                Get the latest updates on new products and exclusive offers.
+              </p>
+              <div className="flex flex-col gap-3">
+                <input
+                  type="email"
+                  placeholder="EMAIL ADDRESS"
+                  className="bg-gray-900 border border-gray-700 text-white px-4 py-3 rounded focus:outline-none focus:border-white transition-colors uppercase text-sm tracking-wide placeholder-gray-500"
+                />
+                <button className="bg-white text-black hover:bg-gray-200 font-bold py-3 px-6 uppercase tracking-wide text-sm transition-colors">
+                  Subscribe
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Bottom Section */}
