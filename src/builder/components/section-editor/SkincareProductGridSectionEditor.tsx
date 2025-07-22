@@ -113,16 +113,18 @@ export default function SkincareProductGridSectionEditor({
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          View All Link
+          View All Page Path
         </label>
-        <LinkPicker
-          pages={pages}
-          value={localSection.viewAllLink || ""}
-          onChange={(val) => {
-            const updated = { ...localSection, viewAllLink: val };
+        <input
+          type="text"
+          value={localSection.viewAllLink || "/products"}
+          onChange={(e) => {
+            const updated = { ...localSection, viewAllLink: e.target.value };
             setLocalSection(updated);
             onUpdate(updated);
           }}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="/products"
         />
       </div>
       <div>
@@ -138,7 +140,7 @@ export default function SkincareProductGridSectionEditor({
             onUpdate(updated);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="View all"
+          placeholder="VIEW ALL"
         />
       </div>
       <div>
@@ -158,56 +160,6 @@ export default function SkincareProductGridSectionEditor({
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
           placeholder="No products available yet."
-        />
-      </div>
-      <div className="space-y-2">
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showFeaturedOnly ?? false}
-            onChange={(e) => {
-              const updated = {
-                ...localSection,
-                showFeaturedOnly: e.target.checked,
-              };
-              setLocalSection(updated);
-              onUpdate(updated);
-            }}
-            className="mr-2"
-          />
-          Show Featured Only
-        </label>
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Primary Color
-        </label>
-        <input
-          type="text"
-          value={localSection.primaryColor || ""}
-          onChange={(e) => {
-            const updated = { ...localSection, primaryColor: e.target.value };
-            setLocalSection(updated);
-            onUpdate(updated);
-          }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="#22c55e or green-600"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Secondary Color
-        </label>
-        <input
-          type="text"
-          value={localSection.secondaryColor || ""}
-          onChange={(e) => {
-            const updated = { ...localSection, secondaryColor: e.target.value };
-            setLocalSection(updated);
-            onUpdate(updated);
-          }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="#a7f3d0 or green-200"
         />
       </div>
       <div className="space-y-2">

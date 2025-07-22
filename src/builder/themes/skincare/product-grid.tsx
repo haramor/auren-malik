@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Star, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { SkincareProductGridSection } from "@/types/builder";
@@ -272,14 +272,6 @@ SkincareProductGridProps) {
                     <Heart className="w-5 h-5" />
                   </button>
                 )} */}
-
-                {showCategory && product.category && (
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-green-700 text-sm font-medium rounded-full border border-green-200/50">
-                      {product.category}
-                    </span>
-                  </div>
-                )}
               </div>
 
               <div className="p-6">
@@ -297,20 +289,6 @@ SkincareProductGridProps) {
                         return `$${(price / 100).toFixed(2)}`;
                       })()}
                     </span>
-
-                    <div className="flex items-center space-x-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${
-                            i < 4
-                              ? "text-yellow-400 fill-current"
-                              : "text-gray-300"
-                          }`}
-                        />
-                      ))}
-                      <span className="text-sm text-gray-500 ml-2">(4.8)</span>
-                    </div>
                   </div>
                 </div>
 
