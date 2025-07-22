@@ -30,6 +30,7 @@ export async function GET(_request: NextRequest) {
         where: {
           siteOwnerId: userId,
           createdAt: { gte: thirtyDaysAgo },
+          status: { in: ['PAID', 'SHIPPED', 'DELIVERED'] }, // Only count successful orders
         },
         select: {
           id: true,
@@ -44,6 +45,7 @@ export async function GET(_request: NextRequest) {
         where: {
           siteOwnerId: userId,
           createdAt: { gte: sixtyDaysAgo, lt: thirtyDaysAgo },
+          status: { in: ['PAID', 'SHIPPED', 'DELIVERED'] }, // Only count successful orders
         },
         select: {
           id: true,
@@ -57,12 +59,12 @@ export async function GET(_request: NextRequest) {
     // Calculate analytics metrics from fetched data
     const currentRevenue = currentPeriodOrders.reduce((sum, order) => sum + order.totalAmount, 0);
     const currentOrderCount = currentPeriodOrders.length;
-    const currentPendingCount = currentPeriodOrders.filter(order => order.status === 'PENDING').length;
+    const currentPendingCount = 0; // No pending orders in this filtered set
     const currentCustomerCount = new Set(currentPeriodOrders.map(order => order.customerEmail)).size;
 
     const previousRevenue = previousPeriodOrders.reduce((sum, order) => sum + order.totalAmount, 0);
     const previousOrderCount = previousPeriodOrders.length;
-    const previousPendingCount = previousPeriodOrders.filter(order => order.status === 'PENDING').length;
+    const previousPendingCount = 0; // No pending orders in this filtered set
     const previousCustomerCount = new Set(previousPeriodOrders.map(order => order.customerEmail)).size;
 
     const calculateChange = (current: number, previous: number) => {
