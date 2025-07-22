@@ -159,7 +159,7 @@ export default function SkincareProductGrid({
   viewAllLink = "/products",
   viewAllText = "View All Products",
   gridCols = 3,
-  showCategory = true,
+  // showCategory = true,
   // showWishlistButton = true,
   emptyStateMessage = "No products available yet.",
   maxProducts = 6,

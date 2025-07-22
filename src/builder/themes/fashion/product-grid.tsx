@@ -123,7 +123,7 @@ export default function FashionProductGrid({
   viewAllLink = "/products",
   viewAllText = "VIEW ALL",
   gridCols = 4,
-  showCategory = true,
+  // showCategory = true,
   // showWishlistButton = true,
   maxProducts = 8,
   products = [],

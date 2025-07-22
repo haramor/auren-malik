@@ -8,12 +8,24 @@ interface FashionEcommerceHeroSectionEditorProps {
   pages?: Page[];
 }
 
+type FashionEcommerceHeroSectionEditorState = FashionEcommerceHeroSection & {
+  showBadge?: boolean;
+  showTitle?: boolean;
+  showSubtitle?: boolean;
+  showDescription?: boolean;
+  showPrimaryButton?: boolean;
+  showSecondaryButton?: boolean;
+  showImage?: boolean;
+  heroImageUpload?: string;
+};
+
 export default function FashionEcommerceHeroSectionEditor({
   section,
   onUpdate,
-  pages = [],
-}: FashionEcommerceHeroSectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section);
+}: // pages = [],
+FashionEcommerceHeroSectionEditorProps) {
+  const [localSection, setLocalSection] =
+    useState<FashionEcommerceHeroSectionEditorState>(section);
 
   useEffect(() => {
     setLocalSection(section);
@@ -184,12 +196,12 @@ export default function FashionEcommerceHeroSectionEditor({
       </div>
       <div>
         <ImageUpload
-          value={(localSection as any).heroImageUpload || ""}
+          value={localSection.heroImageUpload || ""}
           onChange={(url) => {
             const updated = {
               ...localSection,
               heroImageUpload: url,
-            } as any;
+            };
             setLocalSection(updated);
             onUpdate(updated);
           }}
@@ -220,18 +232,20 @@ export default function FashionEcommerceHeroSectionEditor({
         </select>
       </div>
       <div className="space-y-3">
-        <h4 className="text-sm font-medium text-gray-700">Show/Hide Sections</h4>
-        
+        <h4 className="text-sm font-medium text-gray-700">
+          Show/Hide Sections
+        </h4>
+
         <div className="flex items-center">
           <input
             type="checkbox"
             id="showBadge"
-            checked={(localSection as any).showBadge !== false}
+            checked={localSection.showBadge !== false}
             onChange={(e) => {
               const updated = {
                 ...localSection,
                 showBadge: e.target.checked,
-              } as any;
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -246,12 +260,12 @@ export default function FashionEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             id="showTitle"
-            checked={(localSection as any).showTitle !== false}
+            checked={localSection.showTitle !== false}
             onChange={(e) => {
               const updated = {
                 ...localSection,
                 showTitle: e.target.checked,
-              } as any;
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -266,12 +280,12 @@ export default function FashionEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             id="showSubtitle"
-            checked={(localSection as any).showSubtitle !== false}
+            checked={localSection.showSubtitle !== false}
             onChange={(e) => {
               const updated = {
                 ...localSection,
                 showSubtitle: e.target.checked,
-              } as any;
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -286,18 +300,21 @@ export default function FashionEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             id="showDescription"
-            checked={(localSection as any).showDescription !== false}
+            checked={localSection.showDescription !== false}
             onChange={(e) => {
               const updated = {
                 ...localSection,
                 showDescription: e.target.checked,
-              } as any;
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
             className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
           />
-          <label htmlFor="showDescription" className="ml-2 text-sm text-gray-700">
+          <label
+            htmlFor="showDescription"
+            className="ml-2 text-sm text-gray-700"
+          >
             Show Description
           </label>
         </div>
@@ -306,18 +323,21 @@ export default function FashionEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             id="showPrimaryButton"
-            checked={(localSection as any).showPrimaryButton !== false}
+            checked={localSection.showPrimaryButton !== false}
             onChange={(e) => {
               const updated = {
                 ...localSection,
                 showPrimaryButton: e.target.checked,
-              } as any;
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
             className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
           />
-          <label htmlFor="showPrimaryButton" className="ml-2 text-sm text-gray-700">
+          <label
+            htmlFor="showPrimaryButton"
+            className="ml-2 text-sm text-gray-700"
+          >
             Show Primary Button
           </label>
         </div>
@@ -326,18 +346,21 @@ export default function FashionEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             id="showSecondaryButton"
-            checked={(localSection as any).showSecondaryButton !== false}
+            checked={localSection.showSecondaryButton !== false}
             onChange={(e) => {
               const updated = {
                 ...localSection,
                 showSecondaryButton: e.target.checked,
-              } as any;
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
             className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
           />
-          <label htmlFor="showSecondaryButton" className="ml-2 text-sm text-gray-700">
+          <label
+            htmlFor="showSecondaryButton"
+            className="ml-2 text-sm text-gray-700"
+          >
             Show Secondary Button
           </label>
         </div>
@@ -346,12 +369,12 @@ export default function FashionEcommerceHeroSectionEditor({
           <input
             type="checkbox"
             id="showImage"
-            checked={(localSection as any).showImage !== false}
+            checked={localSection.showImage !== false}
             onChange={(e) => {
               const updated = {
                 ...localSection,
                 showImage: e.target.checked,
-              } as any;
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}

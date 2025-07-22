@@ -2,6 +2,7 @@
 
 import { PerformanceEcommerceHeroSection } from "@/types/builder";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export default function PerformanceEcommerceHero({
   title = "UNLOCK YOUR POTENTIAL",
@@ -30,7 +31,7 @@ export default function PerformanceEcommerceHero({
   showSecondaryButton = true,
   showImage = true,
   heroImage,
-}: PerformanceEcommerceHeroSection & { 
+}: PerformanceEcommerceHeroSection & {
   showBadge?: boolean;
   showTitle?: boolean;
   showSubtitle?: boolean;
@@ -38,7 +39,6 @@ export default function PerformanceEcommerceHero({
   showPrimaryButton?: boolean;
   showSecondaryButton?: boolean;
   showImage?: boolean;
-  heroImage?: string;
 }) {
   return (
     <section
@@ -120,8 +120,12 @@ export default function PerformanceEcommerceHero({
               <div className="relative">
                 <div className="aspect-square bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg flex items-center justify-center overflow-hidden">
                   {heroImage ? (
-                    <img
-                      src={typeof heroImage === 'string' ? heroImage : heroImage.src}
+                    <Image
+                      src={
+                        typeof heroImage === "string"
+                          ? heroImage
+                          : heroImage.src
+                      }
                       alt="Hero"
                       className="w-full h-full object-cover"
                     />
@@ -134,7 +138,9 @@ export default function PerformanceEcommerceHero({
                       >
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                       </svg>
-                      <p className="text-sm uppercase tracking-wide">Hero Image</p>
+                      <p className="text-sm uppercase tracking-wide">
+                        Hero Image
+                      </p>
                     </div>
                   )}
                 </div>

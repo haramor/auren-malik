@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { SkincareProductGridSection, Page } from "@/types/builder";
 import { ProductSelector } from "../product-selector";
-import LinkPicker from "../link-picker";
+// import LinkPicker from "../link-picker";
 
 interface SkincareProductGridSectionEditorProps {
   section: SkincareProductGridSection;
@@ -13,7 +13,7 @@ interface SkincareProductGridSectionEditorProps {
 export default function SkincareProductGridSectionEditor({
   section,
   onUpdate,
-  pages = [],
+  // pages = [],
   siteId,
 }: SkincareProductGridSectionEditorProps) {
   const [localSection, setLocalSection] = useState(section);

@@ -40,6 +40,7 @@ export default function SkincareFooter({
   showInstagram?: boolean;
   showTwitter?: boolean;
   showFacebook?: boolean;
+  className?: string;
   instagramHandle?: string;
   twitterHandle?: string;
   facebookHandle?: string;
@@ -93,7 +94,10 @@ export default function SkincareFooter({
               <div className="flex space-x-4 mb-8">
                 {showInstagram && (
                   <a
-                    href={`https://instagram.com/${instagramHandle?.replace('@', '')}`}
+                    href={`https://instagram.com/${instagramHandle?.replace(
+                      "@",
+                      ""
+                    )}`}
                     className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-500 hover:text-green-600 hover:bg-green-50 transition-all duration-300 shadow-md hover:shadow-lg"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -113,7 +117,10 @@ export default function SkincareFooter({
                 )}
                 {showTwitter && (
                   <a
-                    href={`https://twitter.com/${twitterHandle?.replace('@', '')}`}
+                    href={`https://twitter.com/${twitterHandle?.replace(
+                      "@",
+                      ""
+                    )}`}
                     className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-500 hover:text-green-600 hover:bg-green-50 transition-all duration-300 shadow-md hover:shadow-lg"
                     target="_blank"
                     rel="noopener noreferrer"

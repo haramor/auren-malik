@@ -7,11 +7,33 @@ interface SkincareFooterSectionEditorProps {
   onUpdate: (section: SkincareFooterSection) => void;
 }
 
+type SkincareFooterSectionEditorState = SkincareFooterSection & {
+  showInstagram?: boolean;
+  instagramHandle?: string;
+  showTwitter?: boolean;
+  twitterHandle?: string;
+  showFacebook?: boolean;
+  facebookHandle?: string;
+  showEmail?: boolean;
+  email?: string;
+  showPhone?: boolean;
+  phone?: string;
+  showLocation?: boolean;
+  location?: string;
+  privacyText?: string;
+  privacyLink?: string;
+  termsText?: string;
+  termsLink?: string;
+  refundText?: string;
+  refundLink?: string;
+};
+
 export default function SkincareFooterSectionEditor({
   section,
   onUpdate,
 }: SkincareFooterSectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section);
+  const [localSection, setLocalSection] =
+    useState<SkincareFooterSectionEditorState>(section);
 
   useEffect(() => {
     setLocalSection(section);
@@ -72,20 +94,22 @@ export default function SkincareFooterSectionEditor({
           placeholder="Nurturing your skin with nature's finest ingredients."
         />
       </div>
-      
+
       <div className="space-y-4">
-        <h4 className="text-sm font-medium text-gray-700">Social Media Handles</h4>
-        
+        <h4 className="text-sm font-medium text-gray-700">
+          Social Media Handles
+        </h4>
+
         <div>
           <label className="flex items-center mb-2">
             <input
               type="checkbox"
-              checked={(localSection as any).showInstagram !== false}
+              checked={localSection.showInstagram !== false}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  showInstagram: e.target.checked 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  showInstagram: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -95,12 +119,12 @@ export default function SkincareFooterSectionEditor({
           </label>
           <input
             type="text"
-            value={(localSection as any).instagramHandle || ""}
+            value={localSection.instagramHandle || ""}
             onChange={(e) => {
-              const updated = { 
-                ...localSection, 
-                instagramHandle: e.target.value 
-              } as any;
+              const updated = {
+                ...localSection,
+                instagramHandle: e.target.value,
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -108,17 +132,17 @@ export default function SkincareFooterSectionEditor({
             placeholder="@yourbrand"
           />
         </div>
-        
+
         <div>
           <label className="flex items-center mb-2">
             <input
               type="checkbox"
-              checked={(localSection as any).showTwitter !== false}
+              checked={localSection.showTwitter !== false}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  showTwitter: e.target.checked 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  showTwitter: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -128,12 +152,12 @@ export default function SkincareFooterSectionEditor({
           </label>
           <input
             type="text"
-            value={(localSection as any).twitterHandle || ""}
+            value={localSection.twitterHandle || ""}
             onChange={(e) => {
-              const updated = { 
-                ...localSection, 
-                twitterHandle: e.target.value 
-              } as any;
+              const updated = {
+                ...localSection,
+                twitterHandle: e.target.value,
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -141,17 +165,17 @@ export default function SkincareFooterSectionEditor({
             placeholder="@yourbrand"
           />
         </div>
-        
+
         <div>
           <label className="flex items-center mb-2">
             <input
               type="checkbox"
-              checked={(localSection as any).showFacebook !== false}
+              checked={localSection.showFacebook !== false}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  showFacebook: e.target.checked 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  showFacebook: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -161,12 +185,12 @@ export default function SkincareFooterSectionEditor({
           </label>
           <input
             type="text"
-            value={(localSection as any).facebookHandle || ""}
+            value={localSection.facebookHandle || ""}
             onChange={(e) => {
-              const updated = { 
-                ...localSection, 
-                facebookHandle: e.target.value 
-              } as any;
+              const updated = {
+                ...localSection,
+                facebookHandle: e.target.value,
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -175,20 +199,22 @@ export default function SkincareFooterSectionEditor({
           />
         </div>
       </div>
-      
+
       <div className="space-y-4">
-        <h4 className="text-sm font-medium text-gray-700">Contact Information</h4>
-        
+        <h4 className="text-sm font-medium text-gray-700">
+          Contact Information
+        </h4>
+
         <div>
           <label className="flex items-center mb-2">
             <input
               type="checkbox"
-              checked={(localSection as any).showEmail !== false}
+              checked={localSection.showEmail !== false}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  showEmail: e.target.checked 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  showEmail: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -198,12 +224,12 @@ export default function SkincareFooterSectionEditor({
           </label>
           <input
             type="email"
-            value={(localSection as any).email || ""}
+            value={localSection.email || ""}
             onChange={(e) => {
-              const updated = { 
-                ...localSection, 
-                email: e.target.value 
-              } as any;
+              const updated = {
+                ...localSection,
+                email: e.target.value,
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -211,17 +237,17 @@ export default function SkincareFooterSectionEditor({
             placeholder="contact@yourbrand.com"
           />
         </div>
-        
+
         <div>
           <label className="flex items-center mb-2">
             <input
               type="checkbox"
-              checked={(localSection as any).showPhone !== false}
+              checked={localSection.showPhone !== false}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  showPhone: e.target.checked 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  showPhone: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -231,12 +257,12 @@ export default function SkincareFooterSectionEditor({
           </label>
           <input
             type="tel"
-            value={(localSection as any).phone || ""}
+            value={localSection.phone || ""}
             onChange={(e) => {
-              const updated = { 
-                ...localSection, 
-                phone: e.target.value 
-              } as any;
+              const updated = {
+                ...localSection,
+                phone: e.target.value,
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -244,17 +270,17 @@ export default function SkincareFooterSectionEditor({
             placeholder="(555) 123-4567"
           />
         </div>
-        
+
         <div>
           <label className="flex items-center mb-2">
             <input
               type="checkbox"
-              checked={(localSection as any).showLocation !== false}
+              checked={localSection.showLocation !== false}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  showLocation: e.target.checked 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  showLocation: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -264,12 +290,12 @@ export default function SkincareFooterSectionEditor({
           </label>
           <input
             type="text"
-            value={(localSection as any).location || ""}
+            value={localSection.location || ""}
             onChange={(e) => {
-              const updated = { 
-                ...localSection, 
-                location: e.target.value 
-              } as any;
+              const updated = {
+                ...localSection,
+                location: e.target.value,
+              };
               setLocalSection(updated);
               onUpdate(updated);
             }}
@@ -278,10 +304,10 @@ export default function SkincareFooterSectionEditor({
           />
         </div>
       </div>
-      
+
       <div className="space-y-4">
         <h4 className="text-sm font-medium text-gray-700">Legal Links</h4>
-        
+
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Privacy Policy
@@ -289,12 +315,12 @@ export default function SkincareFooterSectionEditor({
           <div className="grid grid-cols-2 gap-2">
             <input
               type="text"
-              value={(localSection as any).privacyText || "Privacy Policy"}
+              value={localSection.privacyText || "Privacy Policy"}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  privacyText: e.target.value 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  privacyText: e.target.value,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -303,12 +329,12 @@ export default function SkincareFooterSectionEditor({
             />
             <input
               type="text"
-              value={(localSection as any).privacyLink || "/privacy"}
+              value={localSection.privacyLink || "/privacy"}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  privacyLink: e.target.value 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  privacyLink: e.target.value,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -317,7 +343,7 @@ export default function SkincareFooterSectionEditor({
             />
           </div>
         </div>
-        
+
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Terms of Service
@@ -325,12 +351,12 @@ export default function SkincareFooterSectionEditor({
           <div className="grid grid-cols-2 gap-2">
             <input
               type="text"
-              value={(localSection as any).termsText || "Terms of Service"}
+              value={localSection.termsText || "Terms of Service"}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  termsText: e.target.value 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  termsText: e.target.value,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -339,12 +365,12 @@ export default function SkincareFooterSectionEditor({
             />
             <input
               type="text"
-              value={(localSection as any).termsLink || "/terms"}
+              value={localSection.termsLink || "/terms"}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  termsLink: e.target.value 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  termsLink: e.target.value,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -353,7 +379,7 @@ export default function SkincareFooterSectionEditor({
             />
           </div>
         </div>
-        
+
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Refund Policy
@@ -361,12 +387,12 @@ export default function SkincareFooterSectionEditor({
           <div className="grid grid-cols-2 gap-2">
             <input
               type="text"
-              value={(localSection as any).refundText || "Refund Policy"}
+              value={localSection.refundText || "Refund Policy"}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  refundText: e.target.value 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  refundText: e.target.value,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -375,12 +401,12 @@ export default function SkincareFooterSectionEditor({
             />
             <input
               type="text"
-              value={(localSection as any).refundLink || "/refund"}
+              value={localSection.refundLink || "/refund"}
               onChange={(e) => {
-                const updated = { 
-                  ...localSection, 
-                  refundLink: e.target.value 
-                } as any;
+                const updated = {
+                  ...localSection,
+                  refundLink: e.target.value,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}

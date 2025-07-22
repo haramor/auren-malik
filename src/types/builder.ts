@@ -333,7 +333,9 @@ export interface FashionFooterSection extends BaseSection {
         width?: number
         height?: number
     }
+    companyName?: string;
     description?: string
+    className?: string;
     socialLinks?: Array<{
         name: string
         href: string

@@ -7,11 +7,16 @@ interface PerformanceFooterSectionEditorProps {
   onUpdate: (section: PerformanceFooterSection) => void;
 }
 
+type PerformanceFooterSectionEditorState = PerformanceFooterSection & {
+  showNewsletter?: boolean;
+};
+
 export default function PerformanceFooterSectionEditor({
   section,
   onUpdate,
 }: PerformanceFooterSectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section);
+  const [localSection, setLocalSection] =
+    useState<PerformanceFooterSectionEditorState>(section);
 
   useEffect(() => {
     setLocalSection(section);
@@ -80,26 +85,31 @@ export default function PerformanceFooterSectionEditor({
           placeholder="Unlock your potential with premium athletic wear designed for peak performance."
         />
       </div>
-      
+
       <div className="space-y-3">
-        <h4 className="text-sm font-medium text-gray-700">Show/Hide Sections</h4>
-        
+        <h4 className="text-sm font-medium text-gray-700">
+          Show/Hide Sections
+        </h4>
+
         <div className="flex items-center">
           <input
             type="checkbox"
             id="showNewsletter"
-            checked={(localSection as any).showNewsletter !== false}
+            checked={localSection.showNewsletter !== false}
             onChange={(e) => {
               const updatedSection = {
                 ...localSection,
                 showNewsletter: e.target.checked,
-              } as any;
+              };
               setLocalSection(updatedSection);
               onUpdate(updatedSection);
             }}
             className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
           />
-          <label htmlFor="showNewsletter" className="ml-2 text-sm text-gray-700">
+          <label
+            htmlFor="showNewsletter"
+            className="ml-2 text-sm text-gray-700"
+          >
             Show Newsletter Signup
           </label>
         </div>
