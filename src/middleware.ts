@@ -42,7 +42,7 @@ function getClientIp(req: NextRequest): string {
   return req.ip || "unknown";
 }
 
-const mainDomainAuth = nextAuthHandler((req) => {
+const mainDomainAuth = nextAuthHandler(async (req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
 
@@ -65,6 +65,26 @@ const mainDomainAuth = nextAuthHandler((req) => {
     return; // show sign-in page
   }
 
+  // Admin route protection (both frontend and API)
+  if (nextUrl.pathname.startsWith("/admin") || nextUrl.pathname.startsWith("/api/admin")) {
+    if (!isLoggedIn) {
+      if (nextUrl.pathname.startsWith("/api/admin")) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      return NextResponse.redirect(new URL("/auth/login", nextUrl));
+    }
+
+    const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').filter(Boolean);
+    const userEmail = req.auth?.user?.email;
+    
+    if (!userEmail || !ADMIN_EMAILS.includes(userEmail)) {
+      if (nextUrl.pathname.startsWith("/api/admin")) {
+        return NextResponse.json({ error: "Unauthorized: Admin access required" }, { status: 403 });
+      }
+      return NextResponse.redirect(new URL("/dashboard", nextUrl));
+    }
+  }
+
   const isTenantSite = nextUrl.pathname.startsWith("/sites/");
   if (!isLoggedIn && !isPublicRoute && !isTenantSite) {
     // protect all non-public, non-tenant routes
@@ -75,7 +95,7 @@ const mainDomainAuth = nextAuthHandler((req) => {
 });
 
 // Main middleware function to handle subdomain routing
-export default function middleware(
+export default async function middleware(
   req: NextRequest,
   ctx: unknown
 ) {
