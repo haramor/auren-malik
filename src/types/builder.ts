@@ -415,6 +415,9 @@ export interface SkincareProductGridSection extends BaseSection {
     emptyStateMessage?: string
     maxProducts?: number
     selectedProducts?: string[]
+    showFeaturedOnly?: boolean
+    primaryColor?: string
+    secondaryColor?: string
 }
 
 export interface SkincareFooterSection extends BaseSection {
@@ -425,6 +428,7 @@ export interface SkincareFooterSection extends BaseSection {
         width?: number
         height?: number
     }
+    companyName?: string
     description?: string
     socialLinks?: Array<{
         name: string
@@ -443,6 +447,8 @@ export interface SkincareFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showSocial?: boolean
+    showNewsletter?: boolean
 }
 
 export interface FitnessHeaderSection extends BaseSection {
