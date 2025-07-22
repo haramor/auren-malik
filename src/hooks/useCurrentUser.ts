@@ -9,7 +9,8 @@ export default function useCurrentUser() {
       status: session.status, 
       user: session.data?.user ? { 
         id: session.data.user.id, 
-        email: session.data.user.email 
+        email: session.data.user.email,
+        isImpersonated: session.data.user.isImpersonated
       } : null 
     });
   }

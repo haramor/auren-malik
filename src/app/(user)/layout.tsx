@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
+import ImpersonationBanner from "@/components/ImpersonationBanner";
 
 export default async function UserLayout({
   children,
@@ -23,6 +24,7 @@ export default async function UserLayout({
 
   return (
     <div>
+      <ImpersonationBanner />
       <header className="border-b pt-3 px-6 h-fit relative bg-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
