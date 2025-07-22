@@ -219,13 +219,6 @@ export default function FashionProductGrid({
                         ♡
                       </button>
                     )} */}
-
-                    {/* Category Badge */}
-                    {showCategory && product.category && (
-                      <div className="absolute top-4 left-4 text-white px-3 py-1 text-xs font-bold uppercase tracking-wide">
-                        {product.category}
-                      </div>
-                    )}
                   </div>
 
                   {/* Product Info */}

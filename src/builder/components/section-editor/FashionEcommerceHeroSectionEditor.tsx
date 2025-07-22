@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { FashionEcommerceHeroSection, Page } from "@/types/builder";
-import LinkPicker from "../link-picker";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface FashionEcommerceHeroSectionEditorProps {
   section: FashionEcommerceHeroSection;
@@ -75,12 +75,11 @@ export default function FashionEcommerceHeroSectionEditor({
         </label>
         <input
           type="text"
-          value={localSection.badge?.text || ""}
+          value={localSection.badge?.text || "New Collection"}
           onChange={(e) => {
             const updated = {
               ...localSection,
               badge: {
-                ...localSection.badge,
                 text: e.target.value,
               },
             };
@@ -97,7 +96,7 @@ export default function FashionEcommerceHeroSectionEditor({
         </label>
         <input
           type="text"
-          value={localSection.primaryButton?.text || ""}
+          value={localSection.primaryButton?.text || "Shop Now"}
           onChange={(e) => {
             const updated = {
               ...localSection,
@@ -118,21 +117,23 @@ export default function FashionEcommerceHeroSectionEditor({
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Primary Button Link
         </label>
-        <LinkPicker
-          pages={pages}
-          value={localSection.primaryButton?.href || ""}
-          onChange={(val) => {
+        <input
+          type="text"
+          value={localSection.primaryButton?.href || "/products"}
+          onChange={(e) => {
             const updated = {
               ...localSection,
               primaryButton: {
                 ...localSection.primaryButton,
                 text: localSection.primaryButton?.text || "Shop Now",
-                href: val,
+                href: e.target.value,
               },
             };
             setLocalSection(updated);
             onUpdate(updated);
           }}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="/products"
         />
       </div>
       <div>
@@ -141,7 +142,7 @@ export default function FashionEcommerceHeroSectionEditor({
         </label>
         <input
           type="text"
-          value={localSection.secondaryButton?.text || ""}
+          value={localSection.secondaryButton?.text || "View Lookbook"}
           onChange={(e) => {
             const updated = {
               ...localSection,
@@ -160,25 +161,42 @@ export default function FashionEcommerceHeroSectionEditor({
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Hero Image URL
+          Secondary Button Link
         </label>
         <input
           type="text"
-          value={localSection.heroImage?.src || ""}
+          value={localSection.secondaryButton?.href || "/lookbook"}
           onChange={(e) => {
             const updated = {
               ...localSection,
-              heroImage: {
-                ...localSection.heroImage,
-                src: e.target.value,
-                alt: localSection.heroImage?.alt || "Fashion hero image",
+              secondaryButton: {
+                ...localSection.secondaryButton,
+                text: localSection.secondaryButton?.text || "View Lookbook",
+                href: e.target.value,
               },
             };
             setLocalSection(updated);
             onUpdate(updated);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="/fashion-hero.jpg"
+          placeholder="/lookbook"
+        />
+      </div>
+      <div>
+        <ImageUpload
+          value={(localSection as any).heroImageUpload || ""}
+          onChange={(url) => {
+            const updated = {
+              ...localSection,
+              heroImageUpload: url,
+            } as any;
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
+          label="Hero Image (Upload)"
+          className="h-32"
+          heightClass="h-24"
+          maxSizeMB={10}
         />
       </div>
       <div>
@@ -201,8 +219,150 @@ export default function FashionEcommerceHeroSectionEditor({
           <option value="centered">Centered</option>
         </select>
       </div>
-      <div className="space-y-2">
-        <label className="flex items-center">
+      <div className="space-y-3">
+        <h4 className="text-sm font-medium text-gray-700">Show/Hide Sections</h4>
+        
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showBadge"
+            checked={(localSection as any).showBadge !== false}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                showBadge: e.target.checked,
+              } as any;
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showBadge" className="ml-2 text-sm text-gray-700">
+            Show Badge
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showTitle"
+            checked={(localSection as any).showTitle !== false}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                showTitle: e.target.checked,
+              } as any;
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showTitle" className="ml-2 text-sm text-gray-700">
+            Show Title
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showSubtitle"
+            checked={(localSection as any).showSubtitle !== false}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                showSubtitle: e.target.checked,
+              } as any;
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showSubtitle" className="ml-2 text-sm text-gray-700">
+            Show Subtitle
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showDescription"
+            checked={(localSection as any).showDescription !== false}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                showDescription: e.target.checked,
+              } as any;
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showDescription" className="ml-2 text-sm text-gray-700">
+            Show Description
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showPrimaryButton"
+            checked={(localSection as any).showPrimaryButton !== false}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                showPrimaryButton: e.target.checked,
+              } as any;
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showPrimaryButton" className="ml-2 text-sm text-gray-700">
+            Show Primary Button
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showSecondaryButton"
+            checked={(localSection as any).showSecondaryButton !== false}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                showSecondaryButton: e.target.checked,
+              } as any;
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showSecondaryButton" className="ml-2 text-sm text-gray-700">
+            Show Secondary Button
+          </label>
+        </div>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showImage"
+            checked={(localSection as any).showImage !== false}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                showImage: e.target.checked,
+              } as any;
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label htmlFor="showImage" className="ml-2 text-sm text-gray-700">
+            Show Hero Image
+          </label>
+        </div>
+
+        <div className="flex items-center">
           <input
             type="checkbox"
             checked={localSection.showGlowEffects ?? true}
@@ -214,10 +374,12 @@ export default function FashionEcommerceHeroSectionEditor({
               setLocalSection(updated);
               onUpdate(updated);
             }}
-            className="mr-2"
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
           />
-          Show Glow Effects
-        </label>
+          <label className="ml-2 text-sm text-gray-700">
+            Show Glow Effects
+          </label>
+        </div>
       </div>
     </div>
   );
