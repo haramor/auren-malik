@@ -31,6 +31,7 @@ import Image from "next/image";
 interface Message extends ChatMessage {
   checkpoint?: Checkpoint;
   image?: string;
+  thinking?: string;
 }
 
 interface AISidebarProps {
@@ -56,6 +57,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
   const [isPageDropdownOpen, setIsPageDropdownOpen] = useState(false);
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
   const [showCheckpoints, setShowCheckpoints] = useState(false);
+  const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -470,6 +472,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
     setInputRows(1);
     setUploadedImage(null);
     setIsLoading(true);
+    setThinkingMessage(null);
 
     const payload = {
       message: userMessage.content,
@@ -498,6 +501,14 @@ const AISidebar: React.FC<AISidebarProps> = ({
       }
 
       const data = await response.json();
+
+      // Show thinking output if available
+      if (data.thinking) {
+        setThinkingMessage(data.thinking);
+        // Keep thinking message visible for a moment before showing the full response
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        setThinkingMessage(null);
+      }
 
       // If actions were performed, create a checkpoint and trigger site update
       let createdCheckpoint: Checkpoint | undefined;
@@ -542,6 +553,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
       const assistantMessageWithCheckpoint: Message = {
         ...assistantMessage,
         checkpoint: createdCheckpoint,
+        thinking: data.thinking,
       };
 
       setMessages((prev) => [...prev, assistantMessageWithCheckpoint]);
@@ -552,6 +564,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
       }
     } catch (error) {
       console.error("AI Chat error:", error);
+      setThinkingMessage(null); // Clear thinking message on error
       const errorMessage = createChatMessage(
         "assistant",
         "Sorry, I encountered an error while processing your request. Please try again."
@@ -567,6 +580,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
       }
     } finally {
       setIsLoading(false);
+      setThinkingMessage(null); // Ensure thinking message is cleared
     }
   };
 
@@ -937,11 +951,31 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-white text-gray-900 border border-gray-200 rounded-lg px-3 py-2">
-                <div className="flex items-center gap-2">
-                  <Bot className="w-4 h-4 text-blue-500" />
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
-                  <span className="text-sm">Processing...</span>
+              <div className="bg-white text-gray-900 border border-gray-200 rounded-lg px-3 py-2 max-w-[80%]">
+                <div className="flex items-start gap-2">
+                  <Bot className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    {thinkingMessage ? (
+                      <div className="text-sm">
+                        <div className="whitespace-pre-wrap text-gray-700 mb-2">
+                          {thinkingMessage}
+                        </div>
+                        <div className="flex items-center gap-2 text-blue-600">
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span className="text-xs">
+                            Generating response...
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                        <span className="text-sm">
+                          Analyzing your request...
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
