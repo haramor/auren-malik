@@ -20,6 +20,8 @@ interface MinimalistHeaderProps {
   }>;
   showCart?: boolean;
   showSocial?: boolean;
+  showInstagram?: boolean;
+  showTwitter?: boolean;
   instagramHandle?: string;
   twitterHandle?: string;
   isPreview?: boolean;
@@ -29,20 +31,25 @@ interface MinimalistHeaderProps {
 export default function MinimalistHeader({
   title = "Minimalist",
   logo,
-  navigation = [
-    { name: "Shop", href: "/products" },
-    { name: "Lookbook", href: "/lookbook" },
-    { name: "About", href: "/about" },
-    { name: "Contact", href: "/contact" },
-  ],
+  navigation,
   showCart = true,
   showSocial = true,
+  showInstagram = true,
+  showTwitter = true,
   instagramHandle = "",
   twitterHandle = "",
   isPreview = false,
   className = "",
 }: MinimalistHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  
+  // Use default navigation if none provided or empty
+  const navItems = navigation && navigation.length > 0 ? navigation : [
+    { name: "Shop", href: "/products" },
+    { name: "Lookbook", href: "/lookbook" },
+    { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
+  ];
   const params = useParams();
   const subdomain = params?.subdomain as string;
   const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
@@ -57,7 +64,7 @@ export default function MinimalistHeader({
           <div className="flex items-center justify-between h-16 lg:grid lg:grid-cols-3">
           {/* Left Navigation - Desktop */}
           <nav className="hidden lg:flex items-center space-x-8">
-            {navigation.map((item) => (
+            {navItems.map((item) => (
               isPreview ? (
                 <Link
                   key={item.name}
@@ -120,52 +127,55 @@ export default function MinimalistHeader({
 
           {/* Right Actions - Desktop */}
           <div className="hidden lg:flex items-center justify-end space-x-4">
-            {showSocial && (
+            {showInstagram && (
               <>
                 {isPreview ? (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2"
-                      asChild
-                    >
-                      <Link href={instagramHandle ? `https://instagram.com/${instagramHandle}` : "https://instagram.com"} target="_blank" rel="noopener noreferrer">
-                        <Instagram className="w-4 h-4" />
-                      </Link>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2"
-                      asChild
-                    >
-                      <Link href={twitterHandle ? `https://twitter.com/${twitterHandle}` : "https://twitter.com"} target="_blank" rel="noopener noreferrer">
-                        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                          <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
-                        </svg>
-                      </Link>
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2 cursor-default"
-                    >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2"
+                    asChild
+                  >
+                    <Link href={instagramHandle ? `https://instagram.com/${instagramHandle}` : "https://instagram.com"} target="_blank" rel="noopener noreferrer">
                       <Instagram className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2 cursor-default"
-                    >
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2 cursor-default"
+                  >
+                    <Instagram className="w-4 h-4" />
+                  </Button>
+                )}
+              </>
+            )}
+            {showTwitter && (
+              <>
+                {isPreview ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2"
+                    asChild
+                  >
+                    <Link href={twitterHandle ? `https://twitter.com/${twitterHandle}` : "https://twitter.com"} target="_blank" rel="noopener noreferrer">
                       <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                         <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
                       </svg>
-                    </Button>
-                  </>
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 p-2 cursor-default"
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                      <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                    </svg>
+                  </Button>
                 )}
               </>
             )}
@@ -203,7 +213,7 @@ export default function MinimalistHeader({
         {isMenuOpen && (
           <div className="lg:hidden py-4 border-t border-gray-100">
             <nav className="flex flex-col space-y-3">
-              {navigation.map((item) => (
+              {navItems.map((item) => (
                 isPreview ? (
                   <Link
                     key={item.name}
@@ -227,56 +237,59 @@ export default function MinimalistHeader({
                 )
               ))}
               <div className="flex items-center justify-center space-x-4 pt-4 border-t border-gray-100">
-                {showSocial && (
+                {showInstagram && (
                   <>
                     {isPreview ? (
-                      <>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                          asChild
-                        >
-                          <Link href={instagramHandle ? `https://instagram.com/${instagramHandle}` : "https://instagram.com"} target="_blank" rel="noopener noreferrer">
-                            <Instagram className="w-4 h-4 mr-2" />
-                            Instagram
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                          asChild
-                        >
-                          <Link href={twitterHandle ? `https://twitter.com/${twitterHandle}` : "https://twitter.com"} target="_blank" rel="noopener noreferrer">
-                            <svg className="w-4 h-4 mr-2 fill-current" viewBox="0 0 24 24">
-                              <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
-                            </svg>
-                            Twitter
-                          </Link>
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 cursor-default"
-                        >
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                        asChild
+                      >
+                        <Link href={instagramHandle ? `https://instagram.com/${instagramHandle}` : "https://instagram.com"} target="_blank" rel="noopener noreferrer">
                           <Instagram className="w-4 h-4 mr-2" />
                           Instagram
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 cursor-default"
-                        >
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 cursor-default"
+                      >
+                        <Instagram className="w-4 h-4 mr-2" />
+                        Instagram
+                      </Button>
+                    )}
+                  </>
+                )}
+                {showTwitter && (
+                  <>
+                    {isPreview ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                        asChild
+                      >
+                        <Link href={twitterHandle ? `https://twitter.com/${twitterHandle}` : "https://twitter.com"} target="_blank" rel="noopener noreferrer">
                           <svg className="w-4 h-4 mr-2 fill-current" viewBox="0 0 24 24">
                             <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
                           </svg>
                           Twitter
-                        </Button>
-                      </>
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 cursor-default"
+                      >
+                        <svg className="w-4 h-4 mr-2 fill-current" viewBox="0 0 24 24">
+                          <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.60a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                        </svg>
+                        Twitter
+                      </Button>
                     )}
                   </>
                 )}

@@ -769,6 +769,8 @@ export interface MinimalistHeaderSection extends BaseSection {
     }>
     showCart?: boolean
     showSocial?: boolean
+    showInstagram?: boolean
+    showTwitter?: boolean
     instagramHandle?: string
     twitterHandle?: string
 }
