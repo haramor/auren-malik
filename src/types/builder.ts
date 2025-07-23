@@ -870,6 +870,7 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
     textColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    showTitle?: boolean
     showBadge?: boolean
     showSubtitle?: boolean
     showDescription?: boolean
@@ -923,6 +924,8 @@ export interface DrinksFooterSection extends BaseSection {
         description?: string
     }
     copyright?: string
+    showLogoText?: boolean
+    showDescription?: boolean
     showNewsletter?: boolean
     showSocialLinks?: boolean
     showCompanyLinks?: boolean

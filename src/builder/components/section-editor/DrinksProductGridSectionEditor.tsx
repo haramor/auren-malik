@@ -22,9 +22,27 @@ export default function DrinksProductGridSectionEditor({
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Section Title
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Section Title
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showTitle !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showTitle: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <input
           type="text"
           value={localSection.title || ""}
@@ -42,9 +60,27 @@ export default function DrinksProductGridSectionEditor({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Description
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Description
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showDescription !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showDescription: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <textarea
           value={localSection.description || ""}
           onChange={(e) => {
@@ -114,43 +150,57 @@ export default function DrinksProductGridSectionEditor({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          View All Button Text
-        </label>
-        <input
-          type="text"
-          value={localSection.viewAllText || ""}
-          onChange={(e) => {
-            const updatedSection = {
-              ...localSection,
-              viewAllText: e.target.value,
-            };
-            setLocalSection(updatedSection);
-            onUpdate(updatedSection);
-          }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="VIEW ALL FLAVORS"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          View All Button Link
-        </label>
-        <input
-          type="text"
-          value={localSection.viewAllLink || ""}
-          onChange={(e) => {
-            const updatedSection = {
-              ...localSection,
-              viewAllLink: e.target.value,
-            };
-            setLocalSection(updatedSection);
-            onUpdate(updatedSection);
-          }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="/shop"
-        />
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            View All Button
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showViewAllButton !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showViewAllButton: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
+        <div className="space-y-2">
+          <input
+            type="text"
+            value={localSection.viewAllText || ""}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                viewAllText: e.target.value,
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="VIEW ALL FLAVORS"
+          />
+          <input
+            type="text"
+            value={localSection.viewAllLink || ""}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                viewAllLink: e.target.value,
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="/shop"
+          />
+        </div>
       </div>
 
       <div>
@@ -173,73 +223,6 @@ export default function DrinksProductGridSectionEditor({
         />
       </div>
 
-      <div className="space-y-2">
-        <h4 className="text-sm font-medium text-gray-700 mb-2">Display Options</h4>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showTitle ?? true}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showTitle: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show Section Title
-        </label>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showDescription ?? true}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showDescription: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show Description
-        </label>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showViewAllButton ?? true}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showViewAllButton: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show View All Button
-        </label>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showCategory ?? false}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showCategory: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show Product Categories
-        </label>
-      </div>
       
       {siteId && (
         <div>
