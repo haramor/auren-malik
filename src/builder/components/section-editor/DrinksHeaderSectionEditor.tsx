@@ -20,7 +20,7 @@ export default function DrinksHeaderSectionEditor({
       { name: "ABOUT", href: "/about" },
       { name: "CONTACT", href: "/contact" },
     ];
-    
+
     // If section has no navigation or empty navigation, initialize with defaults
     if (!section.navigation || section.navigation.length === 0) {
       const updatedSection = {
@@ -33,7 +33,7 @@ export default function DrinksHeaderSectionEditor({
     } else {
       setLocalSection(section);
     }
-  }, [section]);
+  }, [section, onUpdate]);
 
   // Navigation menu logic with defaults
   const currentNav =

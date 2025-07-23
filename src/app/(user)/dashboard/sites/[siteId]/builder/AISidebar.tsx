@@ -59,6 +59,9 @@ const AISidebar: React.FC<AISidebarProps> = ({
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
   const [showCheckpoints, setShowCheckpoints] = useState(false);
   const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
+  const [showThinking, setShowThinking] = useState(true);
+  const [userAnalysis, setUserAnalysis] = useState<string | null>(null);
+  const [showUpdatingLabel, setShowUpdatingLabel] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -74,6 +77,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [isLoading, thinkingMessage]);
 
   // Initialize checkpoint manager and load checkpoints
   useEffect(() => {
@@ -305,27 +312,15 @@ const AISidebar: React.FC<AISidebarProps> = ({
     };
   }, []);
 
-  // const createCheckpoint = (
-  //   changes: Checkpoint["changes"],
-  //   description: string
-  // ) => {
-  //   if (!currentPage || !checkpointManager.current) return;
-
-  //   const checkpoint = createCheckpointFromActions(
-  //     changes.map((change) => ({
-  //       type: change.type,
-  //       target: change.target,
-  //       data: change.data,
-  //     })),
-  //     description,
-  //     currentPage.id,
-  //     currentPage.title
-  //   );
-
-  //   const updatedCheckpoints =
-  //     checkpointManager.current.addCheckpoint(checkpoint);
-  //   setCheckpoints(updatedCheckpoints);
-  // };
+  useEffect(() => {
+    if (isUpdating) {
+      setShowUpdatingLabel(true);
+    } else {
+      // Keep the label for 1s after updating finishes
+      const timeout = setTimeout(() => setShowUpdatingLabel(false), 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [isUpdating]);
 
   const revertToCheckpoint = async (checkpoint: Checkpoint) => {
     const isInitial = isInitialCheckpoint(checkpoint);
@@ -473,7 +468,10 @@ const AISidebar: React.FC<AISidebarProps> = ({
     setInputRows(1);
     setUploadedImage(null);
     setIsLoading(true);
-    setThinkingMessage(null);
+    // Show immediate thinking placeholder
+    setThinkingMessage("Analyzing your request...");
+    setUserAnalysis(null); // Clear user analysis when new message is sent
+    setShowThinking(true);
 
     const payload = {
       message: userMessage.content,
@@ -505,10 +503,18 @@ const AISidebar: React.FC<AISidebarProps> = ({
 
       // Show thinking output if available
       if (data.thinking) {
-        setThinkingMessage(data.thinking);
-        // Keep thinking message visible for a moment before showing the full response
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        setThinkingMessage(`## Analysis\n${data.thinking}`);
+        setUserAnalysis(data.userAnalysis || null);
+        setShowThinking(true);
+        // Keep thinking message visible for at least 5 seconds
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // Wait until both isLoading and isUpdating are false
+        while (isLoading || isUpdating) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
         setThinkingMessage(null);
+        setUserAnalysis(null);
+        setShowThinking(true); // Keep it open for next time
       }
 
       // If actions were performed, create a checkpoint and trigger site update
@@ -965,23 +971,42 @@ const AISidebar: React.FC<AISidebarProps> = ({
               </div>
             );
           })}
-          {/* Show thinking as an assistant message bubble at the end while loading */}
-          {isLoading && thinkingMessage && (
-            <div className="flex justify-start">
-              <div className="max-w-[80%] rounded-lg px-3 py-2 border bg-white text-gray-900 border-gray-200">
-                <div className="flex items-start gap-2">
-                  <Bot className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                  <div className="whitespace-pre-wrap text-sm">
-                    <div className="prose prose-sm text-gray-700">
-                      <ReactMarkdown>{thinkingMessage}</ReactMarkdown>
+          {/* Show thinking as an assistant message bubble at the end while loading or updating */}
+          {thinkingMessage &&
+            (isLoading || isUpdating || showUpdatingLabel) && (
+              <div className="flex justify-start">
+                <div className="max-w-[80%] rounded-lg px-3 py-2 border bg-white text-gray-900 border-gray-200">
+                  <div className="flex items-start gap-2">
+                    <Bot className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                    <div className="flex-1">
+                      <button
+                        className="flex items-center gap-1 text-xs text-black mb-2 hover:underline"
+                        onClick={() => setShowThinking((v) => !v)}
+                      >
+                        {showUpdatingLabel
+                          ? "Updating your website"
+                          : "Show thinking"}
+                        <ChevronDown
+                          className={`w-3 h-3 transition-transform ${
+                            showThinking ? "" : "rotate-180"
+                          }`}
+                        />
+                      </button>
+                      {showThinking && (
+                        <div className="text-xs text-gray-700">
+                          <ReactMarkdown>
+                            {userAnalysis || thinkingMessage}
+                          </ReactMarkdown>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {isUpdating && (
+          {/* Remove isUpdating bubble, only show analysis and final message */}
+          {/* {isUpdating && (
             <div className="flex justify-start">
               <div className="bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
@@ -991,7 +1016,7 @@ const AISidebar: React.FC<AISidebarProps> = ({
                 </div>
               </div>
             </div>
-          )}
+          )} */}
 
           <div ref={messagesEndRef} />
         </div>
@@ -1018,6 +1043,8 @@ const AISidebar: React.FC<AISidebarProps> = ({
                   src={uploadedImage}
                   alt="preview"
                   className="w-8 h-8 rounded object-cover border border-gray-300"
+                  width={32}
+                  height={32}
                 />
                 <button
                   type="button"

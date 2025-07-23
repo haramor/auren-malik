@@ -226,7 +226,7 @@ IMPORTANT: If an image is provided in the user request, only attach it to fields
 IMPORTANT: When updating a logo image, always set the logo field as an object with a src property (and optionally alt, width, height). Do NOT set logo as a string or use logoUrl. Always use logo: { src: "..." }.`;
 
 // Intent detection function
-async function detectIntent(message: string): Promise<IntentResult> {
+async function detectIntent(message: string): Promise<IntentResult & { userAnalysis?: string }> {
   const intentPrompt = `Analyze this user message and determine their intent for website building. Return JSON only.
 
 User message: "${message}"
@@ -251,6 +251,8 @@ Extract entities like:
 
 Provide a confidence score (0-1) and a brief thinking explanation.
 
+Additionally, provide a field called 'userAnalysis' which is a short, positive, user-facing summary of your understanding of the user's request, written in a friendly and affirming tone. This should make the user feel understood and supported, and reflect that you know what they want. Never seem confused or ask for more clarification.
+
 Response format:
 {
   "intents": ["intent1", "intent2"],
@@ -260,7 +262,8 @@ Response format:
     "color_value": "blue"
   },
   "confidence": 0.9,
-  "thinking": "User wants to add a hero section and make the background blue"
+  "thinking": "User wants to add a hero section and make the background blue",
+  "userAnalysis": "Great request! You're looking to add a hero section and update the background color to blue. I'll help you make your site look fantastic!"
 }
 
 JSON only, no other text:`;
@@ -280,7 +283,11 @@ JSON only, no other text:`;
   } catch (error) {
     console.error('Intent detection failed:', error);
     // Fallback to simple keyword detection
-    return detectIntentFallback(message);
+    const fallback = detectIntentFallback(message);
+    return {
+      ...fallback,
+      userAnalysis: "Great request! I'm here to help you with your website update."
+    };
   }
 }
 
@@ -477,6 +484,7 @@ interface AIChatResponse {
     targetIndex?: number;
   }>;
   thinking?: string; // Add thinking output
+  userAnalysis?: string; // Add user-facing analysis
 }
 
 export async function POST(request: NextRequest) {
@@ -715,24 +723,12 @@ Use this image for any logo or image field if requested.\n`;
     }
 
     // Add structured thinking output to the response
-    const thinkingOutput = `🧠 **Analyzing your request...**
+    const thinkingOutput = `**Understanding the User's Intent**
 
-**Detected Intent(s):** ${intentResult.intents.join(', ')}
-**Confidence:** ${Math.round(intentResult.confidence * 100)}%
-**Analysis:** ${intentResult.thinking}
-
-${intentResult.entities && Object.keys(intentResult.entities).length > 0 ? 
-  `**Extracted Details:**
-${Object.entries(intentResult.entities)
-  .filter(([_, value]) => value !== undefined)
-  .map(([key, value]) => `  • ${key.replace('_', ' ')}: ${value}`)
-  .join('\n')}` : ''}
-
----
-
-`;
+${intentResult.thinking}`;
 
     aiResponse.thinking = thinkingOutput;
+    aiResponse.userAnalysis = intentResult.userAnalysis;
 
     // Post-process AI actions to ensure images are only attached to allowed fields and logo is always an object
     const allowedImageFields = ["logoUrl", "backgroundImage", "image", "images", "logo", "src"];

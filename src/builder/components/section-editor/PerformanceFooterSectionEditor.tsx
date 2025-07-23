@@ -23,24 +23,24 @@ export default function PerformanceFooterSectionEditor({
       { name: "Privacy Policy", href: "/privacy" },
       { name: "Terms of Service", href: "/terms" },
     ];
-    
+
     // Initialize defaults if section is missing values
     let needsUpdate = false;
     const updatedSection = { ...section };
-    
+
     // Initialize legal links if empty
     if (!updatedSection.legalLinks || updatedSection.legalLinks.length === 0) {
       updatedSection.legalLinks = defaultLegalLinks;
       needsUpdate = true;
     }
-    
+
     if (needsUpdate) {
       setLocalSection(updatedSection);
       setTimeout(() => onUpdate(updatedSection), 0);
     } else {
       setLocalSection(section);
     }
-  }, [section]);
+  }, [section, onUpdate]);
 
   return (
     <div className="space-y-4">

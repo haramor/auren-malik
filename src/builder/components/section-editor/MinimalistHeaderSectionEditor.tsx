@@ -21,7 +21,7 @@ export default function MinimalistHeaderSectionEditor({
       { name: "About", href: "/about" },
       { name: "Contact", href: "/contact" },
     ];
-    
+
     // If section has no navigation or empty navigation, initialize with defaults
     if (!section.navigation || section.navigation.length === 0) {
       const updatedSection = {
@@ -33,7 +33,7 @@ export default function MinimalistHeaderSectionEditor({
     } else {
       setLocalSection(section);
     }
-  }, [section]);
+  }, [section, onUpdate]);
 
   // Navigation menu logic
   const currentNav =

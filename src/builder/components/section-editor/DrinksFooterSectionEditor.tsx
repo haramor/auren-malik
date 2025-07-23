@@ -27,18 +27,18 @@ export default function DrinksFooterSectionEditor({
 
   useEffect(() => {
     const defaultLegalLinks = [
-      { name: 'Privacy Policy', href: '/privacy' },
-      { name: 'Terms of Service', href: '/terms' },
-      { name: 'Cookie Policy', href: '/cookies' }
+      { name: "Privacy Policy", href: "/privacy" },
+      { name: "Terms of Service", href: "/terms" },
+      { name: "Cookie Policy", href: "/cookies" },
     ];
-    
+
     const defaultSocialLinks = [
-      { name: 'Instagram', href: '#', icon: 'instagram' },
-      { name: 'Twitter', href: '#', icon: 'twitter' },
-      { name: 'Facebook', href: '#', icon: 'facebook' },
-      { name: 'YouTube', href: '#', icon: 'youtube' }
+      { name: "Instagram", href: "#", icon: "instagram" },
+      { name: "Twitter", href: "#", icon: "twitter" },
+      { name: "Facebook", href: "#", icon: "facebook" },
+      { name: "YouTube", href: "#", icon: "youtube" },
     ];
-    
+
     // If section has no legal links, initialize with defaults
     if (!section.legalLinks || section.legalLinks.length === 0) {
       const updatedSection = {
@@ -53,7 +53,7 @@ export default function DrinksFooterSectionEditor({
     } else {
       setLocalSection(section);
     }
-  }, [section]);
+  }, [section, onUpdate]);
 
   return (
     <div className="space-y-6">
@@ -67,7 +67,10 @@ export default function DrinksFooterSectionEditor({
               type="checkbox"
               checked={localSection.showLogoText !== false}
               onChange={(e) => {
-                const updated = { ...localSection, showLogoText: e.target.checked };
+                const updated = {
+                  ...localSection,
+                  showLogoText: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -126,7 +129,10 @@ export default function DrinksFooterSectionEditor({
               type="checkbox"
               checked={localSection.showDescription !== false}
               onChange={(e) => {
-                const updated = { ...localSection, showDescription: e.target.checked };
+                const updated = {
+                  ...localSection,
+                  showDescription: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -158,7 +164,10 @@ export default function DrinksFooterSectionEditor({
               type="checkbox"
               checked={localSection.showSocialLinks !== false}
               onChange={(e) => {
-                const updated = { ...localSection, showSocialLinks: e.target.checked };
+                const updated = {
+                  ...localSection,
+                  showSocialLinks: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -168,67 +177,71 @@ export default function DrinksFooterSectionEditor({
           </label>
         </div>
         <div className="space-y-2">
-          {(localSection.socialLinks || []).map((link: SocialLink, index: number) => (
-            <div key={index} className="flex gap-2">
-              <input
-                type="text"
-                value={link.name || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.socialLinks || [])] as SocialLink[];
-                  newLinks[index] = { ...link, name: e.target.value };
-                  const updated = { ...localSection, socialLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="Platform (e.g., Instagram)"
-              />
-              <input
-                type="text"
-                value={link.href || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.socialLinks || [])];
-                  newLinks[index] = { ...link, href: e.target.value };
-                  const updated = { ...localSection, socialLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="URL"
-              />
-              <select
-                value={link.icon || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.socialLinks || [])];
-                  newLinks[index] = { ...link, icon: e.target.value };
-                  const updated = { ...localSection, socialLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm"
-              >
-                <option value="">Select Icon</option>
-                <option value="instagram">Instagram</option>
-                <option value="twitter">Twitter</option>
-                <option value="facebook">Facebook</option>
-                <option value="youtube">YouTube</option>
-              </select>
-              <Button
-                onClick={() => {
-                  const newLinks = (localSection.socialLinks || []).filter(
-                    (_: SocialLink, i: number) => i !== index
-                  );
-                  const updated = { ...localSection, socialLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                variant="outline"
-                size="sm"
-              >
-                ×
-              </Button>
-            </div>
-          ))}
+          {(localSection.socialLinks || []).map(
+            (link: SocialLink, index: number) => (
+              <div key={index} className="flex gap-2">
+                <input
+                  type="text"
+                  value={link.name || ""}
+                  onChange={(e) => {
+                    const newLinks = [
+                      ...(localSection.socialLinks || []),
+                    ] as SocialLink[];
+                    newLinks[index] = { ...link, name: e.target.value };
+                    const updated = { ...localSection, socialLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="Platform (e.g., Instagram)"
+                />
+                <input
+                  type="text"
+                  value={link.href || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.socialLinks || [])];
+                    newLinks[index] = { ...link, href: e.target.value };
+                    const updated = { ...localSection, socialLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="URL"
+                />
+                <select
+                  value={link.icon || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.socialLinks || [])];
+                    newLinks[index] = { ...link, icon: e.target.value };
+                    const updated = { ...localSection, socialLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+                >
+                  <option value="">Select Icon</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="twitter">Twitter</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="youtube">YouTube</option>
+                </select>
+                <Button
+                  onClick={() => {
+                    const newLinks = (localSection.socialLinks || []).filter(
+                      (_: SocialLink, i: number) => i !== index
+                    );
+                    const updated = { ...localSection, socialLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  variant="outline"
+                  size="sm"
+                >
+                  ×
+                </Button>
+              </div>
+            )
+          )}
           <Button
             onClick={() => {
               const updated = {
@@ -249,8 +262,6 @@ export default function DrinksFooterSectionEditor({
         </div>
       </div>
 
-
-
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="text-sm font-medium text-gray-700">
@@ -261,7 +272,10 @@ export default function DrinksFooterSectionEditor({
               type="checkbox"
               checked={localSection.showLegalLinks !== false}
               onChange={(e) => {
-                const updated = { ...localSection, showLegalLinks: e.target.checked };
+                const updated = {
+                  ...localSection,
+                  showLegalLinks: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -271,50 +285,54 @@ export default function DrinksFooterSectionEditor({
           </label>
         </div>
         <div className="space-y-2">
-          {(localSection.legalLinks || []).map((link: FooterLink, index: number) => (
-            <div key={index} className="flex gap-2">
-              <input
-                type="text"
-                value={link.name || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.legalLinks || [])] as FooterLink[];
-                  newLinks[index] = { ...link, name: e.target.value };
-                  const updated = { ...localSection, legalLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="Link name (e.g., Privacy Policy)"
-              />
-              <input
-                type="text"
-                value={link.href || ""}
-                onChange={(e) => {
-                  const newLinks = [...(localSection.legalLinks || [])];
-                  newLinks[index] = { ...link, href: e.target.value };
-                  const updated = { ...localSection, legalLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="/privacy"
-              />
-              <Button
-                onClick={() => {
-                  const newLinks = (localSection.legalLinks || []).filter(
-                    (_: FooterLink, i: number) => i !== index
-                  );
-                  const updated = { ...localSection, legalLinks: newLinks };
-                  setLocalSection(updated);
-                  onUpdate(updated);
-                }}
-                variant="outline"
-                size="sm"
-              >
-                ×
-              </Button>
-            </div>
-          ))}
+          {(localSection.legalLinks || []).map(
+            (link: FooterLink, index: number) => (
+              <div key={index} className="flex gap-2">
+                <input
+                  type="text"
+                  value={link.name || ""}
+                  onChange={(e) => {
+                    const newLinks = [
+                      ...(localSection.legalLinks || []),
+                    ] as FooterLink[];
+                    newLinks[index] = { ...link, name: e.target.value };
+                    const updated = { ...localSection, legalLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="Link name (e.g., Privacy Policy)"
+                />
+                <input
+                  type="text"
+                  value={link.href || ""}
+                  onChange={(e) => {
+                    const newLinks = [...(localSection.legalLinks || [])];
+                    newLinks[index] = { ...link, href: e.target.value };
+                    const updated = { ...localSection, legalLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="/privacy"
+                />
+                <Button
+                  onClick={() => {
+                    const newLinks = (localSection.legalLinks || []).filter(
+                      (_: FooterLink, i: number) => i !== index
+                    );
+                    const updated = { ...localSection, legalLinks: newLinks };
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }}
+                  variant="outline"
+                  size="sm"
+                >
+                  ×
+                </Button>
+              </div>
+            )
+          )}
           <Button
             onClick={() => {
               const updated = {
@@ -334,8 +352,7 @@ export default function DrinksFooterSectionEditor({
           </Button>
         </div>
       </div>
-      
-      
+
       <div>
         <div className="flex items-center justify-between mb-1">
           <label className="text-sm font-medium text-gray-700">
@@ -346,7 +363,10 @@ export default function DrinksFooterSectionEditor({
               type="checkbox"
               checked={localSection.showCopyright !== false}
               onChange={(e) => {
-                const updated = { ...localSection, showCopyright: e.target.checked };
+                const updated = {
+                  ...localSection,
+                  showCopyright: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
