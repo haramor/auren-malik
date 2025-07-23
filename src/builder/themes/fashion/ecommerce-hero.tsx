@@ -115,7 +115,7 @@ export default function FashionEcommerceHero({
           {layout === "split" && showImage && (
             <div className="relative">
               <div className="relative z-10">
-                {heroImageUpload || (heroImage?.src) ? (
+                {heroImageUpload || heroImage?.src ? (
                   <Image
                     src={heroImageUpload || heroImage?.src || ""}
                     alt={heroImage?.alt || title}
@@ -123,15 +123,7 @@ export default function FashionEcommerceHero({
                     height={heroImage?.height || 600}
                     className="w-full h-auto object-cover rounded-2xl shadow-2xl"
                   />
-                ) : (
-                  <div className="w-full aspect-[3/4] bg-gradient-to-br from-pink-900/20 via-purple-900/20 to-black rounded-2xl shadow-2xl flex items-center justify-center border border-pink-500/20">
-                    <div className="text-center text-pink-400">
-                      <div className="text-6xl mb-4">👗</div>
-                      <p className="text-lg font-semibold">Fashion Hero Image</p>
-                      <p className="text-sm opacity-75">Upload an image to customize</p>
-                    </div>
-                  </div>
-                )}
+                ) : null}
               </div>
               <div className="absolute inset-0 bg-gradient-to-br from-pink-500/20 to-purple-500/20 rounded-2xl blur-xl"></div>
             </div>

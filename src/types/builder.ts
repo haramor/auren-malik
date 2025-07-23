@@ -353,6 +353,32 @@ export interface FashionFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showInstagram?: boolean
+    showTwitter?: boolean
+    showFacebook?: boolean
+    instagramHandle?: string
+    twitterHandle?: string
+    facebookHandle?: string
+    showEmail?: boolean
+    showPhone?: boolean
+    showLocation?: boolean
+    email?: string
+    phone?: string
+    location?: string
+    privacyText?: string
+    privacyLink?: string
+    termsText?: string
+    termsLink?: string
+    refundText?: string
+    refundLink?: string
+    showNewsletter?: boolean
+    newsletterHeading?: string
+    newsletterDescription?: string
+    showGetInTouch?: boolean
+    getInTouchTitle?: string
+    emailLabel?: string
+    phoneLabel?: string
+    locationLabel?: string
 }
 
 export interface SkincareHeaderSection extends BaseSection {

@@ -5,10 +5,73 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import type { Section, SectionType } from '@/types/builder';
 import { createSection, getTemplate } from '@/builder/utils';
 import { invalidateSiteCache } from '@/lib/cache';
+import sectionProps from '@/builder/sectionProps.json';
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+// Function to get section props by section type
+function getSectionProps(sectionType: string): Record<string, string> | undefined {
+  // Create a mapping from section type to file path
+  const sectionTypeToPath: Record<string, string> = {
+    // Drinks theme
+    drinksEcommerceHero: "builder/themes/drinks/ecommerce-hero.tsx",
+    drinksFooter: "builder/themes/drinks/footer.tsx",
+    drinksHeader: "builder/themes/drinks/header.tsx",
+    drinksProductGrid: "builder/themes/drinks/product-grid.tsx",
+    
+    // Fashion theme
+    fashionEcommerceHero: "builder/themes/fashion/ecommerce-hero.tsx",
+    fashionFooter: "builder/themes/fashion/footer.tsx",
+    fashionHeader: "builder/themes/fashion/header.tsx",
+    fashionProductGrid: "builder/themes/fashion/product-grid.tsx",
+    
+    // Fitness theme
+    fitnessEcommerceHero: "builder/themes/fitness/ecommerce-hero.tsx",
+    fitnessFooter: "builder/themes/fitness/footer.tsx",
+    fitnessHeader: "builder/themes/fitness/header.tsx",
+    fitnessProductGrid: "builder/themes/fitness/product-grid.tsx",
+    
+    // Minimalist theme
+    minimalistEcommerceHero: "builder/themes/minimalist/ecommerce-hero.tsx",
+    minimalistFooter: "builder/themes/minimalist/footer.tsx",
+    minimalistHeader: "builder/themes/minimalist/header.tsx",
+    minimalistProductGrid: "builder/themes/minimalist/product-grid.tsx",
+    
+    // Performance theme
+    performanceEcommerceHero: "builder/themes/performance/ecommerce-hero.tsx",
+    performanceFooter: "builder/themes/performance/footer.tsx",
+    performanceHeader: "builder/themes/performance/header.tsx",
+    performanceProductGrid: "builder/themes/performance/product-grid.tsx",
+    
+    // Skincare theme
+    skincareEcommerceHero: "builder/themes/skincare/ecommerce-hero.tsx",
+    skincareFooter: "builder/themes/skincare/footer.tsx",
+    skincareHeader: "builder/themes/skincare/header.tsx",
+    skincareProductGrid: "builder/themes/skincare/product-grid.tsx",
+    
+    // Tavi theme
+    taviEcommerceHero: "builder/themes/tavi/ecommerce-hero.tsx",
+    taviFooter: "builder/themes/tavi/footer.tsx",
+    taviHeader: "builder/themes/tavi/header.tsx",
+    taviProductGrid: "builder/themes/tavi/product-grid.tsx",
+    
+    // Base components
+    ecommerceHero: "builder/components/ecommerce-hero.tsx",
+    footer: "builder/components/footer.tsx",
+    header: "builder/components/header.tsx",
+    productGrid: "builder/components/product-grid.tsx",
+    categoryGrid: "builder/components/category-grid.tsx",
+  };
+
+  const filePath = sectionTypeToPath[sectionType];
+  if (filePath && sectionProps[filePath as keyof typeof sectionProps]) {
+    return sectionProps[filePath as keyof typeof sectionProps];
+  }
+  
+  return undefined;
+}
 
 // Type guard to check if a string is a valid SectionType
 function isValidSectionType(type: string): type is SectionType {
@@ -363,13 +426,6 @@ SECTION EXISTENCE CHECKING:
 - If a section type is NOT in the list, you CAN add it
 - Multiple sections of the same type are allowed
 
-Example: If user asks to add a "footer" section and the CURRENT PAGE DATA shows:
-Sections (2 total):
-  1. ecommerceHero (key: section_123)
-  2. productGrid (key: section_456)
-
-Then you CAN add a footer section because "footer" is not in the current sections list.
-
 Action types:
 - update_section: Update existing section by _key
 - add_section: Add new section with _type
@@ -523,6 +579,22 @@ EXISTING SECTIONS ON THIS PAGE (${pageContext.currentPage.sections.length} total
 ${pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map((section, idx) => `  ${idx + 1}. ${section._type} (key: ${section._key})
      Data: ${JSON.stringify(section, null, 6)}`).join('\n') : '  No sections exist on this page yet.'}
 
+SECTION PROPS REFERENCE:
+${pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map(section => {
+  const props = getSectionProps(section._type);
+  if (props) {
+    const propsText = Object.entries(props)
+      .filter(([key]) => !key.startsWith('_') && key !== 'className') // Filter out internal props
+      .map(([key, type]) => `  - ${key}: ${type}`)
+      .join('\n');
+    return `\nSECTION TYPE: ${section._type} (key: ${section._key})
+Available props:
+${propsText}`;
+  }
+  return `\nSECTION TYPE: ${section._type} (key: ${section._key})
+No props information available for this section type.`;
+}).join('\n') : 'No sections to show props for.'}
+
 PRODUCTS (${pageContext.products.length} total):
 ${pageContext.products.map(product => `
 Product ID: ${product.id}
@@ -565,10 +637,16 @@ Use this image for any logo or image field if requested.\n`;
     prompt += `RESPOND WITH JSON ONLY - No other text. Include actions array for ANY change request.\n`;
     prompt += `Example: {"reply": "I've updated the hero headline to 'Welcome to our store'", "actions": [{"type": "update_section", "target": "section_key_here", "data": {"headline": "Welcome to our store"}}]}`;
 
+    // Log the prompt for debugging
+    console.log("=== AI CHATBOT PROMPT START ===\n" + prompt + "\n=== AI CHATBOT PROMPT END ===");
+
     // Get AI response
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
+
+    // Log the raw AI response for debugging
+    console.log("=== AI CHATBOT RAW RESPONSE START ===\n" + text + "\n=== AI CHATBOT RAW RESPONSE END ===");
 
     // Parse AI response
     let aiResponse: AIChatResponse;

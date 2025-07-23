@@ -27,6 +27,11 @@ type FashionFooterSectionEditorState = FashionFooterSection & {
   termsLink?: string;
   refundText?: string;
   refundLink?: string;
+  showGetInTouch?: boolean;
+  getInTouchTitle?: string;
+  emailLabel?: string;
+  phoneLabel?: string;
+  locationLabel?: string;
 };
 
 export default function FashionFooterSectionEditor({
@@ -302,6 +307,113 @@ export default function FashionFooterSectionEditor({
             }}
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="New York, NY"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h4 className="text-sm font-medium text-gray-700">
+          Get In Touch Section
+        </h4>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showGetInTouch !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showGetInTouch: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">
+              Show Get In Touch Section
+            </span>
+          </label>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Section Title
+          </label>
+          <input
+            type="text"
+            value={localSection.getInTouchTitle || "GET IN TOUCH"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                getInTouchTitle: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="GET IN TOUCH"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Email Label
+          </label>
+          <input
+            type="text"
+            value={localSection.emailLabel || "Email us"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                emailLabel: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="Email us"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Phone Label
+          </label>
+          <input
+            type="text"
+            value={localSection.phoneLabel || "Call us"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                phoneLabel: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="Call us"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Location Label
+          </label>
+          <input
+            type="text"
+            value={localSection.locationLabel || "Visit us"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                locationLabel: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="Visit us"
           />
         </div>
       </div>
