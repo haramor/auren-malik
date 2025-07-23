@@ -3,7 +3,7 @@ import {
   Send,
   Bot,
   User,
-  Loader2,
+  // Loader2,
   ChevronDown,
   // Save,
   RotateCcw,
