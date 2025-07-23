@@ -29,7 +29,7 @@ const SCOPES = [
   "https://www.googleapis.com/auth/drive"
 ];
 
-const credentialsPath = path.join(process.cwd(), "config/groovy-sentry-464617-m9-3db7db194210.json");
+const credentialsPath = path.join(process.cwd(), process.env.GOOGLE_APPLICATIONS_CREDENTIALS || "");
 
 // Parent folder ID where spreadsheets will be created
 // This folder should be shared with the service account
