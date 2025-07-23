@@ -494,6 +494,40 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    // Add per-user chat rate limiting using UserChatRateLimit table
+    const CHAT_LIMIT = 100;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const userId = session?.user?.id;
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    let rateLimit = await db.userChatRateLimit.findUnique({ where: { userId } });
+    const now = new Date();
+
+    if (!rateLimit || now > rateLimit.resetAt) {
+      // Create or reset the rate limit record
+      rateLimit = await db.userChatRateLimit.upsert({
+        where: { userId },
+        update: { count: 0, resetAt: new Date(now.getTime() + DAY_MS) },
+        create: { userId, count: 0, resetAt: new Date(now.getTime() + DAY_MS) },
+      });
+    }
+
+    if (rateLimit.count >= CHAT_LIMIT) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded. You can send up to 100 chats per day." },
+        { status: 429 }
+      );
+    }
+
+    // Increment and save
+    await db.userChatRateLimit.update({
+      where: { userId },
+      data: { count: { increment: 1 } },
+    });
+
     const { message, siteId, pageId, conversationHistory, revertAction, initialState, image } = await request.json();
 
     // Verify user owns the site
