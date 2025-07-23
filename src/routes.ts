@@ -10,7 +10,7 @@ export const publicRoutes = ["/", "/sites/**", "/api/sites/**", "/api/builder", 
  * These routes will redirect logged in users to /settings
  * @type {string[]}
  */
-export const authRoutes = ["/auth/login", "/auth/register", "/auth/error"];
+export const authRoutes = ["/auth/login", "/auth/register", "/auth/error", "/auth/signup"];
 
 /**
  * The prefix for API authentication routes
