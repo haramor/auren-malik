@@ -113,7 +113,7 @@ export default function SkincareEcommerceHero({
           {layout === "split" && showImage && (
             <div className="relative">
               <div className="relative z-10">
-                {heroImageUpload || (heroImage?.src) ? (
+                {heroImageUpload || heroImage?.src ? (
                   <Image
                     src={heroImageUpload || heroImage?.src || ""}
                     alt={heroImage?.alt || title}
@@ -121,15 +121,7 @@ export default function SkincareEcommerceHero({
                     height={heroImage?.height || 600}
                     className="w-full h-auto object-cover rounded-3xl shadow-xl"
                   />
-                ) : (
-                  <div className="w-full aspect-square bg-gradient-to-br from-green-100 via-green-50 to-white rounded-3xl shadow-xl flex items-center justify-center">
-                    <div className="text-center text-green-600">
-                      <div className="text-6xl mb-4">🧴</div>
-                      <p className="text-lg font-semibold">Skincare Hero Image</p>
-                      <p className="text-sm opacity-75">Upload an image to customize</p>
-                    </div>
-                  </div>
-                )}
+                ) : null}
               </div>
               <div className="absolute inset-0 bg-gradient-to-br from-green-200/30 to-green-300/20 rounded-3xl blur-xl"></div>
             </div>

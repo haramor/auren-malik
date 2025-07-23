@@ -12,6 +12,7 @@
     "textColor": "string | undefined",
     "layout": "\"centered\" | \"split\" | undefined",
     "showGlowEffects": "boolean | undefined",
+    "showTitle": "boolean | undefined",
     "showBadge": "boolean | undefined",
     "showSubtitle": "boolean | undefined",
     "showDescription": "boolean | undefined",
@@ -30,6 +31,8 @@
     "legalLinks": "{ name: string; href: string; }[] | undefined",
     "newsletter": "{ title?: string | undefined; description?: string | undefined; } | undefined",
     "copyright": "string | undefined",
+    "showLogoText": "boolean | undefined",
+    "showDescription": "boolean | undefined",
     "showNewsletter": "boolean | undefined",
     "showSocialLinks": "boolean | undefined",
     "showCompanyLinks": "boolean | undefined",
@@ -103,7 +106,6 @@
     "companyLinks": "{ name: string; href: string; }[] | undefined",
     "supportLinks": "{ name: string; href: string; }[] | undefined",
     "legalLinks": "{ name: string; href: string; }[] | undefined",
-    "_key": "string",
     "showInstagram": "boolean | undefined",
     "showTwitter": "boolean | undefined",
     "showFacebook": "boolean | undefined",
@@ -129,7 +131,8 @@
     "getInTouchTitle": "string | undefined",
     "emailLabel": "string | undefined",
     "phoneLabel": "string | undefined",
-    "locationLabel": "string | undefined"
+    "locationLabel": "string | undefined",
+    "_key": "string"
   },
   "builder/themes/fashion/header.tsx": {
     "title": "string | undefined",
@@ -197,7 +200,10 @@
     "companyLinks": "{ name: string; href: string; }[] | undefined",
     "supportLinks": "{ name: string; href: string; }[] | undefined",
     "legalLinks": "{ name: string; href: string; }[] | undefined",
-    "_key": "string"
+    "showLogo": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "_key": "string",
+    "showSocial": "boolean | undefined"
   },
   "builder/themes/fitness/header.tsx": {
     "_type": "\"fitnessHeader\"",
@@ -252,6 +258,8 @@
     "navigation": "{ name: string; href: string; }[] | undefined",
     "showCart": "boolean | undefined",
     "showSocial": "boolean | undefined",
+    "showInstagram": "boolean | undefined",
+    "showTwitter": "boolean | undefined",
     "instagramHandle": "string | undefined",
     "twitterHandle": "string | undefined",
     "isPreview": "boolean | undefined",

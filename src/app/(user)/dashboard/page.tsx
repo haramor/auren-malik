@@ -153,7 +153,7 @@ export default function DashboardPage() {
     if (user) {
       loadSites();
       loadDashboardData();
-      loadChartData();
+      // loadChartData();
     }
   }, [user]);
 

@@ -27,6 +27,7 @@ import {
 } from "@/lib/chat-history-utils";
 // import { ImageUpload } from "@/components/ui/image-upload";
 import Image from "next/image";
+import ReactMarkdown from "react-markdown";
 
 interface Message extends ChatMessage {
   checkpoint?: Checkpoint;
@@ -900,6 +901,22 @@ const AISidebar: React.FC<AISidebarProps> = ({
       {/* Chat area */}
       <div className="flex-1 flex flex-col overflow-hidden bg-gray-50">
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Show thinking as an assistant message bubble while loading */}
+          {isLoading && thinkingMessage && (
+            <div className="flex justify-start">
+              <div className="max-w-[80%] rounded-lg px-3 py-2 border bg-white text-gray-900 border-gray-200">
+                <div className="flex items-start gap-2">
+                  <Bot className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <div className="whitespace-pre-wrap text-sm">
+                    <div className="prose prose-sm text-gray-700">
+                      <ReactMarkdown>{thinkingMessage}</ReactMarkdown>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          {/* Always render chat history */}
           {messages.map((message) => {
             const initialCP = initialCheckpointForPage;
             const targetCheckpoint = message.checkpoint || initialCP;
@@ -948,33 +965,16 @@ const AISidebar: React.FC<AISidebarProps> = ({
               </div>
             );
           })}
-
-          {isLoading && (
+          {/* Show thinking as an assistant message bubble at the end while loading */}
+          {isLoading && thinkingMessage && (
             <div className="flex justify-start">
-              <div className="bg-white text-gray-900 border border-gray-200 rounded-lg px-3 py-2 max-w-[80%]">
+              <div className="max-w-[80%] rounded-lg px-3 py-2 border bg-white text-gray-900 border-gray-200">
                 <div className="flex items-start gap-2">
                   <Bot className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                  <div className="flex-1">
-                    {thinkingMessage ? (
-                      <div className="text-sm">
-                        <div className="whitespace-pre-wrap text-gray-700 mb-2">
-                          {thinkingMessage}
-                        </div>
-                        <div className="flex items-center gap-2 text-blue-600">
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span className="text-xs">
-                            Generating response...
-                          </span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
-                        <span className="text-sm">
-                          Analyzing your request...
-                        </span>
-                      </div>
-                    )}
+                  <div className="whitespace-pre-wrap text-sm">
+                    <div className="prose prose-sm text-gray-700">
+                      <ReactMarkdown>{thinkingMessage}</ReactMarkdown>
+                    </div>
                   </div>
                 </div>
               </div>

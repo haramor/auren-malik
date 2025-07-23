@@ -10,7 +10,7 @@ import sectionProps from '@/builder/sectionProps.json';
 // Initialize Gemini models
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 const intentModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash-8b' }); // Smaller, faster model
-const mainModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }); // Main model
+const mainModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' }); // Main model
 
 // Intent detection types
 interface IntentResult {
@@ -32,6 +32,8 @@ interface IntentResult {
 const GENERAL_INSTRUCTIONS = `You are an AI assistant that can directly modify websites through database operations. You have complete access to the current page data, site settings, and ALL product information. You must respond with specific database changes.
 
 CRITICAL: You must ALWAYS include actions in your response when the user requests changes. Never just acknowledge - always act.
+
+IMPORTANT: ALL COLOR VALUES (backgroundColor, titleColor, subtitleColor, descriptionColor, primaryColor, secondaryColor, etc.) MUST BE PROVIDED IN HEXADECIMAL FORMAT (e.g., #FFFFFF). Do NOT use named colors or rgb(a).
 
 Your capabilities:
 1. Update existing section content (headlines, text, colors, images, buttons, etc.)
@@ -416,6 +418,40 @@ function getSectionProps(sectionType: string): Record<string, string> | undefine
   return undefined;
 }
 
+// Utility to convert color to hex if possible
+function toHexColor(color: string | undefined): string | undefined {
+  if (!color) return color;
+  // If already hex, return as is
+  if (/^#([0-9a-fA-F]{3}){1,2}$/.test(color)) return color;
+  // If it's a named color or rgb(a), try to convert (basic support)
+  // For now, just fallback to #000000 for invalid
+  // You can expand this with a color library if needed
+  return '#000000';
+}
+
+function conformSectionData(section: any, sectionProps: Record<string, string>): any {
+  const conformed: any = {};
+  for (const key in sectionProps) {
+    // Example migration: ctaText → primaryButton.text, ctaLink → primaryButton.href
+    if (key === "primaryButton") {
+      const btn = section.primaryButton || {};
+      conformed.primaryButton = {
+        text: btn.text || section.ctaText || "Shop Now",
+        href: btn.href || section.ctaLink || "/products"
+      };
+      continue;
+    }
+    // Convert color fields to hex
+    if (["backgroundColor", "titleColor", "subtitleColor", "descriptionColor", "primaryColor", "secondaryColor"].includes(key)) {
+      conformed[key] = toHexColor(section[key]);
+      continue;
+    }
+    // Copy over if exists, else set undefined
+    conformed[key] = section[key] !== undefined ? section[key] : undefined;
+  }
+  return conformed;
+}
+
 // Type guard to check if a string is a valid SectionType
 function isValidSectionType(type: string): type is SectionType {
   const validTypes: SectionType[] = [
@@ -574,30 +610,23 @@ export async function POST(request: NextRequest) {
     // Build comprehensive prompt with current page data
     let prompt = `${modularPrompt}\n\n=== CURRENT PAGE DATA ===\n`;
     
-    prompt += `SITE INFO:
-- ID: ${pageContext.site.id}
-- Title: ${pageContext.site.title}
-- Description: ${pageContext.site.description || 'No description'}
-- Subdomain: ${pageContext.site.subdomain}
-- Template: ${pageContext.site.template}
-- Primary Color: ${pageContext.site.primaryColor}
-- Secondary Color: ${pageContext.site.secondaryColor}
-- Published: ${pageContext.site.isPublished}
-- Total Pages: ${pageContext.totalPages}
+    prompt += `SITE INFO:\n- ID: ${pageContext.site.id}\n- Title: ${pageContext.site.title}\n- Description: ${pageContext.site.description || 'No description'}\n- Subdomain: ${pageContext.site.subdomain}\n- Template: ${pageContext.site.template}\n- Primary Color: ${pageContext.site.primaryColor}\n- Secondary Color: ${pageContext.site.secondaryColor}\n- Published: ${pageContext.site.isPublished}\n- Total Pages: ${pageContext.totalPages}\n\nTEMPLATE INFO:\n- Template ID: ${pageContext.template.id}\n- Template Name: ${pageContext.template.name}\n- Template Description: ${pageContext.template.description}\n- ALLOWED SECTIONS: ${pageContext.template.allowedSections.join(', ')}\n\nCURRENT PAGE: \"${pageContext.currentPage.title}\" (${pageContext.currentPage.slug})${pageContext.currentPage.isHomePage ? ' [HOME PAGE]' : ''}\nEXISTING SECTIONS ON THIS PAGE (${pageContext.currentPage.sections.length} total):\n`;
+    prompt += pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map(section => {
+      const props = getSectionProps(section._type);
+      let propsText = '';
+      let conformedSection = section;
+      if (props) {
+        propsText = Object.entries(props)
+          .filter(([key]) => !key.startsWith('_') && key !== 'className')
+          .map(([key, type]) => `  - ${key}: ${type}`)
+          .join('\n');
+        conformedSection = conformSectionData(section, props);
+      }
+      return `  ${section._type} (key: ${section._key})\n     Current values (conformed): ${JSON.stringify(conformedSection, null, 6)}\n     Available props:\n${propsText || 'No props information available for this section type.'}`;
+    }).join('\n') : '  No sections exist on this page yet.';
 
-TEMPLATE INFO:
-- Template ID: ${pageContext.template.id}
-- Template Name: ${pageContext.template.name}
-- Template Description: ${pageContext.template.description}
-- ALLOWED SECTIONS: ${pageContext.template.allowedSections.join(', ')}
-
-CURRENT PAGE: "${pageContext.currentPage.title}" (${pageContext.currentPage.slug})${pageContext.currentPage.isHomePage ? ' [HOME PAGE]' : ''}
-EXISTING SECTIONS ON THIS PAGE (${pageContext.currentPage.sections.length} total):
-${pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map((section, idx) => `  ${idx + 1}. ${section._type} (key: ${section._key})
-     Data: ${JSON.stringify(section, null, 6)}`).join('\n') : '  No sections exist on this page yet.'}
-
-SECTION PROPS REFERENCE:
-${pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map(section => {
+    prompt += `\nSECTION PROPS REFERENCE:\n`;
+    prompt += pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map(section => {
   const props = getSectionProps(section._type);
   if (props) {
     const propsText = Object.entries(props)
@@ -610,10 +639,10 @@ ${propsText}`;
   }
   return `\nSECTION TYPE: ${section._type} (key: ${section._key})
 No props information available for this section type.`;
-}).join('\n') : 'No sections to show props for.'}
+    }).join('\n') : 'No sections to show props for.';
 
-PRODUCTS (${pageContext.products.length} total):
-${pageContext.products.map(product => `
+    prompt += `\nPRODUCTS (${pageContext.products.length} total):\n`;
+    prompt += pageContext.products.map(product => `
 Product ID: ${product.id}
 - Title: ${product.title}
 - Price: $${(product.basePrice / 100).toFixed(2)}
@@ -630,9 +659,9 @@ Product ID: ${product.id}
 - Tags: ${product.tags ? JSON.stringify(product.tags) : 'N/A'}
 - SEO Title: ${product.seoTitle || 'N/A'}
 - SEO Description: ${product.seoDescription || 'N/A'}
-`).join('\n')}
+`).join('\n');
 
-=== END PAGE DATA ===\n\n`;
+    prompt += `\n=== END PAGE DATA ===\n\n`;
 
     if (conversationHistory && conversationHistory.length > 0) {
       prompt += `CONVERSATION HISTORY:\n`;

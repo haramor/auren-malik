@@ -168,7 +168,7 @@ export default function EcommerceHero({
                   className="bg-gray-50 text-gray-900 hover:bg-gray-200"
                   asChild
                 >
-                  <Link href={primaryButton.href}>
+                  <Link href={primaryButton.href || "/products"}>
                     {primaryButton.text} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -243,7 +243,7 @@ export default function EcommerceHero({
                   className="bg-gray-50 text-gray-900 hover:bg-gray-200"
                   asChild
                 >
-                  <Link href={primaryButton.href}>
+                  <Link href={primaryButton.href || "/products"}>
                     {primaryButton.text} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>

@@ -4,66 +4,128 @@ import { db } from '@/lib/db'
 
 // Helper function to create theme-specific sections
 function createThemeSections(template: string) {
-    const baseSections = {
-        home: [
-            {
-                _key: 'header',
-                _type: `${template}Header`,
-                title: 'Header',
-                logo: '',
-                navigation: []
-            },
-            {
-                _key: 'hero',
-                _type: `${template}EcommerceHero`,
-                title: 'Welcome to Our Store',
-                subtitle: 'Discover amazing products',
-                ctaText: 'Shop Now',
-                ctaLink: '/products',
-                backgroundImage: ''
-            },
-            {
-                _key: 'grid',
-                _type: `${template}ProductGrid`,
-                title: 'Featured Products',
-                subtitle: 'Our best sellers',
-                products: [],
-                columns: 3
-            },
-            {
-                _key: 'footer',
-                _type: `${template}Footer`,
-                title: 'Footer',
-                links: [],
-                socialLinks: []
-            }
-        ],
-        product: [
-            {
-                _key: 'header',
-                _type: `${template}Header`,
-                title: 'Header',
-                logo: '',
-                navigation: []
-            },
-            {
-                _key: 'grid',
-                _type: `${template}ProductGrid`,
-                title: 'All Products',
-                subtitle: 'Browse our collection',
-                products: [],
-                columns: 3
-            },
-            {
-                _key: 'footer',
-                _type: `${template}Footer`,
-                title: 'Footer',
-                links: [],
-                socialLinks: []
-            }
-        ]
-    };
-
+    let baseSections;
+    if (template === "ecomm" || template === "ecommerce") {
+        baseSections = {
+            home: [
+                {
+                    _key: 'header',
+                    _type: 'header',
+                    title: 'Header',
+                    logo: '',
+                    navigation: []
+                },
+                {
+                    _key: 'hero',
+                    _type: 'ecommerceHero',
+                    title: 'Welcome to Our Store',
+                    subtitle: 'Discover amazing products',
+                    ctaText: 'Shop Now',
+                    ctaLink: '/products',
+                    backgroundImage: ''
+                },
+                {
+                    _key: 'grid',
+                    _type: 'productGrid',
+                    title: 'Featured Products',
+                    subtitle: 'Our best sellers',
+                    products: [],
+                    columns: 3
+                },
+                {
+                    _key: 'footer',
+                    _type: 'footer',
+                    title: 'Footer',
+                    links: [],
+                    socialLinks: []
+                }
+            ],
+            product: [
+                {
+                    _key: 'header',
+                    _type: 'header',
+                    title: 'Header',
+                    logo: '',
+                    navigation: []
+                },
+                {
+                    _key: 'grid',
+                    _type: 'productGrid',
+                    title: 'All Products',
+                    subtitle: 'Browse our collection',
+                    products: [],
+                    columns: 3
+                },
+                {
+                    _key: 'footer',
+                    _type: 'footer',
+                    title: 'Footer',
+                    links: [],
+                    socialLinks: []
+                }
+            ]
+        };
+    } else {
+        baseSections = {
+            home: [
+                {
+                    _key: 'header',
+                    _type: `${template}Header`,
+                    title: 'Header',
+                    logo: '',
+                    navigation: []
+                },
+                {
+                    _key: 'hero',
+                    _type: `${template}EcommerceHero`,
+                    title: 'Welcome to Our Store',
+                    subtitle: 'Discover amazing products',
+                    ctaText: 'Shop Now',
+                    ctaLink: '/products',
+                    backgroundImage: ''
+                },
+                {
+                    _key: 'grid',
+                    _type: `${template}ProductGrid`,
+                    title: 'Featured Products',
+                    subtitle: 'Our best sellers',
+                    products: [],
+                    columns: 3
+                },
+                {
+                    _key: 'footer',
+                    _type: `${template}Footer`,
+                    title: 'Footer',
+                    links: [],
+                    socialLinks: []
+                }
+            ],
+            product: [
+                {
+                    _key: 'header',
+                    _type: `${template}Header`,
+                    title: 'Header',
+                    logo: '',
+                    navigation: []
+                },
+                {
+                    _key: 'grid',
+                    _type: `${template}ProductGrid`,
+                    title: 'All Products',
+                    subtitle: 'Browse our collection',
+                    products: [],
+                    columns: 3
+                },
+                {
+                    _key: 'footer',
+                    _type: `${template}Footer`,
+                    title: 'Footer',
+                    links: [],
+                    socialLinks: []
+                }
+            ]
+        };
+    }
     return baseSections;
 }
 
