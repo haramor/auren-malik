@@ -561,6 +561,8 @@ export interface FitnessFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showLogo?: boolean // <-- Added for logo toggle
+    showDescription?: boolean // <-- Added for description toggle
 }
 
 // Performance Theme Section Types
