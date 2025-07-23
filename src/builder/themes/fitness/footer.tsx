@@ -10,27 +10,40 @@ export default function FitnessFooter({
     { name: "Twitter", href: "#", icon: "twitter" },
     { name: "Facebook", href: "#", icon: "facebook" },
   ],
-}: FitnessFooterSection) {
+  showLogo = true,
+  showDescription = true,
+  showSocial = true,
+}: FitnessFooterSection & {
+  showLogo?: boolean;
+  showDescription?: boolean;
+  showSocial?: boolean;
+}) {
   return (
     <footer className="bg-gradient-to-r from-green-700 via-blue-900 to-black text-white py-12 px-6 mt-16">
       <div className="max-w-7xl mx-auto text-center">
         <div className="mb-6">
-          <div className="text-2xl font-extrabold uppercase tracking-widest mb-2">
-            {logo?.text || "FITLIFE"}
+          {showLogo && (
+            <div className="text-2xl font-extrabold uppercase tracking-widest mb-2">
+              {logo?.text || "FITLIFE"}
+            </div>
+          )}
+          {showDescription && (
+            <p className="text-blue-100 mx-auto max-w-md">{description}</p>
+          )}
+        </div>
+        {showSocial && socialLinks.length > 0 && (
+          <div className="flex justify-center gap-4">
+            {socialLinks.map((link, i) => (
+              <a
+                key={i}
+                href={link.href || "#"}
+                className="hover:text-orange-400 text-2xl transition-colors duration-200"
+              >
+                <span className={`icon-${link.icon}`}>{link.name[0]}</span>
+              </a>
+            ))}
           </div>
-          <p className="text-blue-100 mx-auto max-w-md">{description}</p>
-        </div>
-        <div className="flex justify-center gap-4">
-          {socialLinks.map((link, i) => (
-            <a
-              key={i}
-              href={link.href || "#"}
-              className="hover:text-orange-400 text-2xl transition-colors duration-200"
-            >
-              <span className={`icon-${link.icon}`}>{link.name[0]}</span>
-            </a>
-          ))}
-        </div>
+        )}
       </div>
       <div className="text-center text-blue-200 text-xs mt-8 opacity-70">
         <div className="flex items-center justify-center gap-4">

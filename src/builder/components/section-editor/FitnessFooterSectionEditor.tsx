@@ -21,9 +21,27 @@ export default function FitnessFooterSectionEditor({
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Logo Text
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Logo Text
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showLogo !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showLogo: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <input
           type="text"
           value={localSection.logo?.text || ""}
@@ -63,9 +81,27 @@ export default function FitnessFooterSectionEditor({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Description
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Description
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showDescription !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showDescription: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <textarea
           value={localSection.description || ""}
           onChange={(e) => {
@@ -78,6 +114,7 @@ export default function FitnessFooterSectionEditor({
           placeholder="Energetic fitness powered by Auren."
         />
       </div>
+
     </div>
   );
 }
