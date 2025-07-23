@@ -23,6 +23,16 @@ export default function PerformanceHeaderSectionEditor({
     setLocalSection(section);
   }, [section]);
 
+  // Fallback to default values for display purposes only
+  const displayNavigation = localSection.navigation?.length > 0 
+    ? localSection.navigation 
+    : [
+        { name: 'WOMEN', href: '/women' },
+        { name: 'MEN', href: '/men' },
+        { name: 'ACCESSORIES', href: '/accessories' },
+        { name: 'SALE', href: '/sale' }
+      ];
+
   return (
     <div className="space-y-4">
       <div>
@@ -31,7 +41,7 @@ export default function PerformanceHeaderSectionEditor({
         </label>
         <input
           type="text"
-          value={localSection.logo?.text || ""}
+          value={localSection.logo?.text || "header"}
           onChange={(e) => {
             const updatedSection = {
               ...localSection,
@@ -44,7 +54,7 @@ export default function PerformanceHeaderSectionEditor({
             onUpdate(updatedSection);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="yourbrand"
+          placeholder="header"
         />
       </div>
       <div>
@@ -72,14 +82,14 @@ export default function PerformanceHeaderSectionEditor({
           Navigation Menu
         </label>
         <div className="space-y-2">
-          {(localSection.navigation || []).map(
+          {displayNavigation.map(
             (link: NavigationLink, index: number) => (
               <div key={index} className="flex gap-2">
                 <input
                   type="text"
                   value={link.name || ""}
                   onChange={(e) => {
-                    const newLinks = [...(localSection.navigation || [])];
+                    const newLinks = [...displayNavigation];
                     newLinks[index] = { ...link, name: e.target.value };
                     const updatedSection = {
                       ...localSection,
@@ -95,7 +105,7 @@ export default function PerformanceHeaderSectionEditor({
                   type="text"
                   value={link.href || ""}
                   onChange={(e) => {
-                    const newLinks = [...(localSection.navigation || [])];
+                    const newLinks = [...displayNavigation];
                     newLinks[index] = { ...link, href: e.target.value };
                     const updatedSection = {
                       ...localSection,
@@ -110,7 +120,7 @@ export default function PerformanceHeaderSectionEditor({
                 <button
                   type="button"
                   onClick={() => {
-                    const newLinks = (localSection.navigation || []).filter(
+                    const newLinks = displayNavigation.filter(
                       (_: NavigationLink, i: number) => i !== index
                     );
                     const updatedSection = {
@@ -131,7 +141,7 @@ export default function PerformanceHeaderSectionEditor({
             type="button"
             onClick={() => {
               const newLinks = [
-                ...(localSection.navigation || []),
+                ...displayNavigation,
                 { name: "", href: "" },
               ];
               const updatedSection = {
