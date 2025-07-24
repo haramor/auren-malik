@@ -393,6 +393,7 @@ export async function POST(request: NextRequest) {
               quantity: item.quantity,
               totalAmount: item.price_data.unit_amount * item.quantity,
               sku,
+              status: 'PENDING', // Set status to PENDING on creation
             };
           })
         }

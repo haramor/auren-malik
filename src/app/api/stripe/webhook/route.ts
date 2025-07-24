@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import { appendOrderToSheet } from "@/lib/googleSheets";
 import { extractProductAttributesWithVariants } from "@/lib/product-attribute-extractor";
 import sgMail from '@sendgrid/mail';
+import { OrderStatus, Prisma } from "@prisma/client";
 
 // Types for order and inventory data
 interface OrderWithItems {
@@ -249,19 +250,45 @@ export async function POST(request: Request) {
       }
 
       // Update order status to PAID (only if not already paid)
-      let orderForExport = order
+      const existingOrder = await db.order.findFirst({
+        where: { id: order.id },
+        include: { items: true }
+      });
+      if (!existingOrder) {
+        throw new Error(`Order ${order.id} not found`);
+      }
+
+      let orderForExport = existingOrder;
       if (!wasAlreadyPaid) {
         orderForExport = await db.order.update({
           where: { id: order.id },
           data: {
-            status: "PAID",
+            status: OrderStatus.PAID,
             paidAt: new Date(),
             stripePaymentIntentId: session.payment_intent as string,
             taxAmount,
             totalAmount,
           },
           include: { items: true },
-        })
+        });
+
+        // Update order items status separately
+        await db.orderItem.updateMany({
+          where: { orderId: order.id },
+          data: {
+            status: OrderStatus.PAID,
+          } as Prisma.OrderItemUpdateManyMutationInput,
+        });
+
+        // Refresh order with updated items
+        const updatedOrder = await db.order.findFirst({
+          where: { id: order.id },
+          include: { items: true }
+        });
+        if (!updatedOrder) {
+          throw new Error(`Order ${order.id} not found after update`);
+        }
+        orderForExport = updatedOrder;
 
         // console.log(`Order ${order.orderConfirmation} marked as PAID`)
         // --- INVENTORY DECREMENT LOGIC ---
