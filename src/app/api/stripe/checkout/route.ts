@@ -60,16 +60,16 @@ type LocalLineItem = {
 }
 
 const CATEGORY_TAX_CODE_MAP: Record<string, string> = {
-  apparel: 'txcd_92010001',        // General - Clothing
-  accessories: 'txcd_62010001',    // General - Accessories
-  electronics: 'txcd_20030000',    // General - Electronics
-  'home-garden': 'txcd_35010000',  // General - Home & Garden
-  'sports-fitness': 'txcd_20080000', // General - Sporting Goods
-  'books-media': 'txcd_10000000',  // General - Books
-  'art-crafts': 'txcd_21010000',   // General - Art & Craft Supplies
-  'beauty-health': 'txcd_31010000',// General - Beauty & Health
-  'toys-games': 'txcd_40010000',   // General - Toys & Games
-  other: 'txcd_99999999',          // General - Tangible Goods
+  apparel: 'txcd_30011000',        // Clothing - General apparel (e.g. hoodie, shirt, jeans)
+  accessories: 'txcd_30090000',    // Clothing - Accessories (e.g. jewelry, bags, hats)
+  electronics: 'txcd_20030000',    // Electronics - General
+  'home-garden': 'txcd_35010000',  // Home & Garden - General
+  'sports-fitness': 'txcd_20080000', // Sporting Goods - General
+  'books-media': 'txcd_10000000',  // Books - General
+  'art-crafts': 'txcd_21010000',   // Art & Craft Supplies - General
+  'beauty-health': 'txcd_31010000',// Health & Beauty - General
+  'toys-games': 'txcd_40010000',   // Toys & Games - General
+  other: 'txcd_99999999',          // General - Tangible Goods (Fallback)
 };
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -259,6 +259,8 @@ export async function POST(request: NextRequest) {
         : productImages.map((img: ProductImage) => img.src as string).filter(Boolean);
 
       // Build Stripe line item using server-validated data
+      const taxCode = CATEGORY_TAX_CODE_MAP[product.category] || 'txcd_99999999';
+      console.log(`Stripe Tax Code for product '${product.title}' (category: '${product.category}'): ${taxCode}`);
       const lineItem = {
         price_data: {
           currency: 'usd',
@@ -266,7 +268,7 @@ export async function POST(request: NextRequest) {
             name: product.title + (variantName ? ` - ${variantName}` : ''),
             description: product.description || undefined,
             images: stripeImages,
-            tax_code: CATEGORY_TAX_CODE_MAP[product.category] || 'txcd_99999999',
+            tax_code: taxCode,
           },
           unit_amount: effectivePrice, // Use server-side price
           tax_behavior: 'exclusive' as const,

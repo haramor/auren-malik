@@ -29,7 +29,7 @@ const SCOPES = [
   "https://www.googleapis.com/auth/drive"
 ];
 
-const credentialsPath = path.join(process.cwd(), process.env.GOOGLE_APPLICATIONS_CREDENTIALS || "");
+// const credentialsPath = path.join(process.cwd(), process.env.GOOGLE_APPLICATIONS_CREDENTIALS || "");
 
 // Parent folder ID where spreadsheets will be created
 // This folder should be shared with the service account
@@ -43,7 +43,16 @@ const ORDER_HEADER = [
 ];
 
 function getAuth() {
-  const credentials = JSON.parse(readFileSync(credentialsPath, "utf8"));
+  // Prefer loading credentials from env variable for serverless/production
+  const credentialsJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
+  let credentials;
+  if (credentialsJson) {
+    credentials = JSON.parse(credentialsJson);
+  } else {
+    // Fallback to file for local/dev
+    const credentialsPath = path.join(process.cwd(), process.env.GOOGLE_APPLICATIONS_CREDENTIALS || "");
+    credentials = JSON.parse(readFileSync(credentialsPath, "utf8"));
+  }
   return new google.auth.GoogleAuth({
     credentials,
     scopes: SCOPES,
