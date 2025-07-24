@@ -1,132 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { defaultSectionData as rawDefaultSectionData } from '@/builder/defaultSectionData.generated'
 
-// Helper function to create theme-specific sections
+const defaultSectionData: Record<string, any> = rawDefaultSectionData;
+
+// Helper function to create theme-specific sections using AI-generated defaults
 function createThemeSections(template: string) {
-    let baseSections;
-    if (template === "ecomm" || template === "ecommerce") {
-        baseSections = {
-            home: [
-                {
-                    _key: 'header',
-                    _type: 'header',
-                    title: 'Header',
-                    logo: '',
-                    navigation: []
-                },
-                {
-                    _key: 'hero',
-                    _type: 'ecommerceHero',
-                    title: 'Welcome to Our Store',
-                    subtitle: 'Discover amazing products',
-                    ctaText: 'Shop Now',
-                    ctaLink: '/products',
-                    backgroundImage: ''
-                },
-                {
-                    _key: 'grid',
-                    _type: 'productGrid',
-                    title: 'Featured Products',
-                    subtitle: 'Our best sellers',
-                    products: [],
-                    columns: 3
-                },
-                {
-                    _key: 'footer',
-                    _type: 'footer',
-                    title: 'Footer',
-                    links: [],
-                    socialLinks: []
-                }
-            ],
-            product: [
-                {
-                    _key: 'header',
-                    _type: 'header',
-                    title: 'Header',
-                    logo: '',
-                    navigation: []
-                },
-                {
-                    _key: 'grid',
-                    _type: 'productGrid',
-                    title: 'All Products',
-                    subtitle: 'Browse our collection',
-                    products: [],
-                    columns: 3
-                },
-                {
-                    _key: 'footer',
-                    _type: 'footer',
-                    title: 'Footer',
-                    links: [],
-                    socialLinks: []
-                }
-            ]
-        };
-    } else {
-        baseSections = {
-            home: [
-                {
-                    _key: 'header',
-                    _type: `${template}Header`,
-                    title: 'Header',
-                    logo: '',
-                    navigation: []
-                },
-                {
-                    _key: 'hero',
-                    _type: `${template}EcommerceHero`,
-                    title: 'Welcome to Our Store',
-                    subtitle: 'Discover amazing products',
-                    ctaText: 'Shop Now',
-                    ctaLink: '/products',
-                    backgroundImage: ''
-                },
-                {
-                    _key: 'grid',
-                    _type: `${template}ProductGrid`,
-                    title: 'Featured Products',
-                    subtitle: 'Our best sellers',
-                    products: [],
-                    columns: 3
-                },
-                {
-                    _key: 'footer',
-                    _type: `${template}Footer`,
-                    title: 'Footer',
-                    links: [],
-                    socialLinks: []
-                }
-            ],
-            product: [
-                {
-                    _key: 'header',
-                    _type: `${template}Header`,
-                    title: 'Header',
-                    logo: '',
-                    navigation: []
-                },
-                {
-                    _key: 'grid',
-                    _type: `${template}ProductGrid`,
-                    title: 'All Products',
-                    subtitle: 'Browse our collection',
-                    products: [],
-                    columns: 3
-                },
-                {
-                    _key: 'footer',
-                    _type: `${template}Footer`,
-                    title: 'Footer',
-                    links: [],
-                    socialLinks: []
-                }
-            ]
-        };
+    function cloneDefault(type: string) {
+        // Deep clone to avoid reference issues
+        return JSON.parse(JSON.stringify(defaultSectionData[type] || {}));
     }
-    return baseSections;
+
+    let homeSections, productSections;
+    if (template === "ecomm" || template === "ecommerce") {
+        homeSections = [
+            { ...cloneDefault('header'), _key: 'header' },
+            { ...cloneDefault('ecommerceHero'), _key: 'hero' },
+            { ...cloneDefault('productGrid'), _key: 'grid' },
+            { ...cloneDefault('footer'), _key: 'footer' }
+        ];
+        productSections = [
+            { ...cloneDefault('header'), _key: 'header' },
+            { ...cloneDefault('productGrid'), _key: 'grid' },
+            { ...cloneDefault('footer'), _key: 'footer' }
+        ];
+    } else {
+        homeSections = [
+            { ...cloneDefault(`${template}Header`), _key: 'header' },
+            { ...cloneDefault(`${template}EcommerceHero`), _key: 'hero' },
+            { ...cloneDefault(`${template}ProductGrid`), _key: 'grid' },
+            { ...cloneDefault(`${template}Footer`), _key: 'footer' }
+        ];
+        productSections = [
+            { ...cloneDefault(`${template}Header`), _key: 'header' },
+            { ...cloneDefault(`${template}ProductGrid`), _key: 'grid' },
+            { ...cloneDefault(`${template}Footer`), _key: 'footer' }
+        ];
+    }
+    return { home: homeSections, product: productSections };
 }
 
 // GET - Fetch sites, specific site, or specific page
