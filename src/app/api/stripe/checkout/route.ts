@@ -437,15 +437,10 @@ export async function POST(request: NextRequest) {
       payment_method_types: ["card"],
       return_url: returnUrl,
       payment_intent_data: {
-        // Run the charge on behalf of the seller but keep it on the platform account
-        on_behalf_of: siteOwnerInfo.stripeConnectAccountId,
-        application_fee_amount: applicationFeeAmount,
-        // Transfer net proceeds to the seller's connected account
-        transfer_data: {
-          destination: siteOwnerInfo.stripeConnectAccountId,
-        },
-        // Remove shipping from here to allow automatic tax
+        // No transfer_data or application_fee_amount for platform charge
+        // on_behalf_of: siteOwnerInfo.stripeConnectAccountId, // Optional, for tax compliance
       },
+      
       // Use the created customer with pre-filled shipping
       customer: customer.id,
       customer_update: {
