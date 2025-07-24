@@ -1,207 +1,131 @@
 import React from 'react';
 import { DrinksEcommerceHeroSection } from '@/types/builder';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 
 export default function DrinksEcommerceHero({
-  badge = { text: "NEW FLAVOR", color: "#F6FF54" },
-  title = "Refreshing Energy",
-  subtitle = "Premium Crafted Beverages",
-  description = "Discover the perfect blend of premium ingredients and sparkling refreshment. Naturally flavored, zero sugar, maximum enjoyment for every moment.",
-  primaryButton = { text: "SHOP NOW", href: "/shop", variant: "default" },
-  secondaryButton = { text: "LEARN MORE", href: "/about", variant: "outline" },
-  heroImage = { 
-    src: "/api/placeholder/600/800", 
+  title = "Just really good coffee and matcha.",
+  subtitle = "Stock up on your favorites.",
+  primaryButton = { text: "Shop now", href: "/shop", variant: "default" },
+  backgroundColor = "radial-gradient(ellipse at center top, #F5DEB3 0%, #DEB887 20%, #CD853F 40%, #A0522D 70%, #8B4513 100%)", // eslint-disable-line @typescript-eslint/no-unused-vars
+  textColor = "text-white", // eslint-disable-line @typescript-eslint/no-unused-vars
+  layout = "split",
+  showTitle = true,
+  showSubtitle = true,
+  showPrimaryButton = true,
+  showHeroImage = true,
+  backgroundImage,
+  heroImage = {
+    src: "/api/placeholder/600/800",
     alt: "Upload your product image",
     width: 600,
     height: 800
   },
-  backgroundColor = "bg-blue-900",
-  textColor = "text-white",
-  layout = "split",
-  showGlowEffects = true,
-  showTitle = true,
-  showBadge = true,
-  showSubtitle = true,
-  showDescription = true,
-  showPrimaryButton = true,
-  showSecondaryButton = true,
-  showHeroImage = true,
+  useImageAsBackground = false,
 }: DrinksEcommerceHeroSection) {
-  const gradientClass = backgroundColor.startsWith('from-') 
-    ? `bg-gradient-to-br ${backgroundColor}` 
-    : backgroundColor || 'bg-blue-900';
+  const getBackgroundStyle = () => {
+    if (useImageAsBackground && (backgroundImage?.src || heroImage?.src)) {
+      const imageUrl = backgroundImage?.src || heroImage?.src;
+      return {
+        backgroundImage: `url(${imageUrl})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat'
+      };
+    }
+    return {
+      background: 'radial-gradient(ellipse at center top, #F5DEB3 0%, #DEB887 20%, #CD853F 40%, #A0522D 70%, #8B4513 100%)'
+    };
+  };
+
+  const textColorClass = 'text-white';
 
   return (
-    <section className={`${gradientClass} ${textColor || 'text-white'} min-h-[90vh] flex items-center overflow-hidden relative`}>
-      {/* Background Effects */}
-      {showGlowEffects && (
-        <>
-          <div className="absolute top-20 left-20 w-72 h-72 bg-yellow-400/20 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-blue-300/10 rounded-full blur-3xl"></div>
-        </>
-      )}
-
-      <div className="container mx-auto px-6 pt-8 pb-16 relative z-10">
-        {layout === "split" ? (
+    <section 
+      className={`${textColorClass} min-h-[90vh] flex items-center relative`}
+      style={getBackgroundStyle()}
+    >
+      {layout === "split" && !useImageAsBackground ? (
+        <div className="container mx-auto px-6 lg:px-12 xl:px-16">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Content */}
-            <div className="space-y-8">
-              {showBadge && badge && (
-                <Badge 
-                  variant="secondary" 
-                  className="text-blue-900 font-bold uppercase tracking-wider px-4 py-2"
-                  style={{ backgroundColor: badge.color || "#F6FF54" }}
-                >
-                  {badge.text}
-                </Badge>
-              )}
-              
-              <div className="space-y-6">
-                {showTitle && (
-                  <h1 className="text-5xl lg:text-7xl font-bold tracking-normal leading-relaxed">
-                    {title}
-                  </h1>
-                )}
-                
-                {showSubtitle && subtitle && (
-                  <h2 className="text-2xl lg:text-3xl font-medium text-yellow-300">
-                    {subtitle}
-                  </h2>
-                )}
-                
-                {showDescription && description && (
-                  <p className="text-lg lg:text-xl text-blue-100 max-w-lg leading-relaxed font-normal">
-                    {description}
-                  </p>
-                )}
-              </div>
-
-              {(showPrimaryButton || showSecondaryButton) && (
-                <div className="flex flex-col sm:flex-row gap-4">
-                  {showPrimaryButton && primaryButton && (
-                    <Button 
-                      asChild
-                      size="lg"
-                      className="bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide rounded-full"
-                    >
-                      <a href={primaryButton.href}>{primaryButton.text}</a>
-                    </Button>
-                  )}
-                  
-                  {showSecondaryButton && secondaryButton && (
-                    <Button 
-                      asChild
-                      variant="outline" 
-                      size="lg"
-                      className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide bg-transparent rounded-full"
-                    >
-                      <a href={secondaryButton.href}>{secondaryButton.text}</a>
-                    </Button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Hero Image */}
-            {showHeroImage && heroImage && (
-              <div className="flex justify-center lg:justify-end">
-                <div className="relative">
-                  {showGlowEffects && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-yellow-400/30 to-pink-400/30 rounded-3xl blur-2xl transform scale-110"></div>
-                  )}
-                  <Image
-                    src={heroImage.src}
-                    alt={heroImage.alt}
-                    width={heroImage.width || 600}
-                    height={heroImage.height || 800}
-                    className="relative z-10 max-w-sm lg:max-w-md xl:max-w-lg h-auto object-contain transform hover:scale-105 transition-transform duration-500"
-                    unoptimized={heroImage.src.includes('api/placeholder')}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          // Centered layout
-          <div className="text-center max-w-4xl mx-auto space-y-8">
-            {showBadge && badge && (
-              <Badge 
-                variant="secondary" 
-                className="text-blue-900 font-bold uppercase tracking-wider px-4 py-2"
-                style={{ backgroundColor: badge.color || "#F6FF54" }}
-              >
-                {badge.text}
-              </Badge>
-            )}
-            
-            <div className="space-y-6">
+            <div className="space-y-8 text-left">
               {showTitle && (
-                <h1 className="text-5xl lg:text-8xl font-bold tracking-normal leading-relaxed">
+                <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight whitespace-nowrap" style={{ fontFamily: 'Georgia, serif' }}>
                   {title}
                 </h1>
               )}
               
               {showSubtitle && subtitle && (
-                <h2 className="text-2xl lg:text-4xl font-medium text-yellow-300">
+                <h2 className="text-xl lg:text-2xl xl:text-3xl font-medium text-white/90 leading-relaxed" style={{ fontFamily: 'Georgia, serif' }}>
                   {subtitle}
                 </h2>
               )}
               
-              {showDescription && description && (
-                <p className="text-lg lg:text-2xl text-blue-100 max-w-3xl mx-auto leading-relaxed font-normal">
-                  {description}
-                </p>
-              )}
-            </div>
-
-            {(showPrimaryButton || showSecondaryButton) && (
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                {showPrimaryButton && primaryButton && (
+              {showPrimaryButton && primaryButton && (
+                <div className="pt-2">
                   <Button 
                     asChild
+                    variant="outline"
                     size="lg"
-                    className="bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide rounded-full"
+                    className="border-white text-white hover:bg-white/20 bg-transparent font-medium px-20 py-8 text-xl rounded-2xl transition-colors min-w-[320px] border-2"
+                    style={{ fontFamily: 'Georgia, serif' }}
                   >
                     <a href={primaryButton.href}>{primaryButton.text}</a>
                   </Button>
-                )}
-                
-                {showSecondaryButton && secondaryButton && (
-                  <Button 
-                    asChild
-                    variant="outline" 
-                    size="lg"
-                    className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide bg-transparent rounded-full"
-                  >
-                    <a href={secondaryButton.href}>{secondaryButton.text}</a>
-                  </Button>
-                )}
-              </div>
-            )}
+                </div>
+              )}
+            </div>
 
-            {showHeroImage && heroImage && (
-              <div className="flex justify-center mt-12">
+            {/* Hero Image */}
+            {showHeroImage && (
+              <div className="flex justify-center lg:justify-end">
                 <div className="relative">
-                  {showGlowEffects && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-yellow-400/30 to-pink-400/30 rounded-3xl blur-2xl transform scale-110"></div>
-                  )}
                   <Image
-                    src={heroImage.src}
-                    alt={heroImage.alt}
-                    width={heroImage.width || 600}
-                    height={heroImage.height || 800}
-                    className="relative z-10 max-w-sm lg:max-w-lg h-auto object-contain transform hover:scale-105 transition-transform duration-500"
-                    unoptimized={heroImage.src.includes('api/placeholder')}
+                    src={heroImage?.src || "/api/placeholder/600/800"}
+                    alt={heroImage?.alt || "Upload your product image"}
+                    width={heroImage?.width || 600}
+                    height={heroImage?.height || 800}
+                    className="relative z-10 max-w-sm lg:max-w-md xl:max-w-lg h-auto object-contain transform hover:scale-105 transition-transform duration-300"
+                    unoptimized={(heroImage?.src || "/api/placeholder/600/800").includes('api/placeholder')}
                   />
                 </div>
               </div>
             )}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        // Centered layout for full background or no image
+        <div className="px-6 lg:px-12 xl:px-16">
+          <div className="space-y-8 text-left max-w-4xl">
+            {showTitle && (
+              <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight whitespace-nowrap" style={{ fontFamily: 'Georgia, serif' }}>
+                {title}
+              </h1>
+            )}
+            
+            {showSubtitle && subtitle && (
+              <h2 className="text-xl lg:text-2xl xl:text-3xl font-medium text-white/90 leading-relaxed" style={{ fontFamily: 'Georgia, serif' }}>
+                {subtitle}
+              </h2>
+            )}
+            
+            {showPrimaryButton && primaryButton && (
+              <div className="pt-2">
+                <Button 
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="border-white text-white hover:bg-white/20 bg-transparent font-medium px-20 py-8 text-xl rounded-2xl transition-colors min-w-[320px] border-2"
+                  style={{ fontFamily: 'Georgia, serif' }}
+                >
+                  <a href={primaryButton.href}>{primaryButton.text}</a>
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

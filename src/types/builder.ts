@@ -872,7 +872,7 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
     }
     backgroundColor?: string
     textColor?: string
-    layout?: "centered" | "split"
+    layout?: "centered" | "split" | "fullBackground"
     showGlowEffects?: boolean
     showTitle?: boolean
     showBadge?: boolean
@@ -881,6 +881,11 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
     showPrimaryButton?: boolean
     showSecondaryButton?: boolean
     showHeroImage?: boolean
+    backgroundImage?: {
+        src: string
+        alt: string
+    }
+    useImageAsBackground?: boolean
 }
 
 export interface DrinksProductGridSection extends BaseSection {
