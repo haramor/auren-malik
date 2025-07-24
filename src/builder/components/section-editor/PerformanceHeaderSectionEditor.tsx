@@ -23,6 +23,17 @@ export default function PerformanceHeaderSectionEditor({
     setLocalSection(section);
   }, [section]);
 
+  // Fallback to default values for display purposes only
+  const displayNavigation: NavigationLink[] =
+    Array.isArray(localSection.navigation) && localSection.navigation.length > 0
+      ? localSection.navigation
+      : [
+          { name: "WOMEN", href: "/women" },
+          { name: "MEN", href: "/men" },
+          { name: "ACCESSORIES", href: "/accessories" },
+          { name: "SALE", href: "/sale" },
+        ];
+
   return (
     <div className="space-y-4">
       <div>
@@ -31,7 +42,7 @@ export default function PerformanceHeaderSectionEditor({
         </label>
         <input
           type="text"
-          value={localSection.logo?.text || ""}
+          value={localSection.logo?.text || "header"}
           onChange={(e) => {
             const updatedSection = {
               ...localSection,
@@ -44,7 +55,7 @@ export default function PerformanceHeaderSectionEditor({
             onUpdate(updatedSection);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="yourbrand"
+          placeholder="header"
         />
       </div>
       <div>
@@ -72,68 +83,63 @@ export default function PerformanceHeaderSectionEditor({
           Navigation Menu
         </label>
         <div className="space-y-2">
-          {(localSection.navigation || []).map(
-            (link: NavigationLink, index: number) => (
-              <div key={index} className="flex gap-2">
-                <input
-                  type="text"
-                  value={link.name || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.navigation || [])];
-                    newLinks[index] = { ...link, name: e.target.value };
-                    const updatedSection = {
-                      ...localSection,
-                      navigation: newLinks,
-                    };
-                    setLocalSection(updatedSection);
-                    onUpdate(updatedSection);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="Menu item (e.g., WOMEN)"
-                />
-                <input
-                  type="text"
-                  value={link.href || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.navigation || [])];
-                    newLinks[index] = { ...link, href: e.target.value };
-                    const updatedSection = {
-                      ...localSection,
-                      navigation: newLinks,
-                    };
-                    setLocalSection(updatedSection);
-                    onUpdate(updatedSection);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="/women"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newLinks = (localSection.navigation || []).filter(
-                      (_: NavigationLink, i: number) => i !== index
-                    );
-                    const updatedSection = {
-                      ...localSection,
-                      navigation: newLinks,
-                    };
-                    setLocalSection(updatedSection);
-                    onUpdate(updatedSection);
-                  }}
-                  className="px-3 py-2 text-red-600 hover:text-red-800"
-                >
-                  ×
-                </button>
-              </div>
-            )
-          )}
+          {displayNavigation.map((link: NavigationLink, index: number) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={link.name || ""}
+                onChange={(e) => {
+                  const newLinks = [...displayNavigation];
+                  newLinks[index] = { ...link, name: e.target.value };
+                  const updatedSection = {
+                    ...localSection,
+                    navigation: newLinks,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Menu item (e.g., WOMEN)"
+              />
+              <input
+                type="text"
+                value={link.href || ""}
+                onChange={(e) => {
+                  const newLinks = [...displayNavigation];
+                  newLinks[index] = { ...link, href: e.target.value };
+                  const updatedSection = {
+                    ...localSection,
+                    navigation: newLinks,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/women"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const newLinks = displayNavigation.filter(
+                    (_: NavigationLink, i: number) => i !== index
+                  );
+                  const updatedSection = {
+                    ...localSection,
+                    navigation: newLinks,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="px-3 py-2 text-red-600 hover:text-red-800"
+              >
+                ×
+              </button>
+            </div>
+          ))}
           <button
             type="button"
             onClick={() => {
-              const newLinks = [
-                ...(localSection.navigation || []),
-                { name: "", href: "" },
-              ];
+              const newLinks = [...displayNavigation, { name: "", href: "" }];
               const updatedSection = {
                 ...localSection,
                 navigation: newLinks,

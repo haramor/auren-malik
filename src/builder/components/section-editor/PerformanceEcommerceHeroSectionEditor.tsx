@@ -1,16 +1,30 @@
 import { useState, useEffect } from "react";
 import { PerformanceEcommerceHeroSection } from "@/types/builder";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface PerformanceEcommerceHeroSectionEditorProps {
   section: PerformanceEcommerceHeroSection;
   onUpdate: (section: PerformanceEcommerceHeroSection) => void;
 }
 
+type PerformanceEcommerceHeroSectionEditorState =
+  PerformanceEcommerceHeroSection & {
+    showBadge?: boolean;
+    showTitle?: boolean;
+    showSubtitle?: boolean;
+    showDescription?: boolean;
+    showPrimaryButton?: boolean;
+    showSecondaryButton?: boolean;
+    showImage?: boolean;
+    heroImageUpload?: string; // for upload field
+  };
+
 export default function PerformanceEcommerceHeroSectionEditor({
   section,
   onUpdate,
 }: PerformanceEcommerceHeroSectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section);
+  const [localSection, setLocalSection] =
+    useState<PerformanceEcommerceHeroSectionEditorState>(section);
 
   useEffect(() => {
     setLocalSection(section);
@@ -19,9 +33,27 @@ export default function PerformanceEcommerceHeroSectionEditor({
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Title
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Title
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showTitle !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showTitle: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <input
           type="text"
           value={localSection.title || ""}
@@ -38,9 +70,27 @@ export default function PerformanceEcommerceHeroSectionEditor({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Subtitle
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Subtitle
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showSubtitle !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showSubtitle: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <input
           type="text"
           value={localSection.subtitle || ""}
@@ -57,9 +107,27 @@ export default function PerformanceEcommerceHeroSectionEditor({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Description
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Description
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showDescription !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showDescription: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <textarea
           value={localSection.description || ""}
           onChange={(e) => {
@@ -76,9 +144,27 @@ export default function PerformanceEcommerceHeroSectionEditor({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Badge Text
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Badge Text
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showBadge !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showBadge: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <input
           type="text"
           value={localSection.badge?.text || ""}
@@ -97,11 +183,29 @@ export default function PerformanceEcommerceHeroSectionEditor({
           placeholder="NEW COLLECTION"
         />
       </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Primary Button Text
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Primary Button
           </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showPrimaryButton !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showPrimaryButton: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
+        <div className="space-y-2">
           <input
             type="text"
             value={localSection.primaryButton?.text || ""}
@@ -120,11 +224,6 @@ export default function PerformanceEcommerceHeroSectionEditor({
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="SHOP NOW"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Primary Button Link
-          </label>
           <input
             type="text"
             value={localSection.primaryButton?.href || ""}
@@ -145,11 +244,29 @@ export default function PerformanceEcommerceHeroSectionEditor({
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Secondary Button Text
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Secondary Button
           </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showSecondaryButton !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showSecondaryButton: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
+        <div className="space-y-2">
           <input
             type="text"
             value={localSection.secondaryButton?.text || ""}
@@ -168,11 +285,6 @@ export default function PerformanceEcommerceHeroSectionEditor({
             className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
             placeholder="EXPLORE"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Secondary Button Link
-          </label>
           <input
             type="text"
             value={localSection.secondaryButton?.href || ""}
@@ -192,6 +304,47 @@ export default function PerformanceEcommerceHeroSectionEditor({
             placeholder="/collections"
           />
         </div>
+      </div>
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Hero Image
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showImage !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showImage: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
+        <ImageUpload
+          value={localSection.heroImageUpload || ""}
+          onChange={(url) => {
+            const updatedSection = {
+              ...localSection,
+              heroImage: url
+                ? { src: url, alt: localSection.heroImage?.alt || "Hero Image" }
+                : undefined,
+              heroImageUpload: url,
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
+          label=""
+          className="h-32"
+          heightClass="h-24"
+          maxSizeMB={10}
+        />
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">

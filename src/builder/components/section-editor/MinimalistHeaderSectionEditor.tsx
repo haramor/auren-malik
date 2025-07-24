@@ -15,8 +15,25 @@ export default function MinimalistHeaderSectionEditor({
   const [localSection, setLocalSection] = useState(section);
 
   useEffect(() => {
-    setLocalSection(section);
-  }, [section]);
+    const defaultNav = [
+      { name: "Shop", href: "/products" },
+      { name: "Lookbook", href: "/lookbook" },
+      { name: "About", href: "/about" },
+      { name: "Contact", href: "/contact" },
+    ];
+
+    // If section has no navigation or empty navigation, initialize with defaults
+    if (!section.navigation || section.navigation.length === 0) {
+      const updatedSection = {
+        ...section,
+        navigation: defaultNav,
+      };
+      setLocalSection(updatedSection);
+      setTimeout(() => onUpdate(updatedSection), 0);
+    } else {
+      setLocalSection(section);
+    }
+  }, [section, onUpdate]);
 
   // Navigation menu logic
   const currentNav =
@@ -158,9 +175,27 @@ export default function MinimalistHeaderSectionEditor({
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Instagram Handle
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-sm font-medium text-gray-700">
+              Instagram Handle
+            </label>
+            <label className="flex items-center">
+              <input
+                type="checkbox"
+                checked={localSection.showInstagram !== false}
+                onChange={(e) => {
+                  const updatedSection = {
+                    ...localSection,
+                    showInstagram: e.target.checked,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="mr-2 h-4 w-4"
+              />
+              <span className="text-xs text-gray-600">Show</span>
+            </label>
+          </div>
           <input
             type="text"
             value={localSection.instagramHandle || ""}
@@ -177,9 +212,27 @@ export default function MinimalistHeaderSectionEditor({
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Twitter Handle
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-sm font-medium text-gray-700">
+              Twitter Handle
+            </label>
+            <label className="flex items-center">
+              <input
+                type="checkbox"
+                checked={localSection.showTwitter !== false}
+                onChange={(e) => {
+                  const updatedSection = {
+                    ...localSection,
+                    showTwitter: e.target.checked,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="mr-2 h-4 w-4"
+              />
+              <span className="text-xs text-gray-600">Show</span>
+            </label>
+          </div>
           <input
             type="text"
             value={localSection.twitterHandle || ""}
@@ -196,11 +249,11 @@ export default function MinimalistHeaderSectionEditor({
           />
         </div>
       </div>
-      <div className="flex items-center space-x-4">
+      <div>
         <label className="flex items-center">
           <input
             type="checkbox"
-            checked={localSection.showCart ?? true}
+            checked={localSection.showCart !== false}
             onChange={(e) => {
               const updatedSection = {
                 ...localSection,
@@ -209,25 +262,9 @@ export default function MinimalistHeaderSectionEditor({
               setLocalSection(updatedSection);
               onUpdate(updatedSection);
             }}
-            className="mr-2"
+            className="mr-2 h-4 w-4"
           />
-          Show Shopping Cart
-        </label>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showSocial ?? true}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showSocial: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show Social Links
+          <span className="text-sm text-gray-700">Show Shopping Cart</span>
         </label>
       </div>
     </div>

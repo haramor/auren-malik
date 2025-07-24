@@ -32,6 +32,10 @@ import {
   DrinksEcommerceHeroSection,
   DrinksProductGridSection,
   DrinksFooterSection,
+  SkincareHeaderSection,
+  SkincareEcommerceHeroSection,
+  SkincareProductGridSection,
+  SkincareFooterSection,
 } from "@/types/builder";
 import { Button } from "@/components/ui/button";
 // import { useState, useEffect } from "react";
@@ -74,6 +78,10 @@ import DrinksHeaderSectionEditor from "./section-editor/DrinksHeaderSectionEdito
 import DrinksEcommerceHeroSectionEditor from "./section-editor/DrinksEcommerceHeroSectionEditor";
 import DrinksProductGridSectionEditor from "./section-editor/DrinksProductGridSectionEditor";
 import DrinksFooterSectionEditor from "./section-editor/DrinksFooterSectionEditor";
+import SkincareHeaderSectionEditor from "./section-editor/SkincareHeaderSectionEditor";
+import SkincareEcommerceHeroSectionEditor from "./section-editor/SkincareEcommerceHeroSectionEditor";
+import SkincareProductGridSectionEditor from "./section-editor/SkincareProductGridSectionEditor";
+import SkincareFooterSectionEditor from "./section-editor/SkincareFooterSectionEditor";
 
 interface SectionEditorProps {
   section?: Section;
@@ -341,10 +349,48 @@ export function SectionEditor({
             onUpdate={onUpdate}
           />
         );
+      // Skincare Theme Cases
+      case "skincareHeader":
+        return (
+          <SkincareHeaderSectionEditor
+            section={section as SkincareHeaderSection}
+            onUpdate={onUpdate}
+          />
+        );
+      case "skincareEcommerceHero":
+        return (
+          <SkincareEcommerceHeroSectionEditor
+            section={section as SkincareEcommerceHeroSection}
+            onUpdate={onUpdate}
+            pages={pages}
+          />
+        );
+      case "skincareProductGrid":
+        return (
+          <SkincareProductGridSectionEditor
+            section={section as SkincareProductGridSection}
+            onUpdate={onUpdate}
+            pages={pages}
+            siteId={siteId}
+          />
+        );
+      case "skincareFooter":
+        return (
+          <SkincareFooterSectionEditor
+            section={section as SkincareFooterSection}
+            onUpdate={onUpdate}
+          />
+        );
       default:
         return (
           <div className="text-center py-8 text-gray-500">
-            <p>Editing for {section._type} sections coming soon!</p>
+            <p>
+              Editing for
+              {typeof section === "object" && section && "_type" in section
+                ? (section as any)._type
+                : "Unknown"}
+              sections coming soon!
+            </p>
           </div>
         );
     }

@@ -27,9 +27,27 @@ export default function PerformanceProductGridSectionEditor({
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Title
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Title
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showTitle !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showTitle: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <input
           type="text"
           value={localSection.title || ""}
@@ -46,9 +64,27 @@ export default function PerformanceProductGridSectionEditor({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Description
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            Description
+          </label>
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showDescription !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showDescription: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
+        </div>
         <textarea
           value={localSection.description || ""}
           onChange={(e) => {
@@ -108,95 +144,70 @@ export default function PerformanceProductGridSectionEditor({
           max="20"
         />
       </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            View All Button Text
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="text-sm font-medium text-gray-700">
+            View All Button
           </label>
-          <input
-            type="text"
-            value={localSection.viewAllText || ""}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                viewAllText: e.target.value,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-            placeholder="VIEW ALL"
-          />
+          <label className="flex items-center">
+            <input
+              type="checkbox"
+              checked={localSection.showViewAllButton !== false}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  showViewAllButton: e.target.checked,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="mr-2 h-4 w-4"
+            />
+            <span className="text-xs text-gray-600">Show</span>
+          </label>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            View All Link
-          </label>
-          <input
-            type="text"
-            value={localSection.viewAllLink || ""}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                viewAllLink: e.target.value,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-            placeholder="/products"
-          />
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Button Text
+            </label>
+            <input
+              type="text"
+              value={localSection.viewAllText || ""}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  viewAllText: e.target.value,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="VIEW ALL"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Button Link
+            </label>
+            <input
+              type="text"
+              value={localSection.viewAllLink || ""}
+              onChange={(e) => {
+                const updatedSection = {
+                  ...localSection,
+                  viewAllLink: e.target.value,
+                };
+                setLocalSection(updatedSection);
+                onUpdate(updatedSection);
+              }}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="/products"
+            />
+          </div>
         </div>
       </div>
       <div className="space-y-2">
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showTitle !== false}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showTitle: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show Title
-        </label>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showDescription !== false}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showDescription: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show Description
-        </label>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showViewAllButton !== false}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showViewAllButton: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show View All Button
-        </label>
         <label className="flex items-center">
           <input
             type="checkbox"
@@ -212,22 +223,6 @@ export default function PerformanceProductGridSectionEditor({
             className="mr-2"
           />
           Show Category
-        </label>
-        <label className="flex items-center">
-          <input
-            type="checkbox"
-            checked={localSection.showFeaturedOnly === true}
-            onChange={(e) => {
-              const updatedSection = {
-                ...localSection,
-                showFeaturedOnly: e.target.checked,
-              };
-              setLocalSection(updatedSection);
-              onUpdate(updatedSection);
-            }}
-            className="mr-2"
-          />
-          Show Featured Products Only
         </label>
       </div>
     </div>

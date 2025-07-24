@@ -7,27 +7,37 @@ import Image from "next/image";
 import Link from "next/link";
 
 interface FashionEcommerceHeroProps extends FashionEcommerceHeroSection {
-  isPreview?: boolean;
-  primaryColor?: string;
-  secondaryColor?: string;
+  showBadge?: boolean;
+  showTitle?: boolean;
+  showSubtitle?: boolean;
+  showDescription?: boolean;
+  showPrimaryButton?: boolean;
+  showSecondaryButton?: boolean;
+  showImage?: boolean;
+  heroImageUpload?: string;
   className?: string;
 }
 
 export default function FashionEcommerceHero({
-  badge,
-  title,
+  badge = { text: "New Collection" },
+  title = "Luxury Fashion Collection",
   subtitle,
-  description,
-  primaryButton,
-  secondaryButton,
+  description = "Discover our exclusive collection of premium fashion pieces.",
+  primaryButton = { text: "Shop Now", href: "/products" },
+  secondaryButton = { text: "View Lookbook", href: "/lookbook" },
   heroImage,
   backgroundColor = "bg-black",
   textColor = "text-white",
   layout = "split",
   showGlowEffects = true,
-  // isPreview = false,
-  // primaryColor,
-  // secondaryColor,
+  showBadge = true,
+  showTitle = true,
+  showSubtitle = true,
+  showDescription = true,
+  showPrimaryButton = true,
+  showSecondaryButton = true,
+  showImage = true,
+  heroImageUpload,
   className = "",
 }: FashionEcommerceHeroProps) {
   return (
@@ -52,65 +62,68 @@ export default function FashionEcommerceHero({
         >
           {/* Content */}
           <div className={layout === "centered" ? "max-w-3xl mx-auto" : ""}>
-            {badge && (
+            {badge?.text && showBadge && (
               <div className="inline-flex items-center px-4 py-2 bg-pink-500/20 border border-pink-500/30 rounded-full text-pink-300 text-sm font-medium mb-6 backdrop-blur-sm">
                 {badge.text}
               </div>
             )}
 
-            {subtitle && (
+            {subtitle && showSubtitle && (
               <p className="text-pink-400 text-sm font-medium tracking-wider uppercase mb-4">
                 {subtitle}
               </p>
             )}
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight">
-              {title}
-            </h1>
+            {showTitle && (
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight">
+                {title}
+              </h1>
+            )}
 
-            {description && (
+            {description && showDescription && (
               <p className="text-gray-300 text-lg mb-8 max-w-2xl">
                 {description}
               </p>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-4">
-              {primaryButton && (
-                <Link href={primaryButton.href}>
-                  <Button
-                    variant={primaryButton.variant || "default"}
-                    className="bg-pink-500 hover:bg-pink-600 text-white border-0 px-8 py-6 text-lg font-medium group"
-                  >
-                    {primaryButton.text}
-                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </Link>
-              )}
+            {(showPrimaryButton || showSecondaryButton) && (
+              <div className="flex flex-col sm:flex-row gap-4">
+                {showPrimaryButton && (
+                  <Link href={primaryButton?.href || "/products"}>
+                    <Button className="bg-pink-500 hover:bg-pink-600 text-white border-0 px-8 py-6 text-lg font-medium group">
+                      {primaryButton?.text || "Shop Now"}
+                      <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  </Link>
+                )}
 
-              {secondaryButton && (
-                <Link href={secondaryButton.href}>
-                  <Button
-                    variant="outline"
-                    className="border-pink-500 text-pink-400 hover:bg-pink-500/10 px-8 py-6 text-lg font-medium"
-                  >
-                    {secondaryButton.text}
-                  </Button>
-                </Link>
-              )}
-            </div>
+                {showSecondaryButton && (
+                  <Link href={secondaryButton?.href || "/lookbook"}>
+                    <Button
+                      variant="outline"
+                      className="border-pink-500 text-pink-400 hover:bg-pink-500/10 px-8 py-6 text-lg font-medium"
+                    >
+                      {secondaryButton?.text || "View Lookbook"}
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Hero Image */}
-          {heroImage && layout === "split" && (
+          {layout === "split" && showImage && (
             <div className="relative">
               <div className="relative z-10">
-                <Image
-                  src={heroImage.src}
-                  alt={heroImage.alt}
-                  width={heroImage.width || 600}
-                  height={heroImage.height || 600}
-                  className="w-full h-auto object-cover rounded-2xl shadow-2xl"
-                />
+                {heroImageUpload || heroImage?.src ? (
+                  <Image
+                    src={heroImageUpload || heroImage?.src || ""}
+                    alt={heroImage?.alt || title}
+                    width={heroImage?.width || 600}
+                    height={heroImage?.height || 600}
+                    className="w-full h-auto object-cover rounded-2xl shadow-2xl"
+                  />
+                ) : null}
               </div>
               <div className="absolute inset-0 bg-gradient-to-br from-pink-500/20 to-purple-500/20 rounded-2xl blur-xl"></div>
             </div>

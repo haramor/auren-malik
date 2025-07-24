@@ -17,6 +17,12 @@ export default function DrinksFooter({
     { name: "Terms of Service", href: "/terms" },
     { name: "Cookie Policy", href: "/cookies" }
   ],
+  copyright = "© 2024 Company. All rights reserved. Drink responsibly.",
+  showLogoText = true,
+  showDescription = true,
+  showSocialLinks = true,
+  showLegalLinks = true,
+  showCopyright = true,
 }: DrinksFooterSection) {
   const getSocialIcon = (iconName: string) => {
     switch (iconName.toLowerCase()) {
@@ -53,20 +59,22 @@ export default function DrinksFooter({
                   className="h-12 w-auto"
                 />
               ) : (
-                <h3 className="text-3xl font-black tracking-wider">
-                  {logo.text}
-                </h3>
+                showLogoText && (
+                  <h3 className="text-3xl font-black tracking-wider">
+                    {logo.text}
+                  </h3>
+                )
               )}
             </div>
             
-            {description && (
+            {showDescription && description && (
               <p className="text-blue-200 text-lg leading-relaxed max-w-md">
                 {description}
               </p>
             )}
 
             {/* Social Links */}
-            {socialLinks && socialLinks.length > 0 && (
+            {showSocialLinks && socialLinks && socialLinks.length > 0 && (
               <div className="flex space-x-4">
                 {socialLinks.map((social, index) => (
                   <a
@@ -86,26 +94,30 @@ export default function DrinksFooter({
 
 
         {/* Bottom Bar */}
-        <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-          <p className="text-blue-200 text-sm">
-            © 2024 Company. All rights reserved. Drink responsibly.
-          </p>
-          
-          {/* Legal Links */}
-          {legalLinks && legalLinks.length > 0 && (
-            <div className="flex flex-wrap gap-6">
-              {legalLinks.map((link, index) => (
-                <a
-                  key={index}
-                  href={link.href}
-                  className="text-blue-200 hover:text-white text-sm transition-colors duration-200"
-                >
-                  {link.name}
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
+        {(showCopyright || (showLegalLinks && legalLinks && legalLinks.length > 0)) && (
+          <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            {showCopyright && (
+              <p className="text-blue-200 text-sm">
+                {copyright}
+              </p>
+            )}
+            
+            {/* Legal Links */}
+            {showLegalLinks && legalLinks && legalLinks.length > 0 && (
+              <div className="flex flex-wrap gap-6">
+                {legalLinks.map((link, index) => (
+                  <a
+                    key={index}
+                    href={link.href}
+                    className="text-blue-200 hover:text-white text-sm transition-colors duration-200"
+                  >
+                    {link.name}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </footer>
   );

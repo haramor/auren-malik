@@ -1,32 +1,45 @@
 import { useState, useEffect } from "react";
 import { FashionFooterSection } from "@/types/builder";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/ui/image-upload";
-
-// Types for footer links
-interface SocialLink {
-  name: string;
-  href: string;
-  icon: string;
-}
-
-interface CompanyLink {
-  name: string;
-  href: string;
-}
 
 interface FashionFooterSectionEditorProps {
   section: FashionFooterSection;
   onUpdate: (section: FashionFooterSection) => void;
 }
 
+type FashionFooterSectionEditorState = FashionFooterSection & {
+  companyName?: string;
+  showInstagram?: boolean;
+  instagramHandle?: string;
+  showTwitter?: boolean;
+  twitterHandle?: string;
+  showFacebook?: boolean;
+  facebookHandle?: string;
+  showEmail?: boolean;
+  email?: string;
+  showPhone?: boolean;
+  phone?: string;
+  showLocation?: boolean;
+  location?: string;
+  privacyText?: string;
+  privacyLink?: string;
+  termsText?: string;
+  termsLink?: string;
+  refundText?: string;
+  refundLink?: string;
+  showGetInTouch?: boolean;
+  getInTouchTitle?: string;
+  emailLabel?: string;
+  phoneLabel?: string;
+  locationLabel?: string;
+};
+
 export default function FashionFooterSectionEditor({
   section,
   onUpdate,
 }: FashionFooterSectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section);
+  const [localSection, setLocalSection] =
+    useState<FashionFooterSectionEditorState>(section);
 
   useEffect(() => {
     setLocalSection(section);
@@ -34,6 +47,22 @@ export default function FashionFooterSectionEditor({
 
   return (
     <div className="space-y-4">
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Company Name
+        </label>
+        <input
+          type="text"
+          value={localSection.companyName || ""}
+          onChange={(e) => {
+            const updated = { ...localSection, companyName: e.target.value };
+            setLocalSection(updated);
+            onUpdate(updated);
+          }}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Fashion Brand"
+        />
+      </div>
       <div>
         <ImageUpload
           value={localSection.logo?.src || ""}
@@ -49,40 +78,17 @@ export default function FashionFooterSectionEditor({
             setLocalSection(updated);
             onUpdate(updated);
           }}
-          label="Logo"
+          label="Logo Image (optional)"
           className="h-16"
           heightClass="h-12"
           maxSizeMB={5}
         />
       </div>
       <div>
-        <Label className="block text-sm font-medium text-gray-700 mb-1">
-          Logo Alt Text
-        </Label>
-        <Input
-          type="text"
-          value={localSection.logo?.alt || ""}
-          onChange={(e) => {
-            const updated = {
-              ...localSection,
-              logo: {
-                ...localSection.logo,
-                src: localSection.logo?.src || "",
-                alt: e.target.value,
-              },
-            };
-            setLocalSection(updated);
-            onUpdate(updated);
-          }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="Fashion Brand Logo"
-        />
-      </div>
-      <div>
-        <Label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
           Description
-        </Label>
-        <Textarea
+        </label>
+        <textarea
           value={localSection.description || ""}
           onChange={(e) => {
             const updated = { ...localSection, description: e.target.value };
@@ -91,149 +97,436 @@ export default function FashionFooterSectionEditor({
           }}
           rows={2}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="Luxury fashion powered by Auren."
+          placeholder="Luxury fashion powered by innovation."
         />
       </div>
-      {/* Social Links Section */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Social Links
-        </label>
-        <div className="space-y-2">
-          {(localSection.socialLinks || []).map(
-            (link: SocialLink, index: number) => (
-              <div key={index} className="flex gap-2">
-                <input
-                  type="text"
-                  value={link.name || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.socialLinks || [])];
-                    newLinks[index] = { ...link, name: e.target.value };
-                    const updated = { ...localSection, socialLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="Platform (e.g., Instagram)"
-                />
-                <input
-                  type="text"
-                  value={link.href || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.socialLinks || [])];
-                    newLinks[index] = { ...link, href: e.target.value };
-                    const updated = { ...localSection, socialLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="https://instagram.com/..."
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newLinks = (localSection.socialLinks || []).filter(
-                      (_: SocialLink, i: number) => i !== index
-                    );
-                    const updated = { ...localSection, socialLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="px-2 py-2 text-red-600 hover:text-red-700"
-                >
-                  ×
-                </button>
-              </div>
-            )
-          )}
-          <button
-            type="button"
-            onClick={() => {
+
+      <div className="space-y-4">
+        <h4 className="text-sm font-medium text-gray-700">
+          Social Media Handles
+        </h4>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showInstagram !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showInstagram: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">Show Instagram</span>
+          </label>
+          <input
+            type="text"
+            value={localSection.instagramHandle || ""}
+            onChange={(e) => {
               const updated = {
                 ...localSection,
-                socialLinks: [
-                  ...(localSection.socialLinks || []),
-                  { name: "", href: "", icon: "" },
-                ],
+                instagramHandle: e.target.value,
               };
               setLocalSection(updated);
               onUpdate(updated);
             }}
-            className="text-sm text-blue-600 hover:text-blue-700"
-          >
-            + Add Social Link
-          </button>
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="@yourbrand"
+          />
+        </div>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showTwitter !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showTwitter: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">Show Twitter</span>
+          </label>
+          <input
+            type="text"
+            value={localSection.twitterHandle || ""}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                twitterHandle: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="@yourbrand"
+          />
+        </div>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showFacebook !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showFacebook: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">Show Facebook</span>
+          </label>
+          <input
+            type="text"
+            value={localSection.facebookHandle || ""}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                facebookHandle: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="yourbrand"
+          />
         </div>
       </div>
-      {/* Company Links Section */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Company Links
-        </label>
-        <div className="space-y-2">
-          {(localSection.companyLinks || []).map(
-            (link: CompanyLink, index: number) => (
-              <div key={index} className="flex gap-2">
-                <input
-                  type="text"
-                  value={link.name || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.companyLinks || [])];
-                    newLinks[index] = { ...link, name: e.target.value };
-                    const updated = { ...localSection, companyLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="Link name (e.g., Our Story)"
-                />
-                <input
-                  type="text"
-                  value={link.href || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.companyLinks || [])];
-                    newLinks[index] = { ...link, href: e.target.value };
-                    const updated = { ...localSection, companyLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="/about"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newLinks = (localSection.companyLinks || []).filter(
-                      (_: CompanyLink, i: number) => i !== index
-                    );
-                    const updated = { ...localSection, companyLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="px-2 py-2 text-red-600 hover:text-red-700"
-                >
-                  ×
-                </button>
-              </div>
-            )
-          )}
-          <button
-            type="button"
-            onClick={() => {
+
+      <div className="space-y-4">
+        <h4 className="text-sm font-medium text-gray-700">
+          Contact Information
+        </h4>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showEmail !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showEmail: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">Show Email</span>
+          </label>
+          <input
+            type="email"
+            value={localSection.email || ""}
+            onChange={(e) => {
               const updated = {
                 ...localSection,
-                companyLinks: [
-                  ...(localSection.companyLinks || []),
-                  { name: "", href: "" },
-                ],
+                email: e.target.value,
               };
               setLocalSection(updated);
               onUpdate(updated);
             }}
-            className="text-sm text-blue-600 hover:text-blue-700"
-          >
-            + Add Company Link
-          </button>
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="contact@yourbrand.com"
+          />
+        </div>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showPhone !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showPhone: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">Show Phone</span>
+          </label>
+          <input
+            type="tel"
+            value={localSection.phone || ""}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                phone: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="(555) 123-4567"
+          />
+        </div>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showLocation !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showLocation: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">Show Location</span>
+          </label>
+          <input
+            type="text"
+            value={localSection.location || ""}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                location: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="New York, NY"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h4 className="text-sm font-medium text-gray-700">
+          Get In Touch Section
+        </h4>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showGetInTouch !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showGetInTouch: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">
+              Show Get In Touch Section
+            </span>
+          </label>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Section Title
+          </label>
+          <input
+            type="text"
+            value={localSection.getInTouchTitle || "GET IN TOUCH"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                getInTouchTitle: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="GET IN TOUCH"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Email Label
+          </label>
+          <input
+            type="text"
+            value={localSection.emailLabel || "Email us"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                emailLabel: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="Email us"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Phone Label
+          </label>
+          <input
+            type="text"
+            value={localSection.phoneLabel || "Call us"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                phoneLabel: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="Call us"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Location Label
+          </label>
+          <input
+            type="text"
+            value={localSection.locationLabel || "Visit us"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                locationLabel: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+            placeholder="Visit us"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h4 className="text-sm font-medium text-gray-700">Legal Links</h4>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Privacy Policy
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={localSection.privacyText || "Privacy Policy"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  privacyText: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="Privacy Policy"
+            />
+            <input
+              type="text"
+              value={localSection.privacyLink || "/privacy"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  privacyLink: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="/privacy"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Terms of Service
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={localSection.termsText || "Terms of Service"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  termsText: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="Terms of Service"
+            />
+            <input
+              type="text"
+              value={localSection.termsLink || "/terms"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  termsLink: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="/terms"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Refund Policy
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              value={localSection.refundText || "Refund Policy"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  refundText: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="Refund Policy"
+            />
+            <input
+              type="text"
+              value={localSection.refundLink || "/refund"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  refundLink: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm"
+              placeholder="/refund"
+            />
+          </div>
         </div>
       </div>
     </div>

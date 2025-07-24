@@ -15,8 +15,25 @@ export default function DrinksHeaderSectionEditor({
   const [localSection, setLocalSection] = useState(section);
 
   useEffect(() => {
-    setLocalSection(section);
-  }, [section]);
+    const defaultNav = [
+      { name: "SHOP", href: "/shop" },
+      { name: "ABOUT", href: "/about" },
+      { name: "CONTACT", href: "/contact" },
+    ];
+
+    // If section has no navigation or empty navigation, initialize with defaults
+    if (!section.navigation || section.navigation.length === 0) {
+      const updatedSection = {
+        ...section,
+        navigation: defaultNav,
+      };
+      setLocalSection(updatedSection);
+      // Use setTimeout to avoid potential issues with immediate updates
+      setTimeout(() => onUpdate(updatedSection), 0);
+    } else {
+      setLocalSection(section);
+    }
+  }, [section, onUpdate]);
 
   // Navigation menu logic with defaults
   const currentNav =

@@ -333,7 +333,9 @@ export interface FashionFooterSection extends BaseSection {
         width?: number
         height?: number
     }
+    companyName?: string;
     description?: string
+    className?: string;
     socialLinks?: Array<{
         name: string
         href: string
@@ -351,6 +353,32 @@ export interface FashionFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showInstagram?: boolean
+    showTwitter?: boolean
+    showFacebook?: boolean
+    instagramHandle?: string
+    twitterHandle?: string
+    facebookHandle?: string
+    showEmail?: boolean
+    showPhone?: boolean
+    showLocation?: boolean
+    email?: string
+    phone?: string
+    location?: string
+    privacyText?: string
+    privacyLink?: string
+    termsText?: string
+    termsLink?: string
+    refundText?: string
+    refundLink?: string
+    showNewsletter?: boolean
+    newsletterHeading?: string
+    newsletterDescription?: string
+    showGetInTouch?: boolean
+    getInTouchTitle?: string
+    emailLabel?: string
+    phoneLabel?: string
+    locationLabel?: string
 }
 
 export interface SkincareHeaderSection extends BaseSection {
@@ -415,6 +443,9 @@ export interface SkincareProductGridSection extends BaseSection {
     emptyStateMessage?: string
     maxProducts?: number
     selectedProducts?: string[]
+    showFeaturedOnly?: boolean
+    primaryColor?: string
+    secondaryColor?: string
 }
 
 export interface SkincareFooterSection extends BaseSection {
@@ -425,6 +456,7 @@ export interface SkincareFooterSection extends BaseSection {
         width?: number
         height?: number
     }
+    companyName?: string
     description?: string
     socialLinks?: Array<{
         name: string
@@ -443,6 +475,8 @@ export interface SkincareFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showSocial?: boolean
+    showNewsletter?: boolean
 }
 
 export interface FitnessHeaderSection extends BaseSection {
@@ -527,6 +561,8 @@ export interface FitnessFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showLogo?: boolean // <-- Added for logo toggle
+    showDescription?: boolean // <-- Added for description toggle
 }
 
 // Performance Theme Section Types
@@ -735,6 +771,8 @@ export interface MinimalistHeaderSection extends BaseSection {
     }>
     showCart?: boolean
     showSocial?: boolean
+    showInstagram?: boolean
+    showTwitter?: boolean
     instagramHandle?: string
     twitterHandle?: string
 }
@@ -836,6 +874,7 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
     textColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    showTitle?: boolean
     showBadge?: boolean
     showSubtitle?: boolean
     showDescription?: boolean
@@ -889,6 +928,8 @@ export interface DrinksFooterSection extends BaseSection {
         description?: string
     }
     copyright?: string
+    showLogoText?: boolean
+    showDescription?: boolean
     showNewsletter?: boolean
     showSocialLinks?: boolean
     showCompanyLinks?: boolean

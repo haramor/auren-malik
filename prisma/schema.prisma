@@ -24,6 +24,7 @@ model User {
   orders                 Order[]
   sessions               Session[]
   sites                  Site[]    // New relation to sites
+  userChatRateLimits    UserChatRateLimit[]
 }
 
 model Account {
@@ -219,4 +220,12 @@ enum FulfillmentStatus {
   PROCESSING
   SHIPPED
   DELIVERED
+}
+
+model UserChatRateLimit {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  count     Int      @default(0)
+  resetAt   DateTime
+  user      User     @relation(fields: [userId], references: [id])
 }

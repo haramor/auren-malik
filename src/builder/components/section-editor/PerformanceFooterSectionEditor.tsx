@@ -7,15 +7,40 @@ interface PerformanceFooterSectionEditorProps {
   onUpdate: (section: PerformanceFooterSection) => void;
 }
 
+type PerformanceFooterSectionEditorState = PerformanceFooterSection & {
+  showNewsletter?: boolean;
+};
+
 export default function PerformanceFooterSectionEditor({
   section,
   onUpdate,
 }: PerformanceFooterSectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section);
+  const [localSection, setLocalSection] =
+    useState<PerformanceFooterSectionEditorState>(section);
 
   useEffect(() => {
-    setLocalSection(section);
-  }, [section]);
+    const defaultLegalLinks = [
+      { name: "Privacy Policy", href: "/privacy" },
+      { name: "Terms of Service", href: "/terms" },
+    ];
+
+    // Initialize defaults if section is missing values
+    let needsUpdate = false;
+    const updatedSection = { ...section };
+
+    // Initialize legal links if empty
+    if (!updatedSection.legalLinks || updatedSection.legalLinks.length === 0) {
+      updatedSection.legalLinks = defaultLegalLinks;
+      needsUpdate = true;
+    }
+
+    if (needsUpdate) {
+      setLocalSection(updatedSection);
+      setTimeout(() => onUpdate(updatedSection), 0);
+    } else {
+      setLocalSection(section);
+    }
+  }, [section, onUpdate]);
 
   return (
     <div className="space-y-4">
@@ -80,7 +105,114 @@ export default function PerformanceFooterSectionEditor({
           placeholder="Unlock your potential with premium athletic wear designed for peak performance."
         />
       </div>
-      {/* You can add more fields for socialLinks, companyLinks, supportLinks, legalLinks, etc. as needed */}
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Legal Links
+        </label>
+        <div className="space-y-2">
+          {(localSection.legalLinks || []).map((link, index) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={link.name || ""}
+                onChange={(e) => {
+                  const newLinks = [...(localSection.legalLinks || [])];
+                  newLinks[index] = { ...link, name: e.target.value };
+                  const updatedSection = {
+                    ...localSection,
+                    legalLinks: newLinks,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Link name (e.g., Privacy Policy)"
+              />
+              <input
+                type="text"
+                value={link.href || ""}
+                onChange={(e) => {
+                  const newLinks = [...(localSection.legalLinks || [])];
+                  newLinks[index] = { ...link, href: e.target.value };
+                  const updatedSection = {
+                    ...localSection,
+                    legalLinks: newLinks,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/privacy"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const newLinks = (localSection.legalLinks || []).filter(
+                    (_, i) => i !== index
+                  );
+                  const updatedSection = {
+                    ...localSection,
+                    legalLinks: newLinks,
+                  };
+                  setLocalSection(updatedSection);
+                  onUpdate(updatedSection);
+                }}
+                className="px-3 py-2 text-red-600 hover:text-red-800"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              const newLinks = [
+                ...(localSection.legalLinks || []),
+                { name: "", href: "" },
+              ];
+              const updatedSection = {
+                ...localSection,
+                legalLinks: newLinks,
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="text-sm text-blue-600 hover:text-blue-800"
+          >
+            + Add Legal Link
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h4 className="text-sm font-medium text-gray-700">
+          Show/Hide Sections
+        </h4>
+
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="showNewsletter"
+            checked={localSection.showNewsletter !== false}
+            onChange={(e) => {
+              const updatedSection = {
+                ...localSection,
+                showNewsletter: e.target.checked,
+              };
+              setLocalSection(updatedSection);
+              onUpdate(updatedSection);
+            }}
+            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+          />
+          <label
+            htmlFor="showNewsletter"
+            className="ml-2 text-sm text-gray-700"
+          >
+            Show Newsletter Signup
+          </label>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,725 @@
+{
+  "builder/themes/drinks/ecommerce-hero.tsx": {
+    "_type": "\"drinksEcommerceHero\"",
+    "badge": "{ text: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | undefined; color?: string | undefined; } | undefined",
+    "title": "string",
+    "subtitle": "string | undefined",
+    "description": "string | undefined",
+    "primaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "secondaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "heroImage": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "backgroundColor": "string | undefined",
+    "textColor": "string | undefined",
+    "layout": "\"centered\" | \"split\" | undefined",
+    "showGlowEffects": "boolean | undefined",
+    "showTitle": "boolean | undefined",
+    "showBadge": "boolean | undefined",
+    "showSubtitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showPrimaryButton": "boolean | undefined",
+    "showSecondaryButton": "boolean | undefined",
+    "showHeroImage": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/themes/drinks/footer.tsx": {
+    "_type": "\"drinksFooter\"",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "description": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "newsletter": "{ title?: string | undefined; description?: string | undefined; } | undefined",
+    "copyright": "string | undefined",
+    "showLogoText": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showNewsletter": "boolean | undefined",
+    "showSocialLinks": "boolean | undefined",
+    "showCompanyLinks": "boolean | undefined",
+    "showSupportLinks": "boolean | undefined",
+    "showLegalLinks": "boolean | undefined",
+    "showCopyright": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/themes/drinks/header.tsx": {
+    "_type": "\"drinksHeader\"",
+    "title": "string | undefined",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "showCart": "boolean | undefined",
+    "showAccount": "boolean | undefined",
+    "showSearch": "boolean | undefined",
+    "_key": "string",
+    "isPreview": "boolean | undefined"
+  },
+  "builder/themes/drinks/product-grid.tsx": {
+    "products": "DisplayProduct[] | undefined",
+    "isPreview": "boolean | undefined",
+    "siteId": "string | undefined",
+    "site": "{ subdomain: string; } | undefined",
+    "_type": "\"drinksProductGrid\"",
+    "title": "string | undefined",
+    "description": "string | undefined",
+    "showTitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showViewAllButton": "boolean | undefined",
+    "viewAllLink": "string | undefined",
+    "viewAllText": "string | undefined",
+    "gridCols": "1 | 2 | 3 | 4 | 5 | 6 | undefined",
+    "showCategory": "boolean | undefined",
+    "emptyStateMessage": "string | undefined",
+    "maxProducts": "number | undefined",
+    "selectedProducts": "string[] | undefined",
+    "_key": "string"
+  },
+  "builder/themes/fashion/ecommerce-hero.tsx": {
+    "showBadge": "boolean | undefined",
+    "showTitle": "boolean | undefined",
+    "showSubtitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showPrimaryButton": "boolean | undefined",
+    "showSecondaryButton": "boolean | undefined",
+    "showImage": "boolean | undefined",
+    "heroImageUpload": "string | undefined",
+    "className": "string | undefined",
+    "_type": "\"fashionEcommerceHero\"",
+    "badge": "{ text: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | undefined; color?: string | undefined; } | undefined",
+    "title": "string",
+    "subtitle": "string | undefined",
+    "description": "string | undefined",
+    "primaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "secondaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "heroImage": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "backgroundColor": "string | undefined",
+    "textColor": "string | undefined",
+    "layout": "\"centered\" | \"split\" | undefined",
+    "showGlowEffects": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/themes/fashion/footer.tsx": {
+    "_type": "\"fashionFooter\"",
+    "logo": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "companyName": "string | undefined",
+    "description": "string | undefined",
+    "className": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "showInstagram": "boolean | undefined",
+    "showTwitter": "boolean | undefined",
+    "showFacebook": "boolean | undefined",
+    "instagramHandle": "string | undefined",
+    "twitterHandle": "string | undefined",
+    "facebookHandle": "string | undefined",
+    "showEmail": "boolean | undefined",
+    "showPhone": "boolean | undefined",
+    "showLocation": "boolean | undefined",
+    "email": "string | undefined",
+    "phone": "string | undefined",
+    "location": "string | undefined",
+    "privacyText": "string | undefined",
+    "privacyLink": "string | undefined",
+    "termsText": "string | undefined",
+    "termsLink": "string | undefined",
+    "refundText": "string | undefined",
+    "refundLink": "string | undefined",
+    "showNewsletter": "boolean | undefined",
+    "newsletterHeading": "string | undefined",
+    "newsletterDescription": "string | undefined",
+    "showGetInTouch": "boolean | undefined",
+    "getInTouchTitle": "string | undefined",
+    "emailLabel": "string | undefined",
+    "phoneLabel": "string | undefined",
+    "locationLabel": "string | undefined",
+    "_key": "string"
+  },
+  "builder/themes/fashion/header.tsx": {
+    "title": "string | undefined",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "showCart": "boolean | undefined",
+    "showAccount": "boolean | undefined",
+    "showSearch": "boolean | undefined",
+    "className": "string | undefined"
+  },
+  "builder/themes/fashion/product-grid.tsx": {
+    "_type": "string | undefined",
+    "_key": "string | undefined",
+    "products": "DisplayProduct[] | undefined",
+    "isPreview": "boolean | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined",
+    "siteId": "string | undefined",
+    "site": "{ subdomain: string; } | undefined",
+    "title": "string | undefined",
+    "description": "string | undefined",
+    "showTitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showViewAllButton": "boolean | undefined",
+    "viewAllLink": "string | undefined",
+    "viewAllText": "string | undefined",
+    "gridCols": "1 | 2 | 3 | 4 | 5 | 6 | undefined",
+    "showCategory": "boolean | undefined",
+    "emptyStateMessage": "string | undefined",
+    "maxProducts": "number | undefined",
+    "selectedProducts": "string[] | undefined"
+  },
+  "builder/themes/fitness/ecommerce-hero.tsx": {
+    "_type": "\"fitnessEcommerceHero\"",
+    "title": "string | undefined",
+    "subtitle": "string | undefined",
+    "description": "string | undefined",
+    "badge": "{ text?: string | undefined; } | undefined",
+    "primaryButton": "{ text?: string | undefined; href?: string | undefined; } | undefined",
+    "secondaryButton": "{ text?: string | undefined; href?: string | undefined; } | undefined",
+    "heroImage": "{ src?: string | undefined; alt?: string | undefined; } | undefined",
+    "backgroundColor": "string | undefined",
+    "textColor": "string | undefined",
+    "layout": "\"centered\" | \"split\" | undefined",
+    "showGlowEffects": "boolean | undefined",
+    "isPreview": "boolean | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined",
+    "className": "string | undefined",
+    "_key": "string",
+    "showBadge": "boolean | undefined",
+    "showTitle": "boolean | undefined",
+    "showSubtitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showPrimaryButton": "boolean | undefined",
+    "showSecondaryButton": "boolean | undefined",
+    "showImage": "boolean | undefined",
+    "heroImageUpload": "string | undefined"
+  },
+  "builder/themes/fitness/footer.tsx": {
+    "_type": "\"fitnessFooter\"",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "description": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "showLogo": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "_key": "string",
+    "showSocial": "boolean | undefined"
+  },
+  "builder/themes/fitness/header.tsx": {
+    "_type": "\"fitnessHeader\"",
+    "title": "string | undefined",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "showCart": "boolean | undefined",
+    "showAccount": "boolean | undefined",
+    "showSearch": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/themes/fitness/product-grid.tsx": {
+    "title": "string | undefined",
+    "description": "string | undefined",
+    "products": "DisplayProduct[] | undefined",
+    "showTitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showViewAllButton": "boolean | undefined",
+    "viewAllLink": "string | undefined",
+    "viewAllText": "string | undefined",
+    "gridCols": "number | undefined",
+    "showCategory": "boolean | undefined",
+    "emptyStateMessage": "string | undefined",
+    "maxProducts": "number | undefined",
+    "selectedProducts": "string[] | undefined",
+    "showFeaturedOnly": "boolean | undefined",
+    "site": "{ subdomain: string; } | undefined",
+    "className": "string | undefined",
+    "isPreview": "boolean | undefined",
+    "siteId": "string | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined"
+  },
+  "builder/themes/minimalist/ecommerce-hero.tsx": {
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "backgroundColor": "string | undefined",
+    "isPreview": "boolean | undefined",
+    "className": "string | undefined"
+  },
+  "builder/themes/minimalist/footer.tsx": {
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "description": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "className": "string | undefined"
+  },
+  "builder/themes/minimalist/header.tsx": {
+    "title": "string | undefined",
+    "logo": "{ image?: string | undefined; } | undefined",
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "showCart": "boolean | undefined",
+    "showSocial": "boolean | undefined",
+    "showInstagram": "boolean | undefined",
+    "showTwitter": "boolean | undefined",
+    "instagramHandle": "string | undefined",
+    "twitterHandle": "string | undefined",
+    "isPreview": "boolean | undefined",
+    "className": "string | undefined"
+  },
+  "builder/themes/minimalist/product-grid.tsx": {
+    "_type": "\"minimalistProductGrid\"",
+    "title": "string | undefined",
+    "description": "string | undefined",
+    "showTitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showViewAllButton": "boolean | undefined",
+    "viewAllLink": "string | undefined",
+    "viewAllText": "string | undefined",
+    "gridCols": "1 | 2 | 3 | 4 | 5 | 6 | undefined",
+    "showCategory": "boolean | undefined",
+    "emptyStateMessage": "string | undefined",
+    "maxProducts": "number | undefined",
+    "selectedProducts": "string[] | undefined",
+    "_key": "string",
+    "products": "DisplayProduct[] | undefined",
+    "isPreview": "boolean | undefined",
+    "site": "{ subdomain: string; } | undefined"
+  },
+  "builder/themes/performance/ecommerce-hero.tsx": {
+    "_type": "\"performanceEcommerceHero\"",
+    "badge": "{ text: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | undefined; color?: string | undefined; } | undefined",
+    "title": "string",
+    "subtitle": "string | undefined",
+    "description": "string | undefined",
+    "primaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "secondaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "heroImage": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "backgroundColor": "string | undefined",
+    "textColor": "string | undefined",
+    "layout": "\"centered\" | \"split\" | undefined",
+    "showGlowEffects": "boolean | undefined",
+    "_key": "string",
+    "showBadge": "boolean | undefined",
+    "showTitle": "boolean | undefined",
+    "showSubtitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showPrimaryButton": "boolean | undefined",
+    "showSecondaryButton": "boolean | undefined",
+    "showImage": "boolean | undefined"
+  },
+  "builder/themes/performance/footer.tsx": {
+    "_type": "\"performanceFooter\"",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "description": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "_key": "string",
+    "showNewsletter": "boolean | undefined"
+  },
+  "builder/themes/performance/header.tsx": {
+    "_type": "\"performanceHeader\"",
+    "title": "string | undefined",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "showCart": "boolean | undefined",
+    "showAccount": "boolean | undefined",
+    "showSearch": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/themes/performance/product-grid.tsx": {
+    "_type": "\"performanceProductGrid\"",
+    "title": "string | undefined",
+    "description": "string | undefined",
+    "showTitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showViewAllButton": "boolean | undefined",
+    "viewAllLink": "string | undefined",
+    "viewAllText": "string | undefined",
+    "gridCols": "1 | 2 | 3 | 4 | 5 | 6 | undefined",
+    "showCategory": "boolean | undefined",
+    "emptyStateMessage": "string | undefined",
+    "maxProducts": "number | undefined",
+    "selectedProducts": "string[] | undefined",
+    "showFeaturedOnly": "boolean | undefined",
+    "_key": "string",
+    "products": "DisplayProduct[] | undefined",
+    "site": "{ subdomain: string; } | undefined"
+  },
+  "builder/themes/skincare/ecommerce-hero.tsx": {
+    "showBadge": "boolean | undefined",
+    "showTitle": "boolean | undefined",
+    "showSubtitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showPrimaryButton": "boolean | undefined",
+    "showSecondaryButton": "boolean | undefined",
+    "showImage": "boolean | undefined",
+    "heroImageUpload": "string | undefined",
+    "className": "string | undefined",
+    "_type": "\"skincareEcommerceHero\"",
+    "badge": "{ text: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | undefined; color?: string | undefined; } | undefined",
+    "title": "string",
+    "subtitle": "string | undefined",
+    "description": "string | undefined",
+    "primaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "secondaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "heroImage": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "backgroundColor": "string | undefined",
+    "textColor": "string | undefined",
+    "layout": "\"centered\" | \"split\" | undefined",
+    "showGlowEffects": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/themes/skincare/footer.tsx": {
+    "_type": "\"skincareFooter\"",
+    "logo": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "companyName": "string | undefined",
+    "description": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "showSocial": "boolean | undefined",
+    "showNewsletter": "boolean | undefined",
+    "_key": "string",
+    "showInstagram": "boolean | undefined",
+    "showTwitter": "boolean | undefined",
+    "showFacebook": "boolean | undefined",
+    "className": "string | undefined",
+    "instagramHandle": "string | undefined",
+    "twitterHandle": "string | undefined",
+    "facebookHandle": "string | undefined",
+    "showEmail": "boolean | undefined",
+    "showPhone": "boolean | undefined",
+    "showLocation": "boolean | undefined",
+    "email": "string | undefined",
+    "phone": "string | undefined",
+    "location": "string | undefined",
+    "privacyText": "string | undefined",
+    "privacyLink": "string | undefined",
+    "termsText": "string | undefined",
+    "termsLink": "string | undefined",
+    "refundText": "string | undefined",
+    "refundLink": "string | undefined"
+  },
+  "builder/themes/skincare/header.tsx": {
+    "title": "string | undefined",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "showCart": "boolean | undefined",
+    "showAccount": "boolean | undefined",
+    "className": "string | undefined"
+  },
+  "builder/themes/skincare/product-grid.tsx": {
+    "title": "string | undefined",
+    "description": "string | undefined",
+    "products": "Product[] | undefined",
+    "showTitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showViewAllButton": "boolean | undefined",
+    "viewAllLink": "string | undefined",
+    "viewAllText": "string | undefined",
+    "gridCols": "number | undefined",
+    "showCategory": "boolean | undefined",
+    "emptyStateMessage": "string | undefined",
+    "maxProducts": "number | undefined",
+    "selectedProducts": "string[] | undefined",
+    "showFeaturedOnly": "boolean | undefined",
+    "site": "{ subdomain: string; } | undefined",
+    "className": "string | undefined",
+    "isPreview": "boolean | undefined",
+    "siteId": "string | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined"
+  },
+  "builder/themes/tavi/ecommerce-hero.tsx": {
+    "_type": "\"taviEcommerceHero\"",
+    "showBadge": "boolean | undefined",
+    "badge": "{ text: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | undefined; color?: string | undefined; } | undefined",
+    "title": "string",
+    "subtitle": "string | undefined",
+    "description": "string | undefined",
+    "primaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "secondaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "heroImage": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "backgroundColor": "string | undefined",
+    "textColor": "string | undefined",
+    "layout": "\"centered\" | \"split\" | undefined",
+    "showGlowEffects": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/themes/tavi/footer.tsx": {
+    "_type": "\"taviFooter\"",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "description": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "showCompanySection": "boolean | undefined",
+    "companyTitle": "string | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "showSupportSection": "boolean | undefined",
+    "supportTitle": "string | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "showLegalSection": "boolean | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "_key": "string"
+  },
+  "builder/themes/tavi/header.tsx": {
+    "_type": "\"taviHeader\"",
+    "title": "string | undefined",
+    "logo": "{ text?: string | undefined; image?: string | undefined; } | undefined",
+    "navigation": "{ name: string; href: string; }[] | undefined",
+    "showCart": "boolean | undefined",
+    "showAccount": "boolean | undefined",
+    "showSearch": "boolean | undefined",
+    "_key": "string"
+  },
+  "builder/components/category-grid.tsx": {
+    "category": "{ name: string; slug: string; description?: string | undefined; }",
+    "products": "{ id: string; name: string; description?: string | null | undefined; priceInCents?: number | null | undefined; sku?: string | null | undefined; images?: { src: string; alt?: string | undefined; caption?: string | undefined; }[] | undefined; category?: string | null | undefined; hasVariants?: boolean | undefined; variants?: { id: string; option: string; priceInCents?: number | null | undefined; }[] | undefined; }[]",
+    "availableCategories": "{ name: string; slug: string; count?: number | undefined; }[] | undefined",
+    "showBreadcrumb": "boolean | undefined",
+    "showCategoryNavigation": "boolean | undefined",
+    "gridCols": "1 | 2 | 3 | 4 | 5 | 6 | undefined",
+    "currentCategorySlug": "string | undefined",
+    "className": "string | undefined"
+  },
+  "builder/components/ecommerce-hero.tsx": {
+    "badge": "{ text: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | undefined; color?: string | undefined; textColor?: string | undefined; } | undefined",
+    "title": "string",
+    "subtitle": "string | undefined",
+    "description": "string | undefined",
+    "primaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "secondaryButton": "{ text: string; href: string; variant?: \"default\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | \"link\" | undefined; } | undefined",
+    "heroImage": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "backgroundColor": "string | undefined",
+    "titleColor": "string | undefined",
+    "subtitleColor": "string | undefined",
+    "descriptionColor": "string | undefined",
+    "layout": "\"centered\" | \"split\" | undefined",
+    "showGlowEffects": "boolean | undefined",
+    "className": "string | undefined",
+    "fontFamily": "string | undefined"
+  },
+  "builder/components/footer.tsx": {
+    "logo": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "description": "string | undefined",
+    "socialLinks": "{ name: string; href: string; icon: string; }[] | undefined",
+    "companyLinks": "{ name: string; href: string; }[] | undefined",
+    "supportLinks": "{ name: string; href: string; }[] | undefined",
+    "legalLinks": "{ name: string; href: string; }[] | undefined",
+    "isPreview": "boolean | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined"
+  },
+  "builder/components/header.tsx": {
+    "logo": "{ src: string; alt: string; width?: number | undefined; height?: number | undefined; } | undefined",
+    "categories": "{ name: string; slug: string; count?: number | undefined; }[] | undefined",
+    "showSearch": "boolean | undefined",
+    "showCart": "boolean | undefined",
+    "externalLinks": "{ name: string; href: string; external?: boolean | undefined; }[] | undefined",
+    "isSticky": "boolean | undefined",
+    "isPreview": "boolean | undefined",
+    "siteId": "string | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined"
+  },
+  "builder/components/link-picker.tsx": {
+    "value": "string | undefined",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[]",
+    "onChange": "(val: string) => void"
+  },
+  "builder/components/product-card.tsx": {
+    "product": "DisplayProduct",
+    "showCategory": "boolean | undefined",
+    "currentCategorySlug": "string | undefined",
+    "className": "string | undefined",
+    "siteSubdomain": "string | undefined"
+  },
+  "builder/components/product-grid.tsx": {
+    "title": "string | undefined",
+    "description": "string | undefined",
+    "products": "{ id?: string | undefined; _id?: string | undefined; name?: string | undefined; title?: string | undefined; description?: string | null | undefined; priceInCents?: number | null | undefined; price?: number | undefined; basePrice?: number | undefined; sku?: string | null | undefined; images?: { src: string; alt?: string | undefined; caption?: string | undefined; }[] | undefined; category?: string | null | undefined; hasVariants?: boolean | undefined; slug?: string | { current: string; } | undefined; variants?: { id?: string | undefined; _key?: string | undefined; option?: string | undefined; name?: string | undefined; priceInCents?: number | null | undefined; price?: number | undefined; }[] | undefined; }[]",
+    "showTitle": "boolean | undefined",
+    "showDescription": "boolean | undefined",
+    "showViewAllButton": "boolean | undefined",
+    "viewAllLink": "string | undefined",
+    "viewAllText": "string | undefined",
+    "gridCols": "1 | 2 | 3 | 4 | 5 | 6 | undefined",
+    "showCategory": "boolean | undefined",
+    "emptyStateMessage": "string | undefined",
+    "maxProducts": "number | undefined",
+    "className": "string | undefined",
+    "siteSubdomain": "string | undefined"
+  },
+  "builder/components/section-editor/CategoryGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").CategoryGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").CategoryGridSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined",
+    "siteId": "string | undefined"
+  },
+  "builder/components/section-editor/DrinksEcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksEcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksEcommerceHeroSection) => void"
+  },
+  "builder/components/section-editor/DrinksFooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksFooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksFooterSection) => void"
+  },
+  "builder/components/section-editor/DrinksHeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksHeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksHeaderSection) => void"
+  },
+  "builder/components/section-editor/DrinksProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").DrinksProductGridSection) => void",
+    "siteId": "string | undefined"
+  },
+  "builder/components/section-editor/EcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").EcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").EcommerceHeroSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined"
+  },
+  "builder/components/section-editor/FashionEcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionEcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionEcommerceHeroSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined"
+  },
+  "builder/components/section-editor/FashionFooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionFooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionFooterSection) => void"
+  },
+  "builder/components/section-editor/FashionHeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionHeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionHeaderSection) => void"
+  },
+  "builder/components/section-editor/FashionProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FashionProductGridSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined",
+    "siteId": "string | undefined"
+  },
+  "builder/components/section-editor/FitnessEcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessEcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessEcommerceHeroSection) => void"
+  },
+  "builder/components/section-editor/FitnessFooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessFooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessFooterSection) => void"
+  },
+  "builder/components/section-editor/FitnessHeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessHeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessHeaderSection) => void"
+  },
+  "builder/components/section-editor/FitnessProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FitnessProductGridSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined",
+    "siteId": "string | undefined"
+  },
+  "builder/components/section-editor/FooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FooterSection) => void"
+  },
+  "builder/components/section-editor/HeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").HeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").HeaderSection) => void"
+  },
+  "builder/components/section-editor/HeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").HeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").HeroSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined"
+  },
+  "builder/components/section-editor/MinimalistEcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistEcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistEcommerceHeroSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined"
+  },
+  "builder/components/section-editor/MinimalistFooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistFooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistFooterSection) => void"
+  },
+  "builder/components/section-editor/MinimalistHeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistHeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistHeaderSection) => void"
+  },
+  "builder/components/section-editor/MinimalistProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").MinimalistProductGridSection) => void",
+    "siteId": "string | undefined"
+  },
+  "builder/components/section-editor/PerformanceEcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceEcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceEcommerceHeroSection) => void"
+  },
+  "builder/components/section-editor/PerformanceFooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceFooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceFooterSection) => void"
+  },
+  "builder/components/section-editor/PerformanceHeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceHeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceHeaderSection) => void"
+  },
+  "builder/components/section-editor/PerformanceProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").PerformanceProductGridSection) => void"
+  },
+  "builder/components/section-editor/ProductDetailsSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").ProductDetailsSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").ProductDetailsSection) => void"
+  },
+  "builder/components/section-editor/ProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").ProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").ProductGridSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined",
+    "siteId": "string | undefined"
+  },
+  "builder/components/section-editor/SkincareEcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareEcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareEcommerceHeroSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined"
+  },
+  "builder/components/section-editor/SkincareFooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareFooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareFooterSection) => void"
+  },
+  "builder/components/section-editor/SkincareHeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareHeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareHeaderSection) => void"
+  },
+  "builder/components/section-editor/SkincareProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").SkincareProductGridSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined",
+    "siteId": "string | undefined"
+  },
+  "builder/components/section-editor/TaviEcommerceHeroSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviEcommerceHeroSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviEcommerceHeroSection) => void"
+  },
+  "builder/components/section-editor/TaviFooterSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviFooterSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviFooterSection) => void"
+  },
+  "builder/components/section-editor/TaviHeaderSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviHeaderSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviHeaderSection) => void"
+  },
+  "builder/components/section-editor/TaviProductGridSectionEditor.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviProductGridSection",
+    "onUpdate": "(section: import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").TaviProductGridSection) => void",
+    "pages": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").Page[] | undefined",
+    "siteId": "string | undefined"
+  },
+  "builder/components/sections/footer-section.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").FooterSection",
+    "isPreview": "boolean | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined"
+  },
+  "builder/components/sections/header-section.tsx": {
+    "section": "import(\"/Users/yfan/Desktop/Personal/avenue/BaaS/ave/src/types/builder\").HeaderSection",
+    "isPreview": "boolean | undefined",
+    "primaryColor": "string | undefined",
+    "secondaryColor": "string | undefined"
+  }
+}

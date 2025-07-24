@@ -9,16 +9,22 @@ import Image from 'next/image';
 export default function DrinksHeader({
   title = "COMPANY",
   logo = { text: "COMPANY" },
-  navigation = [
-    { name: "SHOP", href: "/shop" },
-    { name: "ABOUT", href: "/about" },
-    { name: "CONTACT", href: "/contact" }
-  ],
+  navigation,
   showCart = true,
   showAccount = true,
   showSearch = true,
   isPreview = false,
 }: DrinksHeaderSection & { isPreview?: boolean }) {
+  // Use default navigation if none provided or empty
+  const navItems = navigation && navigation.length > 0 ? navigation : [
+    { name: "SHOP", href: "/shop" },
+    { name: "ABOUT", href: "/about" },
+    { name: "CONTACT", href: "/contact" }
+  ];
+  
+  // Debug logging
+  console.log('DrinksHeader received navigation:', navigation);
+  console.log('DrinksHeader using navItems:', navItems);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const params = useParams();
   const subdomain = params?.subdomain as string;
@@ -48,7 +54,7 @@ export default function DrinksHeader({
 
       {/* Desktop Navigation */}
       <nav className="hidden md:flex items-center space-x-8">
-        {navigation.map((item, index) => (
+        {navItems.map((item, index) => (
           isPreview ? (
             <Link
               key={index}
@@ -135,7 +141,7 @@ export default function DrinksHeader({
       {isMenuOpen && (
         <div className="absolute top-full left-0 right-0 bg-blue-900 border-t border-white/10 md:hidden">
           <nav className="flex flex-col p-4 space-y-4">
-            {navigation.map((item, index) => (
+            {navItems.map((item, index) => (
               isPreview ? (
                 <Link
                   key={index}

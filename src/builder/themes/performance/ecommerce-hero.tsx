@@ -2,6 +2,7 @@
 
 import { PerformanceEcommerceHeroSection } from "@/types/builder";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 export default function PerformanceEcommerceHero({
   title = "UNLOCK YOUR POTENTIAL",
@@ -22,7 +23,23 @@ export default function PerformanceEcommerceHero({
   layout = "split",
   backgroundColor = "bg-black",
   textColor = "text-white",
-}: PerformanceEcommerceHeroSection) {
+  showBadge = true,
+  showTitle = true,
+  showSubtitle = true,
+  showDescription = true,
+  showPrimaryButton = true,
+  showSecondaryButton = true,
+  showImage = true,
+  heroImage,
+}: PerformanceEcommerceHeroSection & {
+  showBadge?: boolean;
+  showTitle?: boolean;
+  showSubtitle?: boolean;
+  showDescription?: boolean;
+  showPrimaryButton?: boolean;
+  showSecondaryButton?: boolean;
+  showImage?: boolean;
+}) {
   return (
     <section
       className={`${backgroundColor} ${textColor} py-20 px-6 relative overflow-hidden`}
@@ -43,7 +60,7 @@ export default function PerformanceEcommerceHero({
             {/* Content */}
             <div className="space-y-8">
               {/* Badge */}
-              {badge && (
+              {badge && showBadge && (
                 <div className="inline-block">
                   <span className="px-4 py-2 text-xs font-bold tracking-wider uppercase border border-white/30 rounded-full">
                     {badge.text}
@@ -52,58 +69,88 @@ export default function PerformanceEcommerceHero({
               )}
 
               {/* Title */}
-              <div className="space-y-4">
-                <h1 className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none">
-                  {title}
-                </h1>
-                <h2 className="text-xl lg:text-2xl font-medium text-gray-300 uppercase tracking-wide">
-                  {subtitle}
-                </h2>
-              </div>
+              {(showTitle || showSubtitle) && (
+                <div className="space-y-4">
+                  {showTitle && (
+                    <h1 className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none">
+                      {title}
+                    </h1>
+                  )}
+                  {showSubtitle && (
+                    <h2 className="text-xl lg:text-2xl font-medium text-gray-300 uppercase tracking-wide">
+                      {subtitle}
+                    </h2>
+                  )}
+                </div>
+              )}
 
               {/* Description */}
-              <p className="text-lg text-gray-300 max-w-md leading-relaxed">
-                {description}
-              </p>
+              {showDescription && (
+                <p className="text-lg text-gray-300 max-w-md leading-relaxed">
+                  {description}
+                </p>
+              )}
 
               {/* Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <Button
-                  asChild
-                  className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
-                >
-                  <a href={primaryButton.href}>{primaryButton.text}</a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"
-                >
-                  <a href={secondaryButton.href}>{secondaryButton.text}</a>
-                </Button>
-              </div>
+              {(showPrimaryButton || showSecondaryButton) && (
+                <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                  {showPrimaryButton && (
+                    <Button
+                      asChild
+                      className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                    >
+                      <a href={primaryButton.href}>{primaryButton.text}</a>
+                    </Button>
+                  )}
+                  {showSecondaryButton && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                    >
+                      <a href={secondaryButton.href}>{secondaryButton.text}</a>
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Image/Visual */}
-            <div className="relative">
-              <div className="aspect-square bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg flex items-center justify-center">
-                <div className="text-center text-gray-400">
-                  <svg
-                    className="w-24 h-24 mx-auto mb-4"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                  </svg>
-                  <p className="text-sm uppercase tracking-wide">Hero Image</p>
+            {showImage && (
+              <div className="relative">
+                <div className="aspect-square bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg flex items-center justify-center overflow-hidden">
+                  {heroImage ? (
+                    <Image
+                      src={
+                        typeof heroImage === "string"
+                          ? heroImage
+                          : heroImage.src
+                      }
+                      alt="Hero"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="text-center text-gray-400">
+                      <svg
+                        className="w-24 h-24 mx-auto mb-4"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                      </svg>
+                      <p className="text-sm uppercase tracking-wide">
+                        Hero Image
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
+            )}
           </div>
         ) : (
           <div className="text-center space-y-8">
             {/* Badge */}
-            {badge && (
+            {badge && showBadge && (
               <div className="inline-block">
                 <span className="px-4 py-2 text-xs font-bold tracking-wider uppercase border border-white/30 rounded-full">
                   {badge.text}
@@ -112,36 +159,50 @@ export default function PerformanceEcommerceHero({
             )}
 
             {/* Title */}
-            <div className="space-y-4">
-              <h1 className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none">
-                {title}
-              </h1>
-              <h2 className="text-xl lg:text-2xl font-medium text-gray-300 uppercase tracking-wide">
-                {subtitle}
-              </h2>
-            </div>
+            {(showTitle || showSubtitle) && (
+              <div className="space-y-4">
+                {showTitle && (
+                  <h1 className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none">
+                    {title}
+                  </h1>
+                )}
+                {showSubtitle && (
+                  <h2 className="text-xl lg:text-2xl font-medium text-gray-300 uppercase tracking-wide">
+                    {subtitle}
+                  </h2>
+                )}
+              </div>
+            )}
 
             {/* Description */}
-            <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-              {description}
-            </p>
+            {showDescription && (
+              <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
+                {description}
+              </p>
+            )}
 
             {/* Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-              <Button
-                asChild
-                className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
-              >
-                <a href={primaryButton.href}>{primaryButton.text}</a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"
-              >
-                <a href={secondaryButton.href}>{secondaryButton.text}</a>
-              </Button>
-            </div>
+            {(showPrimaryButton || showSecondaryButton) && (
+              <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                {showPrimaryButton && (
+                  <Button
+                    asChild
+                    className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                  >
+                    <a href={primaryButton.href}>{primaryButton.text}</a>
+                  </Button>
+                )}
+                {showSecondaryButton && (
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                  >
+                    <a href={secondaryButton.href}>{secondaryButton.text}</a>
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -21,6 +21,7 @@ export default function DrinksEcommerceHero({
   textColor = "text-white",
   layout = "split",
   showGlowEffects = true,
+  showTitle = true,
   showBadge = true,
   showSubtitle = true,
   showDescription = true,
@@ -59,9 +60,11 @@ export default function DrinksEcommerceHero({
               )}
               
               <div className="space-y-6">
-                <h1 className="text-5xl lg:text-7xl font-bold tracking-normal leading-relaxed">
-                  {title}
-                </h1>
+                {showTitle && (
+                  <h1 className="text-5xl lg:text-7xl font-bold tracking-normal leading-relaxed">
+                    {title}
+                  </h1>
+                )}
                 
                 {showSubtitle && subtitle && (
                   <h2 className="text-2xl lg:text-3xl font-medium text-yellow-300">
@@ -135,9 +138,11 @@ export default function DrinksEcommerceHero({
             )}
             
             <div className="space-y-6">
-              <h1 className="text-5xl lg:text-8xl font-bold tracking-normal leading-relaxed">
-                {title}
-              </h1>
+              {showTitle && (
+                <h1 className="text-5xl lg:text-8xl font-bold tracking-normal leading-relaxed">
+                  {title}
+                </h1>
+              )}
               
               {showSubtitle && subtitle && (
                 <h2 className="text-2xl lg:text-4xl font-medium text-yellow-300">

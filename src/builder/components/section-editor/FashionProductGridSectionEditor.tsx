@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { FashionProductGridSection, Page } from "@/types/builder";
 import { ProductSelector } from "../product-selector";
-import LinkPicker from "../link-picker";
+// import LinkPicker from "../link-picker";
 
 interface FashionProductGridSectionEditorProps {
   section: FashionProductGridSection;
@@ -13,7 +13,7 @@ interface FashionProductGridSectionEditorProps {
 export default function FashionProductGridSectionEditor({
   section,
   onUpdate,
-  pages = [],
+  // pages = [],
   siteId,
 }: FashionProductGridSectionEditorProps) {
   const [localSection, setLocalSection] = useState(section);
@@ -113,16 +113,18 @@ export default function FashionProductGridSectionEditor({
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          View All Link
+          View All Page Path
         </label>
-        <LinkPicker
-          pages={pages}
-          value={localSection.viewAllLink || ""}
-          onChange={(val) => {
-            const updated = { ...localSection, viewAllLink: val };
+        <input
+          type="text"
+          value={localSection.viewAllLink || "/products"}
+          onChange={(e) => {
+            const updated = { ...localSection, viewAllLink: e.target.value };
             setLocalSection(updated);
             onUpdate(updated);
           }}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="/products"
         />
       </div>
       <div>
@@ -138,7 +140,7 @@ export default function FashionProductGridSectionEditor({
             onUpdate(updated);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="View all"
+          placeholder="VIEW ALL"
         />
       </div>
       <div className="space-y-2">

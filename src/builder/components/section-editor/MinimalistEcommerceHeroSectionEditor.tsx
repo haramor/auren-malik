@@ -125,27 +125,6 @@ export default function MinimalistEcommerceHeroSectionEditor({
           </button>
         </div>
       </div>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Background Color
-        </label>
-        <select
-          value={localSection.backgroundColor || "bg-white"}
-          onChange={(e) => {
-            const updatedSection = {
-              ...localSection,
-              backgroundColor: e.target.value,
-            };
-            setLocalSection(updatedSection);
-            onUpdate(updatedSection);
-          }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-        >
-          <option value="bg-white">White</option>
-          <option value="bg-gray-50">Light Gray</option>
-          <option value="bg-gray-100">Gray</option>
-        </select>
-      </div>
     </div>
   );
 }
