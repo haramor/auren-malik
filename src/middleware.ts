@@ -140,6 +140,7 @@ export default async function middleware(
     "/api/health",
     "/api/sites/",
     "/api/products",
+    "/api/search",
     "/api/cart",
     "/api/orders",
     "/api/stripe/checkout",

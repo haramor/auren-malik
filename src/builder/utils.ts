@@ -749,6 +749,7 @@ export function validateSection(section: Section): boolean {
         case 'productDetails':
         case 'header':
         case 'footer':
+        case 'searchResults':
         case 'fashionHeader':
         case 'fashionFooter':
         case 'skincareHeader':

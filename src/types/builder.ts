@@ -71,6 +71,7 @@ export type SectionType =
     | 'productDetails'
     | 'header'
     | 'footer'
+    | 'searchResults'
     | 'fashionHeader'
     | 'fashionEcommerceHero'
     | 'fashionProductGrid'
@@ -289,6 +290,17 @@ export interface FooterSection extends BaseSection {
     socialIconColor?: string
     socialIconHoverColor?: string
     borderColor?: string
+}
+
+export interface SearchResultsSection extends BaseSection {
+    _type: 'searchResults'
+    title?: string
+    description?: string
+    query?: string
+    showFilters?: boolean
+    showPagination?: boolean
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    maxProducts?: number
 }
 
 // Theme-specific Section Types
@@ -1141,6 +1153,7 @@ export type Section =
     | ProductDetailsSection
     | HeaderSection
     | FooterSection
+    | SearchResultsSection
     | FashionHeaderSection
     | FashionEcommerceHeroSection
     | FashionProductGridSection

@@ -1206,5 +1206,15 @@ export const defaultSectionData = {
     "socialIconColor": "#E2E8F0",
     "socialIconHoverColor": "#FBBF24",
     "borderColor": "#1E40AF"
+  },
+  "searchResults": {
+    "_type": "searchResults",
+    "title": "Search Results",
+    "description": "Find the best products",
+    "query": "",
+    "showFilters": true,
+    "showPagination": true,
+    "gridCols": 4,
+    "maxProducts": 20
   }
 };
