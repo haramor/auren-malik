@@ -9,9 +9,15 @@ import {
   type Section as BuilderSection,
 } from "@/lib/api";
 
+// Extend Site type to include header and footer properties
+type ExtendedSite = Site & {
+  header?: BuilderSection;
+  footer?: BuilderSection;
+};
+
 interface SubdomainClientProps {
   subdomain: string;
-  initialData?: Site | null;
+  initialData?: ExtendedSite | null;
 }
 
 // Error Boundary Component
@@ -149,7 +155,7 @@ export default function SubdomainClient({
   subdomain,
   initialData,
 }: SubdomainClientProps) {
-  const [site, setSite] = useState<Site | null>(initialData || null);
+  const [site, setSite] = useState<ExtendedSite | null>(initialData || null);
   const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -166,7 +172,9 @@ export default function SubdomainClient({
         //   })`
         // );
 
-        const response = await builderAPI.getSiteBySubdomain(subdomain);
+        const response = (await builderAPI.getSiteBySubdomain(
+          subdomain
+        )) as ExtendedSite;
 
         if (!response) {
           throw new Error(
@@ -258,6 +266,64 @@ export default function SubdomainClient({
     return <EmptyState />;
   }
 
+  // Helper function to check if a section is a header or footer
+  const isHeaderSection = (section: BuilderSection) => {
+    return (
+      section._type === "header" ||
+      section._type === "fashionHeader" ||
+      section._type === "skincareHeader" ||
+      section._type === "fitnessHeader" ||
+      section._type === "performanceHeader" ||
+      section._type === "taviHeader" ||
+      section._type === "minimalistHeader" ||
+      section._type === "drinksHeader"
+    );
+  };
+
+  const isFooterSection = (section: BuilderSection) => {
+    return (
+      section._type === "footer" ||
+      section._type === "fashionFooter" ||
+      section._type === "skincareFooter" ||
+      section._type === "fitnessFooter" ||
+      section._type === "performanceFooter" ||
+      section._type === "taviFooter" ||
+      section._type === "minimalistFooter" ||
+      section._type === "drinksFooter"
+    );
+  };
+
+  // Build the sections array with site-level header/footer
+  const buildSectionsToRender = () => {
+    const sections: BuilderSection[] = [];
+
+    // Add site-level header if it exists
+    if (site.header) {
+      sections.push({
+        ...site.header,
+        _key: "site-header",
+      } as BuilderSection);
+    }
+
+    // Add page sections (excluding any remaining header/footer sections)
+    const contentSections = homePage.sections.filter(
+      (section) => !isHeaderSection(section) && !isFooterSection(section)
+    );
+    sections.push(...contentSections);
+
+    // Add site-level footer if it exists
+    if (site.footer) {
+      sections.push({
+        ...site.footer,
+        _key: "site-footer",
+      } as BuilderSection);
+    }
+
+    return sections;
+  };
+
+  const sectionsToRender = buildSectionsToRender();
+
   // Render the site
   return (
     <ErrorBoundary
@@ -270,7 +336,7 @@ export default function SubdomainClient({
     >
       <div className="min-h-screen bg-white">
         <div className="w-full">
-          {homePage.sections.map((section: BuilderSection, index: number) => (
+          {sectionsToRender.map((section: BuilderSection, index: number) => (
             <ErrorBoundary
               key={section._key || `section-${index}`}
               fallback={

@@ -5,9 +5,15 @@ import { Section as SectionComponent } from "@/builder/components/section";
 import { SearchResultsSection } from "@/builder/components/search-results-section";
 import { Site, type Section as BuilderSection } from "@/lib/api";
 
+// Extend Site type to include header and footer
+type ExtendedSite = Site & {
+  header?: BuilderSection;
+  footer?: BuilderSection;
+};
+
 interface SearchResultsClientProps {
   subdomain: string;
-  site: Site;
+  site: ExtendedSite;
   query: string;
 }
 
@@ -102,44 +108,66 @@ export default function SearchResultsClient({
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  // Get header and footer sections from home page template
+  // Get header and footer sections from site level, falling back to home page if needed
   const getTemplateSections = useCallback(() => {
-    const homePage =
-      site.pages?.find((page) => page.isHomePage) || site.pages?.[0];
-
     let headerSection: BuilderSection | undefined;
     let footerSection: BuilderSection | undefined;
 
-    if (homePage?.sections) {
-      // Find header section (look for both generic and theme-specific headers)
-      headerSection = homePage.sections.find(
-        (section) =>
-          section._type === "header" ||
-          section._type === "fashionHeader" ||
-          section._type === "skincareHeader" ||
-          section._type === "fitnessHeader" ||
-          section._type === "performanceHeader" ||
-          section._type === "taviHeader" ||
-          section._type === "minimalistHeader" ||
-          section._type === "drinksHeader"
-      );
+    // First, try to get from site level
+    if (site.header) {
+      headerSection = {
+        ...site.header,
+        _key: "site-header",
+      } as BuilderSection;
+    }
 
-      // Find footer section (look for both generic and theme-specific footers)
-      footerSection = homePage.sections.find(
-        (section) =>
-          section._type === "footer" ||
-          section._type === "fashionFooter" ||
-          section._type === "skincareFooter" ||
-          section._type === "fitnessFooter" ||
-          section._type === "performanceFooter" ||
-          section._type === "taviFooter" ||
-          section._type === "minimalistFooter" ||
-          section._type === "drinksFooter"
-      );
+    if (site.footer) {
+      footerSection = {
+        ...site.footer,
+        _key: "site-footer",
+      } as BuilderSection;
+    }
+
+    // If not found at site level, fall back to home page (for backward compatibility)
+    if (!headerSection || !footerSection) {
+      const homePage =
+        site.pages?.find((page) => page.isHomePage) || site.pages?.[0];
+
+      if (homePage?.sections) {
+        // Find header section if not already found
+        if (!headerSection) {
+          headerSection = homePage.sections.find(
+            (section) =>
+              section._type === "header" ||
+              section._type === "fashionHeader" ||
+              section._type === "skincareHeader" ||
+              section._type === "fitnessHeader" ||
+              section._type === "performanceHeader" ||
+              section._type === "taviHeader" ||
+              section._type === "minimalistHeader" ||
+              section._type === "drinksHeader"
+          );
+        }
+
+        // Find footer section if not already found
+        if (!footerSection) {
+          footerSection = homePage.sections.find(
+            (section) =>
+              section._type === "footer" ||
+              section._type === "fashionFooter" ||
+              section._type === "skincareFooter" ||
+              section._type === "fitnessFooter" ||
+              section._type === "performanceFooter" ||
+              section._type === "taviFooter" ||
+              section._type === "minimalistFooter" ||
+              section._type === "drinksFooter"
+          );
+        }
+      }
     }
 
     return { headerSection, footerSection };
-  }, [site.pages]);
+  }, [site.pages, site.header, site.footer]);
 
   const { headerSection, footerSection } = getTemplateSections();
 

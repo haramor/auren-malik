@@ -33,6 +33,8 @@ export interface UpdateSiteData {
     }
     customDomain?: string
     productPageTemplate?: { sections: Section[] }
+    header?: Section
+    footer?: Section
 }
 
 // Page API types

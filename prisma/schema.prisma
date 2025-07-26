@@ -83,6 +83,8 @@ model Site {
   logo                 Json?    // { src: string, alt: string }
   primaryColor         String   @default("#000000")
   secondaryColor       String   @default("#ffffff")
+  header               Json?    // Site-wide header configuration
+  footer               Json?    // Site-wide footer configuration
   isPublished          Boolean  @default(false)
   customDomain         String?
   productPageTemplate  Json?    // { sections: Section[] }
@@ -201,6 +203,7 @@ model OrderItem {
   totalAmount        Int
   stripePriceId      String?
   sku                String?
+  status             String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

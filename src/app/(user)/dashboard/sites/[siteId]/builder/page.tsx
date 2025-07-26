@@ -56,6 +56,30 @@ import AISidebar from "./AISidebar";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 
+// Extend Site type to include header and footer properties
+type ExtendedSite = {
+  id: string;
+  userId: string;
+  subdomain: string;
+  template: string;
+  title: string;
+  description?: string;
+  logo?: { src: string; alt: string };
+  primaryColor: string;
+  secondaryColor: string;
+  pages: Page[];
+  pageCount?: number;
+  isPublished: boolean;
+  customDomain?: string;
+  products?: unknown[];
+  productPageSettings?: unknown;
+  productPageTemplate?: { sections: Section[] };
+  createdAt: string;
+  updatedAt: string;
+  header?: Section;
+  footer?: Section;
+};
+
 interface BuilderPageProps {
   params: Promise<{
     siteId: string;
@@ -173,7 +197,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     [router]
   );
 
-  const [builderState, setBuilderState] = useState<BuilderState>({
+  const [builderState, setBuilderState] = useState<
+    Omit<BuilderState, "site"> & { site: ExtendedSite | null }
+  >({
     site: null,
     currentPage: null,
     selectedSection: null,
@@ -225,7 +251,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       setIsLoading(true);
       setError(null);
 
-      const site = await builderAPI.getSite(siteId);
+      const site = (await builderAPI.getSite(siteId)) as ExtendedSite;
       // Deep clone sections of each page to avoid shared references (e.g., selectedProducts arrays)
       // Also fix any duplicate section keys
       if (site.pages && Array.isArray(site.pages)) {
@@ -255,6 +281,67 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           site.pages?.find((p) => p.id === pageIdFromQuery)) ||
         site.pages?.find((p) => p.isHomePage) ||
         site.pages?.[0];
+
+      // For home page, merge site-level headers/footers with page sections
+      if (currentPage?.isHomePage && (site.header || site.footer)) {
+        // Helper functions to check section types
+        const isHeaderSection = (section: Section) => {
+          return (
+            section._type === "header" ||
+            section._type === "fashionHeader" ||
+            section._type === "skincareHeader" ||
+            section._type === "fitnessHeader" ||
+            section._type === "performanceHeader" ||
+            section._type === "taviHeader" ||
+            section._type === "minimalistHeader" ||
+            section._type === "drinksHeader"
+          );
+        };
+
+        const isFooterSection = (section: Section) => {
+          return (
+            section._type === "footer" ||
+            section._type === "fashionFooter" ||
+            section._type === "skincareFooter" ||
+            section._type === "fitnessFooter" ||
+            section._type === "performanceFooter" ||
+            section._type === "taviFooter" ||
+            section._type === "minimalistFooter" ||
+            section._type === "drinksFooter"
+          );
+        };
+
+        // Build sections array with site-level header/footer
+        const sections: Section[] = [];
+
+        // Add site-level header if it exists
+        if (site.header) {
+          sections.push({
+            ...site.header,
+            _key: "site-header",
+          } as Section);
+        }
+
+        // Add page sections (excluding any remaining header/footer sections)
+        const contentSections = (currentPage.sections || []).filter(
+          (section) => !isHeaderSection(section) && !isFooterSection(section)
+        );
+        sections.push(...contentSections);
+
+        // Add site-level footer if it exists
+        if (site.footer) {
+          sections.push({
+            ...site.footer,
+            _key: "site-footer",
+          } as Section);
+        }
+
+        // Update the current page with merged sections
+        currentPage = {
+          ...currentPage,
+          sections: sections,
+        };
+      }
       // console.log(
       //   "🔍 LOAD: Current page selected:",
       //   currentPage?.id,
@@ -636,11 +723,62 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // });
       // });
 
+      // Helper functions to check section types
+      const isHeaderSection = (section: Section) => {
+        return (
+          section._type === "header" ||
+          section._type === "fashionHeader" ||
+          section._type === "skincareHeader" ||
+          section._type === "fitnessHeader" ||
+          section._type === "performanceHeader" ||
+          section._type === "taviHeader" ||
+          section._type === "minimalistHeader" ||
+          section._type === "drinksHeader"
+        );
+      };
+
+      const isFooterSection = (section: Section) => {
+        return (
+          section._type === "footer" ||
+          section._type === "fashionFooter" ||
+          section._type === "skincareFooter" ||
+          section._type === "fitnessFooter" ||
+          section._type === "performanceFooter" ||
+          section._type === "taviFooter" ||
+          section._type === "minimalistFooter" ||
+          section._type === "drinksFooter"
+        );
+      };
+
       // Update the current page
       let updatedPage;
       try {
+        // For home page, handle site-level headers/footers
+        let pageSections = builderState.currentPage.sections;
+        let siteHeader = null;
+        let siteFooter = null;
+
+        if (builderState.currentPage.isHomePage) {
+          // Extract header and footer sections
+          const headerSection =
+            builderState.currentPage.sections.find(isHeaderSection);
+          const footerSection =
+            builderState.currentPage.sections.find(isFooterSection);
+
+          // Update site-level header/footer if they exist
+          if (headerSection || footerSection) {
+            siteHeader = headerSection || null;
+            siteFooter = footerSection || null;
+          }
+
+          // Remove header/footer sections from page sections
+          pageSections = builderState.currentPage.sections.filter(
+            (section) => !isHeaderSection(section) && !isFooterSection(section)
+          );
+        }
+
         const pageUpdateData = {
-          sections: builderState.currentPage.sections,
+          sections: pageSections,
           title: builderState.currentPage.title,
           slug:
             typeof builderState.currentPage.slug === "string"
@@ -665,6 +803,14 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         //   pageResponse.sections?.length
         // );
         updatedPage = pageResponse;
+
+        // Update site-level header/footer if needed
+        if (builderState.currentPage.isHomePage && (siteHeader || siteFooter)) {
+          await builderAPI.updateSite(builderState.site.id, {
+            header: siteHeader || undefined,
+            footer: siteFooter || undefined,
+          });
+        }
       } catch (pageError) {
         console.error("❌ Page update failed:", pageError);
         throw new Error(
@@ -1045,8 +1191,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
               <aside className="h-full bg-white border-r border-gray-200 flex flex-col overflow-hidden">
                 {sidebarMode === "manual" ? (
                   <ManualSidebar
-                    builderState={builderState}
-                    setBuilderState={setBuilderState}
+                    builderState={builderState as BuilderState}
+                    setBuilderState={
+                      setBuilderState as React.Dispatch<
+                        React.SetStateAction<BuilderState>
+                      >
+                    }
                     availableSections={availableSections}
                     handleCreatePage={handleCreatePage}
                     handlePageSelect={handlePageSelect}
