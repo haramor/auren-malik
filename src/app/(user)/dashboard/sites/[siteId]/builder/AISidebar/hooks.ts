@@ -188,7 +188,7 @@ export const useCheckpointInitialization = (
           // Create initial welcome message with checkpoint
           const welcomeMessage = createChatMessage(
             "assistant",
-            `Hi! I'm your AI assistant. I can help you modify your website using natural language. Try saying things like:\n\n• "Change the hero headline to 'Welcome to our store'"\n• "Add an about section"\n• "Change the site colors to blue and white"\n• "Update the hero background image"\n• "Add a product grid with featured products"\n• "Show only products under $50"\n\nI have access to all your products and can help with product-related sections. Use the page selector above to switch between pages.\n\n💾 I've created an initial checkpoint for you - you can always revert to this starting point using the button below!`,
+            `Hi! I'm your AI assistant. I can help you modify your website using natural language. Try saying things like:\n\n• "Change the hero headline to 'Welcome to our store'"\n• "Update the hero background image"\n• "Add a product grid with featured products"\n• "Show only products under $50"\n\nI have access to all your products and can help with product-related sections. Use the page selector above to switch between pages.\n\n💾 I've created an initial checkpoint for you - you can always revert to this starting point using the button below!`,
             initialCheckpoint.id
           );
 

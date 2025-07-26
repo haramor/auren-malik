@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { FitnessFooterSection } from "@/types/builder";
 import { ImageUpload } from "@/components/ui/image-upload";
 
-
 interface FitnessFooterSectionEditorProps {
   section: FitnessFooterSection;
   onUpdate: (section: FitnessFooterSection) => void;
@@ -22,9 +21,7 @@ export default function FitnessFooterSectionEditor({
     <div className="space-y-4">
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="text-sm font-medium text-gray-700">
-            Logo Text
-          </label>
+          <label className="text-sm font-medium text-gray-700">Logo Text</label>
           <label className="flex items-center">
             <input
               type="checkbox"
@@ -115,6 +112,157 @@ export default function FitnessFooterSectionEditor({
         />
       </div>
 
+      {/* Color Customization */}
+      <div className="border-t pt-4">
+        <h3 className="text-sm font-medium text-gray-700 mb-3">
+          Color Customization
+        </h3>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Background Color
+            </label>
+            <input
+              type="color"
+              value={localSection.backgroundColor || "#000000"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  backgroundColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Text Color
+            </label>
+            <input
+              type="color"
+              value={localSection.textColor || "#FFFFFF"}
+              onChange={(e) => {
+                const updated = { ...localSection, textColor: e.target.value };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Logo Color
+            </label>
+            <input
+              type="color"
+              value={localSection.logoColor || "#00FF88"}
+              onChange={(e) => {
+                const updated = { ...localSection, logoColor: e.target.value };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Description Color
+            </label>
+            <input
+              type="color"
+              value={localSection.descriptionColor || "#E5E7EB"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  descriptionColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Heading Color
+            </label>
+            <input
+              type="color"
+              value={localSection.headingColor || "#FFFFFF"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  headingColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Link Color
+            </label>
+            <input
+              type="color"
+              value={localSection.linkColor || "#E5E7EB"}
+              onChange={(e) => {
+                const updated = { ...localSection, linkColor: e.target.value };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Link Hover Color
+            </label>
+            <input
+              type="color"
+              value={localSection.linkHoverColor || "#00FF88"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  linkHoverColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Border Color
+            </label>
+            <input
+              type="color"
+              value={localSection.borderColor || "#374151"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  borderColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

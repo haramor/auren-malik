@@ -229,6 +229,14 @@ export interface HeaderSection extends BaseSection {
         external?: boolean
     }>
     isSticky?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    borderColor?: string
 }
 
 // Standardized link structure matching Footer component props
@@ -270,6 +278,17 @@ export interface FooterSection extends BaseSection {
         name: string
         href: string
     }> | StandardLinkGroup
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 // Theme-specific Section Types
@@ -287,6 +306,16 @@ export interface FashionHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface FashionEcommerceHeroSection extends BaseSection {
@@ -409,6 +438,17 @@ export interface FashionFooterSection extends BaseSection {
     emailLabel?: string
     phoneLabel?: string
     locationLabel?: string
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export interface SkincareHeaderSection extends BaseSection {
@@ -424,6 +464,15 @@ export interface SkincareHeaderSection extends BaseSection {
     }>
     showCart?: boolean
     showAccount?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface SkincareEcommerceHeroSection extends BaseSection {
@@ -507,6 +556,17 @@ export interface SkincareFooterSection extends BaseSection {
     }>
     showSocial?: boolean
     showNewsletter?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export interface FitnessHeaderSection extends BaseSection {
@@ -523,6 +583,16 @@ export interface FitnessHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface FitnessEcommerceHeroSection extends BaseSection {
@@ -593,6 +663,17 @@ export interface FitnessFooterSection extends BaseSection {
     }>
     showLogo?: boolean // <-- Added for logo toggle
     showDescription?: boolean // <-- Added for description toggle
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 // Performance Theme Section Types
@@ -610,6 +691,16 @@ export interface PerformanceHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface PerformanceEcommerceHeroSection extends BaseSection {
@@ -685,6 +776,17 @@ export interface PerformanceFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 // Tavi Theme Section Types
@@ -702,6 +804,16 @@ export interface TaviHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface TaviEcommerceHeroSection extends BaseSection {
@@ -786,6 +898,17 @@ export interface TaviFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 // Minimalist Theme Section Types
@@ -805,6 +928,16 @@ export interface MinimalistHeaderSection extends BaseSection {
     showTwitter?: boolean
     instagramHandle?: string
     twitterHandle?: string
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    cartIconColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export interface MinimalistEcommerceHeroSection extends BaseSection {
@@ -856,6 +989,17 @@ export interface MinimalistFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export interface DrinksHeaderSection extends BaseSection {
@@ -872,6 +1016,16 @@ export interface DrinksHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface DrinksEcommerceHeroSection extends BaseSection {
@@ -966,6 +1120,17 @@ export interface DrinksFooterSection extends BaseSection {
     showSupportLinks?: boolean
     showLegalLinks?: boolean
     showCopyright?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export type Section =

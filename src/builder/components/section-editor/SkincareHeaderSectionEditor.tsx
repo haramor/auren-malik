@@ -185,6 +185,161 @@ export default function SkincareHeaderSectionEditor({
           Show Cart Button
         </label>
       </div>
+
+      {/* Color Customization */}
+      <div className="border-t pt-4">
+        <h3 className="text-sm font-medium text-gray-700 mb-3">
+          Color Customization
+        </h3>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Background Color
+            </label>
+            <input
+              type="color"
+              value={localSection.backgroundColor || "#FFFFFF"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  backgroundColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Text Color
+            </label>
+            <input
+              type="color"
+              value={localSection.textColor || "#000000"}
+              onChange={(e) => {
+                const updated = { ...localSection, textColor: e.target.value };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Logo Color
+            </label>
+            <input
+              type="color"
+              value={localSection.logoColor || "#059669"}
+              onChange={(e) => {
+                const updated = { ...localSection, logoColor: e.target.value };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Navigation Color
+            </label>
+            <input
+              type="color"
+              value={localSection.navigationColor || "#000000"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  navigationColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Navigation Hover Color
+            </label>
+            <input
+              type="color"
+              value={localSection.navigationHoverColor || "#059669"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  navigationHoverColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Cart Icon Color
+            </label>
+            <input
+              type="color"
+              value={localSection.cartIconColor || "#000000"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  cartIconColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Account Icon Color
+            </label>
+            <input
+              type="color"
+              value={localSection.accountIconColor || "#000000"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  accountIconColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-600 mb-1">
+              Border Color
+            </label>
+            <input
+              type="color"
+              value={localSection.borderColor || "#E5E7EB"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  borderColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

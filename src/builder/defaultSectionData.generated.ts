@@ -128,7 +128,14 @@ export const defaultSectionData = {
         "external": true
       }
     ],
-    "isSticky": true
+    "isSticky": true,
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#000000",
+    "logoColor": "#000000",
+    "navigationColor": "#000000",
+    "searchIconColor": "#000000",
+    "cartIconColor": "#000000",
+    "borderColor": "#E5E7EB"
   },
   "footer": {
     "_type": "footer",
@@ -220,17 +227,19 @@ export const defaultSectionData = {
           "alt": "Visa",
           "width": 40,
           "height": 25
-        },
-        {
-          "_type": "image",
-          "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-          "alt": "Mastercard",
-          "width": 40,
-          "height": 25
         }
       ]
     },
-    "copyrightText": "© 2024 YourCompany Name. All rights reserved."
+    "backgroundColor": "#F9FAFB",
+    "textColor": "#374151",
+    "logoColor": "#111827",
+    "descriptionColor": "#6B7280",
+    "headingColor": "#111827",
+    "linkColor": "#6B7280",
+    "linkHoverColor": "#111827",
+    "socialIconColor": "#6B7280",
+    "socialIconHoverColor": "#111827",
+    "borderColor": "#E5E7EB"
   },
   "fashionHeader": {
     "_type": "fashionHeader",
@@ -250,8 +259,18 @@ export const defaultSectionData = {
     ],
     "showCart": true,
     "showAccount": true,
-    "showSearch": true
+    "showSearch": true,
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#000000",
+    "logoColor": "#000000",
+    "navigationColor": "#000000",
+    "navigationHoverColor": "#EC4899",
+    "searchIconColor": "#000000",
+    "cartIconColor": "#000000",
+    "accountIconColor": "#000000",
+    "borderColor": "#E5E7EB"
   },
+
   "fashionEcommerceHero": {
     "_type": "fashionEcommerceHero",
     "title": "Elevate Your Everyday Style",
@@ -366,7 +385,17 @@ export const defaultSectionData = {
     "showGetInTouch": false,
     "showInstagram": true,
     "showTwitter": false,
-    "showFacebook": true
+    "showFacebook": true,
+    "backgroundColor": "#000000",
+    "textColor": "#FFFFFF",
+    "logoColor": "#FFFFFF",
+    "descriptionColor": "#E5E7EB",
+    "headingColor": "#FFFFFF",
+    "linkColor": "#E5E7EB",
+    "linkHoverColor": "#EC4899",
+    "socialIconColor": "#E5E7EB",
+    "socialIconHoverColor": "#EC4899",
+    "borderColor": "#374151"
   },
   "skincareHeader": {
     "_type": "skincareHeader",
@@ -389,7 +418,15 @@ export const defaultSectionData = {
       }
     ],
     "showCart": true,
-    "showAccount": true
+    "showAccount": true,
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#000000",
+    "logoColor": "#059669",
+    "navigationColor": "#000000",
+    "navigationHoverColor": "#059669",
+    "cartIconColor": "#000000",
+    "accountIconColor": "#000000",
+    "borderColor": "#E5E7EB"
   },
   "skincareEcommerceHero": {
     "_type": "skincareEcommerceHero",
@@ -480,7 +517,17 @@ export const defaultSectionData = {
         "label": "Terms of Service",
         "url": "https://www.aurenskincare.com/terms-service"
       }
-    ]
+    ],
+    "backgroundColor": "#F0FDF4",
+    "textColor": "#1F2937",
+    "logoColor": "#059669",
+    "descriptionColor": "#6B7280",
+    "headingColor": "#1F2937",
+    "linkColor": "#6B7280",
+    "linkHoverColor": "#059669",
+    "socialIconColor": "#6B7280",
+    "socialIconHoverColor": "#059669",
+    "borderColor": "#D1FAE5"
   },
   "fitnessHeader": {
     "_type": "fitnessHeader",
@@ -499,7 +546,15 @@ export const defaultSectionData = {
       }
     ],
     "showCart": true,
-    "showAccount": true
+    "showAccount": true,
+    "backgroundColor": "#000000",
+    "textColor": "#FFFFFF",
+    "logoColor": "#00FF88",
+    "navigationColor": "#FFFFFF",
+    "navigationHoverColor": "#00FF88",
+    "cartIconColor": "#FFFFFF",
+    "accountIconColor": "#FFFFFF",
+    "borderColor": "#374151"
   },
   "fitnessEcommerceHero": {
     "_type": "fitnessEcommerceHero",
@@ -596,7 +651,17 @@ export const defaultSectionData = {
         "text": "Terms of Service",
         "url": "/"
       }
-    ]
+    ],
+    "backgroundColor": "#0F172A",
+    "textColor": "#FFFFFF",
+    "logoColor": "#00FF88",
+    "descriptionColor": "#94A3B8",
+    "headingColor": "#FFFFFF",
+    "linkColor": "#94A3B8",
+    "linkHoverColor": "#00FF88",
+    "socialIconColor": "#94A3B8",
+    "socialIconHoverColor": "#00FF88",
+    "borderColor": "#1E293B"
   },
   "performanceHeader": {
     "_type": "performanceHeader",
@@ -616,7 +681,16 @@ export const defaultSectionData = {
     ],
     "showCart": true,
     "showAccount": true,
-    "showSearch": true
+    "showSearch": true,
+    "backgroundColor": "#000000",
+    "textColor": "#FFFFFF",
+    "logoColor": "#FFD700",
+    "navigationColor": "#FFFFFF",
+    "navigationHoverColor": "#FFD700",
+    "searchIconColor": "#FFFFFF",
+    "cartIconColor": "#FFFFFF",
+    "accountIconColor": "#FFFFFF",
+    "borderColor": "#374151"
   },
   "performanceEcommerceHero": {
     "_type": "performanceEcommerceHero",
@@ -709,7 +783,17 @@ export const defaultSectionData = {
         "name": "Terms of Service",
         "href": "https://www.yourbrand.com/terms"
       }
-    ]
+    ],
+    "backgroundColor": "#000000",
+    "textColor": "#FFFFFF",
+    "logoColor": "#FFD700",
+    "descriptionColor": "#9CA3AF",
+    "headingColor": "#FFFFFF",
+    "linkColor": "#9CA3AF",
+    "linkHoverColor": "#FFD700",
+    "socialIconColor": "#9CA3AF",
+    "socialIconHoverColor": "#FFD700",
+    "borderColor": "#374151"
   },
   "taviHeader": {
     "_type": "taviHeader",
@@ -733,7 +817,16 @@ export const defaultSectionData = {
     ],
     "showCart": true,
     "showAccount": true,
-    "showSearch": true
+    "showSearch": true,
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#000000",
+    "logoColor": "#6366F1",
+    "navigationColor": "#000000",
+    "navigationHoverColor": "#6366F1",
+    "searchIconColor": "#000000",
+    "cartIconColor": "#000000",
+    "accountIconColor": "#000000",
+    "borderColor": "#E5E7EB"
   },
   "taviEcommerceHero": {
     "_type": "taviEcommerceHero",
@@ -830,7 +923,17 @@ export const defaultSectionData = {
         "name": "Terms of Service",
         "href": "/products"
       }
-    ]
+    ],
+    "backgroundColor": "#F8FAFC",
+    "textColor": "#1E293B",
+    "logoColor": "#6366F1",
+    "descriptionColor": "#64748B",
+    "headingColor": "#1E293B",
+    "linkColor": "#64748B",
+    "linkHoverColor": "#6366F1",
+    "socialIconColor": "#64748B",
+    "socialIconHoverColor": "#6366F1",
+    "borderColor": "#E2E8F0"
   },
   "minimalistHeader": {
     "_type": "minimalistHeader",
@@ -851,7 +954,16 @@ export const defaultSectionData = {
     "showCart": true,
     "showSocial": true,
     "instagramHandle": "luxewearco",
-    "twitterHandle": "luxewearco"
+    "twitterHandle": "luxewearco",
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#000000",
+    "logoColor": "#000000",
+    "navigationColor": "#000000",
+    "navigationHoverColor": "#6B7280",
+    "cartIconColor": "#000000",
+    "socialIconColor": "#000000",
+    "socialIconHoverColor": "#6B7280",
+    "borderColor": "#E5E7EB"
   },
   "minimalistEcommerceHero": {
     "_type": "minimalistEcommerceHero",
@@ -950,7 +1062,17 @@ export const defaultSectionData = {
         "name": "Terms of Service",
         "href": "/"
       }
-    ]
+    ],
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#000000",
+    "logoColor": "#000000",
+    "descriptionColor": "#6B7280",
+    "headingColor": "#000000",
+    "linkColor": "#6B7280",
+    "linkHoverColor": "#000000",
+    "socialIconColor": "#6B7280",
+    "socialIconHoverColor": "#000000",
+    "borderColor": "#E5E7EB"
   },
   "drinksHeader": {
     "_type": "drinksHeader",
@@ -974,7 +1096,16 @@ export const defaultSectionData = {
     ],
     "showCart": true,
     "showAccount": true,
-    "showSearch": true
+    "showSearch": true,
+    "backgroundColor": "#1E3A8A",
+    "textColor": "#FFFFFF",
+    "logoColor": "#FBBF24",
+    "navigationColor": "#FFFFFF",
+    "navigationHoverColor": "#FBBF24",
+    "searchIconColor": "#FFFFFF",
+    "cartIconColor": "#FFFFFF",
+    "accountIconColor": "#FFFFFF",
+    "borderColor": "#1E40AF"
   },
   "drinksEcommerceHero": {
     "_type": "drinksEcommerceHero",
@@ -1064,6 +1195,16 @@ export const defaultSectionData = {
         "name": "Terms of Service",
         "href": "/"
       }
-    ]
+    ],
+    "backgroundColor": "#1E3A8A",
+    "textColor": "#FFFFFF",
+    "logoColor": "#FBBF24",
+    "descriptionColor": "#E2E8F0",
+    "headingColor": "#FFFFFF",
+    "linkColor": "#E2E8F0",
+    "linkHoverColor": "#FBBF24",
+    "socialIconColor": "#E2E8F0",
+    "socialIconHoverColor": "#FBBF24",
+    "borderColor": "#1E40AF"
   }
 };
