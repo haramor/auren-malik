@@ -166,6 +166,13 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
     .filter((p) => !!p && !!p.id)
     .filter((p, idx, arr) => arr.findIndex((pg) => pg.id === p.id) === idx);
 
+  // Collapse Page Sections when editing a section
+  React.useEffect(() => {
+    if (builderState.selectedSection) {
+      setSectionsOpen(false);
+    }
+  }, [builderState.selectedSection]);
+
   return (
     <div className="flex flex-col h-full">
       {/* Save Indicator */}

@@ -248,7 +248,8 @@ function SuccessContent() {
             </h1>
             <p className="text-gray-600 mb-6 max-w-md mx-auto">
               Thank you for your purchase. Your order has been confirmed and is
-              on the way.
+              on the way. Check your email for an order confirmation (if you
+              don&apos;t see it, check your spam folder).
             </p>
           </div>
           <div className="space-y-6">
@@ -363,7 +364,8 @@ function SuccessContent() {
 
           <p className="text-gray-600 mb-6 max-w-md mx-auto">
             Thank you for your purchase. Your order has been confirmed and is on
-            the way.
+            the way. Check your email for an order confirmation (if you
+            don&apos;t see it, check your spam folder).
           </p>
         </div>
 

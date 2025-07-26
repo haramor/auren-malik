@@ -203,7 +203,7 @@ model OrderItem {
   totalAmount        Int
   stripePriceId      String?
   sku                String?
-  status             String?
+  status             OrderStatus @default(PENDING)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

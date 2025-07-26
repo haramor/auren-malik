@@ -262,6 +262,7 @@ export async function GET(request: NextRequest) {
         unitAmount: item.unitAmount,
         quantity: item.quantity,
         totalAmount: item.totalAmount,
+        status: item.status, // Include status in API response
       })),
       siteOwner: liveOrder.siteOwner,
       createdAt: liveOrder.createdAt,

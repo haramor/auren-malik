@@ -15,8 +15,13 @@ const { auth: nextAuthHandler } = NextAuth(authConfig);
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const RATE_LIMIT_MAX_REQUESTS = 10;
 
+// Stricter rate limiting for testpage and image generation only
+const TESTPAGE_RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+const TESTPAGE_RATE_LIMIT_MAX_REQUESTS = 5; // More restrictive for testpage
+
 type RateEntry = { count: number; expires: number };
 const rateLimitStore = new Map<string, RateEntry>();
+const testpageRateLimitStore = new Map<string, RateEntry>();
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
@@ -31,6 +36,22 @@ function isRateLimited(ip: string): boolean {
   }
   // new window
   rateLimitStore.set(ip, { count: 1, expires: now + RATE_LIMIT_WINDOW_MS });
+  return false;
+}
+
+function isTestpageRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = testpageRateLimitStore.get(ip);
+  if (entry && entry.expires > now) {
+    if (entry.count >= TESTPAGE_RATE_LIMIT_MAX_REQUESTS) {
+      return true;
+    }
+    entry.count += 1;
+    testpageRateLimitStore.set(ip, entry);
+    return false;
+  }
+  // new window
+  testpageRateLimitStore.set(ip, { count: 1, expires: now + TESTPAGE_RATE_LIMIT_WINDOW_MS });
   return false;
 }
 
@@ -110,6 +131,17 @@ export default async function middleware(
     if (isRateLimited(ip)) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+  }
+
+  // Apply rate limiting specifically for testpage and image generation
+  if (pathname === "/testpage" || (pathname.startsWith("/api/image-gen") && req.method === "POST")) {
+    const ip = getClientIp(req);
+    if (isTestpageRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Testpage rate limit exceeded. Please wait 5 minutes before trying again." },
         { status: 429 }
       );
     }

@@ -58,6 +58,19 @@ export interface UpdatePageData {
     isHomePage?: boolean
 }
 
+// Add or update this interface:
+export interface OrderItem {
+  id: string;
+  productName: string;
+  productDescription?: string | null;
+  productImages: string[];
+  unitAmount: number;
+  quantity: number;
+  totalAmount: number;
+  status: string; // New field for item status
+  sku?: string | null;
+}
+
 class BuilderAPI {
     private baseUrl = '/api/builder'
 

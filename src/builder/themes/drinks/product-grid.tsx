@@ -3,7 +3,6 @@
 import React from 'react';
 import { DrinksProductGridSection } from '@/types/builder';
 import { Button } from '@/components/ui/button';
-import { ShoppingCart, Star } from 'lucide-react';
 import { useSecureCart } from "@/hooks/useSecureCart";
 import { useProducts, SimplifiedProduct } from "@/hooks/useProducts";
 import Image from 'next/image';
@@ -89,7 +88,7 @@ export default function DrinksProductGrid({
   viewAllLink = "/shop",
   viewAllText = "VIEW ALL FLAVORS",
   gridCols = 3,
-  showCategory = false,
+  showCategory = false, // eslint-disable-line @typescript-eslint/no-unused-vars
   emptyStateMessage = "No flavors available",
   maxProducts = 6,
   selectedProducts = [],
@@ -134,7 +133,7 @@ export default function DrinksProductGrid({
 
   if (displayProducts.length === 0) {
     return (
-      <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50">
+      <section className="py-20" style={{ backgroundColor: '#e3ecf1' }}>
         <div className="container mx-auto px-6 text-center">
           <p className="text-gray-600 text-lg">{emptyStateMessage}</p>
         </div>
@@ -143,18 +142,18 @@ export default function DrinksProductGrid({
   }
 
   return (
-    <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50">
+    <section className="py-20" style={{ backgroundColor: '#e3ecf1' }}>
       <div className="container mx-auto px-6">
         {/* Header */}
         {(showTitle || showDescription) && (
           <div className="text-center mb-12">
             {showTitle && title && (
-              <h2 className="text-4xl lg:text-5xl font-black text-blue-900 mb-4 tracking-tight uppercase">
+              <h2 className="text-3xl lg:text-4xl font-bold mb-4 tracking-normal uppercase" style={{ color: '#003865' }}>
                 {title}
               </h2>
             )}
             {showDescription && description && (
-              <p className="text-lg text-blue-700 max-w-2xl mx-auto">
+              <p className="text-base text-gray-600 max-w-2xl mx-auto">
                 {description}
               </p>
             )}
@@ -162,77 +161,43 @@ export default function DrinksProductGrid({
         )}
 
         {/* Product Grid */}
-        <div className={`grid ${gridColsClass} gap-8 mb-12`}>
+        <div className={`grid ${gridColsClass} gap-6 mb-12`}>
           {displayProducts.map((product) => (
             <div 
               key={product.id} 
-              className="group bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-blue-100"
+              className="group bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 flex flex-col max-w-xs mx-auto"
             >
               {/* Product Image */}
-              <div className="relative mb-6 overflow-hidden rounded-xl bg-gradient-to-br from-blue-100 to-purple-100">
+              <div className="relative mb-4 overflow-hidden rounded-xl bg-gray-50" style={{ aspectRatio: '1/1' }}>
                 <Image
                   src={product.images?.[0]?.src || '/api/placeholder/300/400'}
                   alt={getProductName(product) || 'Product'}
                   width={300}
-                  height={256}
-                  className="w-full h-64 object-contain group-hover:scale-110 transition-transform duration-500"
+                  height={300}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   unoptimized={(product.images?.[0]?.src || '/api/placeholder/300/400').includes('api/placeholder')}
                 />
-                
-                {/* Floating effects */}
-                <div className="absolute top-4 left-4 w-8 h-8 bg-yellow-400/30 rounded-full blur-sm"></div>
-                <div className="absolute bottom-4 right-4 w-6 h-6 bg-pink-400/30 rounded-full blur-sm"></div>
               </div>
 
-              {/* Product Info */}
-              <div className="space-y-3">
-                {showCategory && "category" in product && product.category && (
-                  <span className="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
-                    {product.category}
-                  </span>
-                )}
-                
-                <h3 className="text-xl font-bold text-blue-900 group-hover:text-purple-700 transition-colors">
+              {/* Product Info - Centered */}
+              <div className="flex flex-col items-center text-center space-y-3 flex-1 pb-4">
+                <h3 className="text-base font-medium text-black leading-tight" style={{ fontFamily: 'Georgia, serif' }}>
                   {getProductName(product)}
                 </h3>
                 
-                {"description" in product && product.description && (
-                  <p className="text-blue-600 text-sm line-clamp-2">
-                    {product.description}
-                  </p>
-                )}
-
-                {(() => {
-                  if ("rating" in product && product.rating && typeof product.rating === 'number') {
-                    const rating = product.rating as number;
-                    return (
-                      <div className="flex items-center space-x-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star 
-                            key={i} 
-                            className={`h-4 w-4 ${i < Math.floor(rating) ? 'text-yellow-400 fill-current' : 'text-gray-300'}`} 
-                          />
-                        ))}
-                        <span className="text-sm text-blue-600 ml-2">({rating})</span>
-                      </div>
-                    );
-                  }
-                  return null;
-                })()}
-
-                {/* Price and Actions */}
-                <div className="flex items-center justify-between pt-4">
-                  <div className="text-2xl font-black text-blue-900">
-                    ${getProductPrice(product).toFixed(2)}
-                  </div>
-                  
+                <div className="text-lg font-semibold text-black" style={{ fontFamily: 'Georgia, serif' }}>
+                  ${getProductPrice(product).toFixed(2)}
+                </div>
+                
+                {/* Add to Cart Button */}
+                <div className="pt-2">
                   <Button
                     onClick={() => handleAddToCart(product)}
-                    className="bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-bold px-6 py-2 rounded-xl transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl"
+                    className="font-medium px-12 py-5 rounded-lg transition-all duration-200 text-white hover:bg-opacity-90 text-base"
+                    style={{ backgroundColor: '#15803d', fontFamily: 'Georgia, serif' }}
                     disabled={isPreview}
                   >
-                    <ShoppingCart className="h-4 w-4 mr-2" />
-                    ADD
+                    Add to cart
                   </Button>
                 </div>
               </div>
@@ -246,7 +211,8 @@ export default function DrinksProductGrid({
             <Button 
               asChild
               size="lg"
-              className="bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-bold px-8 py-4 text-lg uppercase tracking-wider rounded-xl"
+              className="text-white hover:bg-opacity-90 font-semibold px-8 py-3 text-base uppercase tracking-wide rounded-md transition-colors"
+              style={{ backgroundColor: '#003865' }}
             >
               <a href={viewAllLink}>{viewAllText}</a>
             </Button>
