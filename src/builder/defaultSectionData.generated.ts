@@ -344,7 +344,14 @@ export const defaultSectionData = {
         "label": "Terms of Service",
         "href": "https://www.eleganceatelier.com/terms-of-service"
       }
-    ]
+    ],
+    "showEmail": false,
+    "showPhone": false,
+    "showLocation": false,
+    "showGetInTouch": false,
+    "showInstagram": true,
+    "showTwitter": false,
+    "showFacebook": true
   },
   "skincareHeader": {
     "_type": "skincareHeader",

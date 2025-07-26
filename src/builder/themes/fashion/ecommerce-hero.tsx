@@ -26,7 +26,7 @@ export default function FashionEcommerceHero({
   primaryButton = { text: "Shop Now", href: "/products" },
   secondaryButton = { text: "View Lookbook", href: "/lookbook" },
   heroImage,
-  backgroundColor = "bg-black",
+  backgroundColor = "#000000",
   textColor = "text-white",
   layout = "split",
   showGlowEffects = true,
@@ -42,7 +42,8 @@ export default function FashionEcommerceHero({
 }: FashionEcommerceHeroProps) {
   return (
     <section
-      className={`${backgroundColor} ${textColor} relative overflow-hidden ${className}`}
+      className={`relative py-20 px-6 ${textColor} ${className}`}
+      style={{ backgroundColor }}
     >
       {/* Glow Effects */}
       {showGlowEffects && (

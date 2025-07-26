@@ -415,6 +415,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   }, [builderState.isPreviewMode]);
 
   const handleSectionSelect = (sectionId: string) => {
+    // Switch to manual mode when a section is clicked
+    setSidebarMode("manual");
+
     setBuilderState({
       ...builderState,
       selectedSection: sectionId,

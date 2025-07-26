@@ -22,11 +22,14 @@ export default function TaviEcommerceHero({
     href: "/lookbook",
   },
   layout = "centered",
-  backgroundColor = "bg-white",
+  backgroundColor = "#FFFFFF",
   textColor = "text-gray-900",
 }: TaviEcommerceHeroSection) {
   return (
-    <section className={`${backgroundColor} ${textColor} py-20 px-6`}>
+    <section
+      className={`relative py-20 px-6 ${textColor}`}
+      style={{ backgroundColor }}
+    >
       <div className="max-w-7xl mx-auto">
         <div
           className={`${

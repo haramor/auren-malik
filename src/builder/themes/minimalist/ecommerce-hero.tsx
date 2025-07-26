@@ -19,13 +19,15 @@ export default function MinimalistEcommerceHero({
     { name: "Bottoms", href: "/products/bottoms" },
     { name: "Sale", href: "/products/sale" },
   ],
-  backgroundColor = "bg-white",
+  backgroundColor = "#FFFFFF",
   isPreview = false,
   className = "",
 }: MinimalistEcommerceHeroProps) {
-
   return (
-    <section className={`relative ${backgroundColor} ${className}`}>
+    <section
+      className={`relative py-20 px-6 ${className}`}
+      style={{ backgroundColor }}
+    >
       <div className="max-w-7xl mx-auto px-4 lg:px-6 pt-32 lg:pt-40 pb-16 lg:pb-20">
         <div className="flex flex-col sm:flex-row items-center justify-center">
           {navigation.map((item, index) => (
@@ -34,15 +36,21 @@ export default function MinimalistEcommerceHero({
                 <Link
                   href={item.href}
                   className={`inline-flex items-center justify-center px-4 py-3 text-sm tracking-wider text-gray-900 hover:text-gray-600 transition-colors duration-200 ${
-                    item.name.toLowerCase() === 'all' ? 'font-bold' : 'font-medium'
+                    item.name.toLowerCase() === "all"
+                      ? "font-bold"
+                      : "font-medium"
                   }`}
                 >
                   {item.name}
                 </Link>
               ) : (
-                <span className={`inline-flex items-center justify-center px-4 py-3 text-sm tracking-wider text-gray-900 cursor-default ${
-                  item.name.toLowerCase() === 'all' ? 'font-bold' : 'font-medium'
-                }`}>
+                <span
+                  className={`inline-flex items-center justify-center px-4 py-3 text-sm tracking-wider text-gray-900 cursor-default ${
+                    item.name.toLowerCase() === "all"
+                      ? "font-bold"
+                      : "font-medium"
+                  }`}
+                >
                   {item.name}
                 </span>
               )}
@@ -54,7 +62,7 @@ export default function MinimalistEcommerceHero({
           ))}
         </div>
       </div>
-      
+
       {/* Bottom border line aligned with header content */}
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <div className="h-px bg-gray-300" />

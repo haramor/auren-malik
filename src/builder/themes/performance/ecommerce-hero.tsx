@@ -21,7 +21,7 @@ export default function PerformanceEcommerceHero({
     href: "/collections",
   },
   layout = "split",
-  backgroundColor = "bg-black",
+  backgroundColor = "#000000",
   textColor = "text-white",
   showBadge = true,
   showTitle = true,
@@ -31,6 +31,7 @@ export default function PerformanceEcommerceHero({
   showSecondaryButton = true,
   showImage = true,
   heroImage,
+  className = "",
 }: PerformanceEcommerceHeroSection & {
   showBadge?: boolean;
   showTitle?: boolean;
@@ -39,10 +40,12 @@ export default function PerformanceEcommerceHero({
   showPrimaryButton?: boolean;
   showSecondaryButton?: boolean;
   showImage?: boolean;
+  className?: string;
 }) {
   return (
     <section
-      className={`${backgroundColor} ${textColor} py-20 px-6 relative overflow-hidden`}
+      className={`relative py-20 px-6 ${textColor} ${className}`}
+      style={{ backgroundColor }}
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
