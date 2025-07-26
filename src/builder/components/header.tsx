@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShoppingCart, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { SearchComponent } from "@/components/ui/search";
+import { useSecureCart } from "@/hooks/useSecureCart";
 
 export interface HeaderProps {
   logo?: {
@@ -55,10 +55,7 @@ export default function Header({
 }: // primaryColor,
 // secondaryColor,
 HeaderProps) {
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartCount] = useState(0);
-
-  // Get subdomain from current URL for cart functionality
+  // Get subdomain from current URL as fallback for cart functionality
   const urlSubdomain =
     typeof window !== "undefined"
       ? (() => {
@@ -80,13 +77,14 @@ HeaderProps) {
         })()
       : undefined;
 
-  const handleOpenCart = () => {
-    setIsCartOpen(true);
-  };
+  // Use the secure cart hook for cart functionality
+  // Use same pattern as checkout: undefined siteId, subdomain only
+  const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
+    undefined,
+    siteSubdomain || urlSubdomain
+  );
 
-  const closeCart = () => {
-    setIsCartOpen(false);
-  };
+  // Cart functions are provided by useSecureCart hook
 
   // Filter out categories with 0 count for display
   const displayCategories = categories.filter(
@@ -186,7 +184,7 @@ HeaderProps) {
                 variant="ghost"
                 size="icon"
                 className="relative"
-                onClick={handleOpenCart}
+                onClick={openCart}
               >
                 <ShoppingCart className="h-5 w-5" />
                 {/* Cart badge */}
@@ -206,7 +204,7 @@ HeaderProps) {
         isOpen={isCartOpen}
         onClose={closeCart}
         subdomain={siteSubdomain || urlSubdomain}
-        siteId={siteId}
+        siteId={undefined}
       />
     </header>
   );

@@ -105,7 +105,13 @@ export function Section({
           />
         );
       case "header":
-        return <HeaderSectionComponent section={section} {...baseProps} />;
+        return (
+          <HeaderSectionComponent
+            section={section}
+            {...baseProps}
+            site={site}
+          />
+        );
       case "footer":
         return <FooterSectionComponent section={section} {...baseProps} />;
       case "searchResults":

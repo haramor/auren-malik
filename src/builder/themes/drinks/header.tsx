@@ -6,6 +6,8 @@ import { User, ShoppingCart } from "lucide-react";
 import { DrinksHeaderSection } from "@/types/builder";
 import { useSecureCart } from "@/hooks/useSecureCart";
 import { SearchComponent } from "@/components/ui/search";
+import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
+import { useParams } from "next/navigation";
 
 export default function DrinksHeader({
   title = "COMPANY",
@@ -17,13 +19,12 @@ export default function DrinksHeader({
   isPreview = false,
 }: DrinksHeaderSection & { isPreview?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { cartCount, openCart } = useSecureCart();
-
-  // Get subdomain from current URL for search functionality
-  const subdomain =
-    typeof window !== "undefined"
-      ? window.location.hostname.split(".")[0]
-      : undefined;
+  const params = useParams();
+  const subdomain = params?.subdomain as string;
+  const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
+    undefined,
+    subdomain
+  );
 
   // Convert navigation items to the format expected by the component
   const navItems =
@@ -105,9 +106,9 @@ export default function DrinksHeader({
                 }}
               >
                 <ShoppingCart className="h-5 w-5" />
-                {cartCount > 0 && (
+                {(isPreview || cartCount > 0) && (
                   <span className="absolute -top-1 -right-1 bg-yellow-400 text-blue-900 text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                    {cartCount}
+                    {isPreview ? 2 : cartCount}
                   </span>
                 )}
               </button>
@@ -166,6 +167,13 @@ export default function DrinksHeader({
           </nav>
         </div>
       )}
+
+      {/* Cart Sidebar */}
+      <SecureCartSidebar
+        isOpen={isCartOpen}
+        onClose={closeCart}
+        subdomain={subdomain}
+      />
     </header>
   );
 }
