@@ -6,7 +6,7 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { builderAPI, Site, Page } from "@/lib/api";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, FileText, Trash2 } from "lucide-react";
+import { Edit, FileText, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ImageUpload } from "@/components/ui/image-upload";
 
@@ -32,7 +32,7 @@ export default function SiteDetailsPage({
   const user = useCurrentUser();
   const [site, setSite] = useState<Site | null>(null);
   const [loading, setLoading] = useState(true);
-  const [_showCreatePageForm, setShowCreatePageForm] = useState(false);
+  const [_showCreatePageForm, _setShowCreatePageForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleDeletePage = async (pageId: string, pageTitle: string) => {
@@ -320,10 +320,6 @@ export default function SiteDetailsPage({
             <div className="bg-white rounded-lg shadow-sm border p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold">Pages</h2>
-                <Button onClick={() => setShowCreatePageForm(true)} size="sm">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Page
-                </Button>
               </div>
 
               <div className="mb-6 p-4 border border-dashed border-gray-300 rounded-lg bg-gray-50">
