@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/app/globals.css";
-import { builderAPI } from "@/lib/api";
+import { db } from "@/lib/db";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -16,10 +16,22 @@ export async function generateMetadata({
   const { subdomain } = await params;
 
   try {
-    const site = await builderAPI.getSiteBySubdomain(subdomain);
+    // Direct database access for server-side metadata generation
+    const site = await db.site.findFirst({
+      where: {
+        subdomain: subdomain,
+        isPublished: true,
+      },
+    });
+
+    if (!site) {
+      throw new Error("Site not found or not published");
+    }
 
     // Use site logo as favicon if available, otherwise fall back to default
-    const faviconUrl = site.logo?.src || "/android-chrome-512x512-circle.png";
+    const logo = site.logo as { src: string; alt: string } | null;
+    const faviconUrl = logo?.src || "/android-chrome-512x512-circle.png";
+
     return {
       title: site.title || "Site",
       description: site.description || `Welcome to ${site.title}`,
