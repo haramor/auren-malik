@@ -18,7 +18,7 @@ export default function DrinksEcommerceHero({
     height: 800,
   },
   backgroundColor = "#1E3A8A",
-  textColor = "text-white",
+  textColor = "#FFFFFF",
   layout = "split",
   showGlowEffects = true,
   showTitle = true,
@@ -32,8 +32,8 @@ export default function DrinksEcommerceHero({
 }: DrinksEcommerceHeroSection & { className?: string }) {
   return (
     <section
-      className={`relative py-20 px-6 ${textColor} ${className}`}
-      style={{ backgroundColor }}
+      className={`relative py-20 px-6 ${className}`}
+      style={{ backgroundColor, color: textColor }}
     >
       {/* Background Effects */}
       {showGlowEffects && (

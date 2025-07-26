@@ -387,7 +387,7 @@ export function SectionEditor({
             <p>
               Editing for
               {typeof section === "object" && section && "_type" in section
-                ? (section as any)._type
+                ? (section as Section)._type
                 : "Unknown"}
               sections coming soon!
             </p>

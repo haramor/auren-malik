@@ -231,6 +231,19 @@ export interface HeaderSection extends BaseSection {
     isSticky?: boolean
 }
 
+// Standardized link structure matching Footer component props
+interface StandardLinkItem {
+    _type: string;
+    label: string;
+    url: string;
+}
+
+interface StandardLinkGroup {
+    enabled: boolean;
+    title: string;
+    items: StandardLinkItem[];
+}
+
 export interface FooterSection extends BaseSection {
     _type: 'footer'
     logo?: {
@@ -244,19 +257,19 @@ export interface FooterSection extends BaseSection {
         name: string
         href: string
         icon: string
-    }>
+    }> | StandardLinkGroup
     companyLinks?: Array<{
         name: string
         href: string
-    }>
+    }> | StandardLinkGroup
     supportLinks?: Array<{
         name: string
         href: string
-    }>
+    }> | StandardLinkGroup
     legalLinks?: Array<{
         name: string
         href: string
-    }>
+    }> | StandardLinkGroup
 }
 
 // Theme-specific Section Types
@@ -282,6 +295,7 @@ export interface FashionEcommerceHeroSection extends BaseSection {
         text: string
         variant?: "default" | "secondary" | "destructive" | "outline"
         color?: string
+        textColor?: string
     }
     title: string
     subtitle?: string
@@ -290,11 +304,17 @@ export interface FashionEcommerceHeroSection extends BaseSection {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     secondaryButton?: {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     heroImage?: {
         src: string
@@ -304,8 +324,18 @@ export interface FashionEcommerceHeroSection extends BaseSection {
     }
     backgroundColor?: string
     textColor?: string
+    titleColor?: string
+    subtitleColor?: string
+    descriptionColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    showBadge?: boolean
+    showTitle?: boolean
+    showSubtitle?: boolean
+    showDescription?: boolean
+    showPrimaryButton?: boolean
+    showSecondaryButton?: boolean
+    showImage?: boolean
 }
 
 export interface FashionProductGridSection extends BaseSection {

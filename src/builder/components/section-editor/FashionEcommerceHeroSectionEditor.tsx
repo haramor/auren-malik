@@ -231,6 +231,299 @@ FashionEcommerceHeroSectionEditorProps) {
           <option value="centered">Centered</option>
         </select>
       </div>
+
+      {/* Color Customization Section */}
+      <div className="space-y-4">
+        <h4 className="text-sm font-medium text-gray-700 border-b pb-2">
+          Color Customization
+        </h4>
+
+        {/* Background Color */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Background Color
+          </label>
+          <input
+            type="color"
+            value={localSection.backgroundColor || "#000000"}
+            onChange={(e) => {
+              const updated = {
+                ...localSection,
+                backgroundColor: e.target.value,
+              };
+              setLocalSection(updated);
+              onUpdate(updated);
+            }}
+            className="w-full h-10 border border-gray-300 rounded-md"
+          />
+        </div>
+
+        {/* Text Colors */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Title Color
+            </label>
+            <input
+              type="color"
+              value={
+                localSection.titleColor || localSection.textColor || "#FFFFFF"
+              }
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  titleColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Subtitle Color
+            </label>
+            <input
+              type="color"
+              value={
+                localSection.subtitleColor ||
+                localSection.textColor ||
+                "#EC4899"
+              }
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  subtitleColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Description Color
+            </label>
+            <input
+              type="color"
+              value={
+                localSection.descriptionColor ||
+                localSection.textColor ||
+                "#E5E7EB"
+              }
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  descriptionColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              General Text Color
+            </label>
+            <input
+              type="color"
+              value={localSection.textColor || "#FFFFFF"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  textColor: e.target.value,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+        </div>
+
+        {/* Badge Colors */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Badge Background Color
+            </label>
+            <input
+              type="color"
+              value={localSection.badge?.color || "#E53935"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  badge: {
+                    ...localSection.badge,
+                    text: localSection.badge?.text || "New Collection",
+                    color: e.target.value,
+                  },
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Badge Text Color
+            </label>
+            <input
+              type="color"
+              value={localSection.badge?.textColor || "#FFFFFF"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  badge: {
+                    ...localSection.badge,
+                    text: localSection.badge?.text || "New Collection",
+                    textColor: e.target.value,
+                  },
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+        </div>
+
+        {/* Primary Button Colors */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Primary Button Background
+            </label>
+            <input
+              type="color"
+              value={localSection.primaryButton?.backgroundColor || "#EC4899"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  primaryButton: {
+                    ...localSection.primaryButton,
+                    text: localSection.primaryButton?.text || "Shop Now",
+                    href: localSection.primaryButton?.href || "/products",
+                    backgroundColor: e.target.value,
+                  },
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Primary Button Text Color
+            </label>
+            <input
+              type="color"
+              value={localSection.primaryButton?.textColor || "#FFFFFF"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  primaryButton: {
+                    ...localSection.primaryButton,
+                    text: localSection.primaryButton?.text || "Shop Now",
+                    href: localSection.primaryButton?.href || "/products",
+                    textColor: e.target.value,
+                  },
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+        </div>
+
+        {/* Secondary Button Colors */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Secondary Button Background
+            </label>
+            <input
+              type="color"
+              value={
+                localSection.secondaryButton?.backgroundColor || "transparent"
+              }
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  secondaryButton: {
+                    ...localSection.secondaryButton,
+                    text: localSection.secondaryButton?.text || "View Lookbook",
+                    href: localSection.secondaryButton?.href || "/lookbook",
+                    backgroundColor: e.target.value,
+                  },
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Secondary Button Text Color
+            </label>
+            <input
+              type="color"
+              value={localSection.secondaryButton?.textColor || "#EC4899"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  secondaryButton: {
+                    ...localSection.secondaryButton,
+                    text: localSection.secondaryButton?.text || "View Lookbook",
+                    href: localSection.secondaryButton?.href || "/lookbook",
+                    textColor: e.target.value,
+                  },
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Secondary Button Border Color
+            </label>
+            <input
+              type="color"
+              value={localSection.secondaryButton?.borderColor || "#EC4899"}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  secondaryButton: {
+                    ...localSection.secondaryButton,
+                    text: localSection.secondaryButton?.text || "View Lookbook",
+                    href: localSection.secondaryButton?.href || "/lookbook",
+                    borderColor: e.target.value,
+                  },
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="w-full h-10 border border-gray-300 rounded-md"
+            />
+          </div>
+        </div>
+      </div>
       <div className="space-y-3">
         <h4 className="text-sm font-medium text-gray-700">
           Show/Hide Sections

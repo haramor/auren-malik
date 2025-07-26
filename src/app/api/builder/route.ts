@@ -3,7 +3,7 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { defaultSectionData as rawDefaultSectionData } from '@/builder/defaultSectionData.generated'
 
-const defaultSectionData: Record<string, any> = rawDefaultSectionData;
+const defaultSectionData: Record<string, any> = rawDefaultSectionData; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 // Helper function to create theme-specific sections using AI-generated defaults
 function createThemeSections(template: string) {

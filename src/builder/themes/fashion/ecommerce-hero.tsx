@@ -27,7 +27,10 @@ export default function FashionEcommerceHero({
   secondaryButton = { text: "View Lookbook", href: "/lookbook" },
   heroImage,
   backgroundColor = "#000000",
-  textColor = "text-white",
+  textColor = "#FFFFFF",
+  titleColor,
+  subtitleColor,
+  descriptionColor,
   layout = "split",
   showGlowEffects = true,
   showBadge = true,
@@ -40,10 +43,23 @@ export default function FashionEcommerceHero({
   heroImageUpload,
   className = "",
 }: FashionEcommerceHeroProps) {
+  // Use specific colors if provided, otherwise fall back to textColor
+  const finalTitleColor = titleColor || textColor;
+  const finalSubtitleColor = subtitleColor || textColor;
+  const finalDescriptionColor = descriptionColor || textColor;
+  const finalBadgeColor = badge.color || "#EC4899";
+  const finalBadgeTextColor = badge.textColor || "#FFFFFF";
+  const finalPrimaryButtonBg = primaryButton.backgroundColor || "#EC4899";
+  const finalPrimaryButtonText = primaryButton.textColor || "#FFFFFF";
+  const finalSecondaryButtonBg =
+    secondaryButton.backgroundColor || "transparent";
+  const finalSecondaryButtonText = secondaryButton.textColor || "#EC4899";
+  const finalSecondaryButtonBorder = secondaryButton.borderColor || "#EC4899";
+
   return (
     <section
-      className={`relative py-20 px-6 ${textColor} ${className}`}
-      style={{ backgroundColor }}
+      className={`relative py-20 px-6 ${className}`}
+      style={{ backgroundColor, color: textColor }}
     >
       {/* Glow Effects */}
       {showGlowEffects && (
@@ -64,34 +80,56 @@ export default function FashionEcommerceHero({
           {/* Content */}
           <div className={layout === "centered" ? "max-w-3xl mx-auto" : ""}>
             {badge?.text && showBadge && (
-              <div className="inline-flex items-center px-4 py-2 bg-pink-500/20 border border-pink-500/30 rounded-full text-pink-300 text-sm font-medium mb-6 backdrop-blur-sm">
+              <div
+                className="inline-flex items-center px-4 py-2 border rounded-full text-sm font-medium mb-6 backdrop-blur-sm"
+                style={{
+                  backgroundColor: finalBadgeColor,
+                  color: finalBadgeTextColor,
+                  borderColor: finalBadgeColor,
+                }}
+              >
                 {badge.text}
               </div>
             )}
 
             {subtitle && showSubtitle && (
-              <p className="text-pink-400 text-sm font-medium tracking-wider uppercase mb-4">
+              <p
+                className="text-sm font-medium tracking-wider uppercase mb-4"
+                style={{ color: finalSubtitleColor }}
+              >
                 {subtitle}
               </p>
             )}
 
             {showTitle && (
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight">
+              <h1
+                className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight"
+                style={{ color: finalTitleColor }}
+              >
                 {title}
               </h1>
             )}
 
             {description && showDescription && (
-              <p className="text-gray-300 text-lg mb-8 max-w-2xl">
+              <p
+                className="text-lg mb-8 max-w-2xl mx-auto text-center"
+                style={{ color: finalDescriptionColor }}
+              >
                 {description}
               </p>
             )}
 
             {(showPrimaryButton || showSecondaryButton) && (
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 {showPrimaryButton && (
                   <Link href={primaryButton?.href || "/products"}>
-                    <Button className="bg-pink-500 hover:bg-pink-600 text-white border-0 px-8 py-6 text-lg font-medium group">
+                    <Button
+                      className="border-0 px-8 py-6 text-lg font-medium group"
+                      style={{
+                        backgroundColor: finalPrimaryButtonBg,
+                        color: finalPrimaryButtonText,
+                      }}
+                    >
                       {primaryButton?.text || "Shop Now"}
                       <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </Button>
@@ -102,7 +140,12 @@ export default function FashionEcommerceHero({
                   <Link href={secondaryButton?.href || "/lookbook"}>
                     <Button
                       variant="outline"
-                      className="border-pink-500 text-pink-400 hover:bg-pink-500/10 px-8 py-6 text-lg font-medium"
+                      className="px-8 py-6 text-lg font-medium"
+                      style={{
+                        backgroundColor: finalSecondaryButtonBg,
+                        color: finalSecondaryButtonText,
+                        borderColor: finalSecondaryButtonBorder,
+                      }}
                     >
                       {secondaryButton?.text || "View Lookbook"}
                     </Button>

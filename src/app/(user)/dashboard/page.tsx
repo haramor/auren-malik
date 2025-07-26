@@ -66,11 +66,17 @@ interface ChartDataItem {
   sales: number;
 }
 
+interface SalesDataItem {
+  date: string;
+  revenue: number;
+  sales: number;
+}
+
 type ChartData = ChartDataItem[];
 
 export default function DashboardPage() {
   const user = useCurrentUser();
-  const _router = useRouter();
+  const router = useRouter();
   const [sites, setSites] = useState<Site[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +140,7 @@ export default function DashboardPage() {
       }
       const data = await response.json();
       // Transform the data to match the chart expectations
-      const transformedData = data.salesData.map((item: any) => ({
+      const transformedData = data.salesData.map((item: SalesDataItem) => ({
         name: item.date,
         value: item.revenue / 100, // Convert cents to dollars
         sales: item.sales,
@@ -243,7 +249,7 @@ export default function DashboardPage() {
     try {
       setLoading(true);
       setError(null);
-      await builderAPI.createSite(newSite);
+      const createdSite = await builderAPI.createSite(newSite);
       setShowCreateForm(false);
       setNewSite({
         title: "",
@@ -265,7 +271,9 @@ export default function DashboardPage() {
         secondaryColor: "#ffffff",
       });
       setSubdomainValidation({ checking: false, available: null, error: null });
-      await loadSites();
+
+      // Redirect to the new site's dashboard
+      router.push(`/dashboard/sites/${createdSite.id}`);
     } catch (err: unknown) {
       // Handle specific subdomain conflict error
       if (

@@ -11,7 +11,7 @@ export default function TaviEcommerceHero({
   showBadge = false,
   badge = {
     text: "New Collection",
-    color: "slate-100",
+    color: "#F1F5F9",
   },
   primaryButton = {
     text: "Shop Now",
@@ -23,12 +23,12 @@ export default function TaviEcommerceHero({
   },
   layout = "centered",
   backgroundColor = "#FFFFFF",
-  textColor = "text-gray-900",
+  textColor = "#111827",
 }: TaviEcommerceHeroSection) {
   return (
     <section
-      className={`relative py-20 px-6 ${textColor}`}
-      style={{ backgroundColor }}
+      className={`relative py-20 px-6`}
+      style={{ backgroundColor, color: textColor }}
     >
       <div className="max-w-7xl mx-auto">
         <div

@@ -82,7 +82,7 @@ export const useScrollToBottom = (
 
   useEffect(() => {
     scrollToBottom();
-  }, [scrollToBottom, ...dependencies]);
+  }, [scrollToBottom, dependencies]);
 
   return scrollToBottom;
 };

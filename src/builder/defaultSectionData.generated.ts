@@ -259,25 +259,40 @@ export const defaultSectionData = {
     "description": "Explore curated selections of timeless pieces and cutting-edge designs, crafted for the modern individual. Experience comfort and sophistication in every stitch.",
     "badge": {
       "text": "Limited Edition",
-      "color": "#E53935"
+      "color": "#E53935",
+      "textColor": "#FFFFFF"
     },
     "primaryButton": {
       "text": "Shop New Arrivals",
-      "href": "/products"
+      "href": "/products",
+      "backgroundColor": "#EC4899",
+      "textColor": "#FFFFFF"
     },
     "secondaryButton": {
       "text": "Explore Lookbooks",
-      "href": "/"
+      "href": "/",
+      "backgroundColor": "transparent",
+      "textColor": "#EC4899",
+      "borderColor": "#EC4899"
     },
-    "image": {
+    "heroImage": {
       "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "alt": "Stylish person wearing a trench coat in a city setting"
     },
-    "layout": "fullWidth",
+    "layout": "split",
     "showGlowEffects": true,
     "backgroundColor": "#1A1A1A",
     "textColor": "#F8F8F8",
-    "products": []
+    "titleColor": "#FFFFFF",
+    "subtitleColor": "#EC4899",
+    "descriptionColor": "#E5E7EB",
+    "showBadge": true,
+    "showTitle": true,
+    "showSubtitle": true,
+    "showDescription": true,
+    "showPrimaryButton": true,
+    "showSecondaryButton": true,
+    "showImage": true
   },
   "fashionProductGrid": {
     "_type": "fashionProductGrid",

@@ -27,7 +27,7 @@ export default function SkincareEcommerceHero({
   secondaryButton = { text: "Learn More", href: "/about" },
   heroImage,
   backgroundColor = "#F0FDF4",
-  textColor = "text-gray-800",
+  textColor = "#1F2937",
   layout = "split",
   showBadge = true,
   showTitle = true,
@@ -41,8 +41,8 @@ export default function SkincareEcommerceHero({
 }: SkincareEcommerceHeroProps) {
   return (
     <section
-      className={`relative py-20 px-6 ${textColor} ${className}`}
-      style={{ backgroundColor }}
+      className={`relative py-20 px-6 ${className}`}
+      style={{ backgroundColor, color: textColor }}
     >
       {/* Subtle background elements */}
       <div className="absolute inset-0">

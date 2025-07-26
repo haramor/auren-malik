@@ -258,11 +258,6 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
             />
           </button>
         </div>
-        {!sectionsOpen && builderState.selectedSection && (
-          <div className="text-xs text-gray-500 mt-1 px-1">
-            Collapsed for editing
-          </div>
-        )}
         {sectionsOpen && (
           <>
             <DndContext

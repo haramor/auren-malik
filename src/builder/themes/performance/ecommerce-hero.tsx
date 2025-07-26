@@ -10,7 +10,7 @@ export default function PerformanceEcommerceHero({
   description = "Elevate your training with premium athletic wear designed for peak performance.",
   badge = {
     text: "NEW COLLECTION",
-    color: "white",
+    color: "#FFFFFF",
   },
   primaryButton = {
     text: "SHOP NOW",
@@ -22,7 +22,7 @@ export default function PerformanceEcommerceHero({
   },
   layout = "split",
   backgroundColor = "#000000",
-  textColor = "text-white",
+  textColor = "#FFFFFF",
   showBadge = true,
   showTitle = true,
   showSubtitle = true,
@@ -44,8 +44,8 @@ export default function PerformanceEcommerceHero({
 }) {
   return (
     <section
-      className={`relative py-20 px-6 ${textColor} ${className}`}
-      style={{ backgroundColor }}
+      className={`relative py-20 px-6 ${className}`}
+      style={{ backgroundColor, color: textColor }}
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">

@@ -16,6 +16,22 @@ interface FooterLink {
   href: string;
 }
 
+// Standardized link types matching Footer component
+interface StandardLinkItem {
+  _type: string;
+  label: string;
+  url: string;
+}
+
+interface StandardLinkGroup {
+  enabled: boolean;
+  title: string;
+  items: StandardLinkItem[];
+}
+
+// Union type for links that could be either array or object structure
+type LinksUnion = FooterLink[] | StandardLinkGroup | undefined;
+
 interface FooterSectionEditorProps {
   section: FooterSection;
   onUpdate: (section: FooterSection) => void;
@@ -32,7 +48,7 @@ export default function FooterSectionEditor({
   }, [section]);
 
   // Helper function to get links array regardless of structure
-  const getLinksArray = (links: any): FooterLink[] => {
+  const getLinksArray = (links: LinksUnion): FooterLink[] => {
     if (!links) return [];
 
     // If it's already an array, return it
@@ -41,8 +57,8 @@ export default function FooterSectionEditor({
     }
 
     // If it's the new object structure, convert items to the expected format
-    if (links.items && Array.isArray(links.items)) {
-      return links.items.map((item: any) => ({
+    if ("items" in links && Array.isArray(links.items)) {
+      return links.items.map((item) => ({
         name: item.label || "",
         href: item.url || "",
       }));
@@ -62,17 +78,26 @@ export default function FooterSectionEditor({
     if (
       currentLinks &&
       typeof currentLinks === "object" &&
-      !Array.isArray(currentLinks)
+      !Array.isArray(currentLinks) &&
+      "items" in currentLinks
     ) {
       const updatedSection = {
         ...localSection,
         [linkType]: {
-          ...(currentLinks as any),
-          items: newLinks.map((link) => ({
-            _type: "linkItem",
-            label: link.name,
-            url: link.href,
-          })),
+          enabled: true,
+          title:
+            linkType === "companyLinks"
+              ? "Company"
+              : linkType === "supportLinks"
+              ? "Support"
+              : "Legal",
+          items: newLinks.map(
+            (link): StandardLinkItem => ({
+              _type: "linkItem",
+              label: link.name,
+              url: link.href,
+            })
+          ),
         },
       };
       setLocalSection(updatedSection);
@@ -99,14 +124,18 @@ export default function FooterSectionEditor({
 
     // If it's the new object structure, convert items to the expected format
     if (
-      (localSection.socialLinks as any).items &&
-      Array.isArray((localSection.socialLinks as any).items)
+      typeof localSection.socialLinks === "object" &&
+      !Array.isArray(localSection.socialLinks) &&
+      "items" in localSection.socialLinks &&
+      Array.isArray((localSection.socialLinks as StandardLinkGroup).items)
     ) {
-      return (localSection.socialLinks as any).items.map((item: any) => ({
-        name: item.label || "",
-        href: item.url || "",
-        icon: "",
-      }));
+      return (localSection.socialLinks as StandardLinkGroup).items.map(
+        (item: StandardLinkItem) => ({
+          name: item.label || "",
+          href: item.url || "",
+          icon: "",
+        })
+      );
     }
 
     return [];
@@ -120,17 +149,21 @@ export default function FooterSectionEditor({
     if (
       currentSocialLinks &&
       typeof currentSocialLinks === "object" &&
-      !Array.isArray(currentSocialLinks)
+      !Array.isArray(currentSocialLinks) &&
+      "items" in currentSocialLinks
     ) {
       const updatedSection = {
         ...localSection,
         socialLinks: {
-          ...(currentSocialLinks as any),
-          items: newLinks.map((link) => ({
-            _type: "linkItem",
-            label: link.name,
-            url: link.href,
-          })),
+          enabled: true,
+          title: "Social",
+          items: newLinks.map(
+            (link): StandardLinkItem => ({
+              _type: "linkItem",
+              label: link.name,
+              url: link.href,
+            })
+          ),
         },
       };
       setLocalSection(updatedSection);
