@@ -23,6 +23,11 @@ module.exports = {
         hostname: "cdn.builder.io",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
     ],
   },
 };

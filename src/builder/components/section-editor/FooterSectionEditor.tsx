@@ -1,31 +1,20 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { FooterSection } from "@/types/builder";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ImageUpload } from "@/components/ui/image-upload";
+import type { FooterSection } from "@/types/builder";
 
-// Types for footer links
 interface SocialLink {
   name: string;
   href: string;
   icon: string;
 }
 
-// interface CompanyLink {
-//   name: string;
-//   href: string;
-// }
-
-// interface SupportLink {
-//   name: string;
-//   href: string;
-// }
-
-// interface LegalLink {
-//   name: string;
-//   href: string;
-// }
+interface FooterLink {
+  name: string;
+  href: string;
+}
 
 interface FooterSectionEditorProps {
   section: FooterSection;
@@ -36,134 +25,280 @@ export default function FooterSectionEditor({
   section,
   onUpdate,
 }: FooterSectionEditorProps) {
-  const [localSection, setLocalSection] = useState(section);
+  const [localSection, setLocalSection] = useState<FooterSection>(section);
 
   useEffect(() => {
     setLocalSection(section);
   }, [section]);
 
+  // Helper function to get links array regardless of structure
+  const getLinksArray = (links: any): FooterLink[] => {
+    if (!links) return [];
+
+    // If it's already an array, return it
+    if (Array.isArray(links)) {
+      return links;
+    }
+
+    // If it's the new object structure, convert items to the expected format
+    if (links.items && Array.isArray(links.items)) {
+      return links.items.map((item: any) => ({
+        name: item.label || "",
+        href: item.url || "",
+      }));
+    }
+
+    return [];
+  };
+
+  // Helper function to update links while preserving the structure
+  const updateLinks = (
+    newLinks: FooterLink[],
+    linkType: "companyLinks" | "supportLinks" | "legalLinks"
+  ) => {
+    const currentLinks = localSection[linkType];
+
+    // If current structure is an object with items, preserve that structure
+    if (
+      currentLinks &&
+      typeof currentLinks === "object" &&
+      !Array.isArray(currentLinks)
+    ) {
+      const updatedSection = {
+        ...localSection,
+        [linkType]: {
+          ...(currentLinks as any),
+          items: newLinks.map((link) => ({
+            _type: "linkItem",
+            label: link.name,
+            url: link.href,
+          })),
+        },
+      };
+      setLocalSection(updatedSection);
+      onUpdate(updatedSection);
+    } else {
+      // If it's already an array or doesn't exist, use simple array structure
+      const updatedSection = {
+        ...localSection,
+        [linkType]: newLinks,
+      };
+      setLocalSection(updatedSection);
+      onUpdate(updatedSection);
+    }
+  };
+
+  // Helper function to get social links array regardless of structure
+  const getSocialLinksArray = (): SocialLink[] => {
+    if (!localSection.socialLinks) return [];
+
+    // If it's already an array, return it
+    if (Array.isArray(localSection.socialLinks)) {
+      return localSection.socialLinks;
+    }
+
+    // If it's the new object structure, convert items to the expected format
+    if (
+      (localSection.socialLinks as any).items &&
+      Array.isArray((localSection.socialLinks as any).items)
+    ) {
+      return (localSection.socialLinks as any).items.map((item: any) => ({
+        name: item.label || "",
+        href: item.url || "",
+        icon: "",
+      }));
+    }
+
+    return [];
+  };
+
+  // Helper function to update social links while preserving the structure
+  const updateSocialLinks = (newLinks: SocialLink[]) => {
+    const currentSocialLinks = localSection.socialLinks;
+
+    // If current structure is an object with items, preserve that structure
+    if (
+      currentSocialLinks &&
+      typeof currentSocialLinks === "object" &&
+      !Array.isArray(currentSocialLinks)
+    ) {
+      const updatedSection = {
+        ...localSection,
+        socialLinks: {
+          ...(currentSocialLinks as any),
+          items: newLinks.map((link) => ({
+            _type: "linkItem",
+            label: link.name,
+            url: link.href,
+          })),
+        },
+      };
+      setLocalSection(updatedSection);
+      onUpdate(updatedSection);
+    } else {
+      // If it's already an array or doesn't exist, use simple array structure
+      const updatedSection = {
+        ...localSection,
+        socialLinks: newLinks,
+      };
+      setLocalSection(updatedSection);
+      onUpdate(updatedSection);
+    }
+  };
+
+  const socialLinksArray = getSocialLinksArray();
+  const companyLinksArray = getLinksArray(localSection.companyLinks);
+  const supportLinksArray = getLinksArray(localSection.supportLinks);
+  const legalLinksArray = getLinksArray(localSection.legalLinks);
+
   return (
     <div className="space-y-4">
+      {/* Logo URL */}
       <div>
-        <ImageUpload
-          value={localSection.logo?.src || ""}
-          onChange={(url) => {
-            const updated = {
-              ...localSection,
-              logo: {
-                ...localSection.logo,
-                src: url,
-                alt: localSection.logo?.alt || "Logo",
-              },
-            };
-            setLocalSection(updated);
-            onUpdate(updated);
-          }}
-          label="Logo"
-          className="h-16"
-          heightClass="h-12"
-          maxSizeMB={5}
-        />
-      </div>
-      <div>
-        <Label className="block text-sm font-medium text-gray-700 mb-1">
-          Logo Alt Text
+        <Label
+          htmlFor="logo-src"
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
+          Logo URL
         </Label>
-        <Input
+        <input
           type="text"
-          value={localSection.logo?.alt || ""}
+          id="logo-src"
+          value={localSection.logo?.src || ""}
           onChange={(e) => {
-            const updated = {
+            const updatedSection = {
               ...localSection,
               logo: {
-                ...localSection.logo,
-                src: localSection.logo?.src || "",
-                alt: e.target.value,
+                src: e.target.value,
+                alt: localSection.logo?.alt || "",
+                width: localSection.logo?.width,
+                height: localSection.logo?.height,
               },
             };
-            setLocalSection(updated);
-            onUpdate(updated);
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
           }}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="Logo"
+          placeholder="https://example.com/logo.png"
         />
       </div>
+
+      {/* Logo Alt Text */}
       <div>
-        <Label className="block text-sm font-medium text-gray-700 mb-1">
+        <Label
+          htmlFor="logo-alt"
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
+          Logo Alt Text
+        </Label>
+        <input
+          type="text"
+          id="logo-alt"
+          value={localSection.logo?.alt || ""}
+          onChange={(e) => {
+            const updatedSection = {
+              ...localSection,
+              logo: {
+                src: localSection.logo?.src || "",
+                alt: e.target.value,
+                width: localSection.logo?.width,
+                height: localSection.logo?.height,
+              },
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
+          }}
+          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          placeholder="Company logo"
+        />
+      </div>
+
+      {/* Description */}
+      <div>
+        <Label
+          htmlFor="description"
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
           Description
         </Label>
         <Textarea
+          id="description"
           value={localSection.description || ""}
           onChange={(e) => {
-            const updated = { ...localSection, description: e.target.value };
-            setLocalSection(updated);
-            onUpdate(updated);
+            const updatedSection = {
+              ...localSection,
+              description: e.target.value,
+            };
+            setLocalSection(updatedSection);
+            onUpdate(updatedSection);
           }}
-          rows={2}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-          placeholder="Store powered by Auren."
+          placeholder="Enter footer description..."
+          rows={3}
         />
       </div>
+
       {/* Social Links Section */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <Label className="block text-sm font-medium text-gray-700 mb-2">
           Social Links
-        </label>
+        </Label>
         <div className="space-y-2">
-          {(localSection.socialLinks || []).map(
-            (link: SocialLink, index: number) => (
-              <div key={index} className="flex gap-2">
-                <input
-                  type="text"
-                  value={link.name || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.socialLinks || [])];
-                    newLinks[index] = { ...link, name: e.target.value };
-                    const updated = { ...localSection, socialLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="Platform name (e.g., Twitter)"
-                />
-                <input
-                  type="text"
-                  value={link.href || ""}
-                  onChange={(e) => {
-                    const newLinks = [...(localSection.socialLinks || [])];
-                    newLinks[index] = { ...link, href: e.target.value };
-                    const updated = { ...localSection, socialLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="https://twitter.com/yourbrand"
-                />
-                <button
-                  onClick={() => {
-                    const newLinks = (localSection.socialLinks || []).filter(
-                      (_, i) => i !== index
-                    );
-                    const updated = { ...localSection, socialLinks: newLinks };
-                    setLocalSection(updated);
-                    onUpdate(updated);
-                  }}
-                  className="px-2 py-1 text-red-600 hover:text-red-700"
-                >
-                  ×
-                </button>
-              </div>
-            )
-          )}
+          {socialLinksArray.map((link: SocialLink, index: number) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={link.name || ""}
+                onChange={(e) => {
+                  const newLinks = [...socialLinksArray];
+                  newLinks[index] = { ...link, name: e.target.value };
+                  updateSocialLinks(newLinks);
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Platform name (e.g., Facebook)"
+              />
+              <input
+                type="text"
+                value={link.href || ""}
+                onChange={(e) => {
+                  const newLinks = [...socialLinksArray];
+                  newLinks[index] = { ...link, href: e.target.value };
+                  updateSocialLinks(newLinks);
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="https://facebook.com/yourcompany"
+              />
+              <input
+                type="text"
+                value={link.icon || ""}
+                onChange={(e) => {
+                  const newLinks = [...socialLinksArray];
+                  newLinks[index] = { ...link, icon: e.target.value };
+                  updateSocialLinks(newLinks);
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Icon (e.g., 📘)"
+              />
+              <button
+                onClick={() => {
+                  const newLinks = socialLinksArray.filter(
+                    (_, i) => i !== index
+                  );
+                  updateSocialLinks(newLinks);
+                }}
+                className="px-2 py-1 text-red-600 hover:text-red-700"
+              >
+                ×
+              </button>
+            </div>
+          ))}
           <button
             onClick={() => {
               const newLinks = [
-                ...(localSection.socialLinks || []),
+                ...socialLinksArray,
                 { name: "", href: "", icon: "" },
               ];
-              const updated = { ...localSection, socialLinks: newLinks };
-              setLocalSection(updated);
-              onUpdate(updated);
+              updateSocialLinks(newLinks);
             }}
             className="text-sm text-blue-600 hover:text-blue-700"
           >
@@ -171,7 +306,171 @@ export default function FooterSectionEditor({
           </button>
         </div>
       </div>
-      {/* You can add more fields for companyLinks, supportLinks, legalLinks, etc. as needed */}
+
+      {/* Company Links Section */}
+      <div>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">
+          Company Links
+        </Label>
+        <div className="space-y-2">
+          {companyLinksArray.map((link: FooterLink, index: number) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={link.name || ""}
+                onChange={(e) => {
+                  const newLinks = [...companyLinksArray];
+                  newLinks[index] = { ...link, name: e.target.value };
+                  updateLinks(newLinks, "companyLinks");
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Link name (e.g., About Us)"
+              />
+              <input
+                type="text"
+                value={link.href || ""}
+                onChange={(e) => {
+                  const newLinks = [...companyLinksArray];
+                  newLinks[index] = { ...link, href: e.target.value };
+                  updateLinks(newLinks, "companyLinks");
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/about"
+              />
+              <button
+                onClick={() => {
+                  const newLinks = companyLinksArray.filter(
+                    (_, i) => i !== index
+                  );
+                  updateLinks(newLinks, "companyLinks");
+                }}
+                className="px-2 py-1 text-red-600 hover:text-red-700"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() => {
+              const newLinks = [...companyLinksArray, { name: "", href: "" }];
+              updateLinks(newLinks, "companyLinks");
+            }}
+            className="text-sm text-blue-600 hover:text-blue-700"
+          >
+            + Add Company Link
+          </button>
+        </div>
+      </div>
+
+      {/* Support Links Section */}
+      <div>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">
+          Support Links
+        </Label>
+        <div className="space-y-2">
+          {supportLinksArray.map((link: FooterLink, index: number) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={link.name || ""}
+                onChange={(e) => {
+                  const newLinks = [...supportLinksArray];
+                  newLinks[index] = { ...link, name: e.target.value };
+                  updateLinks(newLinks, "supportLinks");
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Link name (e.g., Contact)"
+              />
+              <input
+                type="text"
+                value={link.href || ""}
+                onChange={(e) => {
+                  const newLinks = [...supportLinksArray];
+                  newLinks[index] = { ...link, href: e.target.value };
+                  updateLinks(newLinks, "supportLinks");
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/contact"
+              />
+              <button
+                onClick={() => {
+                  const newLinks = supportLinksArray.filter(
+                    (_, i) => i !== index
+                  );
+                  updateLinks(newLinks, "supportLinks");
+                }}
+                className="px-2 py-1 text-red-600 hover:text-red-700"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() => {
+              const newLinks = [...supportLinksArray, { name: "", href: "" }];
+              updateLinks(newLinks, "supportLinks");
+            }}
+            className="text-sm text-blue-600 hover:text-blue-700"
+          >
+            + Add Support Link
+          </button>
+        </div>
+      </div>
+
+      {/* Legal Links Section */}
+      <div>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">
+          Legal Links
+        </Label>
+        <div className="space-y-2">
+          {legalLinksArray.map((link: FooterLink, index: number) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={link.name || ""}
+                onChange={(e) => {
+                  const newLinks = [...legalLinksArray];
+                  newLinks[index] = { ...link, name: e.target.value };
+                  updateLinks(newLinks, "legalLinks");
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="Link name (e.g., Privacy Policy)"
+              />
+              <input
+                type="text"
+                value={link.href || ""}
+                onChange={(e) => {
+                  const newLinks = [...legalLinksArray];
+                  newLinks[index] = { ...link, href: e.target.value };
+                  updateLinks(newLinks, "legalLinks");
+                }}
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="/privacy"
+              />
+              <button
+                onClick={() => {
+                  const newLinks = legalLinksArray.filter(
+                    (_, i) => i !== index
+                  );
+                  updateLinks(newLinks, "legalLinks");
+                }}
+                className="px-2 py-1 text-red-600 hover:text-red-700"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() => {
+              const newLinks = [...legalLinksArray, { name: "", href: "" }];
+              updateLinks(newLinks, "legalLinks");
+            }}
+            className="text-sm text-blue-600 hover:text-blue-700"
+          >
+            + Add Legal Link
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

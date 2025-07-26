@@ -11,23 +11,63 @@ export interface FooterProps {
     height?: number;
   };
   description?: string;
-  socialLinks?: Array<{
-    name: string;
-    href: string;
-    icon: string;
-  }>;
-  companyLinks?: Array<{
-    name: string;
-    href: string;
-  }>;
-  supportLinks?: Array<{
-    name: string;
-    href: string;
-  }>;
-  legalLinks?: Array<{
-    name: string;
-    href: string;
-  }>;
+  socialLinks?:
+    | Array<{
+        name: string;
+        href: string;
+        icon: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
+  companyLinks?:
+    | Array<{
+        name: string;
+        href: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
+  supportLinks?:
+    | Array<{
+        name: string;
+        href: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
+  legalLinks?:
+    | Array<{
+        name: string;
+        href: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
   isPreview?: boolean;
   primaryColor?: string;
   secondaryColor?: string;
@@ -49,6 +89,53 @@ export default function Footer({
 }: // primaryColor,
 // secondaryColor,
 FooterProps) {
+  // Helper function to get links array regardless of structure
+  const getLinksArray = (links: any): Array<{ name: string; href: string }> => {
+    if (!links) return [];
+
+    // If it's already an array, return it
+    if (Array.isArray(links)) {
+      return links;
+    }
+
+    // If it's the new object structure, convert items to the expected format
+    if (links.items && Array.isArray(links.items)) {
+      return links.items.map((item: any) => ({
+        name: item.label || "",
+        href: item.url || "",
+      }));
+    }
+
+    return [];
+  };
+
+  // Helper function to get social links array regardless of structure
+  const getSocialLinksArray = () => {
+    if (!socialLinks) return [];
+
+    // If it's already an array, return it
+    if (Array.isArray(socialLinks)) {
+      return socialLinks;
+    }
+
+    // If it's the new object structure, convert items to the expected format
+    if (socialLinks.items && Array.isArray(socialLinks.items)) {
+      return socialLinks.items.map((item) => ({
+        name: item.label || "",
+        href: item.url || "",
+        icon: "",
+      }));
+    }
+
+    return [];
+  };
+
+  const socialLinksArray = getSocialLinksArray();
+  const companyLinksArray = getLinksArray(companyLinks);
+  const supportLinksArray = getLinksArray(supportLinks);
+  const legalLinksArray = getLinksArray(legalLinks);
+  const hasSocialLinks = socialLinksArray.length > 0;
+
   return (
     <footer className="bg-background border-t py-12">
       <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32">
@@ -80,11 +167,11 @@ FooterProps) {
           </div>
 
           {/* Company Links */}
-          {companyLinks && companyLinks.length > 0 && (
+          {companyLinksArray.length > 0 && (
             <div>
               <h3 className="font-semibold text-foreground mb-4">Company</h3>
               <ul className="space-y-2">
-                {companyLinks.map((link, index) => (
+                {companyLinksArray.map((link, index) => (
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href || "#"}
@@ -99,11 +186,11 @@ FooterProps) {
           )}
 
           {/* Support Links */}
-          {supportLinks && supportLinks.length > 0 && (
+          {supportLinksArray.length > 0 && (
             <div>
               <h3 className="font-semibold text-foreground mb-4">Support</h3>
               <ul className="space-y-2">
-                {supportLinks.map((link, index) => (
+                {supportLinksArray.map((link, index) => (
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href || "#"}
@@ -118,11 +205,11 @@ FooterProps) {
           )}
 
           {/* Legal Links */}
-          {legalLinks && legalLinks.length > 0 && (
+          {legalLinksArray.length > 0 && (
             <div>
               <h3 className="font-semibold text-foreground mb-4">Legal</h3>
               <ul className="space-y-2">
-                {legalLinks.map((link, index) => (
+                {legalLinksArray.map((link, index) => (
                   <li key={index}>
                     <Link
                       href={isPreview ? "#" : link.href || "#"}
@@ -137,21 +224,23 @@ FooterProps) {
           )}
         </div>
 
-        {/* Social Links */}
-        {socialLinks && socialLinks.length > 0 && (
-          <div className="mt-8 pt-8 border-t border-border">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <p className="text-muted-foreground text-sm">
-                  © {new Date().getFullYear()} All rights reserved.
-                </p>
-                <span className="text-muted-foreground text-sm">•</span>
-                <p className="text-muted-foreground text-sm font-medium">
-                  Domestic Sales Only
-                </p>
-              </div>
+        {/* Footer Bottom Section - Always show copyright */}
+        <div className="mt-8 pt-8 border-t border-border">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <p className="text-muted-foreground text-sm">
+                © {new Date().getFullYear()} All rights reserved.
+              </p>
+              <span className="text-muted-foreground text-sm">•</span>
+              <p className="text-muted-foreground text-sm font-medium">
+                Domestic Sales Only
+              </p>
+            </div>
+
+            {/* Social Links */}
+            {hasSocialLinks && (
               <div className="flex space-x-4">
-                {socialLinks.map((social, index) => (
+                {socialLinksArray.map((social, index) => (
                   <Link
                     key={index}
                     href={isPreview ? "#" : social.href || "#"}
@@ -163,24 +252,9 @@ FooterProps) {
                   </Link>
                 ))}
               </div>
-            </div>
+            )}
           </div>
-        )}
-
-        {/* Simple copyright if no social links */}
-        {(!socialLinks || socialLinks.length === 0) && (
-          <div className="mt-8 pt-8 border-t border-border">
-            <div className="flex items-center gap-4">
-              <p className="text-muted-foreground text-sm">
-                © {new Date().getFullYear()} All rights reserved.
-              </p>
-              <span className="text-muted-foreground text-sm">•</span>
-              <p className="text-muted-foreground text-sm font-medium">
-                Domestic Sales Only
-              </p>
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </footer>
   );

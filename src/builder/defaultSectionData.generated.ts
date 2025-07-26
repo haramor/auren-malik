@@ -2,89 +2,81 @@
 export const defaultSectionData = {
   "hero": {
     "_type": "hero",
-    "id": "hero-section",
-    "minHeight": "75vh",
-    "preheadline": "Your Success, Our Priority",
-    "headline": "Innovate, Grow, Succeed: Discover Our Cutting-Edge Solutions",
-    "subheadline": "Empower your business with advanced technology, expert support, and tailored strategies designed for measurable results.",
+    "headline": "Transform Your Ideas into Reality",
+    "subheadline": "Unlock unparalleled growth and efficiency with our cutting-edge solutions designed for the modern enterprise.",
     "layout": "center",
-    "alignment": "center",
-    "primaryCtaText": "Start Your Free Trial",
-    "primaryCtaLink": "/free-trial",
-    "showSecondaryCta": true,
-    "secondaryCtaText": "View All Products",
-    "secondaryCtaLink": "/products",
-    "useBackgroundImage": true,
-    "backgroundImage": {
-      "_type": "imageAsset",
-      "url": "https://via.placeholder.com/1920x1080/333333/ffffff?text=Modern+Business+Hero",
-      "alt": "Modern office with diverse team collaborating and city skyline in background."
-    },
-    "useVideoBackground": false,
-    "videoBackground": {
-      "_type": "videoAsset",
-      "url": "https://www.w3schools.com/html/mov_bbb.mp4",
-      "posterUrl": "https://via.placeholder.com/1920x1080/555555/ffffff?text=Video+Poster",
-      "loop": true,
-      "autoplay": true,
-      "muted": true
-    },
-    "overlayColor": "#000000",
-    "overlayOpacity": 0.6,
-    "headlineColor": "#FFFFFF",
-    "subheadlineColor": "#E0E0E0",
-    "preheadlineColor": "#B3D9FF",
-    "primaryCtaBackgroundColor": "#007BFF",
-    "primaryCtaTextColor": "#FFFFFF",
-    "secondaryCtaBackgroundColor": "#FFFFFF",
-    "secondaryCtaTextColor": "#007BFF",
-    "enableParallax": true,
-    "showScrollDownIndicator": true
+    "imageUrl": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    "imageAlt": "Modern office space with collaborative environment and team members working on laptops",
+    "showSubheadline": true,
+    "overlayEnabled": true,
+    "fullWidth": true,
+    "backgroundColor": "#F5F5F5",
+    "textColor": "#2C3E50",
+    "buttonBackgroundColor": "#007BFF",
+    "buttonTextColor": "#FFFFFF",
+    "overlayColor": "#00000080",
+    "buttons": [
+      {
+        "text": "Explore Our Solutions",
+        "url": "/products",
+        "style": "primary"
+      },
+      {
+        "text": "Learn More",
+        "url": "/",
+        "style": "secondary"
+      }
+    ],
+    "featuredProducts": []
   },
   "ecommerceHero": {
     "_type": "ecommerceHero",
-    "title": "Unleash Your Potential",
-    "subtitle": "Discover Our Premium Collection",
-    "description": "Explore meticulously crafted products designed to elevate your lifestyle and inspire your journey. Quality meets innovation.",
+    "title": "Elevate Your Digital Experience",
+    "subtitle": "Discover Cutting-Edge Technology",
+    "description": "Explore our curated collection of innovative products designed to simplify your life and amplify your productivity. Shop the future, today.",
     "badge": {
       "text": "New Arrivals",
-      "color": "#FBBF24"
+      "color": "#FFD700"
     },
     "primaryButton": {
-      "text": "Shop Now",
-      "href": "/shop"
+      "text": "Shop All Products",
+      "href": "/products"
     },
     "secondaryButton": {
-      "text": "Learn More",
-      "href": "/about-us"
+      "text": "Learn About Us",
+      "href": "/"
     },
     "layout": "split",
     "showGlowEffects": true,
-    "backgroundColor": "#1A202C",
-    "titleColor": "#FFFFFF",
-    "subtitleColor": "#E2E8F0",
-    "descriptionColor": "#A0AEC0"
+    "backgroundColor": "#1a202c",
+    "titleColor": "#ffffff",
+    "subtitleColor": "#cbd5e0",
+    "descriptionColor": "#a0aec0",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Modern tech gadgets on display"
+    }
   },
   "productGrid": {
     "_type": "productGrid",
-    "title": "Our Top Picks",
-    "description": "Discover what's trending and loved by our customers. Explore quality and style hand-picked just for you.",
+    "title": "Explore Our Latest Arrivals",
+    "description": "Discover our hand-picked selection of top-rated items, updated weekly.",
     "showTitle": true,
     "showDescription": true,
     "showViewAllButton": true,
-    "viewAllLink": "/shop",
+    "viewAllLink": "/products",
     "viewAllText": "Shop All Products",
     "gridCols": 4,
     "showCategory": true,
-    "emptyStateMessage": "We're busy curating new items for you! Please check back soon.",
-    "maxProducts": 6,
+    "emptyStateMessage": "No products are currently available. Please check back soon!",
+    "maxProducts": 8,
     "selectedProducts": []
   },
   "categoryGrid": {
     "_type": "categoryGrid",
-    "categoryName": "Featured Products",
-    "categorySlug": "featured-products",
-    "categoryDescription": "Explore our curated collection of best-selling items and new arrivals.",
+    "categoryName": "Our Top Picks",
+    "categorySlug": "our-top-picks",
+    "categoryDescription": "Explore a curated selection of our most popular and highly-rated products, hand-picked for their quality and value.",
     "showBreadcrumb": true,
     "showCategoryNavigation": true,
     "gridCols": 4,
@@ -99,46 +91,27 @@ export const defaultSectionData = {
     "showDescription": true,
     "showSpecifications": true,
     "showBreadcrumbs": true,
-    "backgroundColor": "#F9FAFB",
-    "textColor": "#333333",
-    "headingColor": "#1A202C",
-    "mainImageAspectRatio": "1:1",
-    "addToCartButtonText": "Add to Cart",
-    "showPrice": true,
-    "priceColor": "#22C55E",
-    "callToActionBackgroundColor": "#007BFF",
-    "callToActionTextColor": "#FFFFFF",
-    "showReviewStars": true,
-    "reviewStarsColor": "#FFD700"
+    "backgroundColor": "#F5F5F5",
+    "textColor": "#333333"
   },
   "header": {
     "_type": "header",
     "logo": {
-      "src": "/images/your-company-logo.svg",
-      "alt": "Your Company Name Logo",
-      "width": 140,
-      "height": 45
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Your Company Logo",
+      "width": 110,
+      "height": 40
     },
     "categories": [
       {
-        "name": "Shop All",
-        "slug": "shop-all",
-        "count": 248
-      },
-      {
         "name": "New Arrivals",
         "slug": "new-arrivals",
-        "count": 56
+        "count": 75
       },
       {
-        "name": "Sale",
-        "slug": "sale",
-        "count": 32
-      },
-      {
-        "name": "Collections",
-        "slug": "collections",
-        "count": 18
+        "name": "Best Sellers",
+        "slug": "best-sellers",
+        "count": 120
       }
     ],
     "showSearch": true,
@@ -146,12 +119,12 @@ export const defaultSectionData = {
     "externalLinks": [
       {
         "name": "About Us",
-        "href": "https://yourwebsite.com/about",
+        "href": "https://example.com/about",
         "external": true
       },
       {
         "name": "Contact",
-        "href": "https://yourwebsite.com/contact",
+        "href": "https://example.com/contact",
         "external": true
       }
     ],
@@ -160,201 +133,237 @@ export const defaultSectionData = {
   "footer": {
     "_type": "footer",
     "logo": {
-      "src": "/images/default-company-logo.svg",
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "alt": "Your Company Logo",
       "width": 120,
-      "height": 40
+      "height": 45
     },
-    "description": "Discover high-quality products and exceptional service at Your Company. We're dedicated to bringing you the best experience, every time.",
+    "description": "Discover quality products and exceptional service at our online store. We're committed to delivering the best shopping experience.",
+    "newsletter": {
+      "enabled": true,
+      "title": "Stay Updated",
+      "description": "Get exclusive offers, new product alerts, and more, directly in your inbox.",
+      "placeholder": "Enter your email address",
+      "buttonText": "Subscribe"
+    },
+    "socialLinks": {
+      "enabled": true,
+      "title": "Connect With Us",
+      "items": [
+        {
+          "_type": "linkItem",
+          "label": "Facebook",
+          "url": "https://facebook.com/yourcompany"
+        },
+        {
+          "_type": "linkItem",
+          "label": "Instagram",
+          "url": "https://instagram.com/yourcompany"
+        }
+      ]
+    },
+    "companyLinks": {
+      "enabled": true,
+      "title": "Company",
+      "items": [
+        {
+          "_type": "linkItem",
+          "label": "About Us",
+          "url": "/"
+        },
+        {
+          "_type": "linkItem",
+          "label": "Careers",
+          "url": "/"
+        }
+      ]
+    },
+    "supportLinks": {
+      "enabled": true,
+      "title": "Support",
+      "items": [
+        {
+          "_type": "linkItem",
+          "label": "Contact Us",
+          "url": "/"
+        },
+        {
+          "_type": "linkItem",
+          "label": "FAQs",
+          "url": "/"
+        }
+      ]
+    },
+    "legalLinks": {
+      "enabled": true,
+      "title": "Legal",
+      "items": [
+        {
+          "_type": "linkItem",
+          "label": "Privacy Policy",
+          "url": "/"
+        },
+        {
+          "_type": "linkItem",
+          "label": "Terms of Service",
+          "url": "/"
+        }
+      ]
+    },
+    "paymentMethods": {
+      "enabled": true,
+      "title": "Payment Options",
+      "items": [
+        {
+          "_type": "image",
+          "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+          "alt": "Visa",
+          "width": 40,
+          "height": 25
+        },
+        {
+          "_type": "image",
+          "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+          "alt": "Mastercard",
+          "width": 40,
+          "height": 25
+        }
+      ]
+    },
+    "copyrightText": "© 2024 YourCompany Name. All rights reserved."
   },
   "fashionHeader": {
     "_type": "fashionHeader",
-    "title": "Your Brand Name",
+    "title": "Aura Apparel",
     "logo": {
-      "text": "Brand Logo",
-      "imageUrl": "https://via.placeholder.com/180x60/F0F0F0/333333?text=YourBrand",
-      "link": "/"
+      "text": "Aura Apparel"
     },
     "navigation": [
       {
         "name": "New Arrivals",
-        "href": "/new-arrivals"
+        "href": "/products"
       },
       {
         "name": "Shop All",
-        "href": "/shop"
-      },
-      {
-        "name": "Collections",
-        "href": "/collections"
-      },
-      {
-        "name": "Sale",
-        "href": "/sale"
-      },
-      {
-        "name": "About Us",
-        "href": "/about"
+        "href": "/products"
       }
     ],
     "showCart": true,
     "showAccount": true,
-    "showSearch": true,
-    "announcementBar": {
-      "enabled": true,
-      "message": "Enjoy 15% off your first order! Use code: WELCOME15",
-      "link": "/shop",
-      "backgroundColor": "#F0F0F0",
-      "textColor": "#333333"
-    },
-    "theme": "light",
-    "backgroundColor": "#FFFFFF",
-    "textColor": "#333333",
-    "accentColor": "#007AFF",
-    "enableCurrencySelector": true,
-    "enableLanguageSelector": true
+    "showSearch": true
   },
   "fashionEcommerceHero": {
     "_type": "fashionEcommerceHero",
-    "title": "Elevate Your Style: Discover Our Latest Collection",
-    "subtitle": "Timeless Elegance Meets Modern Design",
-    "description": "Explore a curated selection of exquisite garments and accessories crafted with unparalleled quality and attention to detail. Redefine your wardrobe today.",
+    "title": "Elevate Your Everyday Style",
+    "subtitle": "Discover Our Exclusive Autumn Collection",
+    "description": "Explore curated selections of timeless pieces and cutting-edge designs, crafted for the modern individual. Experience comfort and sophistication in every stitch.",
     "badge": {
-      "text": "New Arrivals",
-      "color": "#FF6F61"
+      "text": "Limited Edition",
+      "color": "#E53935"
     },
     "primaryButton": {
       "text": "Shop New Arrivals",
-      "href": "/shop/new-arrivals"
+      "href": "/products"
     },
     "secondaryButton": {
-      "text": "View Lookbook",
-      "href": "/discover/lookbook"
+      "text": "Explore Lookbooks",
+      "href": "/"
     },
-    "layout": "split",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Stylish person wearing a trench coat in a city setting"
+    },
+    "layout": "fullWidth",
     "showGlowEffects": true,
     "backgroundColor": "#1A1A1A",
-    "textColor": "#F5F5F5"
+    "textColor": "#F8F8F8",
+    "products": []
   },
   "fashionProductGrid": {
     "_type": "fashionProductGrid",
-    "title": "Curated Collection",
-    "description": "Explore our handpicked selection of premium products, designed to elevate your style and comfort.",
+    "title": "Discover Our Latest Collection",
+    "description": "Hand-picked styles and trending items, just for you.",
     "showTitle": true,
     "showDescription": true,
     "showViewAllButton": true,
-    "viewAllLink": "/shop",
-    "viewAllText": "Explore Our Entire Collection",
+    "viewAllLink": "/products",
+    "viewAllText": "Shop All Products",
     "gridCols": 4,
     "showCategory": true,
-    "emptyStateMessage": "No products are currently available in this section. Please check back soon!",
+    "emptyStateMessage": "We're curating new arrivals! Please check back soon.",
     "maxProducts": 8,
     "selectedProducts": []
   },
   "fashionFooter": {
     "_type": "fashionFooter",
     "logo": {
-      "src": "/images/brand-logo.svg",
-      "alt": "Your Brand Name Logo",
-      "width": 120,
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Elegance Atelier Logo",
+      "width": 110,
       "height": 40
     },
-    "description": "Discover exquisite fashion curated for modern lifestyles. Your trusted source for timeless style and quality.",
+    "description": "Elegance Atelier: Discover timeless style and modern sophistication. We offer curated collections designed to inspire and empower your unique fashion journey.",
     "socialLinks": [
       {
-        "href": "https://facebook.com/yourbrand",
-        "icon": "facebook",
-        "label": "Facebook"
+        "name": "Instagram",
+        "url": "https://instagram.com/eleganceatelier",
+        "icon": "instagram"
       },
       {
-        "href": "https://instagram.com/yourbrand",
-        "icon": "instagram",
-        "label": "Instagram"
-      },
-      {
-        "href": "https://x.com/yourbrand",
-        "icon": "twitter",
-        "label": "Twitter"
-      },
-      {
-        "href": "https://pinterest.com/yourbrand",
-        "icon": "pinterest",
-        "label": "Pinterest"
+        "name": "Facebook",
+        "url": "https://facebook.com/eleganceatelier",
+        "icon": "facebook"
       }
     ],
     "companyLinks": [
       {
-        "href": "/about",
-        "label": "About Us"
+        "label": "About Us",
+        "href": "https://www.eleganceatelier.com/about"
       },
       {
-        "href": "/careers",
-        "label": "Careers"
-      },
-      {
-        "href": "/blog",
-        "label": "Blog"
-      },
-      {
-        "href": "/contact",
-        "label": "Contact Us"
+        "label": "Our Story",
+        "href": "https://www.eleganceatelier.com/our-story"
       }
     ],
     "supportLinks": [
       {
-        "href": "/faq",
-        "label": "FAQ"
+        "label": "Contact Us",
+        "href": "https://www.eleganceatelier.com/contact"
       },
       {
-        "href": "/shipping-returns",
-        "label": "Shipping & Returns"
-      },
-      {
-        "href": "/size-guide",
-        "label": "Size Guide"
-      },
-      {
-        "href": "/customer-service",
-        "label": "Customer Service"
+        "label": "Shipping & Returns",
+        "href": "https://www.eleganceatelier.com/shipping"
       }
     ],
     "legalLinks": [
       {
-        "href": "/privacy-policy",
-        "label": "Privacy Policy"
+        "label": "Privacy Policy",
+        "href": "https://www.eleganceatelier.com/privacy-policy"
       },
       {
-        "href": "/terms-of-service",
-        "label": "Terms of Service"
-      },
-      {
-        "href": "/accessibility",
-        "label": "Accessibility"
+        "label": "Terms of Service",
+        "href": "https://www.eleganceatelier.com/terms-of-service"
       }
     ]
   },
   "skincareHeader": {
     "_type": "skincareHeader",
-    "title": "Your Brand Name",
+    "title": "Radiant Essentials",
     "logo": {
-      "text": "Brand Logo"
+      "text": "Serene Skincare",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "alt": "Serene Skincare Logo"
+      }
     },
     "navigation": [
       {
+        "name": "Home",
+        "href": "/"
+      },
+      {
         "name": "Shop",
-        "href": "/shop"
-      },
-      {
-        "name": "Collections",
-        "href": "/collections"
-      },
-      {
-        "name": "About Us",
-        "href": "/about-us"
-      },
-      {
-        "name": "Contact",
-        "href": "/contact"
+        "href": "/products"
       }
     ],
     "showCart": true,
@@ -362,20 +371,24 @@ export const defaultSectionData = {
   },
   "skincareEcommerceHero": {
     "_type": "skincareEcommerceHero",
-    "title": "Unlock Your Natural Radiance",
-    "subtitle": "Pure Skincare, Beautiful Results",
-    "description": "Discover our curated collection of clean, effective skincare formulated with nature's finest ingredients for a healthy, vibrant glow.",
+    "title": "Radiant Skin, Naturally",
+    "subtitle": "Discover Your Pure Beauty",
+    "description": "Elevate your routine with our carefully crafted, organic skincare. Experience the difference of nature's finest ingredients and achieve a healthy, luminous glow.",
     "badge": {
-      "text": "Ethically Sourced & Cruelty-Free",
-      "color": "#22C55E"
+      "text": "New Arrivals",
+      "color": "#10B981"
     },
     "primaryButton": {
-      "text": "Shop All Collections",
-      "href": "/collections/all"
+      "text": "Shop All Products",
+      "href": "/products"
     },
     "secondaryButton": {
-      "text": "Explore Our Story",
-      "href": "/about-us"
+      "text": "Explore Ingredients",
+      "href": "/"
+    },
+    "image": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Fresh skincare products on a natural background"
     },
     "layout": "split",
     "showGlowEffects": true,
@@ -384,121 +397,74 @@ export const defaultSectionData = {
   },
   "skincareProductGrid": {
     "_type": "skincareProductGrid",
-    "title": "Shop Our Featured Skincare Essentials",
-    "description": "Discover our most popular and effective products, curated to help you achieve your best skin yet.",
+    "title": "Our Skincare Essentials",
+    "description": "Explore our curated collection of best-selling skincare products designed for radiant, healthy skin.",
     "showTitle": true,
     "showDescription": true,
     "showViewAllButton": true,
-    "viewAllLink": "/collections/skincare",
-    "viewAllText": "Browse All Skincare Products",
-    "gridCols": 3,
+    "viewAllLink": "/products",
+    "viewAllText": "Browse All Products",
+    "gridCols": 4,
     "showCategory": true,
-    "emptyStateMessage": "No skincare products are available at the moment. Please check back soon!",
-    "maxProducts": 6,
+    "emptyStateMessage": "No products are currently available in this section. Please check back soon!",
+    "maxProducts": 8,
     "selectedProducts": []
   },
   "skincareFooter": {
     "_type": "skincareFooter",
     "logo": {
-      "src": "/images/auren-skincare-logo-light.svg",
-      "alt": "AUREN Skincare Logo - Natural Beauty",
-      "width": 160,
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Auren Skincare Brand Logo",
+      "width": 120,
       "height": 48
     },
-    "description": "Experience the pure essence of nature with AUREN Skincare. We meticulously craft our products to nourish and revitalize your skin, revealing your natural radiance. Ethically sourced, scientifically backed.",
+    "description": "Auren Skincare: Where nature meets science for radiant, healthy skin. Discover our range of natural and effective solutions.",
     "socialLinks": [
       {
-        "icon": "instagram",
-        "url": "https://instagram.com/aurenskincare",
-        "label": "Instagram"
+        "label": "Facebook",
+        "url": "https://www.facebook.com/aurenskincareofficial"
       },
       {
-        "icon": "facebook",
-        "url": "https://facebook.com/aurenskincare",
-        "label": "Facebook"
-      },
-      {
-        "icon": "tiktok",
-        "url": "https://tiktok.com/@aurenskincare",
-        "label": "TikTok"
-      },
-      {
-        "icon": "pinterest",
-        "url": "https://pinterest.com/aurenskincare",
-        "label": "Pinterest"
+        "label": "Instagram",
+        "url": "https://www.instagram.com/aurenskincare_official"
       }
     ],
     "companyLinks": [
       {
-        "text": "About Us",
-        "url": "/about-us"
+        "label": "About Us",
+        "url": "https://www.aurenskincare.com/about"
       },
       {
-        "text": "Our Story",
-        "url": "/our-story"
-      },
-      {
-        "text": "Sustainability",
-        "url": "/sustainability"
-      },
-      {
-        "text": "Blog",
-        "url": "/blog"
-      },
-      {
-        "text": "Careers",
-        "url": "/careers"
+        "label": "Our Story",
+        "url": "https://www.aurenskincare.com/our-story"
       }
     ],
     "supportLinks": [
       {
-        "text": "FAQs",
-        "url": "/faqs"
+        "label": "Contact Us",
+        "url": "https://www.aurenskincare.com/contact"
       },
       {
-        "text": "Contact Us",
-        "url": "/contact"
-      },
-      {
-        "text": "Shipping & Delivery",
-        "url": "/shipping"
-      },
-      {
-        "text": "Returns & Exchanges",
-        "url": "/returns"
-      },
-      {
-        "text": "Product Care",
-        "url": "/product-care"
+        "label": "FAQs",
+        "url": "https://www.aurenskincare.com/faq"
       }
     ],
     "legalLinks": [
       {
-        "text": "Privacy Policy",
-        "url": "/privacy-policy"
+        "label": "Privacy Policy",
+        "url": "https://www.aurenskincare.com/privacy-policy"
       },
       {
-        "text": "Terms of Service",
-        "url": "/terms-of-service"
-      },
-      {
-        "text": "Cookie Policy",
-        "url": "/cookie-policy"
-      },
-      {
-        "text": "Accessibility",
-        "url": "/accessibility"
+        "label": "Terms of Service",
+        "url": "https://www.aurenskincare.com/terms-service"
       }
     ]
   },
   "fitnessHeader": {
     "_type": "fitnessHeader",
-    "title": "Peak Performance Fitness",
+    "title": "Your Health & Fitness Partner",
     "logo": {
-      "text": "Peak Performance",
-      "imageUrl": "https://example.com/images/default-brand-logo.png",
-      "altText": "Peak Performance Fitness Brand Logo",
-      "href": "/"
+      "text": "Vitality Hub"
     },
     "navigation": [
       {
@@ -506,340 +472,115 @@ export const defaultSectionData = {
         "href": "/"
       },
       {
-        "name": "Shop All",
-        "href": "/shop"
-      },
-      {
-        "name": "Classes",
-        "href": "/classes"
-      },
-      {
-        "name": "Blog",
-        "href": "/blog"
-      },
-      {
-        "name": "About Us",
-        "href": "/about"
-      },
-      {
-        "name": "Contact",
-        "href": "/contact"
+        "name": "Our Products",
+        "href": "/products"
       }
     ],
     "showCart": true,
-    "showAccount": true,
-    "showSearch": true,
-    "headerBackgroundColor": "#FFFFFF",
-    "headerTextColor": "#333333",
-    "linkColor": "#007BFF",
-    "linkHoverColor": "#0056B3",
-    "callToAction": {
-      "text": "Book a Class",
-      "href": "/book-class",
-      "backgroundColor": "#FF6B6B",
-      "textColor": "#FFFFFF"
-    },
-    "announcementBar": {
-      "enabled": true,
-      "text": "Limited Time: Get 15% off your first purchase!",
-      "linkText": "Shop Now",
-      "linkHref": "/shop",
-      "backgroundColor": "#FFF8DC",
-      "textColor": "#8B4513"
-    }
+    "showAccount": true
   },
   "fitnessEcommerceHero": {
     "_type": "fitnessEcommerceHero",
-    "title": "Unleash Your Full Potential",
-    "subtitle": "Engineered for Peak Performance",
-    "description": "Discover our innovative collection of premium athletic wear, designed to elevate your workouts and enhance your lifestyle.",
+    "title": "Unleash Your Potential",
+    "subtitle": "The New Peak Performance Collection",
+    "description": "Elevate your training with our cutting-edge activewear, designed for ultimate comfort, durability, and style. Experience the difference.",
     "badge": {
-      "text": "New Arrivals"
+      "text": "Limited Edition Drop",
+      "color": "#FFFFFF",
+      "backgroundColor": "#FF4500"
     },
     "primaryButton": {
-      "text": "Shop New Collection",
-      "href": "/shop/new-arrivals"
+      "text": "Shop New Arrivals",
+      "href": "/products",
+      "variant": "solid",
+      "color": "#FFFFFF",
+      "backgroundColor": "#007BFF"
     },
     "secondaryButton": {
-      "text": "Explore Features",
-      "href": "/about/technology"
+      "text": "Discover Our Story",
+      "href": "/",
+      "variant": "outline",
+      "color": "#007BFF",
+      "backgroundColor": "transparent"
     },
-    "layout": "center",
+    "layout": "split",
     "showGlowEffects": true,
-    "backgroundColor": "#1a202c",
-    "textColor": "#f7fafc"
+    "backgroundColor": "#0A0A0A",
+    "textColor": "#FFFFFF",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Athlete in dynamic pose wearing fitness apparel, demonstrating flexibility and strength.",
+      "position": "right"
+    }
   },
   "fitnessProductGrid": {
     "_type": "fitnessProductGrid",
-    "title": "Our Top Picks",
-    "description": "Discover our most popular fitness products, handpicked for performance and results.",
+    "title": "Our Latest Fitness Gear",
+    "description": "Discover top-rated fitness products designed to elevate your workout and help you reach your goals.",
     "showTitle": true,
     "showDescription": true,
     "showViewAllButton": true,
-    "viewAllLink": "/shop/all",
+    "viewAllLink": "/products",
     "viewAllText": "Shop All Products",
     "gridCols": 4,
     "showCategory": true,
     "maxProducts": 8,
     "selectedProducts": [],
-    "emptyStateMessage": "No fitness products are available yet."
+    "emptyStateMessage": "No fitness products are currently available. Please check back soon for new arrivals!"
   },
   "fitnessFooter": {
     "_type": "fitnessFooter",
     "logo": {
-      "image": "/images/logo/peakperformance-logo.svg",
-      "text": "PeakPerformance"
+      "image": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "text": "FitLife Pro"
     },
-    "description": "PeakPerformance is dedicated to empowering your fitness journey with high-quality gear, expert guidance, and a supportive community. Train smarter, live stronger.",
+    "description": "Empowering your fitness journey with high-quality gear and expert advice. Join our community and reach your full potential.",
     "socialLinks": [
       {
-        "icon": "facebook",
-        "url": "https://www.facebook.com/peakperformance",
-        "label": "Facebook"
+        "text": "Facebook",
+        "url": "https://www.facebook.com/fitlifepro"
       },
       {
-        "icon": "instagram",
-        "url": "https://www.instagram.com/peakperformance",
-        "label": "Instagram"
-      },
-      {
-        "icon": "youtube",
-        "url": "https://www.youtube.com/peakperformance",
-        "label": "YouTube"
+        "text": "Instagram",
+        "url": "https://www.instagram.com/fitlifepro"
       }
     ],
     "companyLinks": [
       {
-        "label": "About Us",
-        "url": "/about"
+        "text": "About Us",
+        "url": "/"
       },
       {
-        "label": "Our Story",
-        "url": "/our-story"
-      },
-      {
-        "label": "Careers",
-        "url": "/careers"
-      },
-      {
-        "label": "Blog",
-        "url": "/blog"
+        "text": "Our Story",
+        "url": "/"
       }
     ],
     "supportLinks": [
       {
-        "label": "Contact Us",
-        "url": "/contact"
+        "text": "Contact Us",
+        "url": "/"
       },
       {
-        "label": "FAQ",
-        "url": "/faq"
-      },
-      {
-        "label": "Shipping & Returns",
-        "url": "/shipping-returns"
-      },
-      {
-        "label": "Size Guides",
-        "url": "/size-guides"
+        "text": "FAQs",
+        "url": "/"
       }
     ],
     "legalLinks": [
       {
-        "label": "Privacy Policy",
-        "url": "/privacy-policy"
+        "text": "Privacy Policy",
+        "url": "/"
       },
       {
-        "label": "Terms of Service",
-        "url": "/terms-of-service"
-      },
-      {
-        "label": "Cookie Policy",
-        "url": "/cookie-policy"
+        "text": "Terms of Service",
+        "url": "/"
       }
     ]
   },
   "performanceHeader": {
     "_type": "performanceHeader",
-    "title": "Nova Storefront",
+    "title": "Acme Inc.",
     "logo": {
-      "text": "Nova",
-      "href": "/"
-    },
-    "navigation": [
-      {
-        "name": "Shop All",
-        "href": "/shop"
-      },
-      {
-        "name": "New Arrivals",
-        "href": "/new-arrivals"
-      },
-      {
-        "name": "Collections",
-        "href": "/collections"
-      },
-      {
-        "name": "Sale",
-        "href": "/sale"
-      }
-    ],
-    "showCart": true,
-    "showAccount": true,
-    "showSearch": true
-  },
-  "performanceEcommerceHero": {
-    "_type": "performanceEcommerceHero",
-    "title": "Boost Your Business Growth",
-    "subtitle": "Unlock New Opportunities with Our Solutions",
-    "description": "Discover innovative tools and strategies designed to optimize your operations, enhance customer engagement, and drive significant revenue.",
-    "badge": {
-      "text": "NEW & IMPROVED",
-      "color": "#FFD700"
-    },
-    "primaryButton": {
-      "text": "GET STARTED",
-      "href": "/signup"
-    },
-    "secondaryButton": {
-      "text": "LEARN MORE",
-      "href": "/about"
-    },
-    "layout": "split",
-    "showGlowEffects": true,
-    "backgroundColor": "#1A1A1A",
-    "textColor": "#F8F8F8"
-  },
-  "performanceProductGrid": {
-    "_type": "performanceProductGrid",
-    "title": "Shop Our Bestsellers",
-    "description": "Discover a hand-picked selection of our most popular and highly-rated products.",
-    "showTitle": true,
-    "showDescription": true,
-    "showViewAllButton": true,
-    "viewAllLink": "/shop",
-    "viewAllText": "View All Products",
-    "gridCols": 4,
-    "showCategory": true,
-    "emptyStateMessage": "No products are currently available. Please check back soon!",
-    "maxProducts": 8,
-    "selectedProducts": [],
-    "showFeaturedOnly": true
-  },
-  "performanceFooter": {
-    "_type": "performanceFooter",
-    "logo": {
-      "text": "YourBrandCo",
-      "src": "/images/yourbrand-logo-dark.svg",
-      "alt": "Your Brand Co. Logo"
-    },
-    "description": "Discover premium products and exceptional service tailored to elevate your lifestyle. Your satisfaction is our priority.",
-    "showNewsletterSignup": true,
-    "newsletterTitle": "Stay Connected",
-    "newsletterDescription": "Sign up for exclusive offers and updates directly to your inbox.",
-    "newsletterPlaceholder": "Enter your email address",
-    "newsletterButtonText": "Subscribe",
-    "showSocialLinks": true,
-    "socialLinks": [
-      {
-        "name": "Facebook",
-        "icon": "facebook",
-        "href": "https://facebook.com/yourbrandco"
-      },
-      {
-        "name": "Instagram",
-        "icon": "instagram",
-        "href": "https://instagram.com/yourbrandco"
-      },
-      {
-        "name": "LinkedIn",
-        "icon": "linkedin",
-        "href": "https://linkedin.com/company/yourbrandco"
-      },
-      {
-        "name": "Twitter",
-        "icon": "twitter",
-        "href": "https://twitter.com/yourbrandco"
-      }
-    ],
-    "companyLinksTitle": "Company",
-    "companyLinks": [
-      {
-        "name": "About Us",
-        "href": "/about"
-      },
-      {
-        "name": "Careers",
-        "href": "/careers"
-      },
-      {
-        "name": "Blog",
-        "href": "/blog"
-      },
-      {
-        "name": "Contact Us",
-        "href": "/contact"
-      }
-    ],
-    "supportLinksTitle": "Support",
-    "supportLinks": [
-      {
-        "name": "Help Center",
-        "href": "/help"
-      },
-      {
-        "name": "FAQ",
-        "href": "/faq"
-      },
-      {
-        "name": "Shipping & Returns",
-        "href": "/shipping-returns"
-      },
-      {
-        "name": "Size Guide",
-        "href": "/size-guide"
-      }
-    ],
-    "legalLinksTitle": "Legal",
-    "legalLinks": [
-      {
-        "name": "Privacy Policy",
-        "href": "/privacy"
-      },
-      {
-        "name": "Terms of Service",
-        "href": "/terms"
-      },
-      {
-        "name": "Cookie Policy",
-        "href": "/cookies"
-      },
-      {
-        "name": "Accessibility",
-        "href": "/accessibility"
-      }
-    ],
-    "showCopyright": true,
-    "copyrightText": "© 2024 Your Brand Co. All rights reserved.",
-    "showPaymentMethods": true,
-    "paymentMethods": [
-      "visa",
-      "mastercard",
-      "amex",
-      "paypal",
-      "applepay",
-      "googlepay"
-    ],
-    "backgroundColor": "#1A1A1A",
-    "textColor": "#E0E0E0",
-    "headingColor": "#FFFFFF",
-    "linkColor": "#B0D9FF"
-  },
-  "taviHeader": {
-    "_type": "taviHeader",
-    "title": "Your Brand Name",
-    "logo": {
-      "text": "Your Brand"
+      "text": "Acme Inc."
     },
     "navigation": [
       {
@@ -848,52 +589,43 @@ export const defaultSectionData = {
       },
       {
         "name": "Shop",
-        "href": "/shop"
-      },
-      {
-        "name": "Collections",
-        "href": "/collections"
-      },
-      {
-        "name": "About Us",
-        "href": "/about"
-      },
-      {
-        "name": "Contact",
-        "href": "/contact"
+        "href": "/products"
       }
     ],
     "showCart": true,
     "showAccount": true,
     "showSearch": true
   },
-  "taviEcommerceHero": {
-    "_type": "taviEcommerceHero",
-    "title": "Empower Your Digital Journey",
-    "subtitle": "Solutions Tailored for Modern Businesses",
-    "description": "Discover innovative tools and curated services designed to elevate your brand, streamline operations, and drive growth. Start building your future today.",
-    "showBadge": true,
+  "performanceEcommerceHero": {
+    "_type": "performanceEcommerceHero",
+    "title": "Unleash Your Potential",
+    "subtitle": "Next-Level Performance Gear",
+    "description": "Discover our innovative collection, engineered for peak performance and ultimate comfort. Elevate every stride, every lift, every game.",
+    "mainImage": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Athlete in dynamic pose wearing advanced performance apparel"
+    },
     "badge": {
-      "text": "New Release",
+      "text": "Exclusive Drop",
       "color": "#FFD700"
     },
     "primaryButton": {
-      "text": "Explore Solutions",
-      "href": "/solutions"
+      "text": "Shop New Arrivals",
+      "href": "/products"
     },
     "secondaryButton": {
-      "text": "Request a Demo",
-      "href": "/contact/demo"
+      "text": "Learn More",
+      "href": "/"
     },
-    "layout": "centered",
+    "layout": "split",
     "showGlowEffects": true,
-    "backgroundColor": "#FFFFFF",
-    "textColor": "#1A202C"
+    "backgroundColor": "#1A1A1A",
+    "textColor": "#FFFFFF"
   },
-  "taviProductGrid": {
-    "_type": "taviProductGrid",
-    "title": "Our Bestsellers",
-    "description": "Explore our most popular products, loved by our customers.",
+  "performanceProductGrid": {
+    "_type": "performanceProductGrid",
+    "title": "Discover Our Bestsellers",
+    "description": "Explore our curated selection of top-rated products, hand-picked for their quality and popularity.",
     "showTitle": true,
     "showDescription": true,
     "showViewAllButton": true,
@@ -901,91 +633,71 @@ export const defaultSectionData = {
     "viewAllText": "Shop All Products",
     "gridCols": 4,
     "showCategory": true,
-    "emptyStateMessage": "No products available at the moment. Please check back soon!",
+    "emptyStateMessage": "No products found in this section at the moment. Please check back soon!",
     "maxProducts": 8,
     "selectedProducts": [],
     "showFeaturedOnly": true
   },
-  "taviFooter": {
-    "_type": "taviFooter",
+  "performanceFooter": {
+    "_type": "performanceFooter",
     "logo": {
-      "text": "Your Brand Name"
+      "text": "yourbrand",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "alt": "Your Brand Logo"
+      }
     },
-    "description": "Discover premium products and services designed to enhance your lifestyle. Quality and customer satisfaction are our top priorities.",
+    "description": "Discover quality products that enhance your life. We are committed to exceptional craftsmanship and customer satisfaction.",
     "socialLinks": [
       {
         "name": "Facebook",
-        "href": "https://facebook.com/yourbrand",
-        "icon": "facebook"
+        "href": "https://www.facebook.com/yourbrand"
       },
       {
         "name": "Instagram",
-        "href": "https://instagram.com/yourbrand",
-        "icon": "instagram"
-      },
-      {
-        "name": "Twitter",
-        "href": "https://twitter.com/yourbrand",
-        "icon": "twitter"
+        "href": "https://www.instagram.com/yourbrand"
       }
     ],
-    "showCompanySection": true,
-    "companyTitle": "About Us",
     "companyLinks": [
       {
-        "name": "Our Story",
-        "href": "/about-us"
+        "name": "About Us",
+        "href": "https://www.yourbrand.com/about"
       },
       {
         "name": "Careers",
-        "href": "/careers"
-      },
-      {
-        "name": "Blog",
-        "href": "/blog"
+        "href": "https://www.yourbrand.com/careers"
       }
     ],
-    "showSupportSection": true,
-    "supportTitle": "Customer Support",
     "supportLinks": [
       {
         "name": "Help Center",
-        "href": "/help"
-      },
-      {
-        "name": "Contact Us",
-        "href": "/contact"
-      },
-      {
-        "name": "FAQs",
-        "href": "/faqs"
+        "href": "https://www.yourbrand.com/help"
       },
       {
         "name": "Shipping & Returns",
-        "href": "/shipping-returns"
+        "href": "https://www.yourbrand.com/shipping-returns"
       }
     ],
-    "showLegalSection": true,
     "legalLinks": [
       {
         "name": "Privacy Policy",
-        "href": "/privacy-policy"
+        "href": "https://www.yourbrand.com/privacy"
       },
       {
         "name": "Terms of Service",
-        "href": "/terms-of-service"
-      },
-      {
-        "name": "Cookie Policy",
-        "href": "/cookie-policy"
+        "href": "https://www.yourbrand.com/terms"
       }
     ]
   },
-  "minimalistHeader": {
-    "_type": "minimalistHeader",
-    "title": "Your Awesome Brand",
+  "taviHeader": {
+    "_type": "taviHeader",
+    "title": "Aura Apparel",
     "logo": {
-      "image": ""
+      "text": "Aura Apparel",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "alt": "Aura Apparel Logo"
+      }
     },
     "navigation": [
       {
@@ -994,205 +706,248 @@ export const defaultSectionData = {
       },
       {
         "name": "Shop All",
-        "href": "/shop"
+        "href": "/products"
+      }
+    ],
+    "showCart": true,
+    "showAccount": true,
+    "showSearch": true
+  },
+  "taviEcommerceHero": {
+    "_type": "taviEcommerceHero",
+    "title": "Elevate Your Everyday",
+    "subtitle": "Experience the perfect blend of innovation and elegance.",
+    "description": "Discover our curated collection of premium products, meticulously designed to enhance your lifestyle and inspire your passions.",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Modern office setup with a sleek laptop and elegant accessories, representing productivity and style."
+    },
+    "showBadge": true,
+    "badge": {
+      "text": "New Arrivals",
+      "color": "#E6F7FF"
+    },
+    "primaryButton": {
+      "text": "Shop Collections",
+      "href": "/products"
+    },
+    "secondaryButton": {
+      "text": "Learn More",
+      "href": "/"
+    },
+    "layout": "centered",
+    "showGlowEffects": true,
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#1A202C"
+  },
+  "taviProductGrid": {
+    "_type": "taviProductGrid",
+    "title": "Explore Our Latest Collection",
+    "description": "Discover handcrafted items and unique pieces designed to elevate your everyday.",
+    "showTitle": true,
+    "showDescription": true,
+    "showViewAllButton": true,
+    "viewAllLink": "/products",
+    "viewAllText": "View All Products",
+    "gridCols": 3,
+    "showCategory": true,
+    "emptyStateMessage": "No products match your criteria. Please check back soon!",
+    "maxProducts": 6,
+    "selectedProducts": [],
+    "showFeaturedOnly": true
+  },
+  "taviFooter": {
+    "_type": "taviFooter",
+    "logo": {
+      "text": "Your Brand"
+    },
+    "description": "Discover quality products and exceptional service tailored for you. We're dedicated to bringing you the best.",
+    "socialLinks": [
+      {
+        "name": "Facebook",
+        "icon": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "href": "https://facebook.com/yourbrand"
       },
       {
-        "name": "Blog",
-        "href": "/blog"
-      },
+        "name": "Instagram",
+        "icon": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "href": "https://instagram.com/yourbrand"
+      }
+    ],
+    "showCompanySection": true,
+    "companyTitle": "Company",
+    "companyLinks": [
       {
         "name": "About Us",
-        "href": "/about"
+        "href": "/"
       },
       {
-        "name": "Contact",
-        "href": "/contact"
+        "name": "Our Products",
+        "href": "/products"
+      }
+    ],
+    "showSupportSection": true,
+    "supportTitle": "Support",
+    "supportLinks": [
+      {
+        "name": "Help Center",
+        "href": "/"
+      },
+      {
+        "name": "FAQ",
+        "href": "/products"
+      }
+    ],
+    "showLegalSection": true,
+    "legalLinks": [
+      {
+        "name": "Privacy Policy",
+        "href": "/"
+      },
+      {
+        "name": "Terms of Service",
+        "href": "/products"
+      }
+    ]
+  },
+  "minimalistHeader": {
+    "_type": "minimalistHeader",
+    "title": "LuxeWear Co.",
+    "logo": {
+      "image": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    "navigation": [
+      {
+        "name": "Home",
+        "href": "/"
+      },
+      {
+        "name": "Shop",
+        "href": "/products"
       }
     ],
     "showCart": true,
     "showSocial": true,
-    "instagramHandle": "yourbrand_official",
-    "twitterHandle": "yourbrandtweets"
+    "instagramHandle": "luxewearco",
+    "twitterHandle": "luxewearco"
   },
   "minimalistEcommerceHero": {
     "_type": "minimalistEcommerceHero",
     "navigation": [
       {
-        "name": "New Arrivals",
-        "href": "/collections/new-arrivals"
+        "name": "Shop New Arrivals",
+        "href": "/products"
       },
       {
-        "name": "Women's",
-        "href": "/collections/womens"
-      },
-      {
-        "name": "Men's",
-        "href": "/collections/mens"
-      },
-      {
-        "name": "Accessories",
-        "href": "/collections/accessories"
-      },
-      {
-        "name": "Sale",
-        "href": "/collections/sale"
+        "name": "Our Story",
+        "href": "/"
       }
     ],
-    "headline": "Elevate Your Style. Discover Our New Collection.",
-    "subheadline": "Explore a curated selection of premium fashion designed for comfort and modern aesthetics. Shop now and redefine your wardrobe.",
-    "callToActionButtons": [
-      {
-        "text": "Shop New Arrivals",
-        "href": "/collections/new-arrivals",
-        "variant": "primary"
-      },
-      {
-        "text": "Discover More",
-        "href": "/about-us",
-        "variant": "secondary"
-      }
-    ],
-    "image": {
-      "src": "https://images.unsplash.com/photo-1549298733-a8079860b731?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      "alt": "Stylish model showcasing a modern clothing collection in a minimalist setting."
-    },
     "backgroundColor": "#F8F8F8",
-    "textColor": "#1A1A1A",
-    "overlayColor": "#000000",
-    "overlayOpacity": 0.4,
-    "showDiscountBadge": true,
-    "discountText": "Limited Time Offer: Up to 30% Off!",
-    "showSearchInput": true,
-    "searchInputPlaceholder": "Search products...",
-    "showSocialLinks": true,
-    "socialLinks": [
-      {
-        "platform": "Instagram",
-        "href": "https://instagram.com/yourbrand"
-      },
-      {
-        "platform": "Facebook",
-        "href": "https://facebook.com/yourbrand"
-      }
-    ],
-    "alignContent": "center",
-    "heroHeight": "large",
-    "showNewsletterSignup": true,
-    "newsletterPlaceholder": "Enter your email to get exclusive updates",
-    "newsletterButtonText": "Subscribe"
+    "title": "Unleash Your Style: Explore Our Latest Collection",
+    "subtitle": "Discover premium quality and timeless designs crafted for you.",
+    "description": "Step into a world where fashion meets comfort. Our curated selection of products offers something for everyone, designed to elevate your everyday look. Experience exceptional quality and customer service.",
+    "primaryButton": {
+      "text": "Shop All Products",
+      "href": "/products"
+    },
+    "secondaryButton": {
+      "text": "Discover More",
+      "href": "/"
+    },
+    "image": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Stylish clothing and accessories on display"
+    },
+    "showImage": true,
+    "showPrimaryButton": true,
+    "showSecondaryButton": true,
+    "showDescription": true,
+    "showSubtitle": true,
+    "showNavigation": true,
+    "productGrid": [],
+    "textColor": "#333333"
   },
   "minimalistProductGrid": {
     "_type": "minimalistProductGrid",
-    "title": "Featured Products",
-    "description": "Explore our hand-picked selection of popular and new arrivals.",
+    "title": "Our Featured Collection",
+    "description": "Discover a curated selection of our most popular items, hand-picked for their quality and design excellence.",
     "showTitle": true,
     "showDescription": true,
     "showViewAllButton": true,
-    "viewAllLink": "/shop",
-    "viewAllText": "Shop All Products",
-    "gridCols": 3,
+    "viewAllLink": "/products",
+    "viewAllText": "Browse All Products",
+    "gridCols": 4,
     "showCategory": true,
-    "emptyStateMessage": "We're adding new products soon! Please check back.",
-    "maxProducts": 6,
+    "emptyStateMessage": "No products are currently available in this section. Please check back soon!",
+    "maxProducts": 8,
     "selectedProducts": []
   },
   "minimalistFooter": {
     "_type": "minimalistFooter",
     "logo": {
-      "text": "Lumina Innovations"
+      "text": "Harmony Brands Co."
     },
-    "description": "Your trusted partner for innovative solutions and exceptional experiences.",
+    "description": "Discover quality products and exceptional service tailored for your modern lifestyle. Your satisfaction is our priority.",
     "socialLinks": [
       {
         "name": "Facebook",
-        "href": "https://facebook.com/yourbrand"
+        "href": "https://facebook.com/harmonybrands"
       },
       {
         "name": "Instagram",
-        "href": "https://instagram.com/yourbrand"
-      },
-      {
-        "name": "X (Twitter)",
-        "href": "https://twitter.com/yourbrand"
-      },
-      {
-        "name": "LinkedIn",
-        "href": "https://linkedin.com/company/yourbrand"
+        "href": "https://instagram.com/harmonybrands"
       }
     ],
     "companyLinks": [
       {
-        "name": "About Us",
-        "href": "/about-us"
+        "name": "Home",
+        "href": "/"
       },
       {
-        "name": "Our Mission",
-        "href": "/our-mission"
-      },
-      {
-        "name": "Careers",
-        "href": "/careers"
-      },
-      {
-        "name": "Contact Us",
-        "href": "/contact-us"
+        "name": "Our Products",
+        "href": "/products"
       }
     ],
     "supportLinks": [
       {
         "name": "Help Center",
-        "href": "/help-center"
+        "href": "/"
       },
       {
-        "name": "FAQs",
-        "href": "/faqs"
-      },
-      {
-        "name": "Shipping & Returns",
-        "href": "/shipping-returns"
-      },
-      {
-        "name": "Order Status",
-        "href": "/order-status"
+        "name": "Contact Support",
+        "href": "/"
       }
     ],
     "legalLinks": [
       {
         "name": "Privacy Policy",
-        "href": "/privacy-policy"
+        "href": "/"
       },
       {
         "name": "Terms of Service",
-        "href": "/terms-of-service"
-      },
-      {
-        "name": "Cookie Policy",
-        "href": "/cookie-policy"
+        "href": "/"
       }
     ]
   },
   "drinksHeader": {
     "_type": "drinksHeader",
-    "title": "Delicious Drinks Co.",
+    "title": "FreshBrew Coffee Co.",
     "logo": {
-      "text": "Delicious Drinks"
+      "text": "FreshBrew",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "alt": "FreshBrew Coffee Co. Logo"
+      }
     },
     "navigation": [
       {
-        "name": "Shop All",
-        "href": "/shop"
+        "name": "Home",
+        "href": "/"
       },
       {
-        "name": "Collections",
-        "href": "/collections"
-      },
-      {
-        "name": "About Us",
-        "href": "/about"
-      },
-      {
-        "name": "Contact",
-        "href": "/contact"
+        "name": "Shop",
+        "href": "/products"
       }
     ],
     "showCart": true,
@@ -1201,160 +956,92 @@ export const defaultSectionData = {
   },
   "drinksEcommerceHero": {
     "_type": "drinksEcommerceHero",
-    "title": "Sip, Savor, Refresh",
-    "subtitle": "Premium Beverages for Every Moment",
-    "description": "Explore our exquisite collection of handcrafted drinks, made with natural ingredients and bursting with unique flavors to elevate your day.",
+    "title": "Elevate Your Day",
+    "subtitle": "Pure Refreshment, Zero Compromise",
+    "description": "Discover our innovative range of naturally flavored, sparkling beverages designed to invigorate your senses. Zero sugar, essential nutrients, and maximum enjoyment for your active lifestyle.",
+    "image": {
+      "src": "https://images.unsplash.com/photo-1659959103925-b40b9108a5b3?q=80&w=715&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "alt": "Collection of colorful, refreshing drink bottles"
+    },
     "badge": {
-      "text": "NEW ARRIVAL",
-      "color": "#00C2A8"
+      "text": "BEST SELLERS",
+      "color": "#F0B90B"
     },
     "primaryButton": {
-      "text": "EXPLORE COLLECTION",
+      "text": "SHOP ALL DRINKS",
       "href": "/products"
     },
     "secondaryButton": {
-      "text": "OUR STORY",
-      "href": "/about-us"
+      "text": "LEARN OUR STORY",
+      "href": "/"
     },
     "layout": "split",
     "showGlowEffects": true,
-    "backgroundColor": "#0F172A",
-    "textColor": "#FFFFFF"
+    "backgroundColor": "#1A202C",
+    "textColor": "#F8F8F8"
   },
   "drinksProductGrid": {
     "_type": "drinksProductGrid",
-    "title": "Explore Our Refreshing Beverages",
-    "description": "Discover our curated collection of artisanal drinks, crafted with the finest ingredients for an unparalleled taste experience. Perfect for any occasion.",
+    "title": "Our Signature Drinks",
+    "description": "Explore our curated selection of exquisite beverages, crafted to perfection for every palate.",
     "showTitle": true,
     "showDescription": true,
     "showViewAllButton": true,
-    "viewAllLink": "/shop/beverages",
-    "viewAllText": "SHOP ALL DRINKS",
+    "viewAllLink": "/products",
+    "viewAllText": "View All Drinks",
     "gridCols": 3,
     "showCategory": true,
-    "emptyStateMessage": "No beverages are available at the moment. Please check back soon for new arrivals!",
+    "emptyStateMessage": "No drinks found. Please check back soon!",
     "maxProducts": 6,
     "selectedProducts": []
   },
   "drinksFooter": {
     "_type": "drinksFooter",
     "logo": {
-      "text": "Vibe Sip Co.",
-      "image": "/images/vibe-sip-logo.png",
-      "url": "/"
+      "text": "Vibe Seltzer Co."
     },
-    "description": "Discover premium beverages crafted for moments that matter. Elevate your experience with Vibe Sip Co. – Taste the Moment.",
+    "description": "Crafted with natural fruit flavors and premium sparkling water, Vibe Seltzer Co. offers a refreshing, low-calorie escape. Taste the freedom.",
     "socialLinks": [
       {
         "name": "Instagram",
-        "href": "https://instagram.com/vibesipco",
+        "href": "/",
         "icon": "instagram"
       },
       {
-        "name": "Twitter",
-        "href": "https://twitter.com/vibesipco",
-        "icon": "twitter"
-      },
-      {
-        "name": "Facebook",
-        "href": "https://facebook.com/vibesipco",
-        "icon": "facebook"
-      },
-      {
-        "name": "YouTube",
-        "href": "https://youtube.com/vibesipco",
-        "icon": "youtube"
+        "name": "TikTok",
+        "href": "/",
+        "icon": "tiktok"
       }
     ],
     "companyLinks": [
       {
         "name": "About Us",
-        "href": "/about"
+        "href": "/"
       },
       {
         "name": "Our Story",
-        "href": "/story"
-      },
-      {
-        "name": "Careers",
-        "href": "/careers"
-      },
-      {
-        "name": "Press",
-        "href": "/press"
+        "href": "/"
       }
     ],
     "supportLinks": [
       {
         "name": "Contact Us",
-        "href": "/contact"
+        "href": "/"
       },
       {
         "name": "FAQ",
-        "href": "/faq"
-      },
-      {
-        "name": "Shipping & Delivery",
-        "href": "/shipping"
-      },
-      {
-        "name": "Returns & Refunds",
-        "href": "/returns"
+        "href": "/"
       }
     ],
     "legalLinks": [
       {
         "name": "Privacy Policy",
-        "href": "/privacy-policy"
+        "href": "/"
       },
       {
         "name": "Terms of Service",
-        "href": "/terms-of-service"
-      },
-      {
-        "name": "Cookie Policy",
-        "href": "/cookie-policy"
-      },
-      {
-        "name": "Accessibility",
-        "href": "/accessibility"
+        "href": "/"
       }
-    ],
-    "newsletter": {
-      "enabled": true,
-      "heading": "Stay Hydrated, Stay Updated",
-      "description": "Get exclusive offers, new product alerts, and lifestyle tips delivered straight to your inbox.",
-      "placeholder": "Enter your email address",
-      "buttonText": "Subscribe"
-    },
-    "paymentMethods": [
-      {
-        "name": "Visa",
-        "icon": "visa"
-      },
-      {
-        "name": "Mastercard",
-        "icon": "mastercard"
-      },
-      {
-        "name": "American Express",
-        "icon": "amex"
-      },
-      {
-        "name": "PayPal",
-        "icon": "paypal"
-      },
-      {
-        "name": "Apple Pay",
-        "icon": "apple-pay"
-      }
-    ],
-    "displayPaymentMethods": true,
-    "copyrightText": "© 2024 Vibe Sip Co. All rights reserved. Please drink responsibly.",
-    "displayCopyright": true,
-    "bgColor": "#0f0f0f",
-    "textColor": "#d0d0d0",
-    "linkColor": "#ffee58",
-    "headingColor": "#ffffff"
+    ]
   }
 };
