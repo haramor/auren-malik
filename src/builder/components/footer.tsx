@@ -90,7 +90,9 @@ export default function Footer({
 // secondaryColor,
 FooterProps) {
   // Helper function to get links array regardless of structure
-  const getLinksArray = (links: any): Array<{ name: string; href: string }> => {
+  const getLinksArray = (
+    links: FooterProps["companyLinks"]
+  ): Array<{ name: string; href: string }> => {
     if (!links) return [];
 
     // If it's already an array, return it
@@ -100,7 +102,7 @@ FooterProps) {
 
     // If it's the new object structure, convert items to the expected format
     if (links.items && Array.isArray(links.items)) {
-      return links.items.map((item: any) => ({
+      return links.items.map((item) => ({
         name: item.label || "",
         href: item.url || "",
       }));

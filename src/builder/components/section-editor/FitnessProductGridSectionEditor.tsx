@@ -34,15 +34,16 @@ export default function FitnessProductGridSectionEditor({
     <div className="space-y-4">
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="text-sm font-medium text-gray-700">
-            Title
-          </label>
+          <label className="text-sm font-medium text-gray-700">Title</label>
           <label className="flex items-center">
             <input
               type="checkbox"
               checked={localSection.showTitle ?? true}
               onChange={(e) => {
-                const updated = { ...localSection, showTitle: e.target.checked };
+                const updated = {
+                  ...localSection,
+                  showTitle: e.target.checked,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}
@@ -185,7 +186,10 @@ export default function FitnessProductGridSectionEditor({
               type="text"
               value={localSection.viewAllText || ""}
               onChange={(e) => {
-                const updated = { ...localSection, viewAllText: e.target.value };
+                const updated = {
+                  ...localSection,
+                  viewAllText: e.target.value,
+                };
                 setLocalSection(updated);
                 onUpdate(updated);
               }}

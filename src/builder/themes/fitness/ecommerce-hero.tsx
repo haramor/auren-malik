@@ -11,8 +11,8 @@ export default function FitnessEcommerceHero({
   primaryButton = { text: "Shop Fitness Gear", href: "/products" },
   secondaryButton = { text: "Explore Programs", href: "/programs" },
   heroImage = { src: "/fitness-hero.png", alt: "Fitness Hero" },
-  backgroundColor = "bg-gradient-to-br from-green-400 via-blue-500 to-orange-400",
-  textColor = "text-white",
+  backgroundColor = "#4ADE80",
+  textColor = "#FFFFFF",
   showGlowEffects = true,
   showBadge = true,
   showTitle = true,
@@ -35,7 +35,8 @@ export default function FitnessEcommerceHero({
 }) {
   return (
     <section
-      className={`relative py-20 px-6 ${backgroundColor} ${textColor} ${className}`}
+      className={`relative py-20 px-6 ${className}`}
+      style={{ backgroundColor, color: textColor }}
     >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12">
         <div className="flex-1 space-y-6">
@@ -80,7 +81,8 @@ export default function FitnessEcommerceHero({
         </div>
         {showImage && (
           <div className="flex-1 flex justify-center items-center">
-            {heroImageUpload || (heroImage?.src && heroImage.src !== "/fitness-hero.png") ? (
+            {heroImageUpload ||
+            (heroImage?.src && heroImage.src !== "/fitness-hero.png") ? (
               <Image
                 src={heroImageUpload || heroImage?.src || ""}
                 alt={heroImage?.alt || title}
@@ -94,7 +96,9 @@ export default function FitnessEcommerceHero({
                 <div className="text-center text-green-600">
                   <div className="text-6xl mb-4">🏋️‍♂️</div>
                   <p className="text-lg font-semibold">Fitness Hero Image</p>
-                  <p className="text-sm opacity-75">Upload an image to customize</p>
+                  <p className="text-sm opacity-75">
+                    Upload an image to customize
+                  </p>
                 </div>
               </div>
             )}

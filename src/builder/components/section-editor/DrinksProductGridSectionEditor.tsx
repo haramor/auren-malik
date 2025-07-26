@@ -223,7 +223,6 @@ export default function DrinksProductGridSectionEditor({
         />
       </div>
 
-      
       {siteId && (
         <div>
           <ProductSelector

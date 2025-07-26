@@ -21,7 +21,7 @@ export interface AIChatResponse {
 export function isValidSectionType(type: string): type is SectionType {
   const validTypes: SectionType[] = [
     'hero',
-    'ecommerceHero', 'productGrid', 'categoryGrid', 'productDetails', 'header', 'footer',
+    'ecommerceHero', 'productGrid', 'categoryGrid', 'productDetails', 'header', 'footer', 'searchResults',
     'fashionHeader', 'fashionEcommerceHero', 'fashionProductGrid', 'fashionFooter',
     'skincareHeader', 'skincareEcommerceHero', 'skincareProductGrid', 'skincareFooter',
     'fitnessHeader', 'fitnessEcommerceHero', 'fitnessProductGrid', 'fitnessFooter',
