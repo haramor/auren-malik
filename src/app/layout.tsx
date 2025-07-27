@@ -36,14 +36,14 @@ export const metadata: Metadata = {
   //   images: ['/4eb21e35-0019-41b4-9254-85c87efe2f45.png'],
   // },
   icons: {
-    icon: "/android-chrome-512x512-circle.png",
-    shortcut: "/android-chrome-512x512-circle.png",
-    apple: "/apple-touch-icon-circle.png",
+    icon: "/android-chrome-512x512-a.png",
+    shortcut: "/android-chrome-512x512-a.png",
+    apple: "/apple-touch-icon-a.png",
   },
   openGraph: {
     title: "Auren",
     description: "Powered by Auren",
-    images: ["/elevynlogo-circle.png"],
+    images: ["/favicon-a.ico"],
   },
 };
 

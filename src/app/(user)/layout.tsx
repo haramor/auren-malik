@@ -30,7 +30,7 @@ export default async function UserLayout({
           <div className="flex items-center">
             <Image
               src="/elevynlogo.png"
-              alt="Elevyn Logo"
+              alt="Auren Logo"
               width={32}
               height={32}
               className="rounded-full"
