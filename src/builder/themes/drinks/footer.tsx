@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 export default function DrinksFooter({
   logo = { text: "COMPANY" },
-  description = "Premium vodka soda crafted for those who live life at full speed. Zero sugar, maximum flavor.",
+  description = "Experience the perfect blend of premium ingredients and exceptional taste in every cup.",
   socialLinks = [
     { name: "Instagram", href: "#", icon: "instagram" },
     { name: "Twitter", href: "#", icon: "twitter" },
@@ -40,10 +40,7 @@ export default function DrinksFooter({
   };
 
   return (
-    <footer className="bg-blue-900 text-white relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute top-0 left-0 w-72 h-72 bg-yellow-400/10 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-pink-400/10 rounded-full blur-3xl"></div>
+    <footer className="bg-white text-black relative overflow-hidden border-t border-gray-100 rounded-t-2xl">
       
       <div className="container mx-auto px-6 py-16 relative z-10">
         <div className="grid md:grid-cols-1 gap-8 mb-12">
@@ -60,7 +57,7 @@ export default function DrinksFooter({
                 />
               ) : (
                 showLogoText && (
-                  <h3 className="text-3xl font-black tracking-wider">
+                  <h3 className="text-2xl font-semibold tracking-wide" style={{ fontFamily: 'Georgia, serif' }}>
                     {logo.text}
                   </h3>
                 )
@@ -68,7 +65,7 @@ export default function DrinksFooter({
             </div>
             
             {showDescription && description && (
-              <p className="text-blue-200 text-lg leading-relaxed max-w-md">
+              <p className="text-gray-600 text-base leading-relaxed max-w-md" style={{ fontFamily: 'Georgia, serif' }}>
                 {description}
               </p>
             )}
@@ -80,7 +77,7 @@ export default function DrinksFooter({
                   <a
                     key={index}
                     href={social.href}
-                    className="bg-white/10 hover:bg-yellow-400 hover:text-blue-900 p-3 rounded-full transition-all duration-300 transform hover:scale-110"
+                    className="bg-gray-100 hover:bg-gray-200 text-black p-3 rounded transition-all duration-300"
                     aria-label={social.name}
                   >
                     {getSocialIcon(social.icon)}
@@ -97,7 +94,7 @@ export default function DrinksFooter({
         {(showCopyright || (showLegalLinks && legalLinks && legalLinks.length > 0)) && (
           <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             {showCopyright && (
-              <p className="text-blue-200 text-sm">
+              <p className="text-gray-500 text-sm" style={{ fontFamily: 'Georgia, serif' }}>
                 {copyright}
               </p>
             )}
@@ -109,7 +106,8 @@ export default function DrinksFooter({
                   <a
                     key={index}
                     href={link.href}
-                    className="text-blue-200 hover:text-white text-sm transition-colors duration-200"
+                    className="text-gray-500 hover:text-black text-sm transition-colors duration-200"
+                    style={{ fontFamily: 'Georgia, serif' }}
                   >
                     {link.name}
                   </a>

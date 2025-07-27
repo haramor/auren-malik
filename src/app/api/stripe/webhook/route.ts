@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import { appendOrderToSheet } from "@/lib/googleSheets";
 import { extractProductAttributesWithVariants } from "@/lib/product-attribute-extractor";
 import sgMail from '@sendgrid/mail';
+import { OrderStatus, Prisma } from "@prisma/client";
 
 // Types for order and inventory data
 interface OrderWithItems {
@@ -200,7 +201,7 @@ export async function POST(request: Request) {
         where: orderConfirmation 
           ? { orderConfirmation }
           : { id: orderId! },
-        include: { items: true }
+        include: { items: true, siteOwner: true }
       })
 
       if (!order) {
@@ -249,21 +250,103 @@ export async function POST(request: Request) {
       }
 
       // Update order status to PAID (only if not already paid)
-      let orderForExport = order
+      const existingOrder = await db.order.findFirst({
+        where: { id: order.id },
+        include: { items: true, siteOwner: true }
+      });
+      if (!existingOrder) {
+        throw new Error(`Order ${order.id} not found`);
+      }
+
+      let orderForExport = existingOrder;
       if (!wasAlreadyPaid) {
         orderForExport = await db.order.update({
           where: { id: order.id },
           data: {
-            status: "PAID",
+            status: OrderStatus.PAID,
             paidAt: new Date(),
             stripePaymentIntentId: session.payment_intent as string,
             taxAmount,
             totalAmount,
           },
-          include: { items: true },
-        })
+          include: { items: true, siteOwner: true },
+        });
+
+        // Update order items status separately
+        await db.orderItem.updateMany({
+          where: { orderId: order.id },
+          data: {
+            status: OrderStatus.PAID,
+          } as Prisma.OrderItemUpdateManyMutationInput,
+        });
+
+        // Refresh order with updated items
+        const updatedOrder = await db.order.findFirst({
+          where: { id: order.id },
+          include: { items: true, siteOwner: true }
+        });
+        if (!updatedOrder) {
+          throw new Error(`Order ${order.id} not found after update`);
+        }
+        orderForExport = updatedOrder;
 
         // console.log(`Order ${order.orderConfirmation} marked as PAID`)
+        
+        // --- UPDATE TRANSFER TO EXCLUDE TAX ---
+        // Calculate the amount that should go to the influencer (excluding tax)
+        const transferAmount = orderForExport.subtotalAmount; // Only product price, no tax
+        console.log(`Updating transfer for order ${order.orderConfirmation}: Total: ${totalAmount}, Tax: ${taxAmount}, Transfer to influencer: ${transferAmount}`);
+        
+        try {
+          // Get the payment intent to update the transfer
+          const paymentIntent = await stripe.paymentIntents.retrieve(
+            session.payment_intent as string
+          );
+          
+          // Calculate platform fee using user settings
+          let platformFeeRate = 0.65; // Default
+          if (orderForExport.siteOwner && typeof orderForExport.siteOwner.transactionFeePercent === 'number') {
+            platformFeeRate = orderForExport.siteOwner.transactionFeePercent / 100;
+          } else if (orderForExport.siteOwner && orderForExport.siteOwner.hasPrepaid) {
+            platformFeeRate = 0.15;
+          }
+          const platformFee = Math.round(orderForExport.subtotalAmount * platformFeeRate);
+          const influencerAmount = orderForExport.subtotalAmount - platformFee;
+          // Get destination from payment intent or session metadata
+          const destination = (paymentIntent.transfer_data?.destination && typeof paymentIntent.transfer_data.destination === 'string') 
+            ? paymentIntent.transfer_data.destination 
+            : session.metadata?.stripeAccountId;
+          
+          if (destination) {
+            // Get the latest charge for this payment intent
+            const charges = await stripe.charges.list({
+              payment_intent: paymentIntent.id,
+              limit: 1
+            });
+            
+            if (charges.data && charges.data.length > 0) {
+              // Create transfer to exclude tax
+              await stripe.transfers.create({
+                amount: influencerAmount, // Only subtotal (product price), no tax
+                currency: 'usd',
+                destination: destination,
+                source_transaction: charges.data[0].id,
+                metadata: {
+                  orderId: order.id,
+                  orderConfirmation: order.orderConfirmation,
+                  excludedTax: taxAmount.toString(),
+                }
+              });
+              console.log(`Transfer created successfully for order ${order.orderConfirmation} to ${destination}`);
+            }
+          } else {
+            console.warn(`No transfer destination found for order ${order.orderConfirmation}`);
+          }
+        } catch (transferError) {
+          console.error(`Failed to create transfer for order ${order.orderConfirmation}:`, transferError);
+          // Don't throw - order processing should continue even if transfer creation fails
+        }
+
         // --- INVENTORY DECREMENT LOGIC ---
         for (const item of orderForExport.items as OrderItem[]) {
           // Find the product in the database by productId

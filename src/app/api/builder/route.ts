@@ -3,7 +3,7 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { defaultSectionData as rawDefaultSectionData } from '@/builder/defaultSectionData.generated'
 
-const defaultSectionData: Record<string, any> = rawDefaultSectionData;
+const defaultSectionData: Record<string, any> = rawDefaultSectionData; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 // Helper function to create theme-specific sections using AI-generated defaults
 function createThemeSections(template: string) {
@@ -326,6 +326,52 @@ export async function PUT(request: NextRequest) {
 
             if (!page) {
                 return NextResponse.json({ error: 'Page not found or access denied' }, { status: 404 })
+            }
+
+            // Helper function to check if a section is a header or footer
+            const isHeaderSection = (section: { _type?: string }) => {
+                return section._type === 'header' ||
+                    section._type === 'fashionHeader' ||
+                    section._type === 'skincareHeader' ||
+                    section._type === 'fitnessHeader' ||
+                    section._type === 'performanceHeader' ||
+                    section._type === 'taviHeader' ||
+                    section._type === 'minimalistHeader' ||
+                    section._type === 'drinksHeader';
+            };
+
+            const isFooterSection = (section: { _type?: string }) => {
+                return section._type === 'footer' ||
+                    section._type === 'fashionFooter' ||
+                    section._type === 'skincareFooter' ||
+                    section._type === 'fitnessFooter' ||
+                    section._type === 'performanceFooter' ||
+                    section._type === 'taviFooter' ||
+                    section._type === 'minimalistFooter' ||
+                    section._type === 'drinksFooter';
+            };
+
+            // If this is a home page update with sections, check for header/footer updates
+            if (data.sections && page.isHomePage) {
+                const sections = data.sections || [];
+                const headerSection = sections.find(isHeaderSection);
+                const footerSection = sections.find(isFooterSection);
+
+                // Update site-level header/footer if they exist in the sections
+                if (headerSection || footerSection) {
+                    await db.site.update({
+                        where: { id: page.siteId },
+                        data: {
+                            ...(headerSection && { header: headerSection }),
+                            ...(footerSection && { footer: footerSection })
+                        }
+                    });
+
+                                         // Remove header/footer sections from page sections since they're now site-level
+                     data.sections = sections.filter((section: { _type?: string }) => 
+                         !isHeaderSection(section) && !isFooterSection(section)
+                     );
+                }
             }
 
             const updatedPage = await db.page.update({

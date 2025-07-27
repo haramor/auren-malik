@@ -9,22 +9,22 @@ datasource db {
 }
 
 model User {
-  id                     String    @id @default(cuid())
+  id                     String             @id @default(cuid())
   name                   String?
-  email                  String    @unique
+  email                  String             @unique
   password               String?
   emailVerified          DateTime?
   image                  String?
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
   stripeConnectAccountId String?
+  hasPrepaid             Boolean            @default(false)
   transactionFeePercent  Float?
-  hasPrepaid             Boolean   @default(false)
   accounts               Account[]
   orders                 Order[]
   sessions               Session[]
-  sites                  Site[]    // New relation to sites
-  userChatRateLimits    UserChatRateLimit[]
+  sites                  Site[]
+  userChatRateLimits     UserChatRateLimit?
 }
 
 model Account {
@@ -71,8 +71,6 @@ model Waitlist {
   updatedAt DateTime @updatedAt
 }
 
-// New models for migrating from Sanity
-
 model Site {
   id                   String   @id @default(cuid())
   userId               String
@@ -107,48 +105,44 @@ model Page {
   title          String
   slug           String
   description    String?
-  sections       Json     // Array of section objects
+  sections       Json
   seoTitle       String?
   seoDescription String?
   isHomePage     Boolean  @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
-  
-  // Relations
-  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
-  
+  site           Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
   @@unique([siteId, slug])
   @@index([siteId])
   @@index([isHomePage])
 }
 
 model Product {
-  id               String   @id @default(cuid())
-  siteId           String
-  title            String
-  slug             String
-  shortDescription String?
-  description      String?
-  basePrice        Int      // in cents
-  images           Json     // Array of image objects { src: string, alt: string, caption?: string }
-  category         String
-  sku              String?
-  available        Boolean  @default(true)
-  inventory        Json?    // { trackQuantity: boolean, quantity: number, lowStockAlert: number }
-  hasVariants      Boolean  @default(false)
-  variantDimensions Json?   // Array of { name: string, options: string[] }
-  variants         Json?    // Array of variant objects
-  specifications   Json?    // Array of { name: string, value: string }
-  featured         Boolean  @default(false)
-  tags             Json?    // Array of strings
-  seoTitle         String?
-  seoDescription   String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  
-  // Relations
-  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
-  
+  id                String   @id @default(cuid())
+  siteId            String
+  title             String
+  slug              String
+  shortDescription  String?
+  description       String?
+  basePrice         Int
+  images            Json
+  category          String
+  sku               String?
+  available         Boolean  @default(true)
+  inventory         Json?
+  hasVariants       Boolean  @default(false)
+  variantDimensions Json?
+  variants          Json?
+  specifications    Json?
+  featured          Boolean  @default(false)
+  tags              Json?
+  seoTitle          String?
+  seoDescription    String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  site              Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
   @@unique([siteId, slug])
   @@index([siteId])
   @@index([category])
@@ -193,7 +187,7 @@ model Order {
 }
 
 model OrderItem {
-  id                 String   @id @default(cuid())
+  id                 String      @id @default(cuid())
   orderId            String
   productName        String
   productDescription String?
@@ -202,10 +196,19 @@ model OrderItem {
   quantity           Int
   totalAmount        Int
   stripePriceId      String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
   sku                String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status             OrderStatus @default(PENDING)
+  order              Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model UserChatRateLimit {
+  id      String   @id @default(uuid())
+  userId  String   @unique
+  count   Int      @default(0)
+  resetAt DateTime
+  user    User     @relation(fields: [userId], references: [id])
 }
 
 enum OrderStatus {
@@ -222,12 +225,4 @@ enum FulfillmentStatus {
   PROCESSING
   SHIPPED
   DELIVERED
-}
-
-model UserChatRateLimit {
-  id        String   @id @default(uuid())
-  userId    String   @unique
-  count     Int      @default(0)
-  resetAt   DateTime
-  user      User     @relation(fields: [userId], references: [id])
 }

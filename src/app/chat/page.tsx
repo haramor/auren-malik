@@ -1275,7 +1275,7 @@ export default function BrandBuilderFlow() {
       "instagram", // Action type for routing
       username // Payload with the actual username data
     );
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleInstagramModalClose = useCallback(() => {
     setShowInstagramModal(false);

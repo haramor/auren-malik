@@ -299,7 +299,7 @@ ${intentResult.thinking}`;
       for (const action of aiResponse.actions) {
         console.log('Processing action:', JSON.stringify(action, null, 2));
         if (action.data && typeof action.data === "object") {
-          const dataObj = action.data as Record<string, any>;
+          const dataObj = action.data as Record<string, unknown>;
           // Fix logoUrl -> logo: { src: logoUrl }
           if (typeof dataObj.logoUrl === "string" && dataObj.logoUrl.startsWith("http")) {
             dataObj.logo = { src: dataObj.logoUrl };

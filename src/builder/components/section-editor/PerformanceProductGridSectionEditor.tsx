@@ -28,9 +28,7 @@ export default function PerformanceProductGridSectionEditor({
     <div className="space-y-4">
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="text-sm font-medium text-gray-700">
-            Title
-          </label>
+          <label className="text-sm font-medium text-gray-700">Title</label>
           <label className="flex items-center">
             <input
               type="checkbox"

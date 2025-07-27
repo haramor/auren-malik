@@ -5,6 +5,7 @@ import type { Site, Product, Section } from "@/lib/api";
 import type React from "react";
 import { builderAPI } from "@/lib/api";
 import { Section as SectionComponent } from "@/builder/components/section";
+import { ProductDetailsSection } from "@/types/builder";
 
 interface ProductPageProps {
   params: Promise<{
@@ -21,6 +22,8 @@ export default function ProductPage({ params }: ProductPageProps) {
     productPageTemplate?: { sections: Section[] };
     productPageSettings?: { backgroundColor?: string };
     products?: Product[];
+    header?: Section;
+    footer?: Section;
   };
 
   const [site, setSite] = useState<ExtendedSite | null>(null);
@@ -89,18 +92,76 @@ export default function ProductPage({ params }: ProductPageProps) {
     );
   }
 
-  // Get product page template sections, or use default sections if none exist
-  const defaultSections = [
-    { _type: "header", _key: "product-header" },
-    {
-      _type: "productDetails",
-      _key: "product-details",
-      layout: "side-by-side",
-    },
-    { _type: "footer", _key: "product-footer" },
-  ];
+  // Helper functions to check section types
+  const isHeaderSection = (section: Section) => {
+    return (
+      section._type === "header" ||
+      section._type === "fashionHeader" ||
+      section._type === "skincareHeader" ||
+      section._type === "fitnessHeader" ||
+      section._type === "performanceHeader" ||
+      section._type === "taviHeader" ||
+      section._type === "minimalistHeader" ||
+      section._type === "drinksHeader"
+    );
+  };
 
-  const sections = site.productPageTemplate?.sections || defaultSections;
+  const isFooterSection = (section: Section) => {
+    return (
+      section._type === "footer" ||
+      section._type === "fashionFooter" ||
+      section._type === "skincareFooter" ||
+      section._type === "fitnessFooter" ||
+      section._type === "performanceFooter" ||
+      section._type === "taviFooter" ||
+      section._type === "minimalistFooter" ||
+      section._type === "drinksFooter"
+    );
+  };
+
+  // Build sections with site-level header/footer
+  const buildProductPageSections = () => {
+    const sections = [];
+
+    // Add site-level header if it exists
+    if (site.header) {
+      sections.push({
+        ...site.header,
+        _key: "site-header",
+      });
+    }
+
+    // Get product page template sections or use default
+    const defaultProductSections: Section[] = [
+      {
+        _type: "productDetails",
+        _key: "product-details",
+        layout: "side-by-side",
+      } as ProductDetailsSection,
+    ];
+
+    const templateSections =
+      site.productPageTemplate?.sections || defaultProductSections;
+
+    // Filter out any header/footer sections from template
+    const contentSections = templateSections.filter(
+      (section) => !isHeaderSection(section) && !isFooterSection(section)
+    );
+
+    sections.push(...contentSections);
+
+    // Add site-level footer if it exists
+    if (site.footer) {
+      sections.push({
+        ...site.footer,
+        _key: "site-footer",
+      });
+    }
+
+    return sections;
+  };
+
+  const sections = buildProductPageSections();
 
   // Styles with CSS custom properties – cast to React.CSSProperties to avoid `any`
   const pageStyle: React.CSSProperties = {

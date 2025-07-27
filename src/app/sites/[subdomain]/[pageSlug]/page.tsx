@@ -16,7 +16,11 @@ interface PublicPageProps {
 export default function PublicPage({ params }: PublicPageProps) {
   const { subdomain, pageSlug } = use(params);
 
-  type ExtendedSite = Site & { products?: unknown };
+  type ExtendedSite = Site & {
+    products?: unknown;
+    header?: Section;
+    footer?: Section;
+  };
 
   const [site, setSite] = useState<ExtendedSite | null>(null);
   const [page, setPage] = useState<Page | null>(null);
@@ -29,7 +33,9 @@ export default function PublicPage({ params }: PublicPageProps) {
         setLoading(true);
         setError(null);
 
-        const siteData = await builderAPI.getSiteBySubdomain(subdomain);
+        const siteData = (await builderAPI.getSiteBySubdomain(
+          subdomain
+        )) as ExtendedSite;
 
         if (!siteData.isPublished) {
           setError("Site not published");
@@ -88,6 +94,62 @@ export default function PublicPage({ params }: PublicPageProps) {
       </div>
     );
   }
+
+  // Helper functions to check section types
+  const isHeaderSection = (section: Section) => {
+    return (
+      section._type === "header" ||
+      section._type === "fashionHeader" ||
+      section._type === "skincareHeader" ||
+      section._type === "fitnessHeader" ||
+      section._type === "performanceHeader" ||
+      section._type === "taviHeader" ||
+      section._type === "minimalistHeader" ||
+      section._type === "drinksHeader"
+    );
+  };
+
+  const isFooterSection = (section: Section) => {
+    return (
+      section._type === "footer" ||
+      section._type === "fashionFooter" ||
+      section._type === "skincareFooter" ||
+      section._type === "fitnessFooter" ||
+      section._type === "performanceFooter" ||
+      section._type === "taviFooter" ||
+      section._type === "minimalistFooter" ||
+      section._type === "drinksFooter"
+    );
+  };
+
+  // Build sections with site-level header/footer
+  const buildPageSections = () => {
+    const sections: Section[] = [];
+
+    // Add site-level header if it exists
+    if (site.header) {
+      sections.push({
+        ...site.header,
+        _key: "site-header",
+      } as Section);
+    }
+
+    // Add page sections (excluding any header/footer sections)
+    const contentSections = (page.sections || []).filter(
+      (section) => !isHeaderSection(section) && !isFooterSection(section)
+    );
+    sections.push(...contentSections);
+
+    // Add site-level footer if it exists
+    if (site.footer) {
+      sections.push({
+        ...site.footer,
+        _key: "site-footer",
+      } as Section);
+    }
+
+    return sections;
+  };
 
   return (
     <SiteLayout site={site}>

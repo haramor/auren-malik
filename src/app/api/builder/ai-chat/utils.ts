@@ -1,4 +1,70 @@
 import sectionProps from '@/builder/sectionProps.json';
+import type { Section } from '@/types/builder';
+
+// Standardized base interfaces for common section features
+interface StandardButton {
+  text: string;
+  href: string;
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+  backgroundColor?: string;
+  textColor?: string;
+  borderColor?: string;
+}
+
+interface StandardBadge {
+  text: string;
+  variant?: "default" | "secondary" | "destructive" | "outline";
+  color?: string;
+  textColor?: string;
+}
+
+interface StandardImage {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+// Base interfaces for different section capabilities
+interface HasButtons {
+  primaryButton?: StandardButton;
+  secondaryButton?: StandardButton;
+  // Legacy CTA support
+  ctaText?: string;
+  ctaLink?: string;
+}
+
+interface HasColors {
+  backgroundColor?: string;
+  textColor?: string;
+  titleColor?: string;
+  subtitleColor?: string;
+  descriptionColor?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+}
+
+interface HasContent {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  headline?: string;
+  subheadline?: string;
+}
+
+interface HasBadge {
+  badge?: StandardBadge;
+}
+
+interface HasImages {
+  backgroundImage?: StandardImage;
+  heroImage?: StandardImage;
+  image?: StandardImage;
+  logo?: StandardImage;
+}
+
+// Unified section type that combines all possible features
+type UnifiedSection = Section & Partial<HasButtons & HasColors & HasContent & HasBadge & HasImages>;
 
 // Function to get section props by section type
 export function getSectionProps(sectionType: string): Record<string, string> | undefined {
@@ -73,25 +139,83 @@ export function toHexColor(color: string | undefined): string | undefined {
   return '#000000';
 }
 
-export function conformSectionData(section: any, sectionProps: Record<string, string>): any {
-  const conformed: any = {};
-  for (const key in sectionProps) {
-    // Example migration: ctaText → primaryButton.text, ctaLink → primaryButton.href
-    if (key === "primaryButton") {
-      const btn = section.primaryButton || {};
-      conformed.primaryButton = {
-        text: btn.text || section.ctaText || "Shop Now",
-        href: btn.href || section.ctaLink || "/products"
-      };
-      continue;
-    }
-    // Convert color fields to hex
-    if (["backgroundColor", "titleColor", "subtitleColor", "descriptionColor", "primaryColor", "secondaryColor"].includes(key)) {
-      conformed[key] = toHexColor(section[key]);
-      continue;
-    }
-    // Copy over if exists, else set undefined
-    conformed[key] = section[key] !== undefined ? section[key] : undefined;
+// Standardized button migration function
+function migrateButtons(section: UnifiedSection): Partial<HasButtons> {
+  const result: Partial<HasButtons> = {};
+  
+  // If section already has primaryButton, use it, otherwise migrate from CTA
+  if (section.primaryButton) {
+    result.primaryButton = { ...section.primaryButton };
+  } else if (section.ctaText || section.ctaLink) {
+    result.primaryButton = {
+      text: section.ctaText || "Shop Now",
+      href: section.ctaLink || "/products"
+    };
   }
+  
+  // Preserve secondaryButton if it exists
+  if (section.secondaryButton) {
+    result.secondaryButton = { ...section.secondaryButton };
+  }
+  
+  return result;
+}
+
+// Standardized color migration function
+function migrateColors(section: UnifiedSection): Partial<HasColors> {
+  const colorFields: (keyof HasColors)[] = [
+    'backgroundColor', 'textColor', 'titleColor', 'subtitleColor', 
+    'descriptionColor', 'primaryColor', 'secondaryColor'
+  ];
+  
+  const result: Partial<HasColors> = {};
+  
+  for (const field of colorFields) {
+    if (section[field]) {
+      result[field] = toHexColor(section[field]);
+    }
+  }
+  
+  return result;
+}
+
+// Robust, standardized conformSectionData function
+export function conformSectionData<T extends Section>(section: T, sectionProps: Record<string, string>): T {
+  const unifiedSection = section as UnifiedSection;
+  const conformed = { ...section } as T;
+  const conformedUnified = conformed as UnifiedSection;
+  
+  for (const key in sectionProps) {
+    switch (key) {
+      case 'primaryButton':
+      case 'secondaryButton': {
+        const migratedButtons = migrateButtons(unifiedSection);
+        Object.assign(conformedUnified, migratedButtons);
+        break;
+      }
+      
+      case 'backgroundColor':
+      case 'textColor':
+      case 'titleColor':
+      case 'subtitleColor':
+      case 'descriptionColor':
+      case 'primaryColor':
+      case 'secondaryColor': {
+        const migratedColors = migrateColors(unifiedSection);
+        Object.assign(conformedUnified, migratedColors);
+        break;
+      }
+      
+             default: {
+         // Copy over any other properties that exist
+         const sectionRecord = section as unknown as Record<string, unknown>;
+         const conformedRecord = conformed as unknown as Record<string, unknown>;
+         if (sectionRecord[key] !== undefined) {
+           conformedRecord[key] = sectionRecord[key];
+         }
+       }
+    }
+  }
+  
   return conformed;
 } 

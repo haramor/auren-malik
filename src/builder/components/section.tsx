@@ -5,6 +5,7 @@ import { CategoryGridSectionComponent } from "@/builder/components/category-grid
 import { ProductDetailsSectionComponent } from "@/builder/components/product-details-section";
 import HeaderSectionComponent from "@/builder/components/sections/header-section";
 import FooterSectionComponent from "@/builder/components/sections/footer-section";
+import { SearchResultsSection } from "@/builder/components/search-results-section";
 
 type _Unused = unknown;
 
@@ -104,9 +105,25 @@ export function Section({
           />
         );
       case "header":
-        return <HeaderSectionComponent section={section} {...baseProps} />;
+        return (
+          <HeaderSectionComponent
+            section={section}
+            {...baseProps}
+            site={site}
+          />
+        );
       case "footer":
         return <FooterSectionComponent section={section} {...baseProps} />;
+      case "searchResults":
+        return (
+          <SearchResultsSection
+            {...section}
+            {...baseProps}
+            site={site}
+            primaryColor={primaryColor}
+            secondaryColor={secondaryColor}
+          />
+        );
       // Fashion theme cases
       case "fashionHeader":
         return <FashionHeader {...section} {...baseProps} />;

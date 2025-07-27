@@ -8,6 +8,8 @@ interface HeaderSectionProps {
   isPreview?: boolean;
   primaryColor?: string;
   secondaryColor?: string;
+  siteId?: string;
+  site?: { subdomain: string };
 }
 
 export default function HeaderSectionComponent({
@@ -15,6 +17,8 @@ export default function HeaderSectionComponent({
   isPreview = false,
   primaryColor,
   secondaryColor,
+  siteId,
+  site,
 }: HeaderSectionProps) {
   return (
     <Header
@@ -26,6 +30,8 @@ export default function HeaderSectionComponent({
       externalLinks={section.externalLinks}
       isSticky={section.isSticky}
       isPreview={isPreview}
+      siteId={siteId}
+      siteSubdomain={site?.subdomain}
       primaryColor={primaryColor}
       secondaryColor={secondaryColor}
     />

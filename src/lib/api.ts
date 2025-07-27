@@ -58,6 +58,19 @@ export interface UpdatePageData {
     isHomePage?: boolean
 }
 
+// Add or update this interface:
+export interface OrderItem {
+  id: string;
+  productName: string;
+  productDescription?: string | null;
+  productImages: string[];
+  unitAmount: number;
+  quantity: number;
+  totalAmount: number;
+  status: string; // New field for item status
+  sku?: string | null;
+}
+
 class BuilderAPI {
     private baseUrl = '/api/builder'
 
@@ -250,7 +263,9 @@ class BuilderAPI {
 
             if (isServer) {
                 // On server side, we need the full URL
-                baseUrl = `https://auren.co${this.baseUrl}`
+                // Use environment variable for the base URL, fallback to localhost for development
+                const serverBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000'
+                baseUrl = `${serverBaseUrl}${this.baseUrl}`
             }
 
             const url = `${baseUrl}?subdomain=${subdomain}`
@@ -367,6 +382,73 @@ class BuilderAPI {
         if (!response.ok) {
             throw new Error('Failed to fetch product categories')
         }
+        return response.json()
+    }
+
+    // Search API method
+    async searchProducts(options: {
+        query?: string
+        siteId?: string
+        subdomain?: string
+        category?: string
+        minPrice?: number
+        maxPrice?: number
+        featured?: boolean
+        available?: boolean
+        limit?: number
+        offset?: number
+        sortBy?: 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'oldest'
+        tags?: string[]
+    }): Promise<{
+        products: Product[]
+        pagination: {
+            total: number
+            totalPages: number
+            currentPage: number
+            limit: number
+            offset: number
+            hasNext: boolean
+            hasPrev: boolean
+        }
+        filters: {
+            categories: Array<{ name: string; count: number }>
+            priceRange: { min: number; max: number }
+        }
+        query: string
+        searchParams: {
+            siteId?: string
+            subdomain?: string
+            category?: string
+            minPrice?: number
+            maxPrice?: number
+            featured?: boolean
+            available?: boolean
+            sortBy?: string
+            tags?: string[]
+        }
+    }> {
+        const params = new URLSearchParams()
+
+        if (options.query) params.append('q', options.query)
+        if (options.siteId) params.append('siteId', options.siteId)
+        if (options.subdomain) params.append('subdomain', options.subdomain)
+        if (options.category) params.append('category', options.category)
+        if (options.minPrice !== undefined) params.append('minPrice', options.minPrice.toString())
+        if (options.maxPrice !== undefined) params.append('maxPrice', options.maxPrice.toString())
+        if (options.featured) params.append('featured', 'true')
+        if (options.available !== undefined) params.append('available', options.available.toString())
+        if (options.limit) params.append('limit', options.limit.toString())
+        if (options.offset) params.append('offset', options.offset.toString())
+        if (options.sortBy) params.append('sortBy', options.sortBy)
+        if (options.tags && options.tags.length > 0) params.append('tags', options.tags.join(','))
+
+        const url = `/api/search?${params.toString()}`
+        const response = await fetch(url)
+        
+        if (!response.ok) {
+            throw new Error('Failed to search products')
+        }
+        
         return response.json()
     }
 }

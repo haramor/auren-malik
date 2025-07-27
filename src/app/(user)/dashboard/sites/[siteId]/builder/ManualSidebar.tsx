@@ -18,7 +18,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { SectionEditor } from "@/builder/components/section-editor";
 import { Section, BuilderState } from "@/types/builder";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 // Sortable Section Item Component
 function SortableSectionItem({
@@ -153,9 +153,25 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
   const [pagesOpen, setPagesOpen] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState(true);
   const [showAddSectionDropdown, setShowAddSectionDropdown] = useState(false);
+
+  // Auto-collapse sections panel when edit section is open, expand when closed
+  useEffect(() => {
+    if (builderState.selectedSection) {
+      setSectionsOpen(false);
+    } else {
+      setSectionsOpen(true);
+    }
+  }, [builderState.selectedSection]);
   const pages = (builderState.site?.pages || [])
     .filter((p) => !!p && !!p.id)
     .filter((p, idx, arr) => arr.findIndex((pg) => pg.id === p.id) === idx);
+
+  // Collapse Page Sections when editing a section
+  React.useEffect(() => {
+    if (builderState.selectedSection) {
+      setSectionsOpen(false);
+    }
+  }, [builderState.selectedSection]);
 
   return (
     <div className="flex flex-col h-full">

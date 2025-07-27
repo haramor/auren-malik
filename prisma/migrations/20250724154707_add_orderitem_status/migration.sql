@@ -1,1 +1,2 @@
-prisma/migrations/20250724154707_add_orderitem_status/migration.sql
+-- AlterTable
+ALTER TABLE "OrderItem" ADD COLUMN     "status" "OrderStatus" NOT NULL DEFAULT 'PENDING';
