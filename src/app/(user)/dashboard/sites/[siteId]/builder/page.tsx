@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, use, useMemo } from "react";
 import { BuilderState } from "@/types/builder";
 import { Section as SectionComponent } from "@/builder/components/section";
+import SiteLayout from "@/components/SiteLayout";
 // import { SectionEditor } from "@/builder/components/section-editor";
 import {
   createSection,
@@ -227,16 +228,42 @@ export default function BuilderPage({ params }: BuilderPageProps) {
 
       const site = await builderAPI.getSite(siteId);
       // Deep clone sections of each page to avoid shared references (e.g., selectedProducts arrays)
-      // Also fix any duplicate section keys
+      // Also fix any duplicate section keys and ensure header/footer consistency
       if (site.pages && Array.isArray(site.pages)) {
-        site.pages = site.pages.map((page: Page) => ({
-          ...page,
-          sections: fixDuplicateKeys(
+        site.pages = site.pages.map((page: Page) => {
+          let sections = fixDuplicateKeys(
             (page.sections || []).map((sec: Section) =>
               JSON.parse(JSON.stringify(sec))
             )
-          ),
-        }));
+          );
+
+          // Ensure page has site's header and footer
+          if (site.header || site.footer) {
+            // Remove existing headers/footers
+            sections = sections.filter(
+              (section) =>
+                !section._type.includes("header") &&
+                !section._type.includes("Header") &&
+                !section._type.includes("footer") &&
+                !section._type.includes("Footer")
+            );
+
+            // Add site's header at the beginning
+            if (site.header) {
+              sections.unshift(site.header as Section);
+            }
+
+            // Add site's footer at the end
+            if (site.footer) {
+              sections.push(site.footer as Section);
+            }
+          }
+
+          return {
+            ...page,
+            sections,
+          };
+        });
       }
       // console.log("🔍 LOAD: Site fetched:", site.id);
       // console.log("🔍 LOAD: Site pages count:", site.pages?.length);
@@ -360,6 +387,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             draftState.site?.primaryColor || siteData.primaryColor || "",
           secondaryColor:
             draftState.site?.secondaryColor || siteData.secondaryColor || "",
+          siteHeader: draftState.site?.header || siteData.header,
+          siteFooter: draftState.site?.footer || siteData.footer,
         });
         setLastSavedState(draftSavedState);
       } else {
@@ -385,6 +414,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           siteTitle: siteData.title || "",
           primaryColor: siteData.primaryColor || "",
           secondaryColor: siteData.secondaryColor || "",
+          siteHeader: siteData.header,
+          siteFooter: siteData.footer,
         });
         setLastSavedState(initialSavedState);
       }
@@ -571,6 +602,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       siteTitle: builderState.site.title,
       primaryColor: builderState.site.primaryColor,
       secondaryColor: builderState.site.secondaryColor,
+      siteHeader: builderState.site.header,
+      siteFooter: builderState.site.footer,
     });
 
     const hasChanges = currentState !== lastSavedState;
@@ -582,6 +615,86 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   useEffect(() => {
     checkForChanges();
   }, [checkForChanges]);
+
+  // Helper function to extract header and footer sections
+  const extractHeaderFooterSections = (sections: Section[]) => {
+    const header = sections.find(
+      (section) =>
+        section._type.includes("header") || section._type.includes("Header")
+    );
+    const footer = sections.find(
+      (section) =>
+        section._type.includes("footer") || section._type.includes("Footer")
+    );
+    return { header, footer };
+  };
+
+  // Helper function to sync header/footer across all pages
+  const syncHeaderFooterToAllPages = async (
+    siteId: string,
+    header?: Section,
+    footer?: Section
+  ) => {
+    if (!builderState.site?.pages) return;
+
+    // Update all pages with the new header/footer
+    const updatePromises = builderState.site.pages.map(async (page) => {
+      const updatedSections = page.sections.map((section) => {
+        // Replace existing header with new header
+        if (
+          header &&
+          (section._type.includes("header") || section._type.includes("Header"))
+        ) {
+          return { ...header, _key: section._key }; // Keep the original key
+        }
+        // Replace existing footer with new footer
+        if (
+          footer &&
+          (section._type.includes("footer") || section._type.includes("Footer"))
+        ) {
+          return { ...footer, _key: section._key }; // Keep the original key
+        }
+        return section;
+      });
+
+      // If no header/footer exists but we have one to add, add it
+      const hasHeader = updatedSections.some(
+        (s) => s._type.includes("header") || s._type.includes("Header")
+      );
+      const hasFooter = updatedSections.some(
+        (s) => s._type.includes("footer") || s._type.includes("Footer")
+      );
+
+      if (header && !hasHeader) {
+        updatedSections.unshift(header); // Add header at the beginning
+      }
+      if (footer && !hasFooter) {
+        updatedSections.push(footer); // Add footer at the end
+      }
+
+      // Update the page if sections changed
+      if (JSON.stringify(updatedSections) !== JSON.stringify(page.sections)) {
+        try {
+          await builderAPI.updatePage(page.id, {
+            sections: updatedSections,
+            title: page.title,
+            slug: page.slug,
+            description: page.description,
+            seoTitle: page.seoTitle,
+            seoDescription: page.seoDescription,
+            isHomePage: page.isHomePage,
+          });
+        } catch (error) {
+          console.error(
+            `Failed to sync header/footer to page ${page.id}:`,
+            error
+          );
+        }
+      }
+    });
+
+    await Promise.all(updatePromises);
+  };
 
   const handleSave = async () => {
     if (!builderState.currentPage || !builderState.site) {
@@ -674,10 +787,17 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // Update site settings if they've changed
       let updatedSite;
       try {
+        // Extract header and footer from current page sections
+        const { header, footer } = extractHeaderFooterSections(
+          builderState.currentPage.sections
+        );
+
         const siteUpdateData = {
           title: builderState.site.title,
           primaryColor: builderState.site.primaryColor,
           secondaryColor: builderState.site.secondaryColor,
+          header: header || builderState.site.header, // Keep existing if no header found
+          footer: footer || builderState.site.footer, // Keep existing if no footer found
         };
 
         // console.log("Site update data:", siteUpdateData);
@@ -688,6 +808,16 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         );
         // console.log("✅ Site update successful:", siteResponse);
         updatedSite = siteResponse;
+
+        // Sync header/footer to all pages if they were updated
+        if (header || footer) {
+          // console.log("🔄 Syncing header/footer to all pages...");
+          await syncHeaderFooterToAllPages(
+            builderState.site.id,
+            header,
+            footer
+          );
+        }
       } catch (siteError) {
         console.error("❌ Site update failed:", siteError);
         throw new Error(
@@ -755,6 +885,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           updatedSite?.primaryColor || builderState.site?.primaryColor,
         secondaryColor:
           updatedSite?.secondaryColor || builderState.site?.secondaryColor,
+        siteHeader: updatedSite?.header || builderState.site?.header,
+        siteFooter: updatedSite?.footer || builderState.site?.footer,
       });
       setLastSavedState(newSavedState);
       setHasUnsavedChanges(false);
@@ -1100,40 +1232,57 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             <main className="flex-1 overflow-auto bg-gray-100 h-full">
               <div className="w-full h-full">
                 <div className="bg-white min-h-full shadow-lg">
-                  {builderState.currentPage?.sections.map((section, index) => (
-                    <SectionComponent
-                      key={`${section._key}_${index}`} // Use index as fallback for uniqueness
-                      section={section}
-                      isPreview={builderState.isPreviewMode}
-                      primaryColor={builderState.site?.primaryColor}
-                      secondaryColor={builderState.site?.secondaryColor}
-                      isSelected={builderState.selectedSection === section._key}
-                      onSelect={handleSectionSelect}
-                      siteId={builderState.site?.id}
-                    />
-                  ))}
+                  {builderState.site && (
+                    <SiteLayout site={builderState.site}>
+                      <div className="w-full">
+                        {builderState.currentPage?.sections
+                          .filter(
+                            (section) =>
+                              // Filter out header and footer sections since they're now handled by SiteLayout
+                              !section._type.includes("header") &&
+                              !section._type.includes("Header") &&
+                              !section._type.includes("footer") &&
+                              !section._type.includes("Footer")
+                          )
+                          .map((section, index) => (
+                            <SectionComponent
+                              key={`${section._key}_${index}`} // Use index as fallback for uniqueness
+                              section={section}
+                              isPreview={builderState.isPreviewMode}
+                              primaryColor={builderState.site?.primaryColor}
+                              secondaryColor={builderState.site?.secondaryColor}
+                              isSelected={
+                                builderState.selectedSection === section._key
+                              }
+                              onSelect={handleSectionSelect}
+                              siteId={builderState.site?.id}
+                            />
+                          ))}
 
-                  {/* Empty state */}
-                  {(!builderState.currentPage?.sections ||
-                    builderState.currentPage.sections.length === 0) && (
-                    <div className="flex items-center justify-center h-screen">
-                      <div className="text-center">
-                        <div className="text-6xl mb-4">🎨</div>
-                        <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                          Start Building Your Site
-                        </h2>
-                        <p className="text-gray-600 mb-6">
-                          Add sections from the sidebar to get started
-                        </p>
-                        <Button
-                          onClick={() => handleAddSection("hero")}
-                          className="flex items-center gap-2"
-                        >
-                          <Plus className="w-4 h-4" />
-                          Add Hero Section
-                        </Button>
+                        {/* Empty state */}
+                        {(!builderState.currentPage?.sections ||
+                          builderState.currentPage.sections.length === 0) && (
+                          <div className="flex items-center justify-center h-screen">
+                            <div className="text-center">
+                              <div className="text-6xl mb-4">🎨</div>
+                              <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                                Start Building Your Site
+                              </h2>
+                              <p className="text-gray-600 mb-6">
+                                Add sections from the sidebar to get started
+                              </p>
+                              <Button
+                                onClick={() => handleAddSection("hero")}
+                                className="flex items-center gap-2"
+                              >
+                                <Plus className="w-4 h-4" />
+                                Add Hero Section
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
+                    </SiteLayout>
                   )}
                 </div>
               </div>

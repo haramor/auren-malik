@@ -40,6 +40,32 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Subdomain already taken' }, { status: 409 })
         }
 
+        // Create the home page with template sections
+        let sections = getTemplateSections(template.id)
+
+        // If content is provided, hydrate the sections with it
+        if (content) {
+            sections = hydrateSectionsWithContent(sections, content)
+        }
+
+        // Extract header and footer for site-level storage
+        const defaultHeader = sections.find(section => 
+            section._type && (section._type.includes('header') || section._type.includes('Header'))
+        );
+        const defaultFooter = sections.find(section => 
+            section._type && (section._type.includes('footer') || section._type.includes('Footer'))
+        );
+
+        // Filter out header and footer from page sections since they're now global
+        const pageSections = sections.filter(section => 
+            !section._type || (
+                !section._type.includes('header') && 
+                !section._type.includes('Header') &&
+                !section._type.includes('footer') && 
+                !section._type.includes('Footer')
+            )
+        );
+
         // Create the site document using Prisma
         const createdSite = await db.site.create({
             data: {
@@ -50,17 +76,11 @@ export async function POST(request: NextRequest) {
                 description: `A beautiful ${template.name.toLowerCase()} website`,
                 primaryColor: '#000000',
                 secondaryColor: '#ffffff',
-                isPublished: false
+                isPublished: false,
+                header: defaultHeader,
+                footer: defaultFooter,
             }
         })
-
-        // Create the home page with template sections
-        let sections = getTemplateSections(template.id)
-
-        // If content is provided, hydrate the sections with it
-        if (content) {
-            sections = hydrateSectionsWithContent(sections, content)
-        }
 
         const createdPage = await db.page.create({
             data: {
@@ -69,7 +89,7 @@ export async function POST(request: NextRequest) {
                 slug: 'home',
                 description: createdSite.description,
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                sections: sections as any, // JSON field
+                sections: pageSections as any, // JSON field
                 seoTitle: createdSite.title,
                 seoDescription: createdSite.description,
                 isHomePage: true
@@ -83,7 +103,7 @@ export async function POST(request: NextRequest) {
         }
         
         await cacheSite(createdSite.id, siteWithPages)
-        await cacheSiteStructure(createdSite.id, sections)
+        await cacheSiteStructure(createdSite.id, pageSections)
         
         // Invalidate user sites cache if we have a user ID
         if (createdSite.userId && createdSite.userId !== 'demo-user') {

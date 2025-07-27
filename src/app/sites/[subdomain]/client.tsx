@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { Section as SectionComponent } from "@/builder/components/section";
+import SiteLayout from "@/components/SiteLayout";
 import {
   builderAPI,
   Site,
@@ -268,35 +269,44 @@ export default function SubdomainClient({
         />
       }
     >
-      <div className="min-h-screen bg-white">
+      <SiteLayout site={site}>
         <div className="w-full">
-          {homePage.sections.map((section: BuilderSection, index: number) => (
-            <ErrorBoundary
-              key={section._key || `section-${index}`}
-              fallback={
-                <div className="min-h-[200px] flex items-center justify-center bg-gray-50 border-l-4 border-yellow-400">
-                  <div className="text-center space-y-2">
-                    <div className="text-yellow-600 font-medium">
-                      Section Error
-                    </div>
-                    <div className="text-sm text-gray-600">
-                      Failed to render {section._type || "unknown"} section
+          {homePage.sections
+            .filter(
+              (section: BuilderSection) =>
+                // Filter out header and footer sections since they're now handled by SiteLayout
+                !section._type.includes("header") &&
+                !section._type.includes("Header") &&
+                !section._type.includes("footer") &&
+                !section._type.includes("Footer")
+            )
+            .map((section: BuilderSection, index: number) => (
+              <ErrorBoundary
+                key={section._key || `section-${index}`}
+                fallback={
+                  <div className="min-h-[200px] flex items-center justify-center bg-gray-50 border-l-4 border-yellow-400">
+                    <div className="text-center space-y-2">
+                      <div className="text-yellow-600 font-medium">
+                        Section Error
+                      </div>
+                      <div className="text-sm text-gray-600">
+                        Failed to render {section._type || "unknown"} section
+                      </div>
                     </div>
                   </div>
-                </div>
-              }
-            >
-              <SectionComponent
-                section={section}
-                isPreview={false}
-                primaryColor={site.primaryColor}
-                secondaryColor={site.secondaryColor}
-                siteId={site.id}
-                products={site.products}
-                site={{ subdomain: site.subdomain }}
-              />
-            </ErrorBoundary>
-          ))}
+                }
+              >
+                <SectionComponent
+                  section={section}
+                  isPreview={false}
+                  primaryColor={site.primaryColor}
+                  secondaryColor={site.secondaryColor}
+                  siteId={site.id}
+                  products={site.products}
+                  site={{ subdomain: site.subdomain }}
+                />
+              </ErrorBoundary>
+            ))}
         </div>
 
         {/* Debug info in development */}
@@ -306,9 +316,11 @@ export default function SubdomainClient({
             <div>Site: {site.title}</div>
             <div>Sections: {homePage.sections.length}</div>
             <div>Pages: {site.pages.length}</div>
+            <div>Header: {site.header ? "Yes" : "No"}</div>
+            <div>Footer: {site.footer ? "Yes" : "No"}</div>
           </div>
         )}
-      </div>
+      </SiteLayout>
     </ErrorBoundary>
   );
 }

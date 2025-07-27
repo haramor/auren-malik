@@ -209,6 +209,15 @@ export async function POST(request: NextRequest) {
         } else {
             // Create new site
             try {
+                // Get default sections for the template
+                const templateSections = createThemeSections(data.template || 'fashion');
+                const defaultHeader = templateSections.home.find(section => 
+                    section._type && (section._type.includes('header') || section._type.includes('Header'))
+                );
+                const defaultFooter = templateSections.home.find(section => 
+                    section._type && (section._type.includes('footer') || section._type.includes('Footer'))
+                );
+
                 const site = await db.site.create({
                     data: {
                         userId: session.user.id,
@@ -221,6 +230,8 @@ export async function POST(request: NextRequest) {
                         isPublished: false,
                         logo: data.logo,
                         customDomain: data.customDomain,
+                        header: defaultHeader,
+                        footer: defaultFooter,
                     }
                 })
 
@@ -229,13 +240,22 @@ export async function POST(request: NextRequest) {
                                  // Handle template-specific setup
                  if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist', 'drinks'].includes(site.template)) {
                      // Create default home page for e-commerce templates
+                     const homePageSections = createThemeSections(site.template).home.filter(section => 
+                         !section._type || (
+                             !section._type.includes('header') && 
+                             !section._type.includes('Header') &&
+                             !section._type.includes('footer') && 
+                             !section._type.includes('Footer')
+                         )
+                     );
+                     
                      const _homePage = await db.page.create({
                          data: {
                              siteId: site.id,
                              title: 'Home',
                              slug: 'home',
                              description: site.description || '',
-                             sections: createThemeSections(site.template).home,
+                             sections: homePageSections,
                              seoTitle: site.title,
                              seoDescription: site.description,
                              isHomePage: true,
@@ -244,13 +264,22 @@ export async function POST(request: NextRequest) {
                     //  console.log('Default home page created for e-commerce site', _homePage.id)
 
                      // Create default product page for e-commerce templates
+                     const productPageSections = createThemeSections(site.template).product.filter(section => 
+                         !section._type || (
+                             !section._type.includes('header') && 
+                             !section._type.includes('Header') &&
+                             !section._type.includes('footer') && 
+                             !section._type.includes('Footer')
+                         )
+                     );
+                     
                      const _productPage = await db.page.create({
                          data: {
                              siteId: site.id,
                              title: 'Products',
                              slug: 'products',
                              description: 'Browse our product collection',
-                             sections: createThemeSections(site.template).product,
+                             sections: productPageSections,
                              seoTitle: `${site.title} - Products`,
                              seoDescription: 'Browse our product collection',
                              isHomePage: false,
@@ -340,6 +369,8 @@ export async function PUT(request: NextRequest) {
                     logo: data.logo,
                     customDomain: data.customDomain,
                     productPageTemplate: data.productPageTemplate,
+                    header: data.header,
+                    footer: data.footer,
                 }
             })
 

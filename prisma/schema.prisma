@@ -86,6 +86,8 @@ model Site {
   isPublished          Boolean  @default(false)
   customDomain         String?
   productPageTemplate  Json?    // { sections: Section[] }
+  header               Json?    // Fixed header data for all pages
+  footer               Json?    // Fixed footer data for all pages
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
   

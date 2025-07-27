@@ -175,17 +175,30 @@ export async function createSiteWithProduct(
             subdomain = `${siteStructure.siteData.subdomain}-${attempts}`;
         }
 
+        const template = siteStructure.siteData.template || 'ecomm';
+        const { main: mainPageSections, products: productsPageSections } = buildSections(template, siteStructure);
+
+        // Extract header and footer for site-level storage
+        const defaultHeader = mainPageSections.find(section => 
+            section._type && (section._type.includes('header') || section._type.includes('Header'))
+        );
+        const defaultFooter = mainPageSections.find(section => 
+            section._type && (section._type.includes('footer') || section._type.includes('Footer'))
+        );
+
         // Create the site using Prisma
         const site = await db.site.create({
             data: {
                 userId,
                 subdomain,
-                template: siteStructure.siteData.template || 'ecomm',
+                template,
                 title: siteStructure.siteData.title,
                 description: siteStructure.siteData.description,
                 primaryColor: siteStructure.siteData.primaryColor,
                 secondaryColor: siteStructure.siteData.secondaryColor,
-                isPublished: true
+                isPublished: true,
+                header: defaultHeader,
+                footer: defaultFooter,
             }
         });
 
@@ -467,8 +480,23 @@ export async function createSiteWithProduct(
             }
         }
 
-        const template = siteStructure.siteData.template || 'ecomm';
-        const { main: mainPageSections, products: productsPageSections } = buildSections(template, siteStructure);
+        // Filter out header and footer from page sections since they're now global
+        const filteredMainPageSections = mainPageSections.filter(section => 
+            !section._type || (
+                !section._type.includes('header') && 
+                !section._type.includes('Header') &&
+                !section._type.includes('footer') && 
+                !section._type.includes('Footer')
+            )
+        );
+        const filteredProductsPageSections = productsPageSections.filter(section => 
+            !section._type || (
+                !section._type.includes('header') && 
+                !section._type.includes('Header') &&
+                !section._type.includes('footer') && 
+                !section._type.includes('Footer')
+            )
+        );
 
         // Create pages using Prisma
         const [_mainPage, _productsPage] = await Promise.all([
@@ -477,7 +505,7 @@ export async function createSiteWithProduct(
                     siteId: site.id,
                     title: 'Home',
                     slug: 'home',
-                    sections: JSON.parse(JSON.stringify(mainPageSections)),
+                    sections: JSON.parse(JSON.stringify(filteredMainPageSections)),
                     isHomePage: true,
                     seoTitle: siteStructure.siteData.title,
                     seoDescription: siteStructure.siteData.description
@@ -488,7 +516,7 @@ export async function createSiteWithProduct(
                     siteId: site.id,
                     title: 'Products',
                     slug: 'products',
-                    sections: JSON.parse(JSON.stringify(productsPageSections)),
+                    sections: JSON.parse(JSON.stringify(filteredProductsPageSections)),
                     isHomePage: false,
                     seoTitle: `${siteStructure.siteData.title} Products`,
                     seoDescription: `Browse all ${siteStructure.siteData.title} products`
@@ -558,7 +586,7 @@ export async function createSiteWithProduct(
         // Cache the site, product, and site structure
         await cacheSite(site.id, site);
         await cacheProduct(product.id, product);
-        await cacheSiteStructure(site.id, mainPageSections);
+        await cacheSiteStructure(site.id, filteredMainPageSections);
         
         // Invalidate user sites cache
         await invalidateUserSitesCache(userId);

@@ -44,6 +44,8 @@ export interface Site {
     productPageTemplate?: {
         sections: Section[]
     }
+    header?: HeaderSection | FashionHeaderSection | SkincareHeaderSection | FitnessHeaderSection | PerformanceHeaderSection | TaviHeaderSection | MinimalistHeaderSection | DrinksHeaderSection // Fixed header data for all pages
+    footer?: FooterSection | FashionFooterSection | SkincareFooterSection | FitnessFooterSection | PerformanceFooterSection | TaviFooterSection | MinimalistFooterSection | DrinksFooterSection // Fixed footer data for all pages
     createdAt: string
     updatedAt: string
 }
