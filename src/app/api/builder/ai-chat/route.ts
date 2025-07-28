@@ -117,9 +117,14 @@ export async function POST(request: NextRequest) {
     console.log('🔍 AI Context - Current Page Sections:', Array.isArray(currentPage.sections) ? currentPage.sections.length : 0);
     
     if (site.header && typeof site.header === 'object' && site.header !== null) {
-      const header = site.header as any;
-      console.log('🔍 AI Context - Header showSearch:', header.showSearch);
-      console.log('🔍 AI Context - Header categories:', header.categories?.map((c: any) => c.name));
+      // Type guard to check if header has showSearch property
+      const header = site.header as Record<string, unknown>;
+      const hasShowSearch = 'showSearch' in header;
+      const hasCategories = 'categories' in header;
+      
+      console.log('🔍 AI Context - Header showSearch:', hasShowSearch ? (header.showSearch as boolean) : 'N/A');
+      console.log('🔍 AI Context - Header categories:', hasCategories ? 
+        (header.categories as Array<{ name: string }>)?.map(c => c.name) : 'N/A');
     }
     
     const pageContext = {

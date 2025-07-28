@@ -5,6 +5,45 @@
 import { templateComponentsData } from './template-components-data.generated';
 import { templateComponentsContext, templateComponentsCompact } from './template-components-context.generated';
 
+// Type definitions for the generated data structure
+interface ComponentData {
+  fileName: string;
+  filePath: string;
+  content: string;
+  size: number;
+  lines: number;
+}
+
+interface ThemeData {
+  themeName: string;
+  themePath: string;
+  components: Record<string, ComponentData>;
+}
+
+interface TemplateComponentsData {
+  timestamp: string;
+  totalThemes: number;
+  themes: Record<string, ThemeData>;
+  summary: {
+    totalFiles: number;
+    totalLines: number;
+    totalSize: number;
+  };
+}
+
+interface ComponentMatch {
+  theme: string;
+  component: string;
+  filePath: string;
+  matches: RegExpMatchArray;
+  lineCount: number;
+}
+
+interface ThemeInfo {
+  path: string;
+  components: string[];
+}
+
 /**
  * Load template components context data
  * @param type - 'json', 'full', or 'compact'
@@ -32,9 +71,9 @@ export function loadTemplateContext(type: 'json' | 'full' | 'compact' = 'json') 
  * @param componentName - Component name (e.g., 'header', 'footer')
  * @returns Component data or null if not found
  */
-export function getComponentSource(themeName: string, componentName: string) {
+export function getComponentSource(themeName: string, componentName: string): ComponentData | null {
   try {
-    const data = templateComponentsData as any;
+    const data = templateComponentsData as TemplateComponentsData;
     const theme = data.themes[themeName];
     
     if (!theme) {
@@ -59,12 +98,12 @@ export function getComponentSource(themeName: string, componentName: string) {
  * Get all available themes and their components
  * @returns Object with theme names as keys and their components as values
  */
-export function getAvailableThemes() {
+export function getAvailableThemes(): Record<string, ThemeInfo> {
   try {
-    const data = templateComponentsData as any;
-    const themes: Record<string, any> = {};
+    const data = templateComponentsData as TemplateComponentsData;
+    const themes: Record<string, ThemeInfo> = {};
     
-    Object.entries(data.themes).forEach(([themeName, theme]: [string, any]) => {
+    Object.entries(data.themes).forEach(([themeName, theme]) => {
       themes[themeName] = {
         path: theme.themePath,
         components: Object.keys(theme.components)
@@ -84,16 +123,16 @@ export function getAvailableThemes() {
  * @param themeName - Optional theme name to limit search
  * @returns Array of matches with file info
  */
-export function searchInComponents(pattern: string, themeName?: string) {
+export function searchInComponents(pattern: string, themeName?: string): ComponentMatch[] {
   try {
-    const data = templateComponentsData as any;
-    const matches: any[] = [];
+    const data = templateComponentsData as TemplateComponentsData;
+    const matches: ComponentMatch[] = [];
     const regex = new RegExp(pattern, 'gi');
     
-    Object.entries(data.themes).forEach(([theme, themeData]: [string, any]) => {
+    Object.entries(data.themes).forEach(([theme, themeData]) => {
       if (themeName && theme !== themeName) return;
       
-      Object.entries(themeData.components).forEach(([componentName, component]: [string, any]) => {
+      Object.entries(themeData.components).forEach(([componentName, component]) => {
         const componentMatches = component.content.match(regex);
         if (componentMatches) {
           matches.push({
@@ -146,9 +185,9 @@ export function getComponentSignature(themeName: string, componentName: string) 
  * Generate a summary of all available components
  * @returns Formatted summary
  */
-export function generateComponentsSummary() {
+export function generateComponentsSummary(): string {
   try {
-    const data = templateComponentsData as any;
+    const data = templateComponentsData as TemplateComponentsData;
     let summary = `# Template Components Summary\n\n`;
     summary += `Generated on: ${data.timestamp}\n`;
     summary += `Total Themes: ${data.totalThemes}\n`;
@@ -158,11 +197,11 @@ export function generateComponentsSummary() {
     
     summary += `## Available Components by Theme\n\n`;
     
-    Object.entries(data.themes).forEach(([themeName, theme]: [string, any]) => {
+    Object.entries(data.themes).forEach(([themeName, theme]) => {
       summary += `### ${themeName.charAt(0).toUpperCase() + themeName.slice(1)} Theme\n`;
       summary += `Path: ${theme.themePath}\n\n`;
       
-      Object.entries(theme.components).forEach(([componentName, component]: [string, any]) => {
+      Object.entries(theme.components).forEach(([componentName, component]) => {
         summary += `- **${componentName}.tsx** (${component.lines} lines, ${(component.size / 1024).toFixed(2)} KB)\n`;
       });
       summary += '\n';

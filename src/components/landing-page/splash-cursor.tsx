@@ -147,13 +147,21 @@ export default function SplashCursor({
 
       gl.clearColor(0, 0, 0, 1);
 
+      // Type for WebGL extension with HALF_FLOAT_OES
+      interface HalfFloatExtension {
+        HALF_FLOAT_OES: number;
+      }
+
       const halfFloatTexType = isWebGL2
         ? (gl as WebGL2RenderingContext).HALF_FLOAT
-        : (halfFloat && (halfFloat as any).HALF_FLOAT_OES) || 0;
+        : (halfFloat && (halfFloat as HalfFloatExtension).HALF_FLOAT_OES) || 0;
 
-      let formatRGBA: any;
-      let formatRG: any;
-      let formatR: any;
+      // Type for format objects returned by getSupportedFormat
+      type FormatObject = { internalFormat: number; format: number } | null;
+
+      let formatRGBA: FormatObject;
+      let formatRG: FormatObject;
+      let formatR: FormatObject;
 
       if (isWebGL2) {
         formatRGBA = getSupportedFormat(
@@ -891,6 +899,12 @@ export default function SplashCursor({
       const r = ext.formatR;
       const filtering = ext.supportLinearFiltering ? gl.LINEAR : gl.NEAREST;
       gl.disable(gl.BLEND);
+
+      // Check if format objects are available
+      if (!rgba || !rg || !r) {
+        console.error("Required WebGL formats not supported");
+        return;
+      }
 
       if (!dye) {
         dye = createDoubleFBO(

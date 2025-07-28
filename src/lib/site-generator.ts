@@ -7,7 +7,25 @@ import {
     cacheProduct,
     invalidateUserSitesCache
 } from '@/lib/cache';
-import type { Section } from '@/types/builder';
+import type { 
+    Section,
+    HeaderSection,
+    FooterSection,
+    FashionHeaderSection,
+    FashionFooterSection,
+    SkincareHeaderSection,
+    SkincareFooterSection,
+    FitnessHeaderSection,
+    FitnessFooterSection,
+    PerformanceHeaderSection,
+    PerformanceFooterSection,
+    TaviHeaderSection,
+    TaviFooterSection,
+    MinimalistHeaderSection,
+    MinimalistFooterSection,
+    DrinksHeaderSection,
+    DrinksFooterSection
+} from '@/types/builder';
 
 export interface SiteStructure {
     siteData: {
@@ -186,6 +204,32 @@ export async function createSiteWithProduct(
             section._type && (section._type.includes('footer') || section._type.includes('Footer'))
         );
 
+        // Type guard to check if a section is a header section
+        function isHeaderSection(section: Section | undefined): section is HeaderSection | FashionHeaderSection | SkincareHeaderSection | FitnessHeaderSection | PerformanceHeaderSection | TaviHeaderSection | MinimalistHeaderSection | DrinksHeaderSection {
+            if (!section) return false;
+            return section._type === 'header' || 
+                   section._type === 'fashionHeader' || 
+                   section._type === 'skincareHeader' || 
+                   section._type === 'fitnessHeader' || 
+                   section._type === 'performanceHeader' || 
+                   section._type === 'taviHeader' || 
+                   section._type === 'minimalistHeader' || 
+                   section._type === 'drinksHeader';
+        }
+
+        // Type guard to check if a section is a footer section
+        function isFooterSection(section: Section | undefined): section is FooterSection | FashionFooterSection | SkincareFooterSection | FitnessFooterSection | PerformanceFooterSection | TaviFooterSection | MinimalistFooterSection | DrinksFooterSection {
+            if (!section) return false;
+            return section._type === 'footer' || 
+                   section._type === 'fashionFooter' || 
+                   section._type === 'skincareFooter' || 
+                   section._type === 'fitnessFooter' || 
+                   section._type === 'performanceFooter' || 
+                   section._type === 'taviFooter' || 
+                   section._type === 'minimalistFooter' || 
+                   section._type === 'drinksFooter';
+        }
+
         // Create the site using Prisma
         const site = await db.site.create({
             data: {
@@ -197,8 +241,8 @@ export async function createSiteWithProduct(
                 primaryColor: siteStructure.siteData.primaryColor,
                 secondaryColor: siteStructure.siteData.secondaryColor,
                 isPublished: true,
-                header: defaultHeader as unknown as any,
-                footer: defaultFooter as unknown as any,
+                header: isHeaderSection(defaultHeader) ? JSON.parse(JSON.stringify(defaultHeader)) : undefined,
+                footer: isFooterSection(defaultFooter) ? JSON.parse(JSON.stringify(defaultFooter)) : undefined,
             }
         });
 
