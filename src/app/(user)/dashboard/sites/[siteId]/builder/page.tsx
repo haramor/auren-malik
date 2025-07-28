@@ -51,7 +51,27 @@ import {
 } from "@dnd-kit/sortable";
 // import { useSortable } from "@dnd-kit/sortable";
 // import { CSS } from "@dnd-kit/utilities";
-import { Page, Section } from "@/types/builder";
+import {
+  Page,
+  Section,
+  HeaderSection,
+  FooterSection,
+  FashionHeaderSection,
+  FashionFooterSection,
+  SkincareHeaderSection,
+  SkincareFooterSection,
+  FitnessHeaderSection,
+  FitnessFooterSection,
+  PerformanceHeaderSection,
+  PerformanceFooterSection,
+  TaviHeaderSection,
+  TaviFooterSection,
+  MinimalistHeaderSection,
+  MinimalistFooterSection,
+  DrinksHeaderSection,
+  DrinksFooterSection,
+} from "@/types/builder";
+import { Product } from "@/lib/api";
 import ManualSidebar from "./ManualSidebar";
 import AISidebar from "./AISidebar";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -62,7 +82,18 @@ type ExtendedSite = {
   id: string;
   userId: string;
   subdomain: string;
-  template: string;
+  template:
+    | "portfolio"
+    | "blog"
+    | "business"
+    | "ecomm"
+    | "fashion"
+    | "skincare"
+    | "fitness"
+    | "performance"
+    | "tavi"
+    | "minimalist"
+    | "drinks";
   title: string;
   description?: string;
   logo?: { src: string; alt: string };
@@ -72,13 +103,39 @@ type ExtendedSite = {
   pageCount?: number;
   isPublished: boolean;
   customDomain?: string;
-  products?: unknown[];
-  productPageSettings?: unknown;
+  products?: Product[];
+  productPageSettings?: {
+    theme: "minimal" | "modern" | "classic" | "bold";
+    backgroundColor: string;
+    headerStyle: "simple" | "with-logo" | "branded";
+    buttonStyle: "rounded" | "square" | "pill";
+    showRatings: boolean;
+    showReviews: boolean;
+    showSpecs: boolean;
+    showRelatedProducts: boolean;
+    layout: "side-by-side" | "stacked" | "full-width";
+  };
   productPageTemplate?: { sections: Section[] };
   createdAt: string;
   updatedAt: string;
-  header?: Section;
-  footer?: Section;
+  header?:
+    | HeaderSection
+    | FashionHeaderSection
+    | SkincareHeaderSection
+    | FitnessHeaderSection
+    | PerformanceHeaderSection
+    | TaviHeaderSection
+    | MinimalistHeaderSection
+    | DrinksHeaderSection;
+  footer?:
+    | FooterSection
+    | FashionFooterSection
+    | SkincareFooterSection
+    | FitnessFooterSection
+    | PerformanceFooterSection
+    | TaviFooterSection
+    | MinimalistFooterSection
+    | DrinksFooterSection;
 };
 
 interface BuilderPageProps {
@@ -263,27 +320,14 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             )
           );
 
-          // Ensure page has site's header and footer
-          if (site.header || site.footer) {
-            // Remove existing headers/footers
-            sections = sections.filter(
-              (section) =>
-                !section._type.includes("header") &&
-                !section._type.includes("Header") &&
-                !section._type.includes("footer") &&
-                !section._type.includes("Footer")
-            );
-
-            // Add site's header at the beginning
-            if (site.header) {
-              sections.unshift(site.header as Section);
-            }
-
-            // Add site's footer at the end
-            if (site.footer) {
-              sections.push(site.footer as Section);
-            }
-          }
+          // Remove any header/footer sections from page data since they're site-level only
+          sections = sections.filter(
+            (section) =>
+              !section._type.includes("header") &&
+              !section._type.includes("Header") &&
+              !section._type.includes("footer") &&
+              !section._type.includes("Footer")
+          );
 
           return {
             ...page,
@@ -309,66 +353,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         site.pages?.find((p) => p.isHomePage) ||
         site.pages?.[0];
 
-      // For home page, merge site-level headers/footers with page sections
-      if (currentPage?.isHomePage && (site.header || site.footer)) {
-        // Helper functions to check section types
-        const isHeaderSection = (section: Section) => {
-          return (
-            section._type === "header" ||
-            section._type === "fashionHeader" ||
-            section._type === "skincareHeader" ||
-            section._type === "fitnessHeader" ||
-            section._type === "performanceHeader" ||
-            section._type === "taviHeader" ||
-            section._type === "minimalistHeader" ||
-            section._type === "drinksHeader"
-          );
-        };
-
-        const isFooterSection = (section: Section) => {
-          return (
-            section._type === "footer" ||
-            section._type === "fashionFooter" ||
-            section._type === "skincareFooter" ||
-            section._type === "fitnessFooter" ||
-            section._type === "performanceFooter" ||
-            section._type === "taviFooter" ||
-            section._type === "minimalistFooter" ||
-            section._type === "drinksFooter"
-          );
-        };
-
-        // Build sections array with site-level header/footer
-        const sections: Section[] = [];
-
-        // Add site-level header if it exists
-        if (site.header) {
-          sections.push({
-            ...site.header,
-            _key: "site-header",
-          } as Section);
-        }
-
-        // Add page sections (excluding any remaining header/footer sections)
-        const contentSections = (currentPage.sections || []).filter(
-          (section) => !isHeaderSection(section) && !isFooterSection(section)
-        );
-        sections.push(...contentSections);
-
-        // Add site-level footer if it exists
-        if (site.footer) {
-          sections.push({
-            ...site.footer,
-            _key: "site-footer",
-          } as Section);
-        }
-
-        // Update the current page with merged sections
-        currentPage = {
-          ...currentPage,
-          sections: sections,
-        };
-      }
+      // No longer need to merge site-level headers/footers since they're handled by SiteLayout
       // console.log(
       //   "🔍 LOAD: Current page selected:",
       //   currentPage?.id,
@@ -706,7 +691,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     checkForChanges();
   }, [checkForChanges]);
 
-  // Helper function to extract header and footer sections
+  // Helper function to extract header and footer sections (for site-level only)
   const extractHeaderFooterSections = (sections: Section[]) => {
     const header = sections.find(
       (section) =>
@@ -719,72 +704,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     return { header, footer };
   };
 
-  // Helper function to sync header/footer across all pages
-  const syncHeaderFooterToAllPages = async (
-    siteId: string,
-    header?: Section,
-    footer?: Section
-  ) => {
-    if (!builderState.site?.pages) return;
-
-    // Update all pages with the new header/footer
-    const updatePromises = builderState.site.pages.map(async (page) => {
-      const updatedSections = page.sections.map((section) => {
-        // Replace existing header with new header
-        if (
-          header &&
-          (section._type.includes("header") || section._type.includes("Header"))
-        ) {
-          return { ...header, _key: section._key }; // Keep the original key
-        }
-        // Replace existing footer with new footer
-        if (
-          footer &&
-          (section._type.includes("footer") || section._type.includes("Footer"))
-        ) {
-          return { ...footer, _key: section._key }; // Keep the original key
-        }
-        return section;
-      });
-
-      // If no header/footer exists but we have one to add, add it
-      const hasHeader = updatedSections.some(
-        (s) => s._type.includes("header") || s._type.includes("Header")
-      );
-      const hasFooter = updatedSections.some(
-        (s) => s._type.includes("footer") || s._type.includes("Footer")
-      );
-
-      if (header && !hasHeader) {
-        updatedSections.unshift(header); // Add header at the beginning
-      }
-      if (footer && !hasFooter) {
-        updatedSections.push(footer); // Add footer at the end
-      }
-
-      // Update the page if sections changed
-      if (JSON.stringify(updatedSections) !== JSON.stringify(page.sections)) {
-        try {
-          await builderAPI.updatePage(page.id, {
-            sections: updatedSections,
-            title: page.title,
-            slug: page.slug,
-            description: page.description,
-            seoTitle: page.seoTitle,
-            seoDescription: page.seoDescription,
-            isHomePage: page.isHomePage,
-          });
-        } catch (error) {
-          console.error(
-            `Failed to sync header/footer to page ${page.id}:`,
-            error
-          );
-        }
-      }
-    });
-
-    await Promise.all(updatePromises);
-  };
+  // Helper function to sync header/footer across all pages (no longer needed - site-level only)
+  // Removed unused function to resolve linting errors
 
   const handleSave = async () => {
     if (!builderState.currentPage || !builderState.site) {
@@ -836,62 +757,11 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // });
       // });
 
-      // Helper functions to check section types
-      const isHeaderSection = (section: Section) => {
-        return (
-          section._type === "header" ||
-          section._type === "fashionHeader" ||
-          section._type === "skincareHeader" ||
-          section._type === "fitnessHeader" ||
-          section._type === "performanceHeader" ||
-          section._type === "taviHeader" ||
-          section._type === "minimalistHeader" ||
-          section._type === "drinksHeader"
-        );
-      };
-
-      const isFooterSection = (section: Section) => {
-        return (
-          section._type === "footer" ||
-          section._type === "fashionFooter" ||
-          section._type === "skincareFooter" ||
-          section._type === "fitnessFooter" ||
-          section._type === "performanceFooter" ||
-          section._type === "taviFooter" ||
-          section._type === "minimalistFooter" ||
-          section._type === "drinksFooter"
-        );
-      };
-
       // Update the current page
       let updatedPage;
       try {
-        // For home page, handle site-level headers/footers
-        let pageSections = builderState.currentPage.sections;
-        let siteHeader = null;
-        let siteFooter = null;
-
-        if (builderState.currentPage.isHomePage) {
-          // Extract header and footer sections
-          const headerSection =
-            builderState.currentPage.sections.find(isHeaderSection);
-          const footerSection =
-            builderState.currentPage.sections.find(isFooterSection);
-
-          // Update site-level header/footer if they exist
-          if (headerSection || footerSection) {
-            siteHeader = headerSection || null;
-            siteFooter = footerSection || null;
-          }
-
-          // Remove header/footer sections from page sections
-          pageSections = builderState.currentPage.sections.filter(
-            (section) => !isHeaderSection(section) && !isFooterSection(section)
-          );
-        }
-
         const pageUpdateData = {
-          sections: pageSections,
+          sections: builderState.currentPage.sections,
           title: builderState.currentPage.title,
           slug:
             typeof builderState.currentPage.slug === "string"
@@ -916,14 +786,6 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         //   pageResponse.sections?.length
         // );
         updatedPage = pageResponse;
-
-        // Update site-level header/footer if needed
-        if (builderState.currentPage.isHomePage && (siteHeader || siteFooter)) {
-          await builderAPI.updateSite(builderState.site.id, {
-            header: siteHeader || undefined,
-            footer: siteFooter || undefined,
-          });
-        }
       } catch (pageError) {
         console.error("❌ Page update failed:", pageError);
         throw new Error(
@@ -941,13 +803,58 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           builderState.currentPage.sections
         );
 
-        const siteUpdateData = {
+        console.log(
+          "🔍 SAVE DEBUG: Current page sections:",
+          builderState.currentPage.sections.map((s) => s._type)
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Extracted header:",
+          header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Extracted footer:",
+          footer ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Current site header:",
+          builderState.site.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Current site footer:",
+          builderState.site.footer ? "EXISTS" : "NOT FOUND"
+        );
+
+        const siteUpdateData: {
+          title: string;
+          primaryColor: string;
+          secondaryColor: string;
+          header?: Section;
+          footer?: Section;
+        } = {
           title: builderState.site.title,
           primaryColor: builderState.site.primaryColor,
           secondaryColor: builderState.site.secondaryColor,
-          header: header || builderState.site.header, // Keep existing if no header found
-          footer: footer || builderState.site.footer, // Keep existing if no footer found
         };
+
+        // Always include current site-level header/footer in the save request
+        // This ensures custom changes to site-level header/footer are preserved
+        if (builderState.site.header) {
+          siteUpdateData.header = builderState.site.header;
+          console.log(
+            "🔍 SAVE DEBUG: Will update site header with current state"
+          );
+        }
+        if (builderState.site.footer) {
+          siteUpdateData.footer = builderState.site.footer;
+          console.log(
+            "🔍 SAVE DEBUG: Will update site footer with current state"
+          );
+        }
+
+        console.log(
+          "🔍 SAVE DEBUG: Site update data being sent:",
+          JSON.stringify(siteUpdateData, null, 2)
+        );
 
         // console.log("Site update data:", siteUpdateData);
 
@@ -955,18 +862,13 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           builderState.site.id,
           siteUpdateData
         );
-        // console.log("✅ Site update successful:", siteResponse);
+        console.log(
+          "🔍 SAVE DEBUG: Site update response:",
+          JSON.stringify(siteResponse, null, 2)
+        );
         updatedSite = siteResponse;
 
-        // Sync header/footer to all pages if they were updated
-        if (header || footer) {
-          // console.log("🔄 Syncing header/footer to all pages...");
-          await syncHeaderFooterToAllPages(
-            builderState.site.id,
-            header,
-            footer
-          );
-        }
+        // No longer need to sync since headers/footers are site-level only
       } catch (siteError) {
         console.error("❌ Site update failed:", siteError);
         throw new Error(
@@ -980,6 +882,24 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // console.log("🔄 Updating state with API responses...");
       // console.log("Updated site from API:", updatedSite);
       // console.log("Updated page from API:", updatedPage);
+
+      console.log(
+        "🔍 SAVE DEBUG: About to update builder state with site data"
+      );
+      console.log(
+        "🔍 SAVE DEBUG: Updated site from API:",
+        updatedSite ? "EXISTS" : "NOT FOUND"
+      );
+      if (updatedSite) {
+        console.log(
+          "🔍 SAVE DEBUG: Updated site header:",
+          updatedSite.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Updated site footer:",
+          updatedSite.footer ? "EXISTS" : "NOT FOUND"
+        );
+      }
 
       setBuilderState((prevState) => {
         // Merge the updated page into the pages array
@@ -999,7 +919,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           }
         }
 
-        return {
+        const newState = {
           ...prevState,
           site: updatedSite
             ? { ...updatedSite, pages: updatedPages }
@@ -1008,6 +928,17 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             : prevState.site,
           currentPage: updatedPage || prevState.currentPage,
         };
+
+        console.log(
+          "🔍 SAVE DEBUG: New builder state site header:",
+          newState.site?.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: New builder state site footer:",
+          newState.site?.footer ? "EXISTS" : "NOT FOUND"
+        );
+
+        return newState;
       });
 
       // Show success feedback
@@ -1386,12 +1317,28 @@ export default function BuilderPage({ params }: BuilderPageProps) {
               <div className="w-full h-full">
                 <div className="bg-white min-h-full shadow-lg">
                   {builderState.site && (
-                    <SiteLayout site={builderState.site as any}>
+                    <SiteLayout
+                      site={builderState.site as ExtendedSite}
+                      onHeaderClick={() => {
+                        setSidebarMode("manual");
+                        setBuilderState({
+                          ...builderState,
+                          selectedSection: "site-header",
+                        });
+                      }}
+                      onFooterClick={() => {
+                        setSidebarMode("manual");
+                        setBuilderState({
+                          ...builderState,
+                          selectedSection: "site-footer",
+                        });
+                      }}
+                    >
                       <div className="w-full">
                         {builderState.currentPage?.sections
                           .filter(
                             (section) =>
-                              // Filter out header and footer sections since they're now handled by SiteLayout
+                              // Always filter out header/footer since they're handled by SiteLayout
                               !section._type.includes("header") &&
                               !section._type.includes("Header") &&
                               !section._type.includes("footer") &&

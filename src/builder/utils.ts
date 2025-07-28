@@ -634,7 +634,7 @@ export const templates: Template[] = [
         name: 'E-commerce (Generic)',
         description: 'Perfect for online stores with standard styling',
         preview: '/templates/ecommerce-preview.jpg',
-        sections: ['header', 'ecommerceHero', 'productGrid', 'footer'],
+        sections: ['ecommerceHero', 'productGrid'],
         defaultSections: [] // Will be generated on demand
     },
     {
@@ -642,7 +642,7 @@ export const templates: Template[] = [
         name: 'Fashion Store',
         description: 'Luxury fashion styling with bold black and pink design',
         preview: '/templates/fashion-preview.jpg',
-        sections: ['fashionHeader', 'fashionEcommerceHero', 'fashionProductGrid', 'fashionFooter'],
+        sections: ['fashionEcommerceHero', 'fashionProductGrid'],
         defaultSections: [] // Will be generated on demand
     },
     {
@@ -650,7 +650,7 @@ export const templates: Template[] = [
         name: 'Beauty & Wellness',
         description: 'Clean, natural styling for skincare and wellness brands',
         preview: '/templates/skincare-preview.jpg',
-        sections: ['skincareHeader', 'skincareEcommerceHero', 'skincareProductGrid', 'skincareFooter'],
+        sections: ['skincareEcommerceHero', 'skincareProductGrid'],
         defaultSections: [] // Will be generated on demand
     },
 
@@ -659,7 +659,7 @@ export const templates: Template[] = [
         name: 'Fitness Store',
         description: 'Energetic, bold design for fitness brands and stores',
         preview: '/templates/fitness-preview.jpg',
-        sections: ['fitnessHeader', 'fitnessEcommerceHero', 'fitnessProductGrid', 'fitnessFooter'],
+        sections: ['fitnessEcommerceHero', 'fitnessProductGrid'],
         defaultSections: [] // Will be generated on demand
     },
     {
@@ -667,7 +667,7 @@ export const templates: Template[] = [
         name: 'Performance',
         description: 'Athletic performance styling with bold black and white design for high-performance brands',
         preview: '/templates/performance-preview.jpg',
-        sections: ['performanceHeader', 'performanceEcommerceHero', 'performanceProductGrid', 'performanceFooter'],
+        sections: ['performanceEcommerceHero', 'performanceProductGrid'],
         defaultSections: [] // Will be generated on demand
     },
     {
@@ -675,7 +675,7 @@ export const templates: Template[] = [
         name: 'Tavi',
         description: 'Soft, feminine aesthetic with cool pink tones and elegant typography for modern fashion brands',
         preview: '/templates/tavi-preview.jpg',
-        sections: ['taviHeader', 'taviEcommerceHero', 'taviProductGrid', 'taviFooter'],
+        sections: ['taviEcommerceHero', 'taviProductGrid'],
         defaultSections: [] // Will be generated on demand
     },
     {
@@ -683,7 +683,7 @@ export const templates: Template[] = [
         name: 'Minimalist',
         description: 'Clean, minimalist design with neutral colors and elegant typography inspired by Squarespace aesthetic',
         preview: '/templates/minimalist-preview.jpg',
-        sections: ['minimalistHeader', 'minimalistEcommerceHero', 'minimalistProductGrid', 'minimalistFooter'],
+        sections: ['minimalistEcommerceHero', 'minimalistProductGrid'],
         defaultSections: [] // Will be generated on demand
     },
     {
@@ -691,7 +691,7 @@ export const templates: Template[] = [
         name: 'Drinks & Beverages',
         description: 'Energetic, vibrant design perfect for beverage brands with bold colors and dynamic styling',
         preview: '/templates/drinks-preview.jpg',
-        sections: ['drinksHeader', 'drinksEcommerceHero', 'drinksProductGrid', 'drinksFooter'],
+        sections: ['drinksEcommerceHero', 'drinksProductGrid'],
         defaultSections: [] // Will be generated on demand
     }
 ]

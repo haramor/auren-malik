@@ -248,7 +248,7 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
           </ul>
         )}
       </div>
-      {/* Page Sections Panel */}
+      {/* Consolidated Page Sections Panel */}
       <div className="p-4 border-b border-gray-200 overflow-y-auto flex-none">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-gray-900">Page Sections</h2>
@@ -279,6 +279,40 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
                 strategy={verticalListSortingStrategy}
               >
                 <div className="space-y-2 mt-2">
+                  {/* Site Header - Always First */}
+                  {builderState.site?.header && (
+                    <div className="group p-3 rounded-md border border-gray-200 hover:border-gray-300">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 flex-1">
+                          <div className="p-1 rounded text-gray-400">
+                            <Settings className="w-4 h-4" />
+                          </div>
+                          <div
+                            className="flex-1 cursor-pointer"
+                            onClick={() => handleSectionSelect("site-header")}
+                          >
+                            <span className="font-medium text-sm capitalize">
+                              Header (Site)
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSectionSelect("site-header");
+                            }}
+                            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+                            title="Edit header"
+                          >
+                            <Settings className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Page Content Sections */}
                   {builderState.currentPage?.sections.map((section, index) => {
                     const keys =
                       builderState.currentPage?.sections.map((s) => s._key) ||
@@ -306,66 +340,107 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
                       />
                     );
                   })}
+
+                  {/* Add Section Button - Above Footer */}
+                  <div className="mt-3">
+                    <button
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-blue-50 hover:bg-blue-100 border border-blue-200 hover:border-blue-300 transition-all duration-150 text-blue-700 hover:text-blue-800 font-medium"
+                      onClick={() =>
+                        setShowAddSectionDropdown(!showAddSectionDropdown)
+                      }
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add Section
+                      <ChevronDown
+                        className={`w-3 h-3 ml-auto transition-transform ${
+                          showAddSectionDropdown ? "rotate-180" : "rotate-0"
+                        }`}
+                      />
+                    </button>
+                    {showAddSectionDropdown && (
+                      <div className="mt-2 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                        <div className="p-2">
+                          <div className="text-xs font-medium text-gray-500 mb-2 px-2">
+                            Choose Section Type
+                          </div>
+                          <div className="space-y-1">
+                            {availableSections.map((sectionType) => (
+                              <button
+                                key={sectionType}
+                                className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-gray-50 text-gray-700 hover:text-gray-900 transition-colors"
+                                onClick={() => {
+                                  handleAddSection(
+                                    sectionType as Parameters<
+                                      typeof import("@/builder/utils").createSection
+                                    >[0]
+                                  );
+                                  setShowAddSectionDropdown(false);
+                                }}
+                              >
+                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                <span>
+                                  {sectionType
+                                    .replace(/([A-Z])/g, " $1")
+                                    .replace(/^./, (str) => str.toUpperCase())}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Site Footer - Always Last */}
+                  {builderState.site?.footer && (
+                    <div className="group p-3 rounded-md border border-gray-200 hover:border-gray-300">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 flex-1">
+                          <div className="p-1 rounded text-gray-400">
+                            <Settings className="w-4 h-4" />
+                          </div>
+                          <div
+                            className="flex-1 cursor-pointer"
+                            onClick={() => handleSectionSelect("site-footer")}
+                          >
+                            <span className="font-medium text-sm capitalize">
+                              Footer (Site)
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSectionSelect("site-footer");
+                            }}
+                            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+                            title="Edit footer"
+                          >
+                            <Settings className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </SortableContext>
             </DndContext>
-            {/* Add Section Button */}
-            <div className="mt-3">
-              <button
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-blue-50 hover:bg-blue-100 border border-blue-200 hover:border-blue-300 transition-all duration-150 text-blue-700 hover:text-blue-800 font-medium"
-                onClick={() =>
-                  setShowAddSectionDropdown(!showAddSectionDropdown)
-                }
-              >
-                <Plus className="w-4 h-4" />
-                Add Section
-                <ChevronDown
-                  className={`w-3 h-3 ml-auto transition-transform ${
-                    showAddSectionDropdown ? "rotate-180" : "rotate-0"
-                  }`}
-                />
-              </button>
-              {showAddSectionDropdown && (
-                <div className="mt-2 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                  <div className="p-2">
-                    <div className="text-xs font-medium text-gray-500 mb-2 px-2">
-                      Choose Section Type
-                    </div>
-                    <div className="space-y-1">
-                      {availableSections.map((sectionType) => (
-                        <button
-                          key={sectionType}
-                          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm hover:bg-gray-50 text-gray-700 hover:text-gray-900 transition-colors"
-                          onClick={() => {
-                            handleAddSection(
-                              sectionType as Parameters<
-                                typeof import("@/builder/utils").createSection
-                              >[0]
-                            );
-                            setShowAddSectionDropdown(false);
-                          }}
-                        >
-                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                          <span>
-                            {sectionType
-                              .replace(/([A-Z])/g, " $1")
-                              .replace(/^./, (str) => str.toUpperCase())}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
           </>
         )}
       </div>
-      {/* Edit Section Panel */}
-      {builderState.selectedSection && (
+
+      {/* Site-Level Header/Footer Editor */}
+      {(builderState.selectedSection === "site-header" ||
+        builderState.selectedSection === "site-footer") && (
         <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-gray-900">Edit Section</h2>
+            <h2 className="font-semibold text-gray-900">
+              Edit{" "}
+              {builderState.selectedSection === "site-header"
+                ? "Header"
+                : "Footer"}
+            </h2>
             <div className="flex items-center gap-2">
               {_hasUnsavedChanges && (
                 <div className="flex items-center gap-1 text-xs text-yellow-600">
@@ -388,31 +463,94 @@ const ManualSidebar: React.FC<ManualSidebarProps> = ({
             </div>
           </div>
           <SectionEditor
-            section={builderState.currentPage?.sections.find(
-              (s) => s._key === builderState.selectedSection
-            )}
+            section={
+              builderState.selectedSection === "site-header"
+                ? builderState.site?.header
+                : builderState.site?.footer
+            }
             pages={builderState.site?.pages || []}
             siteId={builderState.site?.id}
             onUpdate={(updatedSection) => {
-              if (builderState.currentPage) {
-                const updatedSections = builderState.currentPage.sections.map(
-                  (s) =>
-                    s._key === builderState.selectedSection ? updatedSection : s
-                );
+              if (builderState.site) {
                 setBuilderState({
                   ...builderState,
-                  currentPage: {
-                    ...builderState.currentPage,
-                    sections: updatedSections,
+                  site: {
+                    ...builderState.site,
+                    [builderState.selectedSection === "site-header"
+                      ? "header"
+                      : "footer"]: updatedSection,
                   },
                 });
               }
             }}
-            onDelete={handleDeleteSection}
-            onDuplicate={handleDuplicateSection}
+            onDelete={() => {
+              // Don't allow deletion of site-level header/footer
+              console.log("Cannot delete site-level header/footer");
+            }}
+            onDuplicate={() => {
+              // Don't allow duplication of site-level header/footer
+              console.log("Cannot duplicate site-level header/footer");
+            }}
           />
         </div>
       )}
+
+      {/* Edit Section Panel */}
+      {builderState.selectedSection &&
+        builderState.selectedSection !== "site-header" &&
+        builderState.selectedSection !== "site-footer" && (
+          <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-semibold text-gray-900">Edit Section</h2>
+              <div className="flex items-center gap-2">
+                {_hasUnsavedChanges && (
+                  <div className="flex items-center gap-1 text-xs text-yellow-600">
+                    <div className="w-1.5 h-1.5 bg-yellow-500 rounded-full animate-pulse"></div>
+                    Save edits
+                  </div>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setBuilderState({
+                      ...builderState,
+                      selectedSection: null,
+                    })
+                  }
+                >
+                  ✕
+                </Button>
+              </div>
+            </div>
+            <SectionEditor
+              section={builderState.currentPage?.sections.find(
+                (s) => s._key === builderState.selectedSection
+              )}
+              pages={builderState.site?.pages || []}
+              siteId={builderState.site?.id}
+              onUpdate={(updatedSection) => {
+                if (builderState.currentPage) {
+                  const updatedSections = builderState.currentPage.sections.map(
+                    (s) =>
+                      s._key === builderState.selectedSection
+                        ? updatedSection
+                        : s
+                  );
+                  setBuilderState({
+                    ...builderState,
+                    currentPage: {
+                      ...builderState.currentPage,
+                      sections: updatedSections,
+                    },
+                  });
+                }
+              }}
+              onDelete={handleDeleteSection}
+              onDuplicate={handleDuplicateSection}
+            />
+          </div>
+        )}
     </div>
   );
 };

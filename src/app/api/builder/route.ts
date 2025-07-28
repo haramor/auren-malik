@@ -328,51 +328,7 @@ export async function PUT(request: NextRequest) {
                 return NextResponse.json({ error: 'Page not found or access denied' }, { status: 404 })
             }
 
-            // Helper function to check if a section is a header or footer
-            const isHeaderSection = (section: { _type?: string }) => {
-                return section._type === 'header' ||
-                    section._type === 'fashionHeader' ||
-                    section._type === 'skincareHeader' ||
-                    section._type === 'fitnessHeader' ||
-                    section._type === 'performanceHeader' ||
-                    section._type === 'taviHeader' ||
-                    section._type === 'minimalistHeader' ||
-                    section._type === 'drinksHeader';
-            };
-
-            const isFooterSection = (section: { _type?: string }) => {
-                return section._type === 'footer' ||
-                    section._type === 'fashionFooter' ||
-                    section._type === 'skincareFooter' ||
-                    section._type === 'fitnessFooter' ||
-                    section._type === 'performanceFooter' ||
-                    section._type === 'taviFooter' ||
-                    section._type === 'minimalistFooter' ||
-                    section._type === 'drinksFooter';
-            };
-
-            // If this is a home page update with sections, check for header/footer updates
-            if (data.sections && page.isHomePage) {
-                const sections = data.sections || [];
-                const headerSection = sections.find(isHeaderSection);
-                const footerSection = sections.find(isFooterSection);
-
-                // Update site-level header/footer if they exist in the sections
-                if (headerSection || footerSection) {
-                    await db.site.update({
-                        where: { id: page.siteId },
-                        data: {
-                            ...(headerSection && { header: headerSection }),
-                            ...(footerSection && { footer: footerSection })
-                        }
-                    });
-
-                                         // Remove header/footer sections from page sections since they're now site-level
-                     data.sections = sections.filter((section: { _type?: string }) => 
-                         !isHeaderSection(section) && !isFooterSection(section)
-                     );
-                }
-            }
+            // No longer need page-level header/footer handling since they're site-level only
 
             const updatedPage = await db.page.update({
                 where: { id: id },
@@ -393,6 +349,11 @@ export async function PUT(request: NextRequest) {
             return NextResponse.json(updatedPage)
         } else {
             // Update site
+            console.log('🔍 API DEBUG: Site update request received for site ID:', id);
+            console.log('🔍 API DEBUG: Request data:', JSON.stringify(data, null, 2));
+            console.log('🔍 API DEBUG: Header in request:', data.header ? 'EXISTS' : 'NOT PROVIDED');
+            console.log('🔍 API DEBUG: Footer in request:', data.footer ? 'EXISTS' : 'NOT PROVIDED');
+            
             const site = await db.site.findFirst({
                 where: { 
                     id: id,
@@ -404,21 +365,44 @@ export async function PUT(request: NextRequest) {
                 return NextResponse.json({ error: 'Site not found or access denied' }, { status: 404 })
             }
 
+            console.log('🔍 API DEBUG: Current site header:', site.header ? 'EXISTS' : 'NOT FOUND');
+            console.log('🔍 API DEBUG: Current site footer:', site.footer ? 'EXISTS' : 'NOT FOUND');
+
+            // Build update data, only including fields that are provided
+            const updateData: Record<string, unknown> = {};
+            
+            if (data.title !== undefined) updateData.title = data.title;
+            if (data.description !== undefined) updateData.description = data.description;
+            if (data.primaryColor !== undefined) updateData.primaryColor = data.primaryColor;
+            if (data.secondaryColor !== undefined) updateData.secondaryColor = data.secondaryColor;
+            if (data.isPublished !== undefined) updateData.isPublished = data.isPublished;
+            if (data.logo !== undefined) updateData.logo = data.logo;
+            if (data.customDomain !== undefined) updateData.customDomain = data.customDomain;
+            if (data.productPageTemplate !== undefined) updateData.productPageTemplate = data.productPageTemplate;
+            
+            // Only update header/footer if they are explicitly provided (not undefined)
+            if (data.header !== undefined) {
+                updateData.header = data.header;
+                console.log('🔍 API DEBUG: Will update header');
+            } else {
+                console.log('🔍 API DEBUG: Header not provided, keeping existing');
+            }
+            if (data.footer !== undefined) {
+                updateData.footer = data.footer;
+                console.log('🔍 API DEBUG: Will update footer');
+            } else {
+                console.log('🔍 API DEBUG: Footer not provided, keeping existing');
+            }
+
+            console.log('🔍 API DEBUG: Final update data:', JSON.stringify(updateData, null, 2));
+
             const updatedSite = await db.site.update({
                 where: { id: id },
-                data: {
-                    title: data.title,
-                    description: data.description,
-                    primaryColor: data.primaryColor,
-                    secondaryColor: data.secondaryColor,
-                    isPublished: data.isPublished,
-                    logo: data.logo,
-                    customDomain: data.customDomain,
-                    productPageTemplate: data.productPageTemplate,
-                    header: data.header,
-                    footer: data.footer,
-                }
+                data: updateData
             })
+
+            console.log('🔍 API DEBUG: Updated site header:', updatedSite.header ? 'EXISTS' : 'NOT FOUND');
+            console.log('🔍 API DEBUG: Updated site footer:', updatedSite.footer ? 'EXISTS' : 'NOT FOUND');
 
             // No caching - site updated successfully
 

@@ -88,7 +88,17 @@ export async function POST(request: NextRequest) {
     const template = getTemplate(site.template);
     const allowedSections = template?.sections || [];
 
-    // Prepare context for AI - only the current page and basic site info
+    // Prepare context for AI - include site-level header/footer and page sections
+    console.log('🔍 AI Context - Site Header:', site.header ? 'EXISTS' : 'NOT FOUND');
+    console.log('🔍 AI Context - Site Footer:', site.footer ? 'EXISTS' : 'NOT FOUND');
+    console.log('🔍 AI Context - Current Page Sections:', Array.isArray(currentPage.sections) ? currentPage.sections.length : 0);
+    
+    if (site.header && typeof site.header === 'object' && site.header !== null) {
+      const header = site.header as any;
+      console.log('🔍 AI Context - Header showSearch:', header.showSearch);
+      console.log('🔍 AI Context - Header categories:', header.categories?.map((c: any) => c.name));
+    }
+    
     const pageContext = {
       site: {
         id: site.id,
@@ -100,13 +110,15 @@ export async function POST(request: NextRequest) {
         secondaryColor: site.secondaryColor,
         isPublished: site.isPublished,
         customDomain: site.customDomain,
+        header: site.header as unknown as Section,
+        footer: site.footer as unknown as Section,
       },
       currentPage: {
         id: currentPage.id,
         title: currentPage.title,
         slug: currentPage.slug,
         isHomePage: currentPage.isHomePage,
-        sections: currentPage.sections as unknown as Section[],
+        sections: Array.isArray(currentPage.sections) ? currentPage.sections as unknown as Section[] : [],
       },
       template: {
         id: template?.id,
@@ -175,12 +187,28 @@ export async function POST(request: NextRequest) {
 
     // Build modular prompt based on intent
     const modularPrompt = buildModularPrompt(intentResult);
+    
+    console.log('🔍 AI Prompt includes header/footer guidance:', modularPrompt.includes('header') || modularPrompt.includes('footer'));
     console.log('Modular Prompt:', modularPrompt);
 
     // Build comprehensive prompt with current page data
     let prompt = `${modularPrompt}\n\n=== CURRENT PAGE DATA ===\n`;
     
-    prompt += `SITE INFO:\n- ID: ${pageContext.site.id}\n- Title: ${pageContext.site.title}\n- Description: ${pageContext.site.description || 'No description'}\n- Subdomain: ${pageContext.site.subdomain}\n- Template: ${pageContext.site.template}\n- Primary Color: ${pageContext.site.primaryColor}\n- Secondary Color: ${pageContext.site.secondaryColor}\n- Published: ${pageContext.site.isPublished}\n- Total Pages: ${pageContext.totalPages}\n\nTEMPLATE INFO:\n- Template ID: ${pageContext.template.id}\n- Template Name: ${pageContext.template.name}\n- Template Description: ${pageContext.template.description}\n- ALLOWED SECTIONS: ${pageContext.template.allowedSections.join(', ')}\n\nCURRENT PAGE: \"${pageContext.currentPage.title}\" (${pageContext.currentPage.slug})${pageContext.currentPage.isHomePage ? ' [HOME PAGE]' : ''}\nEXISTING SECTIONS ON THIS PAGE (${pageContext.currentPage.sections.length} total):\n`;
+    prompt += `SITE INFO:\n- ID: ${pageContext.site.id}\n- Title: ${pageContext.site.title}\n- Description: ${pageContext.site.description || 'No description'}\n- Subdomain: ${pageContext.site.subdomain}\n- Template: ${pageContext.site.template}\n- Primary Color: ${pageContext.site.primaryColor}\n- Secondary Color: ${pageContext.site.secondaryColor}\n- Published: ${pageContext.site.isPublished}\n- Total Pages: ${pageContext.totalPages}\n\nSITE-LEVEL HEADER & FOOTER:\n`;
+    
+    if (pageContext.site.header) {
+      prompt += `- HEADER EXISTS: ${JSON.stringify(pageContext.site.header, null, 2)}\n`;
+    } else {
+      prompt += `- HEADER: Not configured\n`;
+    }
+    
+    if (pageContext.site.footer) {
+      prompt += `- FOOTER EXISTS: ${JSON.stringify(pageContext.site.footer, null, 2)}\n`;
+    } else {
+      prompt += `- FOOTER: Not configured\n`;
+    }
+    
+    prompt += `\nTEMPLATE INFO:\n- Template ID: ${pageContext.template.id}\n- Template Name: ${pageContext.template.name}\n- Template Description: ${pageContext.template.description}\n- ALLOWED SECTIONS: ${pageContext.template.allowedSections.join(', ')}\n\nCURRENT PAGE: \"${pageContext.currentPage.title}\" (${pageContext.currentPage.slug})${pageContext.currentPage.isHomePage ? ' [HOME PAGE]' : ''}\nEXISTING SECTIONS ON THIS PAGE (${pageContext.currentPage.sections.length} total):\n`;
     prompt += pageContext.currentPage.sections.length > 0 ? pageContext.currentPage.sections.map(section => {
       const props = getSectionProps(section._type);
       let propsText = '';

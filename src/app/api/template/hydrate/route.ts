@@ -77,8 +77,8 @@ export async function POST(request: NextRequest) {
                 primaryColor: '#000000',
                 secondaryColor: '#ffffff',
                 isPublished: false,
-                header: defaultHeader,
-                footer: defaultFooter,
+                header: defaultHeader as unknown as any,
+                footer: defaultFooter as unknown as any,
             }
         })
 

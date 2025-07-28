@@ -197,8 +197,8 @@ export async function createSiteWithProduct(
                 primaryColor: siteStructure.siteData.primaryColor,
                 secondaryColor: siteStructure.siteData.secondaryColor,
                 isPublished: true,
-                header: defaultHeader,
-                footer: defaultFooter,
+                header: defaultHeader as unknown as any,
+                footer: defaultFooter as unknown as any,
             }
         });
 

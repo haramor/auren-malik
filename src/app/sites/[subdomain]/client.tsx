@@ -267,63 +267,7 @@ export default function SubdomainClient({
     return <EmptyState />;
   }
 
-  // Helper function to check if a section is a header or footer
-  const isHeaderSection = (section: BuilderSection) => {
-    return (
-      section._type === "header" ||
-      section._type === "fashionHeader" ||
-      section._type === "skincareHeader" ||
-      section._type === "fitnessHeader" ||
-      section._type === "performanceHeader" ||
-      section._type === "taviHeader" ||
-      section._type === "minimalistHeader" ||
-      section._type === "drinksHeader"
-    );
-  };
-
-  const isFooterSection = (section: BuilderSection) => {
-    return (
-      section._type === "footer" ||
-      section._type === "fashionFooter" ||
-      section._type === "skincareFooter" ||
-      section._type === "fitnessFooter" ||
-      section._type === "performanceFooter" ||
-      section._type === "taviFooter" ||
-      section._type === "minimalistFooter" ||
-      section._type === "drinksFooter"
-    );
-  };
-
-  // Build the sections array with site-level header/footer
-  const buildSectionsToRender = () => {
-    const sections: BuilderSection[] = [];
-
-    // Add site-level header if it exists
-    if (site.header) {
-      sections.push({
-        ...site.header,
-        _key: "site-header",
-      } as BuilderSection);
-    }
-
-    // Add page sections (excluding any remaining header/footer sections)
-    const contentSections = homePage.sections.filter(
-      (section) => !isHeaderSection(section) && !isFooterSection(section)
-    );
-    sections.push(...contentSections);
-
-    // Add site-level footer if it exists
-    if (site.footer) {
-      sections.push({
-        ...site.footer,
-        _key: "site-footer",
-      } as BuilderSection);
-    }
-
-    return sections;
-  };
-
-  const sectionsToRender = buildSectionsToRender();
+  // Helper functions removed - no longer used after refactoring to use SiteLayout
 
   // Render the site
   return (
