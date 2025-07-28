@@ -1,4 +1,4 @@
-import { loadTemplateContext } from './load-template-context.js';
+import { loadTemplateContext, getComponentSource, getComponentInterface } from '../src/builder/template-context';
 
 async function testTemplateContextIntegration() {
   console.log('🧪 Testing Template Components Context Integration...\n');
@@ -18,7 +18,6 @@ async function testTemplateContextIntegration() {
     
     // Test 3: Test component source extraction
     console.log('3. Testing component source extraction...');
-    const { getComponentSource, getComponentInterface } = await import('./load-template-context.js');
     
     const skincareHeader = getComponentSource('skincare', 'header');
     if (skincareHeader) {

@@ -281,18 +281,42 @@ function main() {
   const extractionData = extractAllComponents();
   
   // Generate JSON file
-  const jsonOutputPath = 'scripts/template-components.json';
+  const jsonOutputPath = 'src/builder/template-components.json';
   fs.writeFileSync(jsonOutputPath, JSON.stringify(extractionData, null, 2));
   console.log(`✅ JSON file generated: ${jsonOutputPath}`);
   
-  // Generate full text context file
-  const contextOutputPath = 'scripts/template-components-context.txt';
+  // Generate TypeScript data file for direct import
+  const tsDataOutputPath = 'src/builder/template-components-data.generated.ts';
+  const tsDataContent = `// Auto-generated template components data
+// Generated on: ${extractionData.timestamp}
+
+export const templateComponentsData = ${JSON.stringify(extractionData, null, 2)} as const;
+
+export type TemplateComponentsData = typeof templateComponentsData;
+`;
+  fs.writeFileSync(tsDataOutputPath, tsDataContent);
+  console.log(`✅ TypeScript data file generated: ${tsDataOutputPath}`);
+  
+  // Generate TypeScript context file for direct import
+  const tsContextOutputPath = 'src/builder/template-components-context.generated.ts';
   const context = generateComponentContext(extractionData);
+  const tsContextContent = `// Auto-generated template components context
+// Generated on: ${extractionData.timestamp}
+
+export const templateComponentsContext = ${JSON.stringify(context)} as const;
+
+export const templateComponentsCompact = ${JSON.stringify(generateCompactContext(extractionData))} as const;
+`;
+  fs.writeFileSync(tsContextOutputPath, tsContextContent);
+  console.log(`✅ TypeScript context file generated: ${tsContextOutputPath}`);
+  
+  // Generate full text context file
+  const contextOutputPath = 'src/builder/template-components-context.txt';
   fs.writeFileSync(contextOutputPath, context);
   console.log(`✅ Full context file generated: ${contextOutputPath}`);
   
   // Generate compact context file
-  const compactOutputPath = 'scripts/template-components-compact.txt';
+  const compactOutputPath = 'src/builder/template-components-compact.txt';
   const compactContext = generateCompactContext(extractionData);
   fs.writeFileSync(compactOutputPath, compactContext);
   console.log(`✅ Compact context file generated: ${compactOutputPath}`);

@@ -32,9 +32,32 @@ node scripts/extract-template-components.js
 - Default section data
 - Section properties configuration
 
-### 2. `load-template-context.js`
+### 2. `src/builder/template-context.ts`
 
-**Purpose**: Utility script to programmatically access and search template component data.
+**Purpose**: Main TypeScript module for programmatically accessing and searching template component data.
+
+**Usage in code**:
+
+```typescript
+import {
+  loadTemplateContext,
+  getComponentSource,
+  getAvailableThemes,
+} from "@/builder/template-context";
+
+// Load context data
+const context = loadTemplateContext("compact");
+
+// Get specific component
+const headerComponent = getComponentSource("skincare", "header");
+
+// Get all themes
+const themes = getAvailableThemes();
+```
+
+### 3. `load-template-context.js` (Legacy)
+
+**Purpose**: Legacy utility script for command-line access to template component data.
 
 **Usage Examples**:
 
@@ -82,9 +105,9 @@ node scripts/load-template-context.js compact
 
 ## Programmatic Usage
 
-You can also import and use the functions in your own scripts:
+You can import and use the functions in your TypeScript/JavaScript code:
 
-```javascript
+```typescript
 import {
   loadTemplateContext,
   getComponentSource,
@@ -92,7 +115,7 @@ import {
   searchInComponents,
   getComponentInterface,
   generateComponentsSummary,
-} from "./scripts/load-template-context.js";
+} from "@/builder/template-context";
 
 // Load JSON data
 const data = loadTemplateContext("json");
@@ -107,7 +130,7 @@ const themes = getAvailableThemes();
 const matches = searchInComponents("showCart", "skincare");
 
 // Get component interface
-const interface = getComponentInterface("skincare", "header");
+const componentInterface = getComponentInterface("skincare", "header");
 ```
 
 ## Available Themes and Components
@@ -129,11 +152,16 @@ const interface = getComponentInterface("skincare", "header");
 ```
 scripts/
 ├── extract-template-components.js          # Main extraction script
-├── load-template-context.js               # Utility loader script
+├── load-template-context.js               # Legacy utility loader script
+└── TEMPLATE_COMPONENTS_README.md          # This file
+
+src/builder/
+├── template-context.ts                    # Main template context module
 ├── template-components.json               # Structured JSON data
 ├── template-components-context.txt        # Full source code context
 ├── template-components-compact.txt        # Compact summary
-└── TEMPLATE_COMPONENTS_README.md          # This file
+├── defaultSectionData.generated.ts        # Default section data
+└── sectionProps.json                      # Section properties
 ```
 
 ## Use Cases

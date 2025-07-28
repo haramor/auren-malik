@@ -17,14 +17,21 @@ The AI chat system now has access to the complete source code of all template co
 
 1. **`src/app/api/builder/ai-chat/route.ts`**
 
-   - Added dynamic import of template components context
+   - Added import of template components context from `@/builder/template-context`
    - Integrated context loading with caching (5-minute refresh)
    - Added template components context to AI prompt
 
 2. **`src/app/api/builder/ai-chat/prompts.ts`**
+
    - Updated general instructions to include template components context
    - Added component analysis guidance
    - Enhanced prompts with context usage examples
+
+3. **`src/builder/template-context.ts`** (New)
+
+   - Created dedicated TypeScript module for template context loading
+   - Provides all utility functions for component analysis
+   - Uses proper TypeScript types and error handling
 
 ### Context Loading Strategy
 
@@ -42,9 +49,6 @@ async function getTemplateComponentsContext(): Promise<string> {
     now - contextLoadTime > 5 * 60 * 1000
   ) {
     try {
-      const { loadTemplateContext } = await import(
-        "../../../../../scripts/load-template-context.js"
-      );
       const context = loadTemplateContext("compact");
       templateComponentsContext =
         typeof context === "string" ? context : JSON.stringify(context);

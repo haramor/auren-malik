@@ -15,7 +15,7 @@ export function loadTemplateContext(type = 'json') {
   
   switch (type) {
     case 'json':
-      const jsonPath = path.join(basePath, 'template-components.json');
+      const jsonPath = path.join(process.cwd(), 'src/builder/template-components.json');
       if (fs.existsSync(jsonPath)) {
         const data = fs.readFileSync(jsonPath, 'utf8');
         return JSON.parse(data);
@@ -23,14 +23,14 @@ export function loadTemplateContext(type = 'json') {
       throw new Error('Template components JSON file not found. Run extract-template-components.js first.');
       
     case 'full':
-      const fullPath = path.join(basePath, 'template-components-context.txt');
+      const fullPath = path.join(process.cwd(), 'src/builder/template-components-context.txt');
       if (fs.existsSync(fullPath)) {
         return fs.readFileSync(fullPath, 'utf8');
       }
       throw new Error('Full template context file not found. Run extract-template-components.js first.');
       
     case 'compact':
-      const compactPath = path.join(basePath, 'template-components-compact.txt');
+      const compactPath = path.join(process.cwd(), 'src/builder/template-components-compact.txt');
       if (fs.existsSync(compactPath)) {
         return fs.readFileSync(compactPath, 'utf8');
       }

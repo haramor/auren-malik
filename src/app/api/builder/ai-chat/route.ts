@@ -8,6 +8,8 @@ import { detectIntent } from './intent';
 import { buildModularPrompt } from './prompts';
 import { executeAction, revertToInitialState, type AIChatResponse } from './actions';
 import { getSectionProps, conformSectionData } from './utils';
+import { loadTemplateContext } from '@/builder/template-context';
+
 // Initialize main Gemini model
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 const mainModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' }); // Main model
@@ -22,8 +24,6 @@ async function getTemplateComponentsContext(): Promise<string> {
   // Reload context if it's older than 5 minutes or doesn't exist
   if (templateComponentsContext === 'Template components context not available' || (now - contextLoadTime) > 5 * 60 * 1000) {
     try {
-      // Dynamic import to avoid module resolution issues
-      const { loadTemplateContext } = await import('../../../../../scripts/load-template-context.js');
       const context = loadTemplateContext('compact');
       templateComponentsContext = typeof context === 'string' ? context : JSON.stringify(context);
       contextLoadTime = now;

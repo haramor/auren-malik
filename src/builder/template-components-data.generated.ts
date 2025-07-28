@@ -1,5 +1,8 @@
-{
-  "timestamp": "2025-07-28T19:00:44.738Z",
+// Auto-generated template components data
+// Generated on: 2025-07-28T19:20:08.508Z
+
+export const templateComponentsData = {
+  "timestamp": "2025-07-28T19:20:08.508Z",
   "totalThemes": 7,
   "themes": {
     "skincare": {
@@ -397,4 +400,6 @@
     "totalLines": 15427,
     "totalSize": 527625
   }
-}
+} as const;
+
+export type TemplateComponentsData = typeof templateComponentsData;
