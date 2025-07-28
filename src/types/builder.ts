@@ -311,7 +311,7 @@ export interface FashionHeaderSection extends BaseSection {
     title?: string
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -470,7 +470,7 @@ export interface SkincareHeaderSection extends BaseSection {
     title?: string
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -570,6 +570,13 @@ export interface SkincareFooterSection extends BaseSection {
     }>
     showSocial?: boolean
     showNewsletter?: boolean
+    showGetInTouch?: boolean
+    showEmail?: boolean
+    showPhone?: boolean
+    showLocation?: boolean
+    email?: string
+    phone?: string
+    location?: string
     // Color customization
     backgroundColor?: string
     textColor?: string
@@ -930,7 +937,7 @@ export interface MinimalistHeaderSection extends BaseSection {
     _type: 'minimalistHeader'
     title?: string
     logo?: {
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -983,7 +990,7 @@ export interface MinimalistFooterSection extends BaseSection {
     _type: 'minimalistFooter'
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     description?: string
     socialLinks?: Array<{
@@ -1106,7 +1113,7 @@ export interface DrinksFooterSection extends BaseSection {
     _type: 'drinksFooter'
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     description?: string
     socialLinks?: Array<{

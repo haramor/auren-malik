@@ -6,7 +6,7 @@ import Image from "next/image";
 interface MinimalistFooterProps {
   logo?: {
     text?: string;
-    image?: string;
+    image?: string | { alt: string; src: string };
   };
   description?: string;
   socialLinks?: Array<{
@@ -52,8 +52,16 @@ export default function MinimalistFooter({
               <div className="mb-4">
                 {logo?.image ? (
                   <Image
-                    src={logo.image}
-                    alt={logo.text || "Logo"}
+                    src={
+                      typeof logo.image === "string"
+                        ? logo.image
+                        : logo.image.src
+                    }
+                    alt={
+                      typeof logo.image === "string"
+                        ? logo.text || "Logo"
+                        : logo.image.alt || logo.text || "Logo"
+                    }
                     width={120}
                     height={32}
                     className="h-8 w-auto mx-auto lg:mx-0"
@@ -64,7 +72,7 @@ export default function MinimalistFooter({
                   </span>
                 )}
               </div>
-              
+
               {/* Description */}
               {description && (
                 <p className="text-gray-600 text-sm max-w-md mx-auto lg:mx-0 mb-6">
@@ -149,7 +157,7 @@ export default function MinimalistFooter({
             <p className="text-xs text-gray-500">
               © {new Date().getFullYear()} All rights reserved.
             </p>
-            
+
             {/* Legal Links */}
             {legalLinks.length > 0 && (
               <div className="flex space-x-6">

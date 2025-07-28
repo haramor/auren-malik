@@ -65,7 +65,12 @@ export default function SkincareHeaderSectionEditor({
       </div>
       <div>
         <ImageUpload
-          value={localSection.logo?.image || ""}
+          value={
+            typeof localSection.logo?.image === "string"
+              ? localSection.logo.image
+              : (localSection.logo?.image as { alt: string; src: string })
+                  ?.src || ""
+          }
           onChange={(url) => {
             const updated = {
               ...localSection,
