@@ -8,11 +8,34 @@ import { detectIntent } from './intent';
 import { buildModularPrompt } from './prompts';
 import { executeAction, revertToInitialState, type AIChatResponse } from './actions';
 import { getSectionProps, conformSectionData } from './utils';
-
 // Initialize main Gemini model
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 const mainModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' }); // Main model
 
+// Load template components context
+let templateComponentsContext: string = 'Template components context not available';
+let contextLoadTime: number = 0;
+
+async function getTemplateComponentsContext(): Promise<string> {
+  const now = Date.now();
+  
+  // Reload context if it's older than 5 minutes or doesn't exist
+  if (templateComponentsContext === 'Template components context not available' || (now - contextLoadTime) > 5 * 60 * 1000) {
+    try {
+      // Dynamic import to avoid module resolution issues
+      const { loadTemplateContext } = await import('../../../../../scripts/load-template-context.js');
+      const context = loadTemplateContext('compact');
+      templateComponentsContext = typeof context === 'string' ? context : JSON.stringify(context);
+      contextLoadTime = now;
+      console.log('✅ Template components context loaded successfully');
+    } catch (error) {
+      console.error('❌ Failed to load template components context:', error);
+      templateComponentsContext = 'Template components context not available';
+    }
+  }
+  
+  return templateComponentsContext;
+}
 
 
 export async function POST(request: NextRequest) {
@@ -191,8 +214,11 @@ export async function POST(request: NextRequest) {
     console.log('🔍 AI Prompt includes header/footer guidance:', modularPrompt.includes('header') || modularPrompt.includes('footer'));
     console.log('Modular Prompt:', modularPrompt);
 
+    // Get template components context
+    const templateContext = await getTemplateComponentsContext();
+
     // Build comprehensive prompt with current page data
-    let prompt = `${modularPrompt}\n\n=== CURRENT PAGE DATA ===\n`;
+    let prompt = `${modularPrompt}\n\n=== TEMPLATE COMPONENTS CONTEXT ===\n${templateContext}\n\n=== CURRENT PAGE DATA ===\n`;
     
     prompt += `SITE INFO:\n- ID: ${pageContext.site.id}\n- Title: ${pageContext.site.title}\n- Description: ${pageContext.site.description || 'No description'}\n- Subdomain: ${pageContext.site.subdomain}\n- Template: ${pageContext.site.template}\n- Primary Color: ${pageContext.site.primaryColor}\n- Secondary Color: ${pageContext.site.secondaryColor}\n- Published: ${pageContext.site.isPublished}\n- Total Pages: ${pageContext.totalPages}\n\nSITE-LEVEL HEADER & FOOTER:\n`;
     
