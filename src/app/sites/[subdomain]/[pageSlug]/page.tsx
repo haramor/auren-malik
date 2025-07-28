@@ -4,6 +4,7 @@ import { useEffect, use, useState } from "react";
 import { builderAPI, type Site, type Page, type Section } from "@/lib/api";
 import type React from "react";
 import { Section as SectionComponent } from "@/builder/components/section";
+import SiteLayout from "@/components/SiteLayout";
 
 interface PublicPageProps {
   params: Promise<{
@@ -15,11 +16,7 @@ interface PublicPageProps {
 export default function PublicPage({ params }: PublicPageProps) {
   const { subdomain, pageSlug } = use(params);
 
-  type ExtendedSite = Site & {
-    products?: unknown;
-    header?: Section;
-    footer?: Section;
-  };
+  type ExtendedSite = Site & { products?: unknown };
 
   const [site, setSite] = useState<ExtendedSite | null>(null);
   const [page, setPage] = useState<Page | null>(null);
@@ -32,9 +29,7 @@ export default function PublicPage({ params }: PublicPageProps) {
         setLoading(true);
         setError(null);
 
-        const siteData = (await builderAPI.getSiteBySubdomain(
-          subdomain
-        )) as ExtendedSite;
+        const siteData = await builderAPI.getSiteBySubdomain(subdomain);
 
         if (!siteData.isPublished) {
           setError("Site not published");
@@ -94,67 +89,8 @@ export default function PublicPage({ params }: PublicPageProps) {
     );
   }
 
-  // Helper functions to check section types
-  const isHeaderSection = (section: Section) => {
-    return (
-      section._type === "header" ||
-      section._type === "fashionHeader" ||
-      section._type === "skincareHeader" ||
-      section._type === "fitnessHeader" ||
-      section._type === "performanceHeader" ||
-      section._type === "taviHeader" ||
-      section._type === "minimalistHeader" ||
-      section._type === "drinksHeader"
-    );
-  };
-
-  const isFooterSection = (section: Section) => {
-    return (
-      section._type === "footer" ||
-      section._type === "fashionFooter" ||
-      section._type === "skincareFooter" ||
-      section._type === "fitnessFooter" ||
-      section._type === "performanceFooter" ||
-      section._type === "taviFooter" ||
-      section._type === "minimalistFooter" ||
-      section._type === "drinksFooter"
-    );
-  };
-
-  // Build sections with site-level header/footer
-  const buildPageSections = () => {
-    const sections: Section[] = [];
-
-    // Add site-level header if it exists
-    if (site.header) {
-      sections.push({
-        ...site.header,
-        _key: "site-header",
-      } as Section);
-    }
-
-    // Add page sections (excluding any header/footer sections)
-    const contentSections = (page.sections || []).filter(
-      (section) => !isHeaderSection(section) && !isFooterSection(section)
-    );
-    sections.push(...contentSections);
-
-    // Add site-level footer if it exists
-    if (site.footer) {
-      sections.push({
-        ...site.footer,
-        _key: "site-footer",
-      } as Section);
-    }
-
-    return sections;
-  };
-
-  const sectionsToRender = buildPageSections();
-
   return (
-    <div className="min-h-screen bg-white">
-      {/* Render the page sections */}
+    <SiteLayout site={site}>
       {/* Apply CSS custom properties with proper typing */}
       <div
         style={
@@ -164,31 +100,28 @@ export default function PublicPage({ params }: PublicPageProps) {
           } as React.CSSProperties
         }
       >
-        {sectionsToRender.map((section: Section, index: number) => (
-          <SectionComponent
-            key={section._key || `section-${index}`}
-            section={section as Section}
-            isPreview={false}
-            primaryColor={site.primaryColor}
-            secondaryColor={site.secondaryColor}
-            siteId={site.id}
-            products={site.products}
-            site={{ subdomain: site.subdomain }}
-          />
-        ))}
-
-        {/* Footer */}
-        {/* <footer className="bg-gray-900 text-white py-8 mt-16">
-          <div className="max-w-6xl mx-auto px-4 text-center">
-            <p className="text-sm opacity-75">
-              Powered by{" "}
-              <a href="https://auren.co" className="hover:underline">
-                Elevyn
-              </a>
-            </p>
-          </div>
-        </footer> */}
+        {page.sections
+          ?.filter(
+            (section: Section) =>
+              // Filter out header and footer sections since they're now handled by SiteLayout
+              !section._type.includes("header") &&
+              !section._type.includes("Header") &&
+              !section._type.includes("footer") &&
+              !section._type.includes("Footer")
+          )
+          .map((section: Section) => (
+            <SectionComponent
+              key={section._key}
+              section={section as Section}
+              isPreview={false}
+              primaryColor={site.primaryColor}
+              secondaryColor={site.secondaryColor}
+              siteId={site.id}
+              products={site.products}
+              site={{ subdomain: site.subdomain }}
+            />
+          ))}
       </div>
-    </div>
+    </SiteLayout>
   );
 }

@@ -245,10 +245,32 @@ export async function executeAction(
 
     case 'update_site':
       if (action.data) {
-        await db.site.update({
-          where: { id: siteId },
-          data: action.data
-        });
+        console.log('🔍 AI Action - update_site raw data:', JSON.stringify(action.data, null, 2));
+        
+        // Handle header/footer updates specifically
+        if (action.target === 'header' || action.target === 'footer') {
+          // Update the specific header/footer field with the complete object
+          const updateData = {
+            [action.target]: action.data
+          };
+          
+          console.log('🔍 AI Action - update_site header/footer data:', JSON.stringify(updateData, null, 2));
+          
+          await db.site.update({
+            where: { id: siteId },
+            data: updateData
+          });
+        } else {
+          // For other site updates, filter out internal fields
+          const { _type, _key, ...updateData } = action.data as Record<string, unknown>;
+          
+          console.log('🔍 AI Action - update_site other data:', JSON.stringify(updateData, null, 2));
+          
+          await db.site.update({
+            where: { id: siteId },
+            data: updateData
+          });
+        }
         
         // Invalidate cache
         await invalidateSiteCache(siteId);

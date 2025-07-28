@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { Section as SectionComponent } from "@/builder/components/section";
+import SiteLayout from "@/components/SiteLayout";
 import {
   builderAPI,
   Site,
@@ -266,63 +267,7 @@ export default function SubdomainClient({
     return <EmptyState />;
   }
 
-  // Helper function to check if a section is a header or footer
-  const isHeaderSection = (section: BuilderSection) => {
-    return (
-      section._type === "header" ||
-      section._type === "fashionHeader" ||
-      section._type === "skincareHeader" ||
-      section._type === "fitnessHeader" ||
-      section._type === "performanceHeader" ||
-      section._type === "taviHeader" ||
-      section._type === "minimalistHeader" ||
-      section._type === "drinksHeader"
-    );
-  };
-
-  const isFooterSection = (section: BuilderSection) => {
-    return (
-      section._type === "footer" ||
-      section._type === "fashionFooter" ||
-      section._type === "skincareFooter" ||
-      section._type === "fitnessFooter" ||
-      section._type === "performanceFooter" ||
-      section._type === "taviFooter" ||
-      section._type === "minimalistFooter" ||
-      section._type === "drinksFooter"
-    );
-  };
-
-  // Build the sections array with site-level header/footer
-  const buildSectionsToRender = () => {
-    const sections: BuilderSection[] = [];
-
-    // Add site-level header if it exists
-    if (site.header) {
-      sections.push({
-        ...site.header,
-        _key: "site-header",
-      } as BuilderSection);
-    }
-
-    // Add page sections (excluding any remaining header/footer sections)
-    const contentSections = homePage.sections.filter(
-      (section) => !isHeaderSection(section) && !isFooterSection(section)
-    );
-    sections.push(...contentSections);
-
-    // Add site-level footer if it exists
-    if (site.footer) {
-      sections.push({
-        ...site.footer,
-        _key: "site-footer",
-      } as BuilderSection);
-    }
-
-    return sections;
-  };
-
-  const sectionsToRender = buildSectionsToRender();
+  // Helper functions removed - no longer used after refactoring to use SiteLayout
 
   // Render the site
   return (
@@ -334,35 +279,44 @@ export default function SubdomainClient({
         />
       }
     >
-      <div className="min-h-screen bg-white">
+      <SiteLayout site={site}>
         <div className="w-full">
-          {sectionsToRender.map((section: BuilderSection, index: number) => (
-            <ErrorBoundary
-              key={section._key || `section-${index}`}
-              fallback={
-                <div className="min-h-[200px] flex items-center justify-center bg-gray-50 border-l-4 border-yellow-400">
-                  <div className="text-center space-y-2">
-                    <div className="text-yellow-600 font-medium">
-                      Section Error
-                    </div>
-                    <div className="text-sm text-gray-600">
-                      Failed to render {section._type || "unknown"} section
+          {homePage.sections
+            .filter(
+              (section: BuilderSection) =>
+                // Filter out header and footer sections since they're now handled by SiteLayout
+                !section._type.includes("header") &&
+                !section._type.includes("Header") &&
+                !section._type.includes("footer") &&
+                !section._type.includes("Footer")
+            )
+            .map((section: BuilderSection, index: number) => (
+              <ErrorBoundary
+                key={section._key || `section-${index}`}
+                fallback={
+                  <div className="min-h-[200px] flex items-center justify-center bg-gray-50 border-l-4 border-yellow-400">
+                    <div className="text-center space-y-2">
+                      <div className="text-yellow-600 font-medium">
+                        Section Error
+                      </div>
+                      <div className="text-sm text-gray-600">
+                        Failed to render {section._type || "unknown"} section
+                      </div>
                     </div>
                   </div>
-                </div>
-              }
-            >
-              <SectionComponent
-                section={section}
-                isPreview={false}
-                primaryColor={site.primaryColor}
-                secondaryColor={site.secondaryColor}
-                siteId={site.id}
-                products={site.products}
-                site={{ subdomain: site.subdomain }}
-              />
-            </ErrorBoundary>
-          ))}
+                }
+              >
+                <SectionComponent
+                  section={section}
+                  isPreview={false}
+                  primaryColor={site.primaryColor}
+                  secondaryColor={site.secondaryColor}
+                  siteId={site.id}
+                  products={site.products}
+                  site={{ subdomain: site.subdomain }}
+                />
+              </ErrorBoundary>
+            ))}
         </div>
 
         {/* Debug info in development */}
@@ -372,9 +326,11 @@ export default function SubdomainClient({
             <div>Site: {site.title}</div>
             <div>Sections: {homePage.sections.length}</div>
             <div>Pages: {site.pages.length}</div>
+            <div>Header: {site.header ? "Yes" : "No"}</div>
+            <div>Footer: {site.footer ? "Yes" : "No"}</div>
           </div>
         )}
-      </div>
+      </SiteLayout>
     </ErrorBoundary>
   );
 }

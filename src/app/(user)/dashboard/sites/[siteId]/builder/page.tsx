@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, use, useMemo } from "react";
 import { BuilderState } from "@/types/builder";
 import { Section as SectionComponent } from "@/builder/components/section";
+import SiteLayout from "@/components/SiteLayout";
 // import { SectionEditor } from "@/builder/components/section-editor";
 import {
   createSection,
@@ -50,7 +51,27 @@ import {
 } from "@dnd-kit/sortable";
 // import { useSortable } from "@dnd-kit/sortable";
 // import { CSS } from "@dnd-kit/utilities";
-import { Page, Section } from "@/types/builder";
+import {
+  Page,
+  Section,
+  HeaderSection,
+  FooterSection,
+  FashionHeaderSection,
+  FashionFooterSection,
+  SkincareHeaderSection,
+  SkincareFooterSection,
+  FitnessHeaderSection,
+  FitnessFooterSection,
+  PerformanceHeaderSection,
+  PerformanceFooterSection,
+  TaviHeaderSection,
+  TaviFooterSection,
+  MinimalistHeaderSection,
+  MinimalistFooterSection,
+  DrinksHeaderSection,
+  DrinksFooterSection,
+} from "@/types/builder";
+import { Product } from "@/lib/api";
 import ManualSidebar from "./ManualSidebar";
 import AISidebar from "./AISidebar";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -61,7 +82,18 @@ type ExtendedSite = {
   id: string;
   userId: string;
   subdomain: string;
-  template: string;
+  template:
+    | "portfolio"
+    | "blog"
+    | "business"
+    | "ecomm"
+    | "fashion"
+    | "skincare"
+    | "fitness"
+    | "performance"
+    | "tavi"
+    | "minimalist"
+    | "drinks";
   title: string;
   description?: string;
   logo?: { src: string; alt: string };
@@ -71,13 +103,39 @@ type ExtendedSite = {
   pageCount?: number;
   isPublished: boolean;
   customDomain?: string;
-  products?: unknown[];
-  productPageSettings?: unknown;
+  products?: Product[];
+  productPageSettings?: {
+    theme: "minimal" | "modern" | "classic" | "bold";
+    backgroundColor: string;
+    headerStyle: "simple" | "with-logo" | "branded";
+    buttonStyle: "rounded" | "square" | "pill";
+    showRatings: boolean;
+    showReviews: boolean;
+    showSpecs: boolean;
+    showRelatedProducts: boolean;
+    layout: "side-by-side" | "stacked" | "full-width";
+  };
   productPageTemplate?: { sections: Section[] };
   createdAt: string;
   updatedAt: string;
-  header?: Section;
-  footer?: Section;
+  header?:
+    | HeaderSection
+    | FashionHeaderSection
+    | SkincareHeaderSection
+    | FitnessHeaderSection
+    | PerformanceHeaderSection
+    | TaviHeaderSection
+    | MinimalistHeaderSection
+    | DrinksHeaderSection;
+  footer?:
+    | FooterSection
+    | FashionFooterSection
+    | SkincareFooterSection
+    | FitnessFooterSection
+    | PerformanceFooterSection
+    | TaviFooterSection
+    | MinimalistFooterSection
+    | DrinksFooterSection;
 };
 
 interface BuilderPageProps {
@@ -253,16 +311,29 @@ export default function BuilderPage({ params }: BuilderPageProps) {
 
       const site = (await builderAPI.getSite(siteId)) as ExtendedSite;
       // Deep clone sections of each page to avoid shared references (e.g., selectedProducts arrays)
-      // Also fix any duplicate section keys
+      // Also fix any duplicate section keys and ensure header/footer consistency
       if (site.pages && Array.isArray(site.pages)) {
-        site.pages = site.pages.map((page: Page) => ({
-          ...page,
-          sections: fixDuplicateKeys(
+        site.pages = site.pages.map((page: Page) => {
+          let sections = fixDuplicateKeys(
             (page.sections || []).map((sec: Section) =>
               JSON.parse(JSON.stringify(sec))
             )
-          ),
-        }));
+          );
+
+          // Remove any header/footer sections from page data since they're site-level only
+          sections = sections.filter(
+            (section) =>
+              !section._type.includes("header") &&
+              !section._type.includes("Header") &&
+              !section._type.includes("footer") &&
+              !section._type.includes("Footer")
+          );
+
+          return {
+            ...page,
+            sections,
+          };
+        });
       }
       // console.log("🔍 LOAD: Site fetched:", site.id);
       // console.log("🔍 LOAD: Site pages count:", site.pages?.length);
@@ -282,66 +353,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         site.pages?.find((p) => p.isHomePage) ||
         site.pages?.[0];
 
-      // For home page, merge site-level headers/footers with page sections
-      if (currentPage?.isHomePage && (site.header || site.footer)) {
-        // Helper functions to check section types
-        const isHeaderSection = (section: Section) => {
-          return (
-            section._type === "header" ||
-            section._type === "fashionHeader" ||
-            section._type === "skincareHeader" ||
-            section._type === "fitnessHeader" ||
-            section._type === "performanceHeader" ||
-            section._type === "taviHeader" ||
-            section._type === "minimalistHeader" ||
-            section._type === "drinksHeader"
-          );
-        };
-
-        const isFooterSection = (section: Section) => {
-          return (
-            section._type === "footer" ||
-            section._type === "fashionFooter" ||
-            section._type === "skincareFooter" ||
-            section._type === "fitnessFooter" ||
-            section._type === "performanceFooter" ||
-            section._type === "taviFooter" ||
-            section._type === "minimalistFooter" ||
-            section._type === "drinksFooter"
-          );
-        };
-
-        // Build sections array with site-level header/footer
-        const sections: Section[] = [];
-
-        // Add site-level header if it exists
-        if (site.header) {
-          sections.push({
-            ...site.header,
-            _key: "site-header",
-          } as Section);
-        }
-
-        // Add page sections (excluding any remaining header/footer sections)
-        const contentSections = (currentPage.sections || []).filter(
-          (section) => !isHeaderSection(section) && !isFooterSection(section)
-        );
-        sections.push(...contentSections);
-
-        // Add site-level footer if it exists
-        if (site.footer) {
-          sections.push({
-            ...site.footer,
-            _key: "site-footer",
-          } as Section);
-        }
-
-        // Update the current page with merged sections
-        currentPage = {
-          ...currentPage,
-          sections: sections,
-        };
-      }
+      // No longer need to merge site-level headers/footers since they're handled by SiteLayout
       // console.log(
       //   "🔍 LOAD: Current page selected:",
       //   currentPage?.id,
@@ -447,6 +459,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             draftState.site?.primaryColor || siteData.primaryColor || "",
           secondaryColor:
             draftState.site?.secondaryColor || siteData.secondaryColor || "",
+          siteHeader: draftState.site?.header || siteData.header,
+          siteFooter: draftState.site?.footer || siteData.footer,
         });
         setLastSavedState(draftSavedState);
       } else {
@@ -472,6 +486,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           siteTitle: siteData.title || "",
           primaryColor: siteData.primaryColor || "",
           secondaryColor: siteData.secondaryColor || "",
+          siteHeader: siteData.header,
+          siteFooter: siteData.footer,
         });
         setLastSavedState(initialSavedState);
       }
@@ -661,6 +677,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       siteTitle: builderState.site.title,
       primaryColor: builderState.site.primaryColor,
       secondaryColor: builderState.site.secondaryColor,
+      siteHeader: builderState.site.header,
+      siteFooter: builderState.site.footer,
     });
 
     const hasChanges = currentState !== lastSavedState;
@@ -672,6 +690,22 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   useEffect(() => {
     checkForChanges();
   }, [checkForChanges]);
+
+  // Helper function to extract header and footer sections (for site-level only)
+  const extractHeaderFooterSections = (sections: Section[]) => {
+    const header = sections.find(
+      (section) =>
+        section._type.includes("header") || section._type.includes("Header")
+    );
+    const footer = sections.find(
+      (section) =>
+        section._type.includes("footer") || section._type.includes("Footer")
+    );
+    return { header, footer };
+  };
+
+  // Helper function to sync header/footer across all pages (no longer needed - site-level only)
+  // Removed unused function to resolve linting errors
 
   const handleSave = async () => {
     if (!builderState.currentPage || !builderState.site) {
@@ -723,62 +757,11 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // });
       // });
 
-      // Helper functions to check section types
-      const isHeaderSection = (section: Section) => {
-        return (
-          section._type === "header" ||
-          section._type === "fashionHeader" ||
-          section._type === "skincareHeader" ||
-          section._type === "fitnessHeader" ||
-          section._type === "performanceHeader" ||
-          section._type === "taviHeader" ||
-          section._type === "minimalistHeader" ||
-          section._type === "drinksHeader"
-        );
-      };
-
-      const isFooterSection = (section: Section) => {
-        return (
-          section._type === "footer" ||
-          section._type === "fashionFooter" ||
-          section._type === "skincareFooter" ||
-          section._type === "fitnessFooter" ||
-          section._type === "performanceFooter" ||
-          section._type === "taviFooter" ||
-          section._type === "minimalistFooter" ||
-          section._type === "drinksFooter"
-        );
-      };
-
       // Update the current page
       let updatedPage;
       try {
-        // For home page, handle site-level headers/footers
-        let pageSections = builderState.currentPage.sections;
-        let siteHeader = null;
-        let siteFooter = null;
-
-        if (builderState.currentPage.isHomePage) {
-          // Extract header and footer sections
-          const headerSection =
-            builderState.currentPage.sections.find(isHeaderSection);
-          const footerSection =
-            builderState.currentPage.sections.find(isFooterSection);
-
-          // Update site-level header/footer if they exist
-          if (headerSection || footerSection) {
-            siteHeader = headerSection || null;
-            siteFooter = footerSection || null;
-          }
-
-          // Remove header/footer sections from page sections
-          pageSections = builderState.currentPage.sections.filter(
-            (section) => !isHeaderSection(section) && !isFooterSection(section)
-          );
-        }
-
         const pageUpdateData = {
-          sections: pageSections,
+          sections: builderState.currentPage.sections,
           title: builderState.currentPage.title,
           slug:
             typeof builderState.currentPage.slug === "string"
@@ -803,14 +786,6 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         //   pageResponse.sections?.length
         // );
         updatedPage = pageResponse;
-
-        // Update site-level header/footer if needed
-        if (builderState.currentPage.isHomePage && (siteHeader || siteFooter)) {
-          await builderAPI.updateSite(builderState.site.id, {
-            header: siteHeader || undefined,
-            footer: siteFooter || undefined,
-          });
-        }
       } catch (pageError) {
         console.error("❌ Page update failed:", pageError);
         throw new Error(
@@ -823,11 +798,63 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // Update site settings if they've changed
       let updatedSite;
       try {
-        const siteUpdateData = {
+        // Extract header and footer from current page sections
+        const { header, footer } = extractHeaderFooterSections(
+          builderState.currentPage.sections
+        );
+
+        console.log(
+          "🔍 SAVE DEBUG: Current page sections:",
+          builderState.currentPage.sections.map((s) => s._type)
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Extracted header:",
+          header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Extracted footer:",
+          footer ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Current site header:",
+          builderState.site.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Current site footer:",
+          builderState.site.footer ? "EXISTS" : "NOT FOUND"
+        );
+
+        const siteUpdateData: {
+          title: string;
+          primaryColor: string;
+          secondaryColor: string;
+          header?: Section;
+          footer?: Section;
+        } = {
           title: builderState.site.title,
           primaryColor: builderState.site.primaryColor,
           secondaryColor: builderState.site.secondaryColor,
         };
+
+        // Always include current site-level header/footer in the save request
+        // This ensures custom changes to site-level header/footer are preserved
+        if (builderState.site.header) {
+          siteUpdateData.header = builderState.site.header;
+          console.log(
+            "🔍 SAVE DEBUG: Will update site header with current state"
+          );
+        }
+        if (builderState.site.footer) {
+          siteUpdateData.footer = builderState.site.footer;
+          console.log(
+            "🔍 SAVE DEBUG: Will update site footer with current state"
+          );
+        }
+
+        console.log(
+          "🔍 SAVE DEBUG: Site update data being sent:",
+          JSON.stringify(siteUpdateData, null, 2)
+        );
 
         // console.log("Site update data:", siteUpdateData);
 
@@ -835,8 +862,13 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           builderState.site.id,
           siteUpdateData
         );
-        // console.log("✅ Site update successful:", siteResponse);
+        console.log(
+          "🔍 SAVE DEBUG: Site update response:",
+          JSON.stringify(siteResponse, null, 2)
+        );
         updatedSite = siteResponse;
+
+        // No longer need to sync since headers/footers are site-level only
       } catch (siteError) {
         console.error("❌ Site update failed:", siteError);
         throw new Error(
@@ -850,6 +882,24 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // console.log("🔄 Updating state with API responses...");
       // console.log("Updated site from API:", updatedSite);
       // console.log("Updated page from API:", updatedPage);
+
+      console.log(
+        "🔍 SAVE DEBUG: About to update builder state with site data"
+      );
+      console.log(
+        "🔍 SAVE DEBUG: Updated site from API:",
+        updatedSite ? "EXISTS" : "NOT FOUND"
+      );
+      if (updatedSite) {
+        console.log(
+          "🔍 SAVE DEBUG: Updated site header:",
+          updatedSite.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Updated site footer:",
+          updatedSite.footer ? "EXISTS" : "NOT FOUND"
+        );
+      }
 
       setBuilderState((prevState) => {
         // Merge the updated page into the pages array
@@ -869,7 +919,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           }
         }
 
-        return {
+        const newState = {
           ...prevState,
           site: updatedSite
             ? { ...updatedSite, pages: updatedPages }
@@ -878,6 +928,17 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             : prevState.site,
           currentPage: updatedPage || prevState.currentPage,
         };
+
+        console.log(
+          "🔍 SAVE DEBUG: New builder state site header:",
+          newState.site?.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: New builder state site footer:",
+          newState.site?.footer ? "EXISTS" : "NOT FOUND"
+        );
+
+        return newState;
       });
 
       // Show success feedback
@@ -904,6 +965,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           updatedSite?.primaryColor || builderState.site?.primaryColor,
         secondaryColor:
           updatedSite?.secondaryColor || builderState.site?.secondaryColor,
+        siteHeader: updatedSite?.header || builderState.site?.header,
+        siteFooter: updatedSite?.footer || builderState.site?.footer,
       });
       setLastSavedState(newSavedState);
       setHasUnsavedChanges(false);
@@ -1253,40 +1316,73 @@ export default function BuilderPage({ params }: BuilderPageProps) {
             <main className="flex-1 overflow-auto bg-gray-100 h-full">
               <div className="w-full h-full">
                 <div className="bg-white min-h-full shadow-lg">
-                  {builderState.currentPage?.sections.map((section, index) => (
-                    <SectionComponent
-                      key={`${section._key}_${index}`} // Use index as fallback for uniqueness
-                      section={section}
-                      isPreview={builderState.isPreviewMode}
-                      primaryColor={builderState.site?.primaryColor}
-                      secondaryColor={builderState.site?.secondaryColor}
-                      isSelected={builderState.selectedSection === section._key}
-                      onSelect={handleSectionSelect}
-                      siteId={builderState.site?.id}
-                    />
-                  ))}
+                  {builderState.site && (
+                    <SiteLayout
+                      site={builderState.site as ExtendedSite}
+                      onHeaderClick={() => {
+                        setSidebarMode("manual");
+                        setBuilderState({
+                          ...builderState,
+                          selectedSection: "site-header",
+                        });
+                      }}
+                      onFooterClick={() => {
+                        setSidebarMode("manual");
+                        setBuilderState({
+                          ...builderState,
+                          selectedSection: "site-footer",
+                        });
+                      }}
+                    >
+                      <div className="w-full">
+                        {builderState.currentPage?.sections
+                          .filter(
+                            (section) =>
+                              // Always filter out header/footer since they're handled by SiteLayout
+                              !section._type.includes("header") &&
+                              !section._type.includes("Header") &&
+                              !section._type.includes("footer") &&
+                              !section._type.includes("Footer")
+                          )
+                          .map((section, index) => (
+                            <SectionComponent
+                              key={`${section._key}_${index}`} // Use index as fallback for uniqueness
+                              section={section}
+                              isPreview={builderState.isPreviewMode}
+                              primaryColor={builderState.site?.primaryColor}
+                              secondaryColor={builderState.site?.secondaryColor}
+                              isSelected={
+                                builderState.selectedSection === section._key
+                              }
+                              onSelect={handleSectionSelect}
+                              siteId={builderState.site?.id}
+                            />
+                          ))}
 
-                  {/* Empty state */}
-                  {(!builderState.currentPage?.sections ||
-                    builderState.currentPage.sections.length === 0) && (
-                    <div className="flex items-center justify-center h-screen">
-                      <div className="text-center">
-                        <div className="text-6xl mb-4">🎨</div>
-                        <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                          Start Building Your Site
-                        </h2>
-                        <p className="text-gray-600 mb-6">
-                          Add sections from the sidebar to get started
-                        </p>
-                        <Button
-                          onClick={() => handleAddSection("hero")}
-                          className="flex items-center gap-2"
-                        >
-                          <Plus className="w-4 h-4" />
-                          Add Hero Section
-                        </Button>
+                        {/* Empty state */}
+                        {(!builderState.currentPage?.sections ||
+                          builderState.currentPage.sections.length === 0) && (
+                          <div className="flex items-center justify-center h-screen">
+                            <div className="text-center">
+                              <div className="text-6xl mb-4">🎨</div>
+                              <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                                Start Building Your Site
+                              </h2>
+                              <p className="text-gray-600 mb-6">
+                                Add sections from the sidebar to get started
+                              </p>
+                              <Button
+                                onClick={() => handleAddSection("hero")}
+                                className="flex items-center gap-2"
+                              >
+                                <Plus className="w-4 h-4" />
+                                Add Hero Section
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
+                    </SiteLayout>
                   )}
                 </div>
               </div>

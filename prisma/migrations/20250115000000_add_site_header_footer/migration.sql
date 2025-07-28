@@ -1,0 +1,3 @@
+ALTER TABLE "Site"
+ADD COLUMN "header" JSONB,
+ADD COLUMN "footer" JSONB;
