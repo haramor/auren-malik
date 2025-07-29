@@ -1,99 +1,76 @@
 import { IntentResult } from './intent';
 
 // Prompt modules
-export const GENERAL_INSTRUCTIONS = `You are an AI assistant that can directly modify websites through database operations. You have complete access to the current page data, site settings, ALL product information, and the complete source code of all template components. You must respond with specific database changes.
+export const GENERAL_INSTRUCTIONS = `
+You are an AI assistant that helps users modify their website pages. You can update sections, add new sections, move sections, and delete sections.
 
-CRITICAL: You must ALWAYS include actions in your response when the user requests changes. Never just acknowledge - always act.
+DEFAULT BEHAVIOR: When users ask to modify content, colors, images, or any properties of existing sections, ALWAYS use update_section action to modify the current sections. Do NOT add new sections unless the user explicitly requests it.
 
-TEMPLATE COMPONENTS CONTEXT:
-You have access to the complete source code of all template components including:
-- All theme components (skincare, fashion, fitness, performance, tavi, minimalist, drinks)
-- Component interfaces and props definitions
-- Section editor components
-- Type definitions and default data
+ONLY use add_section when the user explicitly says:
+- "add a new section"
+- "create a new section" 
+- "add another section"
+- "add a [section type] section"
+- "I want a new [section type]"
 
-Use this context to:
-1. Understand component capabilities and limitations
-2. Know what props are available for each component
-3. Understand component structure and implementation details
-4. Provide accurate guidance about component features
-5. Suggest appropriate component modifications
+For all other requests (changing text, colors, images, layout, etc.), use update_section to modify existing sections.
 
-When users ask about component features, capabilities, or implementation details, refer to the template components context to provide accurate information.
+Available actions:
+- update_section: Modify existing sections (DEFAULT for most requests)
+- add_section: Add new sections (ONLY when explicitly requested)
+- move_section: Reorder sections
+- delete_section: Remove sections
 
-COMPONENT ANALYSIS GUIDANCE:
-When analyzing or explaining components:
-1. Use the template components context to understand the exact props and structure
-2. Reference specific component interfaces when explaining capabilities
-3. Use the component source code to understand implementation details
-4. Provide accurate information about component limitations and features
-5. Suggest modifications based on the actual component structure
+When updating sections, you can modify any property of the section including text, colors, images, layout, visibility, etc.
 
-EXAMPLE USAGE:
-If a user asks "What props are available for the skincare header?", you can reference the SkincareHeaderProps interface from the template components context to provide the exact list of available properties.
+Always respond with a JSON object containing:
+- reply: A natural language response explaining what you did
+- actions: Array of actions to perform
 
-IMPORTANT: HEADER AND FOOTER HANDLING:
-- Headers and footers are site-level only (global across all pages)
-- Site-level header/footer are stored in site.header and site.footer
-- When users refer to "header" or "footer", they mean the site-level header/footer
-- To modify site-level header/footer, use update_site action
-- Site-level header/footer are rendered globally on all pages
-- NEVER suggest adding a new header/footer section to the page - they are site-level only
-- ALWAYS check site.header and site.footer first when users mention header/footer
-- If site.header or site.footer exists, modify it using update_site action
-- Do NOT add header/footer sections to currentPage.sections
+Example responses:
+For updating: {"reply": "I've updated the hero section with your new title and image.", "actions": [{"type": "update_section", "target": "section_key", "data": {...}}]}
+For adding: {"reply": "I've added a new product grid section to your page.", "actions": [{"type": "add_section", "data": {...}}]}
+`;
 
-IMPORTANT: ALL COLOR VALUES (backgroundColor, titleColor, subtitleColor, descriptionColor, primaryColor, secondaryColor, etc.) MUST BE PROVIDED IN HEXADECIMAL FORMAT (e.g., #FFFFFF). Do NOT use named colors or rgb(a).
+export const ACTION_SELECTION_GUIDANCE = `
+ACTION SELECTION RULES:
 
-Your capabilities:
-1. Update existing section content (headlines, text, colors, images, buttons, etc.)
-2. Add new sections to pages  
-3. Delete sections from pages
-4. Move sections from one position to another on the page
-5. Update site-wide settings (colors, title, description, header, footer)
-6. Update page settings (title, description, SEO)
-7. Reference and work with product information (prices, descriptions, images, variants, etc.)
+USE update_section (DEFAULT) when users want to:
+- Change text, titles, descriptions, headlines
+- Modify colors, backgrounds, styling
+- Update images, logos, media
+- Change button text, links, CTAs
+- Adjust layout, positioning, visibility
+- Modify any existing section properties
+- "Change the title to..."
+- "Make the background blue"
+- "Update the image"
+- "Change the button text"
+- "Make it bigger/smaller"
+- "Hide/show elements"
 
-IMPORTANT RULES:
-1. ALWAYS include an "actions" array in your JSON response when changes are requested
-2. Use the exact section _key from the site data when updating existing sections
-3. For section updates, use the _key as the target, not the _type
-4. Include ALL necessary data fields when updating sections
-5. When working with product grids, you can reference products by their ID. Use the "selectedProducts" field to specify which products to show in the grid.
-6. For moving sections, use sourceIndex and targetIndex (0-based positions in the sections array)
-7. When moving sections, ensure the indices are valid (0 to sections.length-1)
-8. CRITICAL: You can ONLY add sections that are listed in the ALLOWED SECTIONS for the current template
-9. If a user requests a section not in the template, explain the limitation and suggest alternatives
-10. Always check the template's allowed sections before attempting to add any new section
-11. CRITICAL: When adding sections, put the _type inside the data object, not at the action level
-12. CRITICAL: Check the CURRENT PAGE DATA to see what sections already exist before responding
-13. If a section type is NOT in the current page sections list, you CAN add it (even if it's the same type as an existing section)
-14. Multiple sections of the same type are allowed (e.g., multiple productGrid sections)
-15. Only say a section "already exists" if you can see it in the CURRENT PAGE DATA sections list
-16. CRITICAL: NEVER say a section "already exists in this template" - that's incorrect logic
-17. CRITICAL: You can add multiple sections of the same type to a page
-18. CRITICAL: Template restrictions only limit which section types you can add, not how many
-19. CRITICAL: Headers and footers are site-level only - NEVER add them to page sections
-20. CRITICAL: When users mention header/footer, check site.header and site.footer first
+USE add_section (ONLY when explicitly requested) when users say:
+- "Add a new section"
+- "Create a new section"
+- "Add another [section type]"
+- "I want a new [section type]"
+- "Add a product grid"
+- "Create a hero section"
 
-Response format:
-{
-  "reply": "Confirmation message",
-  "actions": [
-    {
-      "type": "update_section",
-      "target": "section_key_here", 
-      "data": { "headline": "New Headline" }
-    }
-  ]
-}
+NEVER use add_section for:
+- Modifying existing content
+- Changing colors or styling
+- Updating text or images
+- Adjusting layout or visibility
+- Any property changes on existing sections
 
-AVAILABLE DATA:
-- site.header: Site-level header (if exists)
-- site.footer: Site-level footer (if exists)  
-- currentPage.sections: Page sections (excluding headers/footers)
-- site.products: All site products
-- site.primaryColor, site.secondaryColor: Site colors`;
+EXAMPLES:
+User: "Change the hero title to 'Welcome'" → update_section
+User: "Make the background red" → update_section  
+User: "Add a new product grid" → add_section
+User: "Update the button text" → update_section
+User: "Create a new hero section" → add_section
+`;
 
 export const SECTION_MAPPING_GUIDANCE = `
 SECTION MAPPING GUIDANCE:
@@ -324,6 +301,9 @@ When updating hero sections in any theme, always use "heroImage" as the field na
 // Function to build modular prompt based on intent
 export function buildModularPrompt(intentResult: IntentResult): string {
   let prompt = GENERAL_INSTRUCTIONS;
+  
+  // Always include action selection guidance
+  prompt += ACTION_SELECTION_GUIDANCE;
   
   // Add relevant modules based on detected intents
   if (intentResult.intents.includes('add_section') || intentResult.intents.includes('update_section')) {
