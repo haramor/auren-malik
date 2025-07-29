@@ -291,6 +291,12 @@ IMPORTANT: If an image is provided in the user request, only attach it to fields
 
 IMPORTANT: When updating a logo image, always set the logo field as an object with a src property (and optionally alt, width, height). Do NOT set logo as a string or use logoUrl. Always use logo: { src: "..." }.
 
+CRITICAL: When setting heroImage, ALWAYS include the alt property for accessibility and Next.js requirements:
+heroImage: { 
+  src: "image_url_here", 
+  alt: "Descriptive text about the image" 
+}
+
 THEME-SPECIFIC IMAGE FIELD MAPPING:
 - For drinks theme (drinksEcommerceHero): Use "heroImage" field, NOT "image"
 - For skincare theme (skincareEcommerceHero): Use "heroImage" field, NOT "image"  
@@ -301,7 +307,19 @@ THEME-SPECIFIC IMAGE FIELD MAPPING:
 - For minimalist theme (minimalistEcommerceHero): Use "heroImage" field, NOT "image"
 - For standard ecommerceHero: Use "heroImage" field, NOT "image"
 
-When updating hero sections in any theme, always use "heroImage" as the field name.`;
+CRITICAL: When adding or updating hero images, ALWAYS set the appropriate show property to ensure the image is displayed:
+- For standard ecommerceHero: Set showHeroImage: true
+- For drinks theme (drinksEcommerceHero): Set showHeroImage: true  
+- For skincare theme (skincareEcommerceHero): Set showImage: true
+- For fashion theme (fashionEcommerceHero): Set showImage: true
+- For fitness theme (fitnessEcommerceHero): Set showImage: true
+- For performance theme (performanceEcommerceHero): Set showImage: true
+- For tavi theme (taviEcommerceHero): Set showImage: true
+- For minimalist theme (minimalistEcommerceHero): Set showImage: true
+
+The image will NOT appear if this property is false or missing.
+
+When updating hero sections in any theme, always use "heroImage" as the field name and ensure the appropriate show property is set to true.`;
 
 // Function to build modular prompt based on intent
 export function buildModularPrompt(intentResult: IntentResult): string {

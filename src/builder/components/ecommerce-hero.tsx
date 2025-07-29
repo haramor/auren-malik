@@ -51,7 +51,8 @@ export interface EcommerceHeroProps {
   layout?: "centered" | "split";
   showGlowEffects?: boolean;
   className?: string;
-  fontFamily?: string; // <-- Add this line
+  fontFamily?: string;
+  showHeroImage?: boolean;
 }
 
 export default function EcommerceHero({
@@ -70,6 +71,7 @@ export default function EcommerceHero({
   showGlowEffects = true,
   className = "",
   fontFamily,
+  showHeroImage = true,
 }: EcommerceHeroProps) {
   const glowElements = showGlowEffects && (
     <>
@@ -185,7 +187,7 @@ export default function EcommerceHero({
                 </Button>
               )}
             </div>
-            {heroImage?.src && heroImage.src.trim() && (
+            {showHeroImage && heroImage?.src && heroImage.src.trim() && (
               <div className="!mt-16 relative max-w-[600px] mx-auto">
                 <Image
                   src={heroImage.src}
@@ -261,7 +263,7 @@ export default function EcommerceHero({
               )}
             </div>
           </div>
-          {heroImage?.src && heroImage.src.trim() && (
+          {showHeroImage && heroImage?.src && heroImage.src.trim() && (
             <div className="hidden lg:block relative">
               <div className="w-full max-w-[600px] lg:w-[600px] rounded-2xl flex items-center justify-center">
                 <Image
