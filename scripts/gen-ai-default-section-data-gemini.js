@@ -65,6 +65,7 @@ For arrays or objects, provide a minimal but realistic example (maximum 2 items 
 IMPORTANT: Make sure all product grid arrays are empty.
 For all colors, use hex codes.
 IMPORTANT: The only relative links that work are / and /products.
+Don't add any social media links, or contact info.
 Do not add any extra explanation, just output the JSON object. 
 Ensure the output matches the prop type definition exactly, including field names and types.
 `;

@@ -142,12 +142,22 @@ export function ImageUpload({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center">
-              <ImageIcon className={`text-gray-400 ${heightClass === 'h-12' ? 'w-6 h-6 mb-1' : 'w-12 h-12 mb-2'}`} />
-              <p className={`text-gray-600 text-center ${heightClass === 'h-12' ? 'text-xs mb-0' : 'text-sm mb-1'}`}>
+              <ImageIcon
+                className={`text-gray-400 ${
+                  heightClass === "h-12" ? "w-6 h-6 mb-1" : "w-12 h-12 mb-2"
+                }`}
+              />
+              <p
+                className={`text-gray-600 text-center ${
+                  heightClass === "h-12" ? "text-xs mb-0" : "text-sm mb-1"
+                }`}
+              >
                 Click to upload image
               </p>
-              {heightClass !== 'h-12' && (
-                <p className="text-xs text-gray-500 text-center">Max size: {maxSizeMB}MB</p>
+              {heightClass !== "h-12" && (
+                <p className="text-xs text-gray-500 text-center">
+                  Max size: 1 MB
+                </p>
               )}
             </div>
           )}

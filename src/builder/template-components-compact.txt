@@ -1,8 +1,8 @@
 # Template Components - Compact Context
 
-Generated on: 2025-07-28T19:20:08.508Z
+Generated on: 2025-07-28T23:52:28.393Z
 Total Files: 49
-Total Lines: 15427
+Total Lines: 15437
 
 ## Theme Structure
 
@@ -364,16 +364,16 @@ Purpose: Section editor component and editor mapping
 
 ### builder.ts
 Path: src/types/builder.ts
-Lines: 1250
+Lines: 1275
 Purpose: TypeScript type definitions for all sections and components
 
 ### defaultSectionData.generated.ts
 Path: src/builder/defaultSectionData.generated.ts
-Lines: 1221
+Lines: 927
 Purpose: Default data for all section types
 
 ### sectionProps.json
 Path: src/builder/sectionProps.json
-Lines: 725
+Lines: 848
 Purpose: Section properties configuration
 

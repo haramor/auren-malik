@@ -519,6 +519,11 @@ export interface SkincareEcommerceHeroSection extends BaseSection {
     textColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    // Additional color customization props
+    primaryButtonColor?: string
+    secondaryButtonColor?: string
+    badgeBackgroundColor?: string
+    badgeTextColor?: string
 }
 
 export interface SkincareProductGridSection extends BaseSection {
@@ -1055,6 +1060,7 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
         text: string
         variant?: "default" | "secondary" | "destructive" | "outline"
         color?: string
+        textColor?: string
     }
     title: string
     subtitle?: string
@@ -1063,11 +1069,17 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     secondaryButton?: {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     heroImage?: {
         src: string
@@ -1091,6 +1103,19 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
         alt: string
     }
     useImageAsBackground?: boolean
+    // Additional color customization props
+    titleColor?: string
+    subtitleColor?: string
+    descriptionColor?: string
+    badgeBackgroundColor?: string
+    badgeTextColor?: string
+    primaryButtonColor?: string
+    primaryButtonTextColor?: string
+    secondaryButtonColor?: string
+    secondaryButtonTextColor?: string
+    glowEffectColor1?: string
+    glowEffectColor2?: string
+    glowEffectColor3?: string
 }
 
 export interface DrinksProductGridSection extends BaseSection {

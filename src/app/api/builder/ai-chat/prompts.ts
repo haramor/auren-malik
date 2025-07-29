@@ -121,11 +121,12 @@ export const COLOR_PROPERTIES_GUIDANCE = `
 COLOR PROPERTIES BY SECTION TYPE:
 - ecommerceHero: Use titleColor, subtitleColor, descriptionColor (NOT textColor)
 - fashionEcommerceHero: Use textColor for general text color
-- skincareEcommerceHero: Use textColor for general text color
+- skincareEcommerceHero: Use textColor for general text color, plus primaryButtonColor, secondaryButtonColor, badgeBackgroundColor, badgeTextColor
 - fitnessEcommerceHero: Use textColor for general text color
 - performanceEcommerceHero: Use textColor for general text color
 - taviEcommerceHero: Use textColor for general text color
 - minimalistEcommerceHero: Use textColor for general text color
+- drinksEcommerceHero: Use textColor for general text color, plus titleColor, subtitleColor, descriptionColor, badgeBackgroundColor, badgeTextColor, primaryButtonColor, primaryButtonTextColor, secondaryButtonColor, secondaryButtonTextColor, glowEffectColor1, glowEffectColor2, glowEffectColor3
 - hero: Use textColor for general text color
 - productGrid: Use textColor for general text color
 - productDetails: Use textColor for general text color
@@ -139,7 +140,22 @@ When updating ecommerceHero sections, use:
 
 When updating theme-specific ecommerce hero sections (fashionEcommerceHero, skincareEcommerceHero, etc.), use:
 - textColor: for general text color
-- backgroundColor: for the background color`;
+- backgroundColor: for the background color
+
+When updating drinksEcommerceHero sections, you can customize:
+- textColor: general text color (fallback for title)
+- titleColor: main title color
+- subtitleColor: subtitle color
+- descriptionColor: description text color
+- badgeBackgroundColor: badge background color
+- badgeTextColor: badge text color
+- primaryButtonColor: primary button background color
+- primaryButtonTextColor: primary button text color
+- secondaryButtonColor: secondary button border color
+- secondaryButtonTextColor: secondary button text color
+- glowEffectColor1: first glow effect color (top-left)
+- glowEffectColor2: second glow effect color (bottom-right)
+- glowEffectColor3: third glow effect color (center)`;
 
 export const TEMPLATE_RESTRICTION_EXAMPLES = `
 Template restriction examples:
@@ -271,9 +287,21 @@ When updating productGrid sections to show specific products, use this format:
 }`;
 
 export const IMAGE_HANDLING_GUIDANCE = `
-IMPORTANT: If an image is provided in the user request, only attach it to fields that accept images, such as logoUrl, backgroundImage, image, or images. Do NOT attach images to text fields or unsupported fields. If unsure, ask the user for clarification.
+IMPORTANT: If an image is provided in the user request, only attach it to fields that accept images, such as logoUrl, backgroundImage, image, heroImage, or images. Do NOT attach images to text fields or unsupported fields. If unsure, ask the user for clarification.
 
-IMPORTANT: When updating a logo image, always set the logo field as an object with a src property (and optionally alt, width, height). Do NOT set logo as a string or use logoUrl. Always use logo: { src: "..." }.`;
+IMPORTANT: When updating a logo image, always set the logo field as an object with a src property (and optionally alt, width, height). Do NOT set logo as a string or use logoUrl. Always use logo: { src: "..." }.
+
+THEME-SPECIFIC IMAGE FIELD MAPPING:
+- For drinks theme (drinksEcommerceHero): Use "heroImage" field, NOT "image"
+- For skincare theme (skincareEcommerceHero): Use "heroImage" field, NOT "image"  
+- For fashion theme (fashionEcommerceHero): Use "heroImage" field, NOT "image"
+- For fitness theme (fitnessEcommerceHero): Use "heroImage" field, NOT "image"
+- For performance theme (performanceEcommerceHero): Use "heroImage" field, NOT "image"
+- For tavi theme (taviEcommerceHero): Use "heroImage" field, NOT "image"
+- For minimalist theme (minimalistEcommerceHero): Use "heroImage" field, NOT "image"
+- For standard ecommerceHero: Use "heroImage" field, NOT "image"
+
+When updating hero sections in any theme, always use "heroImage" as the field name.`;
 
 // Function to build modular prompt based on intent
 export function buildModularPrompt(intentResult: IntentResult): string {
