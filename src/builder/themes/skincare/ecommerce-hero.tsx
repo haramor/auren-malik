@@ -16,6 +16,11 @@ interface SkincareEcommerceHeroProps extends SkincareEcommerceHeroSection {
   showImage?: boolean;
   heroImageUpload?: string;
   className?: string;
+  // Additional color props for better customization
+  primaryButtonColor?: string;
+  secondaryButtonColor?: string;
+  badgeBackgroundColor?: string;
+  badgeTextColor?: string;
 }
 
 export default function SkincareEcommerceHero({
@@ -38,6 +43,10 @@ export default function SkincareEcommerceHero({
   showImage = true,
   heroImageUpload,
   className = "",
+  primaryButtonColor,
+  secondaryButtonColor,
+  badgeBackgroundColor,
+  badgeTextColor,
 }: SkincareEcommerceHeroProps) {
   return (
     <section
@@ -61,26 +70,44 @@ export default function SkincareEcommerceHero({
           {/* Content */}
           <div className={layout === "centered" ? "max-w-3xl mx-auto" : ""}>
             {badge?.text && showBadge && (
-              <div className="inline-flex items-center px-4 py-2 bg-green-100 border border-green-200 rounded-full text-green-700 text-sm font-medium mb-6">
+              <div
+                className="inline-flex items-center px-4 py-2 border rounded-full text-sm font-medium mb-6"
+                style={{
+                  backgroundColor:
+                    badgeBackgroundColor || badge?.color || "#DCFCE7",
+                  color: badgeTextColor || "#166534",
+                  borderColor:
+                    badgeBackgroundColor || badge?.color || "#BBF7D0",
+                }}
+              >
                 <Leaf className="w-4 h-4 mr-2" />
                 {badge.text}
               </div>
             )}
 
             {subtitle && showSubtitle && (
-              <p className="text-green-600 text-sm font-semibold tracking-wider uppercase mb-4">
+              <p
+                className="text-sm font-semibold tracking-wider uppercase mb-4"
+                style={{ color: textColor }}
+              >
                 {subtitle}
               </p>
             )}
 
             {showTitle && (
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight text-gray-900">
+              <h1
+                className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight"
+                style={{ color: textColor }}
+              >
                 {title}
               </h1>
             )}
 
             {description && showDescription && (
-              <p className="text-gray-600 text-lg mb-8 max-w-2xl leading-relaxed">
+              <p
+                className="text-lg mb-8 max-w-2xl leading-relaxed"
+                style={{ color: textColor }}
+              >
                 {description}
               </p>
             )}
@@ -89,7 +116,13 @@ export default function SkincareEcommerceHero({
               <div className="flex flex-col sm:flex-row gap-4">
                 {showPrimaryButton && (
                   <Link href={primaryButton?.href || "/products"}>
-                    <Button className="bg-green-600 hover:bg-green-700 text-white border-0 px-8 py-6 text-lg font-medium rounded-2xl group">
+                    <Button
+                      className="border-0 px-8 py-6 text-lg font-medium rounded-2xl group"
+                      style={{
+                        backgroundColor: primaryButtonColor || "#059669",
+                        color: "#FFFFFF",
+                      }}
+                    >
                       {primaryButton?.text || "Shop Now"}
                       <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </Button>
@@ -100,7 +133,12 @@ export default function SkincareEcommerceHero({
                   <Link href={secondaryButton?.href || "/about"}>
                     <Button
                       variant="outline"
-                      className="border-green-600 text-green-600 hover:bg-green-50 px-8 py-6 text-lg font-medium rounded-2xl"
+                      className="px-8 py-6 text-lg font-medium rounded-2xl"
+                      style={{
+                        borderColor: secondaryButtonColor || "#059669",
+                        color: secondaryButtonColor || "#059669",
+                        backgroundColor: "transparent",
+                      }}
                     >
                       {secondaryButton?.text || "Learn More"}
                     </Button>

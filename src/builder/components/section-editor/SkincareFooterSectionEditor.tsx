@@ -14,6 +14,7 @@ type SkincareFooterSectionEditorState = SkincareFooterSection & {
   twitterHandle?: string;
   showFacebook?: boolean;
   facebookHandle?: string;
+  showGetInTouch?: boolean;
   showEmail?: boolean;
   email?: string;
   showPhone?: boolean;
@@ -204,6 +205,27 @@ export default function SkincareFooterSectionEditor({
         <h4 className="text-sm font-medium text-gray-700">
           Contact Information
         </h4>
+
+        <div>
+          <label className="flex items-center mb-2">
+            <input
+              type="checkbox"
+              checked={localSection.showGetInTouch !== false}
+              onChange={(e) => {
+                const updated = {
+                  ...localSection,
+                  showGetInTouch: e.target.checked,
+                };
+                setLocalSection(updated);
+                onUpdate(updated);
+              }}
+              className="mr-2"
+            />
+            <span className="text-sm text-gray-700">
+              Show "Get in Touch" Section
+            </span>
+          </label>
+        </div>
 
         <div>
           <label className="flex items-center mb-2">

@@ -13,7 +13,7 @@ interface FashionHeaderProps {
   title?: string;
   logo?: {
     text?: string;
-    image?: string;
+    image?: string | { alt: string; src: string };
   };
   navigation?: Array<{
     name: string;
@@ -55,8 +55,14 @@ export default function FashionHeader({
           <Link href="/" className="flex items-center">
             {logo?.image ? (
               <Image
-                src={logo.image}
-                alt={logo.text || title}
+                src={
+                  typeof logo.image === "string" ? logo.image : logo.image.src
+                }
+                alt={
+                  typeof logo.image === "string"
+                    ? logo.text || title
+                    : logo.image.alt || logo.text || title
+                }
                 width={120}
                 height={32}
                 className="h-8 w-auto"

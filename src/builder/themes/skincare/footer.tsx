@@ -23,6 +23,7 @@ export default function SkincareFooter({
   instagramHandle = "@glowbeauty",
   twitterHandle = "@glowbeauty",
   facebookHandle = "glowbeauty",
+  showGetInTouch = true,
   showEmail = true,
   showPhone = true,
   showLocation = true,
@@ -40,6 +41,7 @@ export default function SkincareFooter({
   showInstagram?: boolean;
   showTwitter?: boolean;
   showFacebook?: boolean;
+  showGetInTouch?: boolean;
   className?: string;
   instagramHandle?: string;
   twitterHandle?: string;
@@ -133,48 +135,56 @@ export default function SkincareFooter({
           </div>
 
           {/* Contact Information */}
-          <div>
-            <h3 className="text-lg font-serif font-medium text-gray-800 mb-6">
-              Get in Touch
-            </h3>
-            <div className="space-y-4">
-              {showEmail && (
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-green-600 shadow-md">
-                    <Mail className="w-5 h-5" />
+          {showGetInTouch && (
+            <div>
+              <h3 className="text-lg font-serif font-medium text-gray-800 mb-6">
+                Get in Touch
+              </h3>
+              <div className="space-y-4">
+                {showEmail && (
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-green-600 shadow-md">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500 font-light">
+                        Email us
+                      </p>
+                      <p className="text-gray-800 font-medium">{email}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-500 font-light">Email us</p>
-                    <p className="text-gray-800 font-medium">{email}</p>
-                  </div>
-                </div>
-              )}
+                )}
 
-              {showPhone && (
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-green-600 shadow-md">
-                    <Phone className="w-5 h-5" />
+                {showPhone && (
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-green-600 shadow-md">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500 font-light">
+                        Call us
+                      </p>
+                      <p className="text-gray-800 font-medium">{phone}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-500 font-light">Call us</p>
-                    <p className="text-gray-800 font-medium">{phone}</p>
-                  </div>
-                </div>
-              )}
+                )}
 
-              {showLocation && (
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-green-600 shadow-md">
-                    <MapPin className="w-5 h-5" />
+                {showLocation && (
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-green-600 shadow-md">
+                      <MapPin className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500 font-light">
+                        Visit us
+                      </p>
+                      <p className="text-gray-800 font-medium">{location}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm text-gray-500 font-light">Visit us</p>
-                    <p className="text-gray-800 font-medium">{location}</p>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Bottom Bar */}

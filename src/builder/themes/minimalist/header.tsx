@@ -12,7 +12,7 @@ import { useParams } from "next/navigation";
 interface MinimalistHeaderProps {
   title?: string;
   logo?: {
-    image?: string;
+    image?: string | { alt: string; src: string };
   };
   navigation?: Array<{
     name: string;
@@ -100,8 +100,16 @@ export default function MinimalistHeader({
               <Link href="/" className="flex items-center justify-center">
                 {logo?.image ? (
                   <Image
-                    src={logo.image}
-                    alt={title}
+                    src={
+                      typeof logo.image === "string"
+                        ? logo.image
+                        : logo.image.src
+                    }
+                    alt={
+                      typeof logo.image === "string"
+                        ? title
+                        : logo.image.alt || title
+                    }
                     width={120}
                     height={32}
                     className="h-8 w-auto"
@@ -117,8 +125,16 @@ export default function MinimalistHeader({
               <div className="flex items-center justify-center">
                 {logo?.image ? (
                   <Image
-                    src={logo.image}
-                    alt={title}
+                    src={
+                      typeof logo.image === "string"
+                        ? logo.image
+                        : logo.image.src
+                    }
+                    alt={
+                      typeof logo.image === "string"
+                        ? title
+                        : logo.image.alt || title
+                    }
                     width={120}
                     height={32}
                     className="h-8 w-auto"

@@ -29,6 +29,19 @@ export default function DrinksEcommerceHero({
   showSecondaryButton = true,
   showHeroImage = true,
   className = "",
+  // Additional color customization props
+  titleColor,
+  subtitleColor,
+  descriptionColor,
+  badgeBackgroundColor,
+  badgeTextColor,
+  primaryButtonColor,
+  primaryButtonTextColor,
+  secondaryButtonColor,
+  secondaryButtonTextColor,
+  glowEffectColor1,
+  glowEffectColor2,
+  glowEffectColor3,
 }: DrinksEcommerceHeroSection & { className?: string }) {
   return (
     <section
@@ -38,9 +51,24 @@ export default function DrinksEcommerceHero({
       {/* Background Effects */}
       {showGlowEffects && (
         <>
-          <div className="absolute top-20 left-20 w-72 h-72 bg-yellow-400/20 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-blue-300/10 rounded-full blur-3xl"></div>
+          <div
+            className="absolute top-20 left-20 w-72 h-72 rounded-full blur-3xl"
+            style={{
+              backgroundColor: glowEffectColor1 || "rgba(250, 204, 21, 0.2)",
+            }}
+          ></div>
+          <div
+            className="absolute bottom-20 right-20 w-96 h-96 rounded-full blur-3xl"
+            style={{
+              backgroundColor: glowEffectColor2 || "rgba(236, 72, 153, 0.2)",
+            }}
+          ></div>
+          <div
+            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full blur-3xl"
+            style={{
+              backgroundColor: glowEffectColor3 || "rgba(147, 197, 253, 0.1)",
+            }}
+          ></div>
         </>
       )}
 
@@ -52,8 +80,12 @@ export default function DrinksEcommerceHero({
               {showBadge && badge && (
                 <Badge
                   variant="secondary"
-                  className="text-blue-900 font-bold uppercase tracking-wider px-4 py-2"
-                  style={{ backgroundColor: badge.color || "#F6FF54" }}
+                  className="font-bold uppercase tracking-wider px-4 py-2"
+                  style={{
+                    backgroundColor:
+                      badgeBackgroundColor || badge.color || "#F6FF54",
+                    color: badgeTextColor || "#1E3A8A",
+                  }}
                 >
                   {badge.text}
                 </Badge>
@@ -61,19 +93,28 @@ export default function DrinksEcommerceHero({
 
               <div className="space-y-6">
                 {showTitle && (
-                  <h1 className="text-5xl lg:text-7xl font-bold tracking-normal leading-relaxed">
+                  <h1
+                    className="text-5xl lg:text-7xl font-bold tracking-normal leading-relaxed"
+                    style={{ color: titleColor || textColor }}
+                  >
                     {title}
                   </h1>
                 )}
 
                 {showSubtitle && subtitle && (
-                  <h2 className="text-2xl lg:text-3xl font-medium text-yellow-300">
+                  <h2
+                    className="text-2xl lg:text-3xl font-medium"
+                    style={{ color: subtitleColor || "#FCD34D" }}
+                  >
                     {subtitle}
                   </h2>
                 )}
 
                 {showDescription && description && (
-                  <p className="text-lg lg:text-xl text-blue-100 max-w-lg leading-relaxed font-normal">
+                  <p
+                    className="text-lg lg:text-xl max-w-lg leading-relaxed font-normal"
+                    style={{ color: descriptionColor || "#DBEAFE" }}
+                  >
                     {description}
                   </p>
                 )}
@@ -85,7 +126,18 @@ export default function DrinksEcommerceHero({
                     <Button
                       asChild
                       size="lg"
-                      className="bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide rounded-full"
+                      className="font-semibold px-8 py-4 text-lg tracking-wide rounded-full"
+                      style={{
+                        backgroundColor:
+                          primaryButtonColor ||
+                          primaryButton.backgroundColor ||
+                          "#FCD34D",
+                        color:
+                          primaryButtonTextColor ||
+                          primaryButton.textColor ||
+                          "#1E3A8A",
+                        borderColor: primaryButton.borderColor || "transparent",
+                      }}
                     >
                       <a href={primaryButton.href}>{primaryButton.text}</a>
                     </Button>
@@ -96,7 +148,19 @@ export default function DrinksEcommerceHero({
                       asChild
                       variant="outline"
                       size="lg"
-                      className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide bg-transparent rounded-full"
+                      className="font-semibold px-8 py-4 text-lg tracking-wide bg-transparent rounded-full"
+                      style={{
+                        borderColor:
+                          secondaryButtonColor ||
+                          secondaryButton.borderColor ||
+                          "#FFFFFF",
+                        color:
+                          secondaryButtonTextColor ||
+                          secondaryButton.textColor ||
+                          "#FFFFFF",
+                        backgroundColor:
+                          secondaryButton.backgroundColor || "transparent",
+                      }}
                     >
                       <a href={secondaryButton.href}>{secondaryButton.text}</a>
                     </Button>
@@ -110,7 +174,16 @@ export default function DrinksEcommerceHero({
               <div className="flex justify-center lg:justify-end">
                 <div className="relative">
                   {showGlowEffects && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-yellow-400/30 to-pink-400/30 rounded-3xl blur-2xl transform scale-110"></div>
+                    <div
+                      className="absolute inset-0 rounded-3xl blur-2xl transform scale-110"
+                      style={{
+                        background: `linear-gradient(to top, ${
+                          glowEffectColor1 || "rgba(250, 204, 21, 0.3)"
+                        } 0%, ${
+                          glowEffectColor2 || "rgba(236, 72, 153, 0.3)"
+                        } 100%)`,
+                      }}
+                    ></div>
                   )}
                   <Image
                     src={heroImage.src}
@@ -130,8 +203,12 @@ export default function DrinksEcommerceHero({
             {showBadge && badge && (
               <Badge
                 variant="secondary"
-                className="text-blue-900 font-bold uppercase tracking-wider px-4 py-2"
-                style={{ backgroundColor: badge.color || "#F6FF54" }}
+                className="font-bold uppercase tracking-wider px-4 py-2"
+                style={{
+                  backgroundColor:
+                    badgeBackgroundColor || badge.color || "#F6FF54",
+                  color: badgeTextColor || "#1E3A8A",
+                }}
               >
                 {badge.text}
               </Badge>
@@ -139,19 +216,28 @@ export default function DrinksEcommerceHero({
 
             <div className="space-y-6">
               {showTitle && (
-                <h1 className="text-5xl lg:text-8xl font-bold tracking-normal leading-relaxed">
+                <h1
+                  className="text-5xl lg:text-8xl font-bold tracking-normal leading-relaxed"
+                  style={{ color: titleColor || textColor }}
+                >
                   {title}
                 </h1>
               )}
 
               {showSubtitle && subtitle && (
-                <h2 className="text-2xl lg:text-4xl font-medium text-yellow-300">
+                <h2
+                  className="text-2xl lg:text-4xl font-medium"
+                  style={{ color: subtitleColor || "#FCD34D" }}
+                >
                   {subtitle}
                 </h2>
               )}
 
               {showDescription && description && (
-                <p className="text-lg lg:text-2xl text-blue-100 max-w-3xl mx-auto leading-relaxed font-normal">
+                <p
+                  className="text-lg lg:text-2xl max-w-3xl mx-auto leading-relaxed font-normal"
+                  style={{ color: descriptionColor || "#DBEAFE" }}
+                >
                   {description}
                 </p>
               )}
@@ -163,7 +249,18 @@ export default function DrinksEcommerceHero({
                   <Button
                     asChild
                     size="lg"
-                    className="bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide rounded-full"
+                    className="font-semibold px-8 py-4 text-lg tracking-wide rounded-full"
+                    style={{
+                      backgroundColor:
+                        primaryButtonColor ||
+                        primaryButton.backgroundColor ||
+                        "#FCD34D",
+                      color:
+                        primaryButtonTextColor ||
+                        primaryButton.textColor ||
+                        "#1E3A8A",
+                      borderColor: primaryButton.borderColor || "transparent",
+                    }}
                   >
                     <a href={primaryButton.href}>{primaryButton.text}</a>
                   </Button>
@@ -174,7 +271,19 @@ export default function DrinksEcommerceHero({
                     asChild
                     variant="outline"
                     size="lg"
-                    className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-4 text-lg tracking-wide bg-transparent rounded-full"
+                    className="font-semibold px-8 py-4 text-lg tracking-wide bg-transparent rounded-full"
+                    style={{
+                      borderColor:
+                        secondaryButtonColor ||
+                        secondaryButton.borderColor ||
+                        "#FFFFFF",
+                      color:
+                        secondaryButtonTextColor ||
+                        secondaryButton.textColor ||
+                        "#FFFFFF",
+                      backgroundColor:
+                        secondaryButton.backgroundColor || "transparent",
+                    }}
                   >
                     <a href={secondaryButton.href}>{secondaryButton.text}</a>
                   </Button>
@@ -186,7 +295,16 @@ export default function DrinksEcommerceHero({
               <div className="flex justify-center mt-12">
                 <div className="relative">
                   {showGlowEffects && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-yellow-400/30 to-pink-400/30 rounded-3xl blur-2xl transform scale-110"></div>
+                    <div
+                      className="absolute inset-0 rounded-3xl blur-2xl transform scale-110"
+                      style={{
+                        background: `linear-gradient(to top, ${
+                          glowEffectColor1 || "rgba(250, 204, 21, 0.3)"
+                        } 0%, ${
+                          glowEffectColor2 || "rgba(236, 72, 153, 0.3)"
+                        } 100%)`,
+                      }}
+                    ></div>
                   )}
                   <Image
                     src={heroImage.src}

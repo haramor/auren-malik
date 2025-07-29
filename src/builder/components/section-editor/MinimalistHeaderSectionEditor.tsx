@@ -68,33 +68,28 @@ export default function MinimalistHeaderSectionEditor({
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Logo Image
-        </label>
         <ImageUpload
-          value={localSection.logo?.image || ""}
+          value={
+            typeof localSection.logo?.image === "string"
+              ? localSection.logo.image
+              : (localSection.logo?.image as { alt: string; src: string })
+                  ?.src || ""
+          }
           onChange={(url) => {
-            const updatedSection = {
+            const updated = {
               ...localSection,
               logo: {
                 ...localSection.logo,
                 image: url,
               },
             };
-            setLocalSection(updatedSection);
-            onUpdate(updatedSection);
+            setLocalSection(updated);
+            onUpdate(updated);
           }}
-          onRemove={() => {
-            const updatedSection = {
-              ...localSection,
-              logo: {
-                ...localSection.logo,
-                image: "",
-              },
-            };
-            setLocalSection(updatedSection);
-            onUpdate(updatedSection);
-          }}
+          label="Logo Image (optional)"
+          className="h-16"
+          heightClass="h-12"
+          maxSizeMB={5}
         />
       </div>
       <div>

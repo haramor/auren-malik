@@ -13,7 +13,7 @@ interface SkincareHeaderProps {
   title?: string;
   logo?: {
     text?: string;
-    image?: string;
+    image?: string | { alt: string; src: string };
   };
   navigation?: Array<{
     name: string;
@@ -55,8 +55,14 @@ export default function SkincareHeader({
           <Link href="/" className="flex items-center space-x-3">
             {logo?.image ? (
               <Image
-                src={logo.image}
-                alt={logo.text || title}
+                src={
+                  typeof logo.image === "string" ? logo.image : logo.image.src
+                }
+                alt={
+                  typeof logo.image === "string"
+                    ? logo.text || title
+                    : logo.image.alt || logo.text || title
+                }
                 width={160}
                 height={40}
                 className="h-10 w-auto"

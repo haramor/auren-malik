@@ -311,7 +311,7 @@ export interface FashionHeaderSection extends BaseSection {
     title?: string
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -470,7 +470,7 @@ export interface SkincareHeaderSection extends BaseSection {
     title?: string
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -519,6 +519,11 @@ export interface SkincareEcommerceHeroSection extends BaseSection {
     textColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    // Additional color customization props
+    primaryButtonColor?: string
+    secondaryButtonColor?: string
+    badgeBackgroundColor?: string
+    badgeTextColor?: string
 }
 
 export interface SkincareProductGridSection extends BaseSection {
@@ -570,6 +575,13 @@ export interface SkincareFooterSection extends BaseSection {
     }>
     showSocial?: boolean
     showNewsletter?: boolean
+    showGetInTouch?: boolean
+    showEmail?: boolean
+    showPhone?: boolean
+    showLocation?: boolean
+    email?: string
+    phone?: string
+    location?: string
     // Color customization
     backgroundColor?: string
     textColor?: string
@@ -930,7 +942,7 @@ export interface MinimalistHeaderSection extends BaseSection {
     _type: 'minimalistHeader'
     title?: string
     logo?: {
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -983,7 +995,7 @@ export interface MinimalistFooterSection extends BaseSection {
     _type: 'minimalistFooter'
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     description?: string
     socialLinks?: Array<{
@@ -1048,6 +1060,7 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
         text: string
         variant?: "default" | "secondary" | "destructive" | "outline"
         color?: string
+        textColor?: string
     }
     title: string
     subtitle?: string
@@ -1056,11 +1069,17 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     secondaryButton?: {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     heroImage?: {
         src: string
@@ -1084,6 +1103,19 @@ export interface DrinksEcommerceHeroSection extends BaseSection {
         alt: string
     }
     useImageAsBackground?: boolean
+    // Additional color customization props
+    titleColor?: string
+    subtitleColor?: string
+    descriptionColor?: string
+    badgeBackgroundColor?: string
+    badgeTextColor?: string
+    primaryButtonColor?: string
+    primaryButtonTextColor?: string
+    secondaryButtonColor?: string
+    secondaryButtonTextColor?: string
+    glowEffectColor1?: string
+    glowEffectColor2?: string
+    glowEffectColor3?: string
 }
 
 export interface DrinksProductGridSection extends BaseSection {
@@ -1106,7 +1138,7 @@ export interface DrinksFooterSection extends BaseSection {
     _type: 'drinksFooter'
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     description?: string
     socialLinks?: Array<{
