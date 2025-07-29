@@ -99,39 +99,36 @@ export const defaultSectionData = {
         "value": "1.7-inch AMOLED"
       },
       {
+        "label": "Battery Life",
+        "value": "Up to 7 days"
+      },
+      {
         "label": "Water Resistance",
-        "value": "5 ATM (Up to 50m)"
+        "value": "5ATM"
+      },
+      {
+        "label": "Connectivity",
+        "value": "Bluetooth 5.0, GPS"
       }
     ],
-    "reviewsTitle": "Customer Reviews",
-    "averageRating": 4.8,
-    "numberOfReviews": 215,
-    "addToCartButtonText": "Add to Cart",
-    "quantitySelectorLabel": "Quantity:",
-    "variantSelectorLabel": "Color:",
     "showQuantitySelector": true,
     "showAddToCartButton": true,
     "showVariantSelector": true,
     "showDescription": true,
     "showSpecifications": true,
-    "showReviews": true,
     "showBreadcrumbs": true,
-    "breadcrumbs": [
-      {
-        "label": "Home",
-        "href": "/"
-      },
-      {
-        "label": "Products",
-        "href": "/products"
-      }
-    ],
-    "relatedProductsTitle": "You Might Also Like",
-    "relatedProducts": [],
-    "backgroundColor": "#F9F9F9",
-    "textColor": "#333333",
-    "buttonColor": "#007BFF",
-    "buttonTextColor": "#FFFFFF"
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#333333"
+  },
+  "searchResults": {
+    "_type": "searchResults",
+    "title": "Search Results",
+    "description": "Find exactly what you're looking for",
+    "query": "",
+    "showFilters": true,
+    "showPagination": true,
+    "gridCols": 4,
+    "maxProducts": 20
   },
   "header": {
     "_type": "header",
