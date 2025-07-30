@@ -25,6 +25,18 @@ function createThemeSections(template: string) {
             { ...cloneDefault('productGrid'), _key: 'grid' },
             { ...cloneDefault('footer'), _key: 'footer' }
         ];
+    } else if (template === "basalt") {
+        homeSections = [
+            { ...cloneDefault(`${template}Header`), _key: 'header' },
+            { ...cloneDefault(`${template}EcommerceHero`), _key: 'hero' },
+            { ...cloneDefault(`${template}BestSellers`), _key: 'bestsellers' },
+            { ...cloneDefault(`${template}Footer`), _key: 'footer' }
+        ];
+        productSections = [
+            { ...cloneDefault(`${template}Header`), _key: 'header' },
+            { ...cloneDefault(`${template}ProductGrid`), _key: 'grid' },
+            { ...cloneDefault(`${template}Footer`), _key: 'footer' }
+        ];
     } else {
         homeSections = [
             { ...cloneDefault(`${template}Header`), _key: 'header' },
@@ -238,7 +250,7 @@ export async function POST(request: NextRequest) {
                 // console.log('Site created successfully:', site.id)
 
                                  // Handle template-specific setup
-                 if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist', 'drinks'].includes(site.template)) {
+                 if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist', 'drinks', 'basalt'].includes(site.template)) {
                      // Create default home page for e-commerce templates
                      const homePageSections = createThemeSections(site.template).home.filter(section => 
                          !section._type || (

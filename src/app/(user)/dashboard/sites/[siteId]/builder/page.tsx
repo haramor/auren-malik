@@ -51,92 +51,14 @@ import {
 } from "@dnd-kit/sortable";
 // import { useSortable } from "@dnd-kit/sortable";
 // import { CSS } from "@dnd-kit/utilities";
-import {
-  Page,
-  Section,
-  HeaderSection,
-  FooterSection,
-  FashionHeaderSection,
-  FashionFooterSection,
-  SkincareHeaderSection,
-  SkincareFooterSection,
-  FitnessHeaderSection,
-  FitnessFooterSection,
-  PerformanceHeaderSection,
-  PerformanceFooterSection,
-  TaviHeaderSection,
-  TaviFooterSection,
-  MinimalistHeaderSection,
-  MinimalistFooterSection,
-  DrinksHeaderSection,
-  DrinksFooterSection,
-} from "@/types/builder";
-import { Product } from "@/lib/api";
+import { Page, Section, Site } from "@/types/builder";
 import ManualSidebar from "./ManualSidebar";
 import AISidebar from "./AISidebar";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 
-// Extend Site type to include header and footer properties
-type ExtendedSite = {
-  id: string;
-  userId: string;
-  subdomain: string;
-  template:
-    | "portfolio"
-    | "blog"
-    | "business"
-    | "ecomm"
-    | "fashion"
-    | "skincare"
-    | "fitness"
-    | "performance"
-    | "tavi"
-    | "minimalist"
-    | "drinks";
-  title: string;
-  description?: string;
-  logo?: { src: string; alt: string };
-  primaryColor: string;
-  secondaryColor: string;
-  pages: Page[];
-  pageCount?: number;
-  isPublished: boolean;
-  customDomain?: string;
-  products?: Product[];
-  productPageSettings?: {
-    theme: "minimal" | "modern" | "classic" | "bold";
-    backgroundColor: string;
-    headerStyle: "simple" | "with-logo" | "branded";
-    buttonStyle: "rounded" | "square" | "pill";
-    showRatings: boolean;
-    showReviews: boolean;
-    showSpecs: boolean;
-    showRelatedProducts: boolean;
-    layout: "side-by-side" | "stacked" | "full-width";
-  };
-  productPageTemplate?: { sections: Section[] };
-  createdAt: string;
-  updatedAt: string;
-  header?:
-    | HeaderSection
-    | FashionHeaderSection
-    | SkincareHeaderSection
-    | FitnessHeaderSection
-    | PerformanceHeaderSection
-    | TaviHeaderSection
-    | MinimalistHeaderSection
-    | DrinksHeaderSection;
-  footer?:
-    | FooterSection
-    | FashionFooterSection
-    | SkincareFooterSection
-    | FitnessFooterSection
-    | PerformanceFooterSection
-    | TaviFooterSection
-    | MinimalistFooterSection
-    | DrinksFooterSection;
-};
+// Use the Site type directly since it now includes basalt variants
+type ExtendedSite = Site;
 
 interface BuilderPageProps {
   params: Promise<{

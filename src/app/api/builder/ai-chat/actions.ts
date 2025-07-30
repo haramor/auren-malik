@@ -249,9 +249,23 @@ export async function executeAction(
         
         // Handle header/footer updates specifically
         if (action.target === 'header' || action.target === 'footer') {
-          // Update the specific header/footer field with the complete object
+          // Get the current site data to preserve existing header/footer structure
+          const currentSite = await db.site.findFirst({
+            where: { id: siteId }
+          });
+          
+          if (!currentSite) {
+            throw new Error('Site not found');
+          }
+          
+          // Merge the update data with existing header/footer data
+          const currentHeaderFooter = currentSite[action.target as 'header' | 'footer'] as Record<string, unknown> | null;
+          const mergedData = currentHeaderFooter 
+            ? { ...currentHeaderFooter, ...action.data }
+            : action.data;
+          
           const updateData = {
-            [action.target]: action.data
+            [action.target]: mergedData
           };
           
           console.log('🔍 AI Action - update_site header/footer data:', JSON.stringify(updateData, null, 2));

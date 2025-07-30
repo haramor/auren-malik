@@ -28,6 +28,12 @@ const siteSchema = {
                     { title: 'E-commerce (Generic)', value: 'ecomm' },
                     { title: 'Fashion Store', value: 'fashion' },
                     { title: 'Beauty & Wellness', value: 'skincare' },
+                    { title: 'Fitness Store', value: 'fitness' },
+                    { title: 'Performance', value: 'performance' },
+                    { title: 'Tavi', value: 'tavi' },
+                    { title: 'Minimalist', value: 'minimalist' },
+                    { title: 'Drinks & Beverages', value: 'drinks' },
+                    { title: 'Basalt', value: 'basalt' },
                     { title: 'Portfolio', value: 'portfolio' },
                     { title: 'Business Services', value: 'business' },
                     { title: 'Blog', value: 'blog' }

@@ -114,6 +114,7 @@ export default function DashboardPage() {
       | "tavi"
       | "minimalist"
       | "drinks"
+      | "basalt"
       | "portfolio"
       | "business"
       | "blog",
@@ -263,6 +264,7 @@ export default function DashboardPage() {
           | "tavi"
           | "minimalist"
           | "drinks"
+          | "basalt"
           | "portfolio"
           | "business"
           | "blog",
@@ -507,6 +509,8 @@ export default function DashboardPage() {
                           | "performance"
                           | "tavi"
                           | "minimalist"
+                          | "drinks"
+                          | "basalt"
                           | "portfolio"
                           | "business"
                           | "blog",
@@ -523,12 +527,8 @@ export default function DashboardPage() {
                       <option value="performance">Performance</option>
                       <option value="tavi">Tavi</option>
                       <option value="minimalist">Minimalist</option>
+                      <option value="basalt">Basalt</option>
                       <option value="drinks">Drinks & Beverages</option>
-                    </optgroup>
-                    <optgroup label="Business Templates">
-                      <option value="portfolio">Portfolio</option>
-                      <option value="business">Business Services</option>
-                      <option value="blog">Blog</option>
                     </optgroup>
                   </select>
                   <p className="text-xs text-gray-500 mt-1">

@@ -693,6 +693,14 @@ export const templates: Template[] = [
         preview: '/templates/drinks-preview.jpg',
         sections: ['drinksEcommerceHero', 'drinksProductGrid'],
         defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'basalt',
+        name: 'Basalt',
+        description: 'Clean, modern design with neutral colors and elegant typography',
+        preview: '/templates/basalt-preview.jpg',
+        sections: ['basaltEcommerceHero', 'basaltBestSellers'],
+        defaultSections: [] // Will be generated on demand
     }
 ]
 

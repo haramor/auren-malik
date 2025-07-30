@@ -252,7 +252,7 @@ export const ThinkingMessage: React.FC<ThinkingMessageProps> = ({
               className="flex items-center gap-1 text-xs text-black mb-2 hover:underline"
               onClick={() => setShowThinking((v) => !v)}
             >
-              {showUpdatingLabel ? "Updating your website" : "Show thinking"}
+              {isUpdating ? "Updating your website" : "Show thinking"}
               <ChevronDown
                 className={`w-3 h-3 transition-transform ${
                   showThinking ? "" : "rotate-180"

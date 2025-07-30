@@ -102,7 +102,8 @@ export default function ProductPage({ params }: ProductPageProps) {
       section._type === "performanceHeader" ||
       section._type === "taviHeader" ||
       section._type === "minimalistHeader" ||
-      section._type === "drinksHeader"
+      section._type === "drinksHeader" ||
+      section._type === "basaltHeader"
     );
   };
 
@@ -115,7 +116,8 @@ export default function ProductPage({ params }: ProductPageProps) {
       section._type === "performanceFooter" ||
       section._type === "taviFooter" ||
       section._type === "minimalistFooter" ||
-      section._type === "drinksFooter"
+      section._type === "drinksFooter" ||
+      section._type === "basaltFooter"
     );
   };
 
