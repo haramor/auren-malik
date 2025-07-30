@@ -17,6 +17,11 @@ type WhereClause = {
 
 export async function GET(request: NextRequest) {
     try {
+        const session = await auth()
+        if (!session?.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const { searchParams } = new URL(request.url)
         const siteId = searchParams.get('siteId')
         const category = searchParams.get('category')
@@ -26,8 +31,13 @@ export async function GET(request: NextRequest) {
 
         // console.log('🔍 API GET /api/products:', { siteId, category, featured, available, limit })
 
-        // Build where clause
-        const whereClause: WhereClause = {}
+        // Build where clause - ALWAYS filter by user ownership
+        const whereClause: WhereClause & { site: { userId: string } } = {
+            site: {
+                userId: session.user.id
+            }
+        }
+        
         if (siteId) {
             whereClause.siteId = siteId
         }
@@ -41,7 +51,7 @@ export async function GET(request: NextRequest) {
             whereClause.available = available === 'true'
         }
 
-        // Fetch products from database directly (no cache)
+        // Fetch products from database directly (no cache) - only user's products
         const dbProducts = await db.product.findMany({
             where: whereClause,
             include: {
