@@ -8,7 +8,7 @@ import { BasaltFooterProps } from "./types";
 
 export default function BasaltFooter({
   logo,
-  description = "Clean design meets modern functionality.",
+  // description = "Clean design meets modern functionality.",
   newsletter = {
     title: "Subscribe to our newsletter",
     placeholder: "Your email",

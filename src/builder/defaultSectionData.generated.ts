@@ -919,5 +919,107 @@ export const defaultSectionData = {
         "href": "/products"
       }
     ]
+  },
+  "basaltHeader": {
+    "_type": "basaltHeader",
+    "title": "Basalt Store",
+    "logo": {
+      "text": "Basalt"
+    },
+    "navigation": [
+      {
+        "name": "Home",
+        "href": "/"
+      },
+      {
+        "name": "Products",
+        "href": "/products"
+      }
+    ],
+    "showCart": true,
+    "showAccount": true,
+    "showSearch": true
+  },
+  "basaltEcommerceHero": {
+    "_type": "basaltEcommerceHero",
+    "title": "Discover Quality Products",
+    "subtitle": "Premium Selection",
+    "description": "Explore our curated collection of high-quality products designed to enhance your lifestyle.",
+    "badge": {
+      "text": "New Arrivals",
+      "color": "#6B7280"
+    },
+    "primaryButton": {
+      "text": "Shop Now",
+      "href": "/products"
+    },
+    "secondaryButton": {
+      "text": "Learn More",
+      "href": "/"
+    },
+    "layout": "center",
+    "showGlowEffects": true,
+    "backgroundColor": "#F9FAFB",
+    "textColor": "#111827"
+  },
+  "basaltProductGrid": {
+    "_type": "basaltProductGrid",
+    "title": "Featured Products",
+    "description": "Discover our carefully selected products that combine quality and style.",
+    "showTitle": true,
+    "showDescription": true,
+    "showViewAllButton": true,
+    "viewAllLink": "/products",
+    "viewAllText": "View All Products",
+    "gridCols": 3,
+    "showCategory": true,
+    "emptyStateMessage": "No products available at the moment. Please check back soon!",
+    "maxProducts": 6,
+    "selectedProducts": []
+  },
+  "basaltBestSellers": {
+    "_type": "basaltBestSellers",
+    "title": "Best Sellers",
+    "showTitle": true,
+    "maxProducts": 4,
+    "selectedProducts": []
+  },
+  "basaltFooter": {
+    "_type": "basaltFooter",
+    "logo": {
+      "text": "Basalt"
+    },
+    "description": "Quality products for modern living. Discover our collection of carefully curated items.",
+    "socialLinks": [],
+    "companyLinks": [
+      {
+        "name": "About",
+        "href": "/"
+      },
+      {
+        "name": "Products",
+        "href": "/products"
+      }
+    ],
+    "supportLinks": [
+      {
+        "name": "Help",
+        "href": "/"
+      },
+      {
+        "name": "Contact",
+        "href": "/"
+      }
+    ],
+    "legalLinks": [
+      {
+        "name": "Privacy",
+        "href": "/"
+      },
+      {
+        "name": "Terms",
+        "href": "/"
+      }
+    ]
   }
 };

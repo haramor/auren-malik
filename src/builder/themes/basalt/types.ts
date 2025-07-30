@@ -1,4 +1,9 @@
 import React from "react";
+import type { Product as ApiProduct } from '@/lib/api';
+import { SimplifiedProduct } from "@/hooks/useProducts";
+
+// Union type for products that can come from different sources
+export type DisplayProduct = ApiProduct | SimplifiedProduct;
 
 // Common types
 export interface Product {
@@ -78,11 +83,15 @@ export interface BasaltProductCardProps {
 
 // Product Grid types
 export interface BasaltProductGridProps {
-  products?: Product[];
+  products?: DisplayProduct[];
   selectedCategory?: string;
   gridCols?: number;
   isPreview?: boolean;
   className?: string;
+  getProductId: (product: DisplayProduct) => string;
+  getProductPrice: (product: DisplayProduct) => number;
+  getProductName: (product: DisplayProduct) => string;
+  getProductImage: (product: DisplayProduct) => string;
 }
 
 // Best Sellers types
@@ -114,7 +123,7 @@ export interface BasaltEcommerceHeroProps {
 
 // Main Products types
 export interface BasaltProductsProps {
-  products?: Product[];
+  products?: DisplayProduct[];
   categories?: Array<{
     id: string;
     label: string;
@@ -129,4 +138,8 @@ export interface BasaltProductsProps {
   gridCols?: number;
   isPreview?: boolean;
   className?: string;
+  siteId?: string;
+  site?: { subdomain: string };
+  selectedProducts?: string[];
+  maxProducts?: number;
 } 

@@ -1,5 +1,5 @@
 import BasaltProductCard from "./product-card";
-import { BasaltProductGridProps, Product } from "../types";
+import { BasaltProductGridProps } from "../types";
 
 const BasaltProductGrid = ({
   products = [],
@@ -7,6 +7,10 @@ const BasaltProductGrid = ({
   gridCols = 3,
   isPreview = false,
   className = "",
+  getProductId,
+  getProductPrice,
+  getProductName,
+  getProductImage,
 }: BasaltProductGridProps) => {
   const getGridColsClass = (cols: number) => {
     switch (cols) {
@@ -29,18 +33,21 @@ const BasaltProductGrid = ({
 
   const filteredProducts =
     selectedCategory && selectedCategory !== "all"
-      ? products.filter((product) => product.category === selectedCategory)
+      ? products.filter((product) => {
+          const category = "category" in product ? product.category : undefined;
+          return category === selectedCategory;
+        })
       : products;
 
   return (
     <div className={`grid ${getGridColsClass(gridCols)} gap-8 ${className}`}>
       {filteredProducts.map((product) => (
         <BasaltProductCard
-          key={product.id}
-          id={product.id}
-          name={product.name}
-          price={product.price}
-          image={product.image}
+          key={getProductId(product)}
+          id={getProductId(product)}
+          name={getProductName(product)}
+          price={getProductPrice(product)}
+          image={getProductImage(product)}
           isPreview={isPreview}
         />
       ))}

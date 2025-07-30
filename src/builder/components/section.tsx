@@ -38,6 +38,11 @@ import DrinksHeader from "@/builder/themes/drinks/header";
 import DrinksEcommerceHero from "@/builder/themes/drinks/ecommerce-hero";
 import { DrinksProductGridSectionComponent } from "@/builder/themes/drinks/product-grid";
 import DrinksFooter from "@/builder/themes/drinks/footer";
+import BasaltHeader from "@/builder/themes/basalt/header";
+import BasaltEcommerceHero from "@/builder/themes/basalt/ecommerce-hero";
+import BasaltProducts from "@/builder/themes/basalt/products";
+import BasaltBestSellers from "@/builder/themes/basalt/best-sellers";
+import BasaltFooter from "@/builder/themes/basalt/footer";
 
 interface SectionProps {
   section: SectionType;
@@ -236,6 +241,38 @@ export function Section({
         );
       case "drinksFooter":
         return <DrinksFooter {...section} {...baseProps} />;
+      // Basalt theme cases
+      case "basaltHeader":
+        return <BasaltHeader {...section} {...baseProps} />;
+      case "basaltEcommerceHero":
+        return <BasaltEcommerceHero {...section} {...baseProps} />;
+      case "basaltProductGrid":
+        return (
+          <BasaltProducts
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "basaltBestSellers":
+        return (
+          <BasaltBestSellers
+            {...section}
+            {...baseProps}
+            products={
+              products?.map((p) => ({
+                id: p.id || p._id || "",
+                name: p.name || p.title || "",
+                price:
+                  typeof p.price === "number" ? `$${p.price}` : p.price || "$0",
+                image: p.image || p.images?.[0] || "",
+              })) || []
+            }
+          />
+        );
+      case "basaltFooter":
+        return <BasaltFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">

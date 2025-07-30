@@ -3,7 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 
-import { BasaltBestSellersProps, BestSellersProduct } from "./types";
+import { BasaltBestSellersProps } from "./types";
 
 const BasaltBestSellers = ({
   products,
