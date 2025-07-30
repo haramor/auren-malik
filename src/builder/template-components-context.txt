@@ -1,9 +1,9 @@
 # Template Components Context
 
-Generated on: 2025-07-28T23:52:28.393Z
-Total Files: 49
-Total Lines: 15437
-Total Size: 517.76 KB
+Generated on: 2025-07-29T20:06:03.881Z
+Total Files: 53
+Total Lines: 16327
+Total Size: 544.06 KB
 
 ## Available Themes
 
@@ -33,6 +33,10 @@ Components: header, footer, ecommerce-hero, product-grid
 
 ### Drinks Theme
 Path: src/builder/themes/drinks
+Components: header, footer, ecommerce-hero, product-grid
+
+### Ecomm Theme
+Path: src/builder/components
 Components: header, footer, ecommerce-hero, product-grid
 
 ## Theme Components
@@ -5954,6 +5958,933 @@ export default function DrinksProductGrid({
     </section>
   );
 }
+```
+
+### Ecomm Theme Components
+
+#### header.tsx
+Path: src/builder/components/header.tsx
+Lines: 212
+Size: 6.27 KB
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { ShoppingCart, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
+import { SearchComponent } from "@/components/ui/search";
+import { useSecureCart } from "@/hooks/useSecureCart";
+
+export interface HeaderProps {
+  logo?: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+  };
+  categories?: Array<{
+    name: string;
+    slug: string;
+    count?: number;
+  }>;
+  showSearch?: boolean;
+  // showWishlist?: boolean;
+  showCart?: boolean;
+  externalLinks?: Array<{
+    name: string;
+    href: string;
+    external?: boolean;
+  }>;
+  isSticky?: boolean;
+  isPreview?: boolean;
+  siteId?: string;
+  siteSubdomain?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+}
+
+export default function Header({
+  logo = {
+    src: "/next.svg",
+    alt: "Logo",
+    width: 110,
+    height: 40,
+  },
+  categories = [],
+  showSearch = true,
+  // showWishlist = true,
+  showCart = true,
+  externalLinks = [],
+  isSticky = true,
+  isPreview = false,
+  siteId,
+  siteSubdomain,
+}: // primaryColor,
+// secondaryColor,
+HeaderProps) {
+  // Get subdomain from current URL as fallback for cart functionality
+  const urlSubdomain =
+    typeof window !== "undefined"
+      ? (() => {
+          // Check if we're in development (ngrok) or production
+          const hostname = window.location.hostname;
+          const pathname = window.location.pathname;
+
+          // If hostname contains ngrok or we're in development mode
+          if (
+            hostname.includes("ngrok") ||
+            process.env.NODE_ENV === "development"
+          ) {
+            // Development: extract from path /sites/[subdomain]/...
+            return pathname.split("/")[2];
+          } else {
+            // Production: extract from hostname [subdomain].auren.co
+            return hostname.split(".")[0];
+          }
+        })()
+      : undefined;
+
+  // Use the secure cart hook for cart functionality
+  // Use same pattern as checkout: undefined siteId, subdomain only
+  const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
+    undefined,
+    siteSubdomain || urlSubdomain
+  );
+
+  // Cart functions are provided by useSecureCart hook
+
+  // Filter out categories with 0 count for display
+  const displayCategories = categories.filter(
+    (cat) => !cat.count || cat.count > 0
+  );
+
+  return (
+    <header
+      className={`bg-white border-b border-gray-200 ${
+        isSticky ? "sticky top-0 z-50" : ""
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <div className="flex-shrink-0">
+            <Link href={isPreview ? "#" : "/"}>
+              {logo.src ? (
+                <div
+                  className="flex items-center justify-center"
+                  style={{
+                    width: logo.width || 110,
+                    height: logo.height || 40,
+                  }}
+                >
+                  <Image
+                    src={logo.src}
+                    alt={logo.alt}
+                    width={logo.width || 110}
+                    height={logo.height || 48}
+                    style={{
+                      maxHeight: "48px",
+                      maxWidth: "160px",
+                      objectFit: "contain",
+                    }}
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex items-center justify-center bg-gray-100 rounded"
+                  style={{
+                    width: logo.width || 110,
+                    height: logo.height || 40,
+                  }}
+                >
+                  <span className="text-sm font-medium text-gray-500">
+                    Logo
+                  </span>
+                </div>
+              )}
+            </Link>
+          </div>
+
+          <nav className="hidden lg:flex items-center gap-6">
+            {displayCategories.map((category, index) => (
+              <Link
+                key={index}
+                href={isPreview ? "#" : `/categories/${category.slug}`}
+                className="text-sm font-medium text-muted-foreground"
+              >
+                {category.name}
+              </Link>
+            ))}
+            {externalLinks.map((link, index) => (
+              <Link
+                key={index}
+                href={isPreview ? "#" : link.href}
+                target={link.external && !isPreview ? "_blank" : undefined}
+                className="text-sm font-medium text-muted-foreground flex items-center gap-1.5"
+              >
+                {link.name}{" "}
+                {link.external && <ExternalLink className="size-3.5" />}
+              </Link>
+            ))}
+          </nav>
+
+          {showSearch && (
+            <div className="hidden md:flex flex-1 max-w-md mx-8">
+              <SearchComponent
+                siteId={siteId}
+                subdomain={siteSubdomain || urlSubdomain}
+                placeholder="Search products..."
+                showResults={true}
+                maxResults={5}
+              />
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 ml-auto">
+            {/* {showWishlist && (
+            <Button variant="ghost" size="icon">
+              <Heart className="h-5 w-5" />
+            </Button>
+          )} */}
+            {showCart && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative"
+                onClick={openCart}
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {/* Cart badge */}
+                {(isPreview || cartCount > 0) && (
+                  <span className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-primary text-primary-foreground rounded-full">
+                    {isPreview ? 2 : cartCount}
+                  </span>
+                )}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Cart Sidebar */}
+      <SecureCartSidebar
+        isOpen={isCartOpen}
+        onClose={closeCart}
+        subdomain={siteSubdomain || urlSubdomain}
+        siteId={undefined}
+      />
+    </header>
+  );
+}
+
+```
+
+#### footer.tsx
+Path: src/builder/components/footer.tsx
+Lines: 264
+Size: 7.20 KB
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+
+export interface FooterProps {
+  logo?: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+  };
+  description?: string;
+  socialLinks?:
+    | Array<{
+        name: string;
+        href: string;
+        icon: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
+  companyLinks?:
+    | Array<{
+        name: string;
+        href: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
+  supportLinks?:
+    | Array<{
+        name: string;
+        href: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
+  legalLinks?:
+    | Array<{
+        name: string;
+        href: string;
+      }>
+    | {
+        enabled: boolean;
+        title: string;
+        items: Array<{
+          _type: string;
+          label: string;
+          url: string;
+        }>;
+      };
+  isPreview?: boolean;
+  primaryColor?: string;
+  secondaryColor?: string;
+}
+
+export default function Footer({
+  logo = {
+    src: "/next.svg",
+    alt: "Logo",
+    width: 110,
+    height: 110,
+  },
+  description = "Store powered by Auren.",
+  socialLinks = [],
+  companyLinks = [],
+  supportLinks = [],
+  legalLinks = [],
+  isPreview = false,
+}: // primaryColor,
+// secondaryColor,
+FooterProps) {
+  // Helper function to get links array regardless of structure
+  const getLinksArray = (
+    links: FooterProps["companyLinks"]
+  ): Array<{ name: string; href: string }> => {
+    if (!links) return [];
+
+    // If it's already an array, return it
+    if (Array.isArray(links)) {
+      return links;
+    }
+
+    // If it's the new object structure, convert items to the expected format
+    if (links.items && Array.isArray(links.items)) {
+      return links.items.map((item) => ({
+        name: item.label || "",
+        href: item.url || "",
+      }));
+    }
+
+    return [];
+  };
+
+  // Helper function to get social links array regardless of structure
+  const getSocialLinksArray = () => {
+    if (!socialLinks) return [];
+
+    // If it's already an array, return it
+    if (Array.isArray(socialLinks)) {
+      return socialLinks;
+    }
+
+    // If it's the new object structure, convert items to the expected format
+    if (socialLinks.items && Array.isArray(socialLinks.items)) {
+      return socialLinks.items.map((item) => ({
+        name: item.label || "",
+        href: item.url || "",
+        icon: "",
+      }));
+    }
+
+    return [];
+  };
+
+  const socialLinksArray = getSocialLinksArray();
+  const companyLinksArray = getLinksArray(companyLinks);
+  const supportLinksArray = getLinksArray(supportLinks);
+  const legalLinksArray = getLinksArray(legalLinks);
+  const hasSocialLinks = socialLinksArray.length > 0;
+
+  return (
+    <footer className="bg-background border-t py-12">
+      <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <Link href={isPreview ? "#" : "/"}>
+              {logo.src && logo.src.trim() ? (
+                <Image
+                  src={logo.src}
+                  alt={logo.alt}
+                  width={logo.width || 110}
+                  height={logo.height || 110}
+                />
+              ) : (
+                <div
+                  className="flex items-center justify-center bg-gray-100 rounded"
+                  style={{
+                    width: logo.width || 110,
+                    height: logo.height || 40,
+                  }}
+                >
+                  <span className="text-sm font-medium text-gray-500">
+                    Logo
+                  </span>
+                </div>
+              )}
+            </Link>
+            <p className="mt-3 text-muted-foreground">{description}</p>
+          </div>
+
+          {/* Company Links */}
+          {companyLinksArray.length > 0 && (
+            <div>
+              <h3 className="font-semibold text-foreground mb-4">Company</h3>
+              <ul className="space-y-2">
+                {companyLinksArray.map((link, index) => (
+                  <li key={index}>
+                    <Link
+                      href={isPreview ? "#" : link.href || "#"}
+                      className="text-muted-foreground"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Support Links */}
+          {supportLinksArray.length > 0 && (
+            <div>
+              <h3 className="font-semibold text-foreground mb-4">Support</h3>
+              <ul className="space-y-2">
+                {supportLinksArray.map((link, index) => (
+                  <li key={index}>
+                    <Link
+                      href={isPreview ? "#" : link.href || "#"}
+                      className="text-muted-foreground"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Legal Links */}
+          {legalLinksArray.length > 0 && (
+            <div>
+              <h3 className="font-semibold text-foreground mb-4">Legal</h3>
+              <ul className="space-y-2">
+                {legalLinksArray.map((link, index) => (
+                  <li key={index}>
+                    <Link
+                      href={isPreview ? "#" : link.href || "#"}
+                      className="text-muted-foreground"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Bottom Section - Always show copyright */}
+        <div className="mt-8 pt-8 border-t border-border">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-4">
+              <p className="text-muted-foreground text-sm">
+                © {new Date().getFullYear()} All rights reserved.
+              </p>
+              <span className="text-muted-foreground text-sm">•</span>
+              <p className="text-muted-foreground text-sm font-medium">
+                Domestic Sales Only
+              </p>
+            </div>
+
+            {/* Social Links */}
+            {hasSocialLinks && (
+              <div className="flex space-x-4">
+                {socialLinksArray.map((social, index) => (
+                  <Link
+                    key={index}
+                    href={isPreview ? "#" : social.href || "#"}
+                    className="text-muted-foreground"
+                  >
+                    <span className="sr-only">{social.name}</span>
+                    {/* You can replace this with actual icons */}
+                    <span>{social.icon}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+```
+
+#### ecommerce-hero.tsx
+Path: src/builder/components/ecommerce-hero.tsx
+Lines: 284
+Size: 8.86 KB
+
+```tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect } from "react";
+
+export interface EcommerceHeroProps {
+  badge?: {
+    text: string;
+    variant?: "default" | "secondary" | "destructive" | "outline";
+    color?: string;
+    textColor?: string;
+  };
+  title: string;
+  subtitle?: string;
+  description?: string;
+  primaryButton?: {
+    text: string;
+    href: string;
+    variant?:
+      | "default"
+      | "destructive"
+      | "outline"
+      | "secondary"
+      | "ghost"
+      | "link";
+  };
+  secondaryButton?: {
+    text: string;
+    href: string;
+    variant?:
+      | "default"
+      | "destructive"
+      | "outline"
+      | "secondary"
+      | "ghost"
+      | "link";
+  };
+  heroImage?: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+  };
+  backgroundColor?: string;
+  titleColor?: string;
+  subtitleColor?: string;
+  descriptionColor?: string;
+  layout?: "centered" | "split";
+  showGlowEffects?: boolean;
+  className?: string;
+  fontFamily?: string;
+  showHeroImage?: boolean;
+}
+
+export default function EcommerceHero({
+  badge,
+  title,
+  subtitle,
+  description,
+  primaryButton,
+  secondaryButton,
+  heroImage,
+  backgroundColor = "bg-gray-950",
+  titleColor,
+  subtitleColor,
+  descriptionColor,
+  layout = "split",
+  showGlowEffects = true,
+  className = "",
+  fontFamily,
+  showHeroImage = true,
+}: EcommerceHeroProps) {
+  const glowElements = showGlowEffects && (
+    <>
+      <div className="absolute -bottom-32 -right-32 w-[500px] h-96 bg-blue-400/10 rounded-full blur-2xl"></div>
+      <div className="absolute -top-48 -left-48 size-[500px] bg-blue-300/10 rounded-full blur-2xl"></div>
+    </>
+  );
+
+  // Determine background color style/class
+  const isHexBg = backgroundColor && backgroundColor.startsWith("#");
+  const sectionStyle = isHexBg ? { backgroundColor } : undefined;
+  const sectionClass = `relative py-20 ${
+    !isHexBg ? backgroundColor : ""
+  } overflow-hidden ${className}`;
+
+  // Determine badge color style/class
+  const badgeColor = badge?.color;
+  const isHexBadge = badgeColor && badgeColor.startsWith("#");
+  const badgeStyle: React.CSSProperties = {};
+  if (isHexBadge) badgeStyle.backgroundColor = badgeColor;
+  if (badge?.textColor) badgeStyle.color = badge.textColor;
+  const badgeClass = `inline-block px-3 py-1 text-sm rounded-full text-white w-fit mx-auto ${
+    !isHexBadge && badgeColor ? `bg-[${badgeColor}]` : ""
+  }`;
+
+  // Inline styles for text colors
+  const titleStyle = titleColor ? { color: titleColor } : undefined;
+  const subtitleStyle = subtitleColor ? { color: subtitleColor } : undefined;
+  const descriptionStyle = descriptionColor
+    ? { color: descriptionColor }
+    : undefined;
+
+  // Google Fonts dynamic loader
+  useEffect(() => {
+    if (fontFamily && fontFamily.startsWith("google:")) {
+      const fontName = fontFamily.replace("google:", "").replace(/ /g, "+");
+      const linkId = `google-font-${fontName}`;
+      if (!document.getElementById(linkId)) {
+        const link = document.createElement("link");
+        link.id = linkId;
+        link.rel = "stylesheet";
+        link.href = `https://fonts.googleapis.com/css?family=${fontName}:400,700&display=swap`;
+        document.head.appendChild(link);
+      }
+    }
+  }, [fontFamily]);
+
+  // Font family style
+  let fontFamilyStyle: React.CSSProperties | undefined = undefined;
+  if (fontFamily) {
+    if (fontFamily.startsWith("google:")) {
+      fontFamilyStyle = { fontFamily: fontFamily.replace("google:", "") };
+    } else {
+      fontFamilyStyle = { fontFamily };
+    }
+  }
+
+  if (layout === "centered") {
+    return (
+      <section className={sectionClass} style={sectionStyle}>
+        {glowElements}
+        <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32 relative z-10">
+          <div className="text-center space-y-6 max-w-4xl mx-auto">
+            {badge && badge.text && (
+              <span className={badgeClass} style={badgeStyle}>
+                {badge.text}
+              </span>
+            )}
+            <h1
+              className="text-4xl md:text-6xl font-bold tracking-tight"
+              style={{ ...titleStyle, ...fontFamilyStyle }}
+            >
+              {title}
+            </h1>
+            {subtitle && (
+              <h2
+                className="text-2xl md:text-3xl font-semibold"
+                style={{ ...subtitleStyle, ...fontFamilyStyle }}
+              >
+                {subtitle}
+              </h2>
+            )}
+            {description && (
+              <p
+                className="text-xl leading-relaxed max-w-2xl mx-auto"
+                style={{ ...descriptionStyle, ...fontFamilyStyle }}
+              >
+                {description}
+              </p>
+            )}
+            <div className="!mt-12 flex flex-col sm:flex-row gap-4 justify-center">
+              {primaryButton && (
+                <Button
+                  size="lg"
+                  variant={primaryButton.variant || "default"}
+                  className="bg-gray-50 text-gray-900 hover:bg-gray-200"
+                  asChild
+                >
+                  <Link href={primaryButton.href || "/products"}>
+                    {primaryButton.text} <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              )}
+              {secondaryButton && (
+                <Button
+                  size="lg"
+                  variant={secondaryButton.variant || "outline"}
+                  asChild
+                >
+                  <Link href={secondaryButton.href}>
+                    {secondaryButton.text}
+                  </Link>
+                </Button>
+              )}
+            </div>
+            {showHeroImage && heroImage?.src && heroImage.src.trim() && (
+              <div className="!mt-16 relative max-w-[600px] mx-auto">
+                <Image
+                  src={heroImage.src}
+                  alt={heroImage.alt}
+                  width={heroImage.width || 600}
+                  height={heroImage.height || 600}
+                  className="w-full h-auto"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className={sectionClass} style={sectionStyle}>
+      {glowElements}
+      <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32 relative z-10">
+        <div className="flex justify-between lg:items-center gap-16 flex-col lg:flex-row">
+          <div className="space-y-6 max-w-[500px]">
+            {badge && badge.text && (
+              <span className={badgeClass} style={badgeStyle}>
+                {badge.text}
+              </span>
+            )}
+            <h1
+              className="text-4xl md:text-6xl font-bold tracking-tight"
+              style={{ ...titleStyle, ...fontFamilyStyle }}
+            >
+              {title}
+            </h1>
+            {subtitle && (
+              <h2
+                className="text-2xl md:text-3xl font-semibold"
+                style={{ ...subtitleStyle, ...fontFamilyStyle }}
+              >
+                {subtitle}
+              </h2>
+            )}
+            {description && (
+              <p
+                className="text-xl leading-relaxed"
+                style={{ ...descriptionStyle, ...fontFamilyStyle }}
+              >
+                {description}
+              </p>
+            )}
+            <div className="!mt-12 flex flex-col sm:flex-row gap-4">
+              {primaryButton && (
+                <Button
+                  size="lg"
+                  variant={primaryButton.variant || "default"}
+                  className="bg-gray-50 text-gray-900 hover:bg-gray-200"
+                  asChild
+                >
+                  <Link href={primaryButton.href || "/products"}>
+                    {primaryButton.text} <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              )}
+              {secondaryButton && (
+                <Button
+                  size="lg"
+                  variant={secondaryButton.variant || "outline"}
+                  asChild
+                >
+                  <Link href={secondaryButton.href}>
+                    {secondaryButton.text}
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+          {showHeroImage && heroImage?.src && heroImage.src.trim() && (
+            <div className="hidden lg:block relative">
+              <div className="w-full max-w-[600px] lg:w-[600px] rounded-2xl flex items-center justify-center">
+                <Image
+                  src={heroImage.src}
+                  alt={heroImage.alt}
+                  width={heroImage.width || 600}
+                  height={heroImage.height || 600}
+                  className="w-full h-auto"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+```
+
+#### product-grid.tsx
+Path: src/builder/components/product-grid.tsx
+Lines: 133
+Size: 4.10 KB
+
+```tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+// import { Card, CardContent } from "@/components/ui/card";
+import { ArrowRight } from "lucide-react";
+// import { Heart, ArrowRight } from "lucide-react";
+// import Image from "next/image";
+import Link from "next/link";
+// import { formatPriceRange } from "@/lib/utils";
+import ProductCard from "./product-card";
+
+export interface ProductGridProps {
+  title?: string;
+  description?: string;
+  products: Array<{
+    id?: string;
+    _id?: string; // Add legacy _id field
+    name?: string;
+    title?: string; // Sanity uses 'title' instead of 'name'
+    description?: string | null;
+    priceInCents?: number | null;
+    price?: number; // Sanity stores price as dollars, not cents
+    basePrice?: number; // Alternative price field
+    sku?: string | null;
+    images?: Array<{ src: string; alt?: string; caption?: string }>;
+    category?: string | null;
+    hasVariants?: boolean;
+    slug?: { current: string } | string; // Product slug for URL
+    variants?: Array<{
+      id?: string;
+      _key?: string; // Sanity uses _key
+      option?: string;
+      name?: string; // Alternative name field
+      priceInCents?: number | null;
+      price?: number; // Price in dollars
+    }>;
+  }>;
+  showTitle?: boolean;
+  showDescription?: boolean;
+  showViewAllButton?: boolean;
+  viewAllLink?: string;
+  viewAllText?: string;
+  gridCols?: 1 | 2 | 3 | 4 | 5 | 6;
+  showCategory?: boolean;
+  // showWishlistButton?: boolean;
+  emptyStateMessage?: string;
+  maxProducts?: number;
+  className?: string;
+  siteSubdomain?: string; // Site subdomain for product links
+}
+
+export default function ProductGrid({
+  title = "Products",
+  description,
+  products = [],
+  showTitle = true,
+  showDescription = true,
+  showViewAllButton = true,
+  viewAllLink = "/products",
+  viewAllText = "View all",
+  gridCols = 4,
+  showCategory = true,
+  // showWishlistButton = true,
+  emptyStateMessage = "No products available yet.",
+  maxProducts,
+  className = "",
+  siteSubdomain,
+}: ProductGridProps) {
+  const displayProducts = maxProducts
+    ? products.slice(0, maxProducts)
+    : products;
+
+  const getGridColsClass = () => {
+    const colsMap = {
+      1: "grid-cols-1",
+      2: "grid-cols-1 sm:grid-cols-2",
+      3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+      4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+      5: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5",
+      6: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6",
+    };
+    return colsMap[gridCols];
+  };
+
+  return (
+    <section className={`py-16 bg-white ${className}`}>
+      <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32">
+        {(showTitle || showViewAllButton) && (
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              {showTitle && (
+                <h2 className="text-3xl font-semibold tracking-tight">
+                  {title}
+                </h2>
+              )}
+              {showDescription && description && (
+                <p className="text-muted-foreground mt-2">{description}</p>
+              )}
+            </div>
+            {showViewAllButton && (
+              <Button variant="outline" size="lg" asChild>
+                <Link href={viewAllLink}>
+                  {viewAllText} <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            )}
+          </div>
+        )}
+
+        <div className={`grid ${getGridColsClass()} gap-6`}>
+          {displayProducts.length > 0 ? (
+            displayProducts.map((product) => (
+              <ProductCard
+                key={product.id || product._id}
+                product={product}
+                showCategory={showCategory}
+                // showWishlistButton={showWishlistButton}
+                siteSubdomain={siteSubdomain}
+              />
+            ))
+          ) : (
+            <div className="col-span-full text-center py-12">
+              <p className="text-lg text-muted-foreground">
+                {emptyStateMessage}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 ```
 
 ## Section Editors
@@ -14095,8 +15026,8 @@ export interface SectionUpdateRequest {
 
 ### defaultSectionData.generated.ts
 Path: src/builder/defaultSectionData.generated.ts
-Lines: 927
-Size: 26.14 KB
+Lines: 924
+Size: 26.01 KB
 
 ```tsx
 // AUTO-GENERATED BY scripts/gen-ai-default-section-data-gemini.js
@@ -14200,39 +15131,36 @@ export const defaultSectionData = {
         "value": "1.7-inch AMOLED"
       },
       {
+        "label": "Battery Life",
+        "value": "Up to 7 days"
+      },
+      {
         "label": "Water Resistance",
-        "value": "5 ATM (Up to 50m)"
+        "value": "5ATM"
+      },
+      {
+        "label": "Connectivity",
+        "value": "Bluetooth 5.0, GPS"
       }
     ],
-    "reviewsTitle": "Customer Reviews",
-    "averageRating": 4.8,
-    "numberOfReviews": 215,
-    "addToCartButtonText": "Add to Cart",
-    "quantitySelectorLabel": "Quantity:",
-    "variantSelectorLabel": "Color:",
     "showQuantitySelector": true,
     "showAddToCartButton": true,
     "showVariantSelector": true,
     "showDescription": true,
     "showSpecifications": true,
-    "showReviews": true,
     "showBreadcrumbs": true,
-    "breadcrumbs": [
-      {
-        "label": "Home",
-        "href": "/"
-      },
-      {
-        "label": "Products",
-        "href": "/products"
-      }
-    ],
-    "relatedProductsTitle": "You Might Also Like",
-    "relatedProducts": [],
-    "backgroundColor": "#F9F9F9",
-    "textColor": "#333333",
-    "buttonColor": "#007BFF",
-    "buttonTextColor": "#FFFFFF"
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#333333"
+  },
+  "searchResults": {
+    "_type": "searchResults",
+    "title": "Search Results",
+    "description": "Find exactly what you're looking for",
+    "query": "",
+    "showFilters": true,
+    "showPagination": true,
+    "gridCols": 4,
+    "maxProducts": 20
   },
   "header": {
     "_type": "header",

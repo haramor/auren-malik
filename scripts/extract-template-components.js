@@ -16,6 +16,14 @@ const themeDirectories = [
   'src/builder/themes/drinks'
 ];
 
+// Define default ecomm theme components (from src/builder/components/)
+const defaultEcommComponents = [
+  'src/builder/components/header.tsx',
+  'src/builder/components/footer.tsx', 
+  'src/builder/components/ecommerce-hero.tsx',
+  'src/builder/components/product-grid.tsx'
+];
+
 // Define component types to extract
 const componentTypes = [
   'header.tsx',
@@ -97,7 +105,7 @@ function scanThemeDirectory(themeDir) {
 function extractAllComponents() {
   const extractionData = {
     timestamp: new Date().toISOString(),
-    totalThemes: themeDirectories.length,
+    totalThemes: themeDirectories.length + 1, // +1 for ecomm theme
     themes: {},
     additionalFiles: {},
     sectionEditors: {},
@@ -122,6 +130,31 @@ function extractAllComponents() {
       });
     }
   });
+  
+  // Extract default ecomm theme components
+  const ecommTheme = {
+    themeName: 'ecomm',
+    themePath: 'src/builder/components',
+    components: {}
+  };
+  
+  defaultEcommComponents.forEach(componentPath => {
+    if (fs.existsSync(componentPath)) {
+      const componentInfo = extractComponentInfo(componentPath);
+      if (componentInfo) {
+        const componentName = path.basename(componentPath, '.tsx');
+        ecommTheme.components[componentName] = componentInfo;
+        
+        // Update summary
+        extractionData.summary.totalFiles++;
+        extractionData.summary.totalLines += componentInfo.lines;
+        extractionData.summary.totalSize += componentInfo.size;
+      }
+    }
+  });
+  
+  // Add ecomm theme to themes object
+  extractionData.themes['ecomm'] = ecommTheme;
   
   // Extract additional files
   additionalFiles.forEach(filePath => {

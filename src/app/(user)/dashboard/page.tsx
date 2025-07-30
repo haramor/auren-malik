@@ -525,11 +525,6 @@ export default function DashboardPage() {
                       <option value="minimalist">Minimalist</option>
                       <option value="drinks">Drinks & Beverages</option>
                     </optgroup>
-                    <optgroup label="Business Templates">
-                      <option value="portfolio">Portfolio</option>
-                      <option value="business">Business Services</option>
-                      <option value="blog">Blog</option>
-                    </optgroup>
                   </select>
                   <p className="text-xs text-gray-500 mt-1">
                     Choose a template that best fits your website's purpose

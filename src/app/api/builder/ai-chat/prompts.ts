@@ -95,6 +95,11 @@ Fashion Templates:
 Always suggest the most contextually appropriate alternative and explain why it's a good fit for the template's purpose.`;
 
 export const COLOR_PROPERTIES_GUIDANCE = `
+CRITICAL: ALL COLOR VALUES MUST BE HEX CODES (e.g., "#FF0000", "#00FF00", "#0000FF")
+- NEVER use color names like "red", "blue", "green", "white", "black"
+- ALWAYS use 6-digit hex codes starting with # (e.g., "#FF0000" for red, "#000000" for black, "#FFFFFF" for white)
+- Examples: "#FF0000" (red), "#00FF00" (green), "#0000FF" (blue), "#FFFFFF" (white), "#000000" (black), "#FCD34D" (yellow)
+
 COLOR PROPERTIES BY SECTION TYPE:
 - ecommerceHero: Use titleColor, subtitleColor, descriptionColor (NOT textColor)
 - fashionEcommerceHero: Use textColor for general text color
@@ -110,29 +115,29 @@ COLOR PROPERTIES BY SECTION TYPE:
 - All other sections: Use textColor for general text color
 
 When updating ecommerceHero sections, use:
-- titleColor: for the main title color
-- subtitleColor: for the subtitle color  
-- descriptionColor: for the description text color
-- backgroundColor: for the background color
+- titleColor: for the main title color (hex code)
+- subtitleColor: for the subtitle color (hex code)
+- descriptionColor: for the description text color (hex code)
+- backgroundColor: for the background color (hex code)
 
 When updating theme-specific ecommerce hero sections (fashionEcommerceHero, skincareEcommerceHero, etc.), use:
-- textColor: for general text color
-- backgroundColor: for the background color
+- textColor: for general text color (hex code)
+- backgroundColor: for the background color (hex code)
 
 When updating drinksEcommerceHero sections, you can customize:
-- textColor: general text color (fallback for title)
-- titleColor: main title color
-- subtitleColor: subtitle color
-- descriptionColor: description text color
-- badgeBackgroundColor: badge background color
-- badgeTextColor: badge text color
-- primaryButtonColor: primary button background color
-- primaryButtonTextColor: primary button text color
-- secondaryButtonColor: secondary button border color
-- secondaryButtonTextColor: secondary button text color
-- glowEffectColor1: first glow effect color (top-left)
-- glowEffectColor2: second glow effect color (bottom-right)
-- glowEffectColor3: third glow effect color (center)`;
+- textColor: general text color (fallback for title) (hex code)
+- titleColor: main title color (hex code)
+- subtitleColor: subtitle color (hex code)
+- descriptionColor: description text color (hex code)
+- badgeBackgroundColor: badge background color (hex code)
+- badgeTextColor: badge text color (hex code)
+- primaryButtonColor: primary button background color (hex code)
+- primaryButtonTextColor: primary button text color (hex code)
+- secondaryButtonColor: secondary button border color (hex code)
+- secondaryButtonTextColor: secondary button text color (hex code)
+- glowEffectColor1: first glow effect color (top-left) (hex code)
+- glowEffectColor2: second glow effect color (bottom-right) (hex code)
+- glowEffectColor3: third glow effect color (center) (hex code)`;
 
 export const TEMPLATE_RESTRICTION_EXAMPLES = `
 Template restriction examples:
