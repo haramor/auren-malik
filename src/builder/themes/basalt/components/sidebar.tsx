@@ -1,13 +1,4 @@
-interface BasaltSidebarProps {
-  categories?: Array<{
-    id: string;
-    label: string;
-  }>;
-  selectedCategory: string;
-  onCategoryChange: (category: string) => void;
-  title?: string;
-  className?: string;
-}
+import { BasaltSidebarProps } from "../types";
 
 const BasaltSidebar = ({
   categories = [

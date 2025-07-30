@@ -8,21 +8,7 @@ import { useSecureCart } from "@/hooks/useSecureCart";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
 
-interface BasaltHeaderProps {
-  title?: string;
-  logo?: {
-    image?: string | { alt: string; src: string };
-  };
-  navigation?: Array<{
-    name: string;
-    href: string;
-  }>;
-  showCart?: boolean;
-  showSearch?: boolean;
-  showAccount?: boolean;
-  isPreview?: boolean;
-  className?: string;
-}
+import { BasaltHeaderProps } from "./types";
 
 export default function BasaltHeader({
   title = "BASALT",

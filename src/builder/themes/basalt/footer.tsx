@@ -4,34 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import Image from "next/image";
-
-interface BasaltFooterProps {
-  logo?: {
-    text?: string;
-    image?: string | { alt: string; src: string };
-  };
-  description?: string;
-  newsletter?: {
-    title?: string;
-    placeholder?: string;
-    buttonText?: string;
-  };
-  navigation?: Array<{
-    name: string;
-    href: string;
-  }>;
-  support?: Array<{
-    name: string;
-    href: string;
-  }>;
-  location?: string;
-  copyright?: string;
-  showNewsletter?: boolean;
-  showNavigation?: boolean;
-  showSupport?: boolean;
-  isPreview?: boolean;
-  className?: string;
-}
+import { BasaltFooterProps } from "./types";
 
 export default function BasaltFooter({
   logo,
