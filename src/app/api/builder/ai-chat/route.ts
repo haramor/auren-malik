@@ -111,7 +111,7 @@ CURRENT PAGE DATA:
 - Page Title: "${pageContext.currentPage.title}"
 - Page Slug: "${pageContext.currentPage.slug}"
 - Is Home Page: ${pageContext.currentPage.isHomePage}
-- Existing Sections: ${pageContext.currentPage.sections.map((s: any) => `${s._type} (key: ${s._key})`).join(', ')}
+- Existing Sections: ${pageContext.currentPage.sections.map((s: { _type: string; _key: string }) => `${s._type} (key: ${s._key})`).join(', ')}
 
 SITE-LEVEL COMPONENTS:
 - Site Header: ${pageContext.site.header ? `${pageContext.site.header._type} (key: ${pageContext.site.header._key})` : 'None'}
@@ -264,7 +264,7 @@ function buildTargetedContext(
   
   // Add section key mapping for easy reference
   context += `\nSECTION KEY MAPPING (USE THESE EXACT KEYS):\n`;
-  pageContext.currentPage.sections.forEach((section: any) => {
+  pageContext.currentPage.sections.forEach((section: { _type: string; _key: string }) => {
     context += `- ${section._type}: "${section._key}"\n`;
   });
   
@@ -283,7 +283,7 @@ function buildTargetedContext(
     context += `\nAFFECTED SECTIONS (GROUND TRUTH):\n`;
     
     // Handle page sections
-    pageContext.currentPage.sections.forEach((section: any) => {
+    pageContext.currentPage.sections.forEach((section) => {
       if (intentAnalysis.affectedSections.includes(section._key)) {
         const props = getSectionProps(section._type);
         let conformedSection = section;
@@ -308,7 +308,7 @@ function buildTargetedContext(
           const baseComponentName = section._type.replace(/^[a-z]+/, ''); // Remove theme prefix
           const sectionType = baseComponentName.replace(/([A-Z])/g, '-$1').toLowerCase().replace(/^-/, '');
           
-          const themeData = (templateComponentsData as any).themes[themeName];
+          const themeData = (templateComponentsData as { themes: Record<string, { components: Record<string, { content: string }> }> }).themes[themeName];
           if (themeData?.components[sectionType]) {
             const sourceCode = themeData.components[sectionType].content;
             context += `\nSOURCE CODE (GROUND TRUTH):\n\`\`\`tsx\n${sourceCode}\n\`\`\`\n`;
@@ -330,7 +330,7 @@ function buildTargetedContext(
       // Include source code for header component
       try {
         const themeName = pageContext.site.template;
-        const themeData = (templateComponentsData as any).themes[themeName];
+        const themeData = (templateComponentsData as { themes: Record<string, { components: Record<string, { content: string }> }> }).themes[themeName];
         if (themeData?.components['header']) {
           const sourceCode = themeData.components['header'].content;
           context += `\nSOURCE CODE (GROUND TRUTH):\n\`\`\`tsx\n${sourceCode}\n\`\`\`\n`;
@@ -350,7 +350,7 @@ function buildTargetedContext(
       // Include source code for footer component
       try {
         const themeName = pageContext.site.template;
-        const themeData = (templateComponentsData as any).themes[themeName];
+        const themeData = (templateComponentsData as { themes: Record<string, { components: Record<string, { content: string }> }> }).themes[themeName];
         if (themeData?.components['footer']) {
           const sourceCode = themeData.components['footer'].content;
           context += `\nSOURCE CODE (GROUND TRUTH):\n\`\`\`tsx\n${sourceCode}\n\`\`\`\n`;
@@ -368,7 +368,7 @@ function buildTargetedContext(
   // Include products only if needed
   if (intentAnalysis.needsProducts && pageContext.products.length > 0) {
     context += `\nPRODUCTS (${pageContext.products.length} total):\n`;
-    pageContext.products.forEach((product: any) => {
+    pageContext.products.forEach((product) => {
       context += `\nProduct: ${product.title} ($${(product.basePrice / 100).toFixed(2)})\n`;
       context += `Category: ${product.category}\n`;
       context += `Available: ${product.available ? 'Yes' : 'No'}\n`;
