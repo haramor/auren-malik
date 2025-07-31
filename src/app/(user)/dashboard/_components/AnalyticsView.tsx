@@ -117,15 +117,14 @@ export default function AnalyticsView({ user }: AnalyticsViewProps) {
     }
   };
 
-  // Load initial data when user changes
+  // Load dashboard data when user changes
   useEffect(() => {
     if (user) {
       loadDashboardData();
-      loadChartData();
     }
-  }, [user, loadChartData]);
+  }, [user]);
 
-  // Load chart data when timeframe changes
+  // Load chart data when user changes or timeframe changes
   useEffect(() => {
     if (user) {
       loadChartData();
