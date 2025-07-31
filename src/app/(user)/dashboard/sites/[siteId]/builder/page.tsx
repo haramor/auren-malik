@@ -24,7 +24,8 @@ import {
   Globe,
   // Smartphone,
   // Monitor,
-  ArrowLeft,
+  // ArrowLeft,
+  // ArrowRight,
   // Trash2,
   // Copy,
   // GripVertical,
@@ -196,6 +197,11 @@ export default function BuilderPage({ params }: BuilderPageProps) {
 
   // Sidebar mode: 'manual' or 'ai'
   const [sidebarMode, setSidebarMode] = useState<"manual" | "ai">("ai");
+
+  // Preview navigation state
+  const [previewCurrentPage, setPreviewCurrentPage] = useState<string | null>(
+    null
+  );
 
   const currentTemplateId = builderState.site?.template;
   const currentTemplate = templates.find((t) => t.id === currentTemplateId);
@@ -438,6 +444,87 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       document.removeEventListener("click", handleLinkClick, true);
     };
   }, [builderState.isPreviewMode]);
+
+  // Handle preview navigation
+  const handlePreviewNavigation = useCallback(
+    (href: string) => {
+      if (!builderState.site?.pages) return;
+
+      // Remove leading slash if present
+      const cleanHref = href.startsWith("/") ? href.slice(1) : href;
+
+      // Find the target page
+      const targetPage = builderState.site.pages.find(
+        (page) =>
+          page.slug === cleanHref || (cleanHref === "" && page.isHomePage)
+      );
+
+      if (targetPage) {
+        // Set the preview page
+        setPreviewCurrentPage(targetPage.id);
+      }
+    },
+    [builderState.site?.pages]
+  );
+
+  // Enhanced link interception for both preview and build modes
+  useEffect(() => {
+    function handleLinkClick(e: MouseEvent) {
+      let el = e.target as HTMLElement | null;
+
+      // Traverse up to find <a> tag (including Next.js Link components)
+      while (el && el !== document.body) {
+        if (el.tagName === "A") {
+          const href = el.getAttribute("href");
+
+          // Skip if href is "#" or empty
+          if (!href || href === "#") {
+            break;
+          }
+
+          if (
+            !href.startsWith("http") &&
+            !href.startsWith("mailto:") &&
+            !href.startsWith("tel:")
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Handle internal navigation
+            handlePreviewNavigation(href);
+            break;
+          }
+        }
+        el = el.parentElement;
+      }
+    }
+
+    document.addEventListener("click", handleLinkClick, true);
+    return () => {
+      document.removeEventListener("click", handleLinkClick, true);
+    };
+  }, [handlePreviewNavigation]);
+
+  // Reset preview navigation when exiting preview mode
+  useEffect(() => {
+    if (!builderState.isPreviewMode) {
+      setPreviewCurrentPage(null);
+    }
+  }, [builderState.isPreviewMode]);
+
+  // Get the current page to display in preview
+  const getPreviewPage = () => {
+    if (!builderState.site?.pages) return builderState.currentPage;
+
+    if (previewCurrentPage) {
+      const page = builderState.site.pages.find(
+        (page) => page.id === previewCurrentPage
+      );
+      return page || builderState.currentPage;
+    }
+
+    return builderState.currentPage;
+  };
 
   const handleSectionSelect = (sectionId: string) => {
     // Switch to manual mode when a section is clicked
@@ -1011,7 +1098,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                 onClick={() => router.push(`/dashboard/sites/${siteId}`)}
                 className="flex items-center group"
               >
-                <ArrowLeft className="w-4 h-4 mr-1 text-gray-500 group-hover:text-gray-700 transition-colors" />
+                <span className="text-gray-500 group-hover:text-gray-700 transition-colors mr-1">
+                  ←
+                </span>
                 <span className="text-lg font-bold text-gray-900 group-hover:underline">
                   {builderState.site?.title || "Website Builder"}
                 </span>
@@ -1103,6 +1192,7 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                   </Tooltip.Content>
                 </Tooltip.Root>
               </div>
+
               {/* Preview Button - icon only with tooltip */}
               <Tooltip.Root>
                 <Tooltip.Trigger asChild>
@@ -1257,8 +1347,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                       }}
                     >
                       <div className="w-full">
-                        {builderState.currentPage?.sections
-                          .filter(
+                        {getPreviewPage()
+                          ?.sections.filter(
                             (section) =>
                               // Always filter out header/footer since they're handled by SiteLayout
                               !section._type.includes("header") &&
@@ -1282,8 +1372,8 @@ export default function BuilderPage({ params }: BuilderPageProps) {
                           ))}
 
                         {/* Empty state */}
-                        {(!builderState.currentPage?.sections ||
-                          builderState.currentPage.sections.length === 0) && (
+                        {(!getPreviewPage()?.sections ||
+                          getPreviewPage()?.sections.length === 0) && (
                           <div className="flex items-center justify-center h-screen">
                             <div className="text-center">
                               <div className="text-6xl mb-4">🎨</div>
