@@ -33,6 +33,7 @@ import {
   Star,
   Search,
   Filter,
+  X,
 } from "lucide-react";
 import {
   Dialog,
@@ -1868,6 +1869,464 @@ export default function DashboardPage() {
                   />
                 </div>
               )}
+            </div>
+
+            {/* Variants */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Product Variants</h3>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="hasVariants"
+                  checked={newProduct.hasVariants}
+                  onCheckedChange={(checked) =>
+                    setNewProduct({
+                      ...newProduct,
+                      hasVariants: checked as boolean,
+                    })
+                  }
+                />
+                <Label htmlFor="hasVariants">
+                  This product has variants (e.g., size, color)
+                </Label>
+              </div>
+              {newProduct.hasVariants && (
+                <div className="space-y-4 border-t pt-4">
+                  {/* Variant Dimensions */}
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <Label>Variant Dimensions</Label>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          setNewProduct((prev) => ({
+                            ...prev,
+                            variantDimensions: [
+                              ...prev.variantDimensions,
+                              { name: "", options: [] },
+                            ],
+                          }));
+                        }}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Dimension
+                      </Button>
+                    </div>
+                    {newProduct.variantDimensions.map((dimension, dimIndex) => (
+                      <div
+                        key={dimIndex}
+                        className="border rounded-md p-4 space-y-3"
+                      >
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium">
+                            Dimension {dimIndex + 1}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              const newDimensions =
+                                newProduct.variantDimensions?.filter(
+                                  (_, i) => i !== dimIndex
+                                );
+                              setNewProduct({
+                                ...newProduct,
+                                variantDimensions: newDimensions,
+                              });
+                            }}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        <div className="space-y-3">
+                          <div>
+                            <Label>Dimension Name</Label>
+                            <Select
+                              value={dimension.name}
+                              onValueChange={(value) => {
+                                const newDimensions =
+                                  newProduct.variantDimensions?.map((d, i) =>
+                                    i === dimIndex ? { ...d, name: value } : d
+                                  );
+                                setNewProduct({
+                                  ...newProduct,
+                                  variantDimensions: newDimensions,
+                                });
+                              }}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select dimension type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Size">Size</SelectItem>
+                                <SelectItem value="Color">Color</SelectItem>
+                                <SelectItem value="Material">Material</SelectItem>
+                                <SelectItem value="Style">Style</SelectItem>
+                                <SelectItem value="Weight">Weight</SelectItem>
+                                <SelectItem value="Length">Length</SelectItem>
+                                <SelectItem value="Width">Width</SelectItem>
+                                <SelectItem value="Height">Height</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label>Options</Label>
+                            <div className="space-y-2">
+                              {dimension.options.map((option, optionIndex) => (
+                                <div
+                                  key={optionIndex}
+                                  className="flex items-center gap-2"
+                                >
+                                  <Input
+                                    value={option}
+                                    onChange={(e) => {
+                                      const newOptions = [...dimension.options];
+                                      newOptions[optionIndex] = e.target.value;
+                                      const newDimensions =
+                                        newProduct.variantDimensions?.map(
+                                          (d, i) =>
+                                            i === dimIndex
+                                              ? {
+                                                  ...d,
+                                                  options: newOptions,
+                                                }
+                                              : d
+                                        );
+                                      setNewProduct({
+                                        ...newProduct,
+                                        variantDimensions: newDimensions,
+                                      });
+                                    }}
+                                    placeholder={`${dimension.name} option`}
+                                    className="flex-1"
+                                  />
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      const newOptions =
+                                        dimension.options.filter(
+                                          (_, i) => i !== optionIndex
+                                        );
+                                      const newDimensions =
+                                        newProduct.variantDimensions?.map(
+                                          (d, i) =>
+                                            i === dimIndex
+                                              ? {
+                                                  ...d,
+                                                  options: newOptions,
+                                                }
+                                              : d
+                                        );
+                                      setNewProduct({
+                                        ...newProduct,
+                                        variantDimensions: newDimensions,
+                                      });
+                                    }}
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              ))}
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const newOptions = [...dimension.options, ""];
+                                  const newDimensions =
+                                    newProduct.variantDimensions?.map((d, i) =>
+                                      i === dimIndex
+                                        ? {
+                                            ...d,
+                                            options: newOptions,
+                                          }
+                                        : d
+                                    );
+                                  setNewProduct({
+                                    ...newProduct,
+                                    variantDimensions: newDimensions,
+                                  });
+                                }}
+                              >
+                                <Plus className="w-4 h-4 mr-2" />
+                                Add Option
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Variant Generation */}
+                  <div className="border-t pt-4">
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        const allOptions = newProduct.variantDimensions?.reduce(
+                          (acc, dim) => {
+                            if (dim.options.length > 0) {
+                              acc.push(dim.options);
+                            }
+                            return acc;
+                          },
+                          [] as string[][]
+                        );
+
+                        if (!allOptions || allOptions.length === 0) {
+                          return;
+                        }
+
+                        const cartesian = <T,>(...a: T[][]): T[][] =>
+                          a.reduce(
+                            (acc, val) =>
+                              acc.flatMap((x) => val.map((y) => [...x, y])),
+                            [[]] as T[][]
+                          );
+
+                        const newVariants = cartesian(...allOptions).map(
+                          (options) => {
+                            const dimensions: Record<string, string> = {};
+                            newProduct.variantDimensions?.forEach((dim, i) => {
+                              if (dim.name) {
+                                dimensions[dim.name] = options[i];
+                              }
+                            });
+                            const key = Math.random().toString(36).substr(2, 9);
+                            return {
+                              id: key,
+                              _key: key,
+                              name: options.join(" / "),
+                              dimensions,
+                              price: newProduct.basePrice,
+                              sku: "",
+                              available: true,
+                              inventory: {
+                                quantity: 0,
+                              },
+                            };
+                          }
+                        );
+
+                        setNewProduct({
+                          ...newProduct,
+                          variants: newVariants,
+                        });
+                      }}
+                    >
+                      Generate Variants
+                    </Button>
+                  </div>
+
+                  {/* Individual Variants */}
+                  <div className="space-y-4">
+                    {newProduct.variants?.map((variant, index) => (
+                      <div
+                        key={variant.id || variant._key || index}
+                        className="border rounded p-4 mb-4"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium">{variant.name}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Price</Label>
+                            <Input
+                              type="number"
+                              value={variant.price || ""}
+                              onChange={(e) => {
+                                const newVariants = [
+                                  ...(newProduct.variants || []),
+                                ];
+                                newVariants[index].price =
+                                  parseInt(e.target.value) || 0;
+                                setNewProduct({
+                                  ...newProduct,
+                                  variants: newVariants,
+                                });
+                              }}
+                              placeholder="Variant price"
+                            />
+                          </div>
+                          <div>
+                            <Label>SKU</Label>
+                            <Input
+                              type="text"
+                              value={variant.sku || ""}
+                              onChange={(e) => {
+                                const newVariants = [
+                                  ...(newProduct.variants || []),
+                                ];
+                                newVariants[index].sku = e.target.value;
+                                setNewProduct({
+                                  ...newProduct,
+                                  variants: newVariants,
+                                });
+                              }}
+                              placeholder="Variant SKU"
+                            />
+                          </div>
+                          <div>
+                            <Label>Stock Quantity</Label>
+                            <Input
+                              type="number"
+                              value={variant.inventory?.quantity ?? 0}
+                              min={0}
+                              onChange={(e) => {
+                                const newVariants = [
+                                  ...(newProduct.variants || []),
+                                ];
+                                newVariants[index].inventory = {
+                                  quantity: parseInt(e.target.value) || 0,
+                                };
+                                setNewProduct({
+                                  ...newProduct,
+                                  variants: newVariants,
+                                });
+                              }}
+                              placeholder="Variant stock quantity"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Specifications */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Specifications</h3>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setNewProduct((prev) => ({
+                    ...prev,
+                    specifications: [
+                      ...(prev.specifications || []),
+                      { name: "", value: "" },
+                    ],
+                  }));
+                }}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Specification
+              </Button>
+              {newProduct.specifications?.map((spec, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <Input
+                    value={spec.name}
+                    onChange={(e) => {
+                      const newSpecs = [...(newProduct.specifications || [])];
+                      newSpecs[index].name = e.target.value;
+                      setNewProduct({
+                        ...newProduct,
+                        specifications: newSpecs,
+                      });
+                    }}
+                    placeholder="Specification name"
+                  />
+                  <Input
+                    value={spec.value}
+                    onChange={(e) => {
+                      const newSpecs = [...(newProduct.specifications || [])];
+                      newSpecs[index].value = e.target.value;
+                      setNewProduct({
+                        ...newProduct,
+                        specifications: newSpecs,
+                      });
+                    }}
+                    placeholder="Specification value"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      const newSpecs = newProduct.specifications?.filter(
+                        (_, i) => i !== index
+                      );
+                      setNewProduct({
+                        ...newProduct,
+                        specifications: newSpecs,
+                      });
+                    }}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            {/* Tags */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Tags</h3>
+              <Input
+                placeholder="Add a tag and press Enter"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const newTags = [
+                      ...(newProduct.tags || []),
+                      e.currentTarget.value,
+                    ];
+                    setNewProduct({ ...newProduct, tags: newTags });
+                    e.currentTarget.value = "";
+                  }
+                }}
+              />
+              <div className="flex flex-wrap gap-2">
+                {newProduct.tags?.map((tag, index) => (
+                  <Badge key={index} variant="secondary">
+                    {tag}
+                    <button
+                      type="button"
+                      className="ml-2"
+                      onClick={() => {
+                        const newTags = newProduct.tags?.filter(
+                          (_, i) => i !== index
+                        );
+                        setNewProduct({ ...newProduct, tags: newTags });
+                      }}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            {/* SEO */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">SEO</h3>
+              <div>
+                <Label>SEO Title</Label>
+                <Input
+                  value={newProduct.seoTitle}
+                  onChange={(e) =>
+                    setNewProduct({ ...newProduct, seoTitle: e.target.value })
+                  }
+                  placeholder="SEO friendly title"
+                />
+              </div>
+              <div>
+                <Label>SEO Description</Label>
+                <Textarea
+                  value={newProduct.seoDescription}
+                  onChange={(e) =>
+                    setNewProduct({
+                      ...newProduct,
+                      seoDescription: e.target.value,
+                    })
+                  }
+                  placeholder="SEO friendly description"
+                />
+              </div>
             </div>
 
             <DialogFooter>
