@@ -63,6 +63,11 @@ export async function GET(
       data: data
     });
     
+    // If we have data, log the first item's structure to understand available fields
+    if (Array.isArray(data) && data.length > 0) {
+      console.log('First variant structure:', JSON.stringify(data[0], null, 2));
+    }
+    
     // Handle different response formats
     if (Array.isArray(data)) {
       return NextResponse.json(data);
