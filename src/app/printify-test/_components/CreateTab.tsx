@@ -10,10 +10,12 @@ import {
   Package,
   Settings,
   Globe,
+  DollarSign,
 } from "lucide-react";
 import Image from "next/image";
 import ProductInfo from "./ProductInfo";
 import VariantCustomizer from "./VariantCustomizer";
+import PricingStep from "./PricingStep";
 import { builderAPI } from "@/lib/api";
 
 interface CreateTabProps {
@@ -38,6 +40,7 @@ interface ProductCreationData {
     title: string;
     price: number;
     is_enabled: boolean;
+    manufacturingCost?: number;
   }>;
   images: Array<{
     id: string;
@@ -82,6 +85,34 @@ interface Variant {
   title: string;
   price: number;
   is_enabled: boolean;
+  manufacturingCost?: number; // Manufacturing cost in cents
+}
+
+interface PrintifyProduct {
+  id: string | number;
+  title?: string;
+  description?: string;
+  variants?: PrintifyVariant[];
+  [key: string]: unknown;
+}
+
+interface DatabaseProduct {
+  id: string | number;
+  title?: string;
+  description?: string;
+  variants?: Variant[];
+  [key: string]: unknown;
+}
+
+interface PrintifyVariant {
+  id: number;
+  cost?: number;
+  base_price?: number;
+  price?: number;
+  title?: string;
+  name?: string;
+  is_enabled?: boolean;
+  [key: string]: unknown;
 }
 
 export default function CreateTab({
@@ -107,6 +138,20 @@ export default function CreateTab({
   const [uploadProgress, setUploadProgress] = useState<string>("");
   const [dragActive, setDragActive] = useState(false);
   const [activeStep, setActiveStep] = useState(1);
+  const [createdProduct, setCreatedProduct] = useState<{
+    printifyProduct: PrintifyProduct;
+    databaseProduct: DatabaseProduct;
+  } | null>(null);
+
+  // Debug step changes
+  useEffect(() => {
+    console.log(
+      "Step changed to:",
+      activeStep,
+      "Created product:",
+      createdProduct
+    );
+  }, [activeStep, createdProduct]);
   const [providerDetails, setProviderDetails] = useState<
     Record<
       number,
@@ -151,14 +196,20 @@ export default function CreateTab({
     printProviderId: number
   ) => {
     try {
-      const response = await fetch(
+      // Fetch variants (we'll get real pricing after product creation)
+      const variantsResponse = await fetch(
         `/api/printify/catalog/${blueprintId}/variants?printProviderId=${printProviderId}`
       );
-      if (!response.ok) throw new Error("Failed to fetch variants");
-      const data = await response.json();
 
-      if (Array.isArray(data)) {
-        const variantsWithPrice = data.map(
+      if (!variantsResponse.ok) throw new Error("Failed to fetch variants");
+
+      const variantsData = await variantsResponse.json();
+
+      // Debug logging
+      console.log("Variants data:", variantsData);
+
+      if (Array.isArray(variantsData)) {
+        const variantsWithPrice = variantsData.map(
           (variant: {
             id: number;
             title?: string;
@@ -167,12 +218,28 @@ export default function CreateTab({
             cost?: number;
             base_price?: number;
             is_enabled?: boolean;
-          }): Variant => ({
-            id: variant.id,
-            title: variant.title || variant.name || "Unknown Variant",
-            price: variant.price || variant.cost || variant.base_price || 2000, // Use actual price or default to $20.00
-            is_enabled: true,
-          })
+          }): Variant => {
+            // Use default pricing for now - real costs will be fetched after product creation
+            const defaultPrice = 2500; // $25.00 default price
+
+            const variantWithPrice = {
+              id: variant.id,
+              title: variant.title || variant.name || "Unknown Variant",
+              price: defaultPrice,
+              is_enabled: true,
+              manufacturingCost: undefined, // Will be set after product creation
+            };
+
+            // Log variant information for debugging
+            console.log(`Variant ${variantWithPrice.title}:`, {
+              variantId: variant.id,
+              defaultPrice: defaultPrice,
+              priceInDollars: (variantWithPrice.price / 100).toFixed(2),
+              note: "Manufacturing cost will be fetched after product creation",
+            });
+
+            return variantWithPrice;
+          }
         );
         setVariants(variantsWithPrice);
       } else {
@@ -311,14 +378,17 @@ export default function CreateTab({
 
   // Update variant price
   const updateVariantPrice = (variantId: number, price: number) => {
+    // Apply a simple floor of $20.00 (2000 cents)
+    const finalPrice = Math.max(price, 2000);
+
     setVariants((prev) =>
-      prev.map((v) => (v.id === variantId ? { ...v, price } : v))
+      prev.map((v) => (v.id === variantId ? { ...v, price: finalPrice } : v))
     );
 
     setProductData((prev) => ({
       ...prev,
       variants: prev.variants.map((v) =>
-        v.id === variantId ? { ...v, price } : v
+        v.id === variantId ? { ...v, price: finalPrice } : v
       ),
     }));
   };
@@ -381,9 +451,14 @@ export default function CreateTab({
     }));
   };
 
-  // Create product
-  const createProduct = async () => {
-    if (!selectedShop || !selectedBlueprint || !selectedPrintProvider || !selectedSite) {
+  // Create product with default pricing
+  const createProductWithDefaultPricing = async () => {
+    if (
+      !selectedShop ||
+      !selectedBlueprint ||
+      !selectedPrintProvider ||
+      !selectedSite
+    ) {
       alert("Please select a shop, blueprint, print provider, and site");
       return;
     }
@@ -399,9 +474,9 @@ export default function CreateTab({
     }
 
     try {
-      setUploadProgress("Creating product...");
+      setUploadProgress("Creating product with default pricing...");
 
-      // Prepare variants data
+      // Prepare variants data with default pricing
       const enabledVariants = variants.filter((v) => v.is_enabled);
       const variantIds = enabledVariants.map((v) => v.id);
 
@@ -452,27 +527,134 @@ export default function CreateTab({
       }
 
       const data = await response.json();
-      alert(`Product created successfully! Printify ID: ${data.printifyProduct.id}, Database ID: ${data.databaseProduct.id}`);
+      setCreatedProduct(data);
 
-      // Reset form
-      setProductData({
-        title: "",
-        description: "",
-        blueprintId: null,
-        printProviderId: null,
-        variants: [],
-        images: [],
-        uploadedImages: [],
-      });
-      setSelectedBlueprint(null);
-      setSelectedPrintProvider(null);
-      setSelectedSite(null);
-      setUploadedImages([]);
-      setVariants([]);
-      setActiveStep(1);
+      // Now fetch the actual product details from Printify to get real manufacturing costs
+      setUploadProgress("Fetching manufacturing costs...");
+
+      try {
+        // Fetch product details from Printify
+        const productDetailsResponse = await fetch(
+          `/api/printify/products/${data.printifyProduct.id}?shopId=${selectedShop}`
+        );
+
+        if (productDetailsResponse.ok) {
+          const productDetails = await productDetailsResponse.json();
+
+          // Update variants with manufacturing costs
+          const updatedVariants = variants.map((variant) => {
+            const printifyVariant = productDetails.variants?.find(
+              (pv: PrintifyVariant) => pv.id === variant.id
+            );
+
+            if (printifyVariant) {
+              const manufacturingCost =
+                printifyVariant.cost ||
+                printifyVariant.base_price ||
+                printifyVariant.price ||
+                2000;
+
+              return {
+                ...variant,
+                manufacturingCost,
+                // Keep the default price for now, user will adjust in pricing step
+                price: variant.price,
+              };
+            }
+
+            return variant;
+          });
+
+          setVariants(updatedVariants);
+          setProductData((prev) => ({
+            ...prev,
+            variants: updatedVariants,
+          }));
+
+          console.log(
+            "Manufacturing costs fetched and variants updated:",
+            updatedVariants
+          );
+        } else {
+          console.warn(
+            "Failed to fetch product details, proceeding without manufacturing costs"
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching manufacturing costs:", error);
+        console.warn("Proceeding without manufacturing costs");
+      }
+
+      // Move to pricing step
+      console.log("Moving to pricing step (step 4)");
+      setActiveStep(4);
     } catch (error) {
       console.error("Error creating product:", error);
       alert(`Failed to create product: ${error}`);
+    } finally {
+      setUploadProgress("");
+    }
+  };
+
+  // Update product with final pricing
+  const updateProductPricing = async () => {
+    if (!createdProduct) {
+      alert("No product to update");
+      return;
+    }
+
+    try {
+      setUploadProgress("Updating product pricing...");
+
+      // Prepare variants with final pricing
+      const enabledVariants = variants.filter((v) => v.is_enabled);
+
+      // Update the product in our database with the final pricing
+      const updateResponse = await fetch(
+        `/api/printify/products/${createdProduct.databaseProduct.id}/update-pricing`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            variants: enabledVariants,
+            siteId: selectedSite!.id,
+          }),
+        }
+      );
+
+      if (updateResponse.ok) {
+        const updateData = await updateResponse.json();
+        console.log("Product pricing updated:", updateData);
+
+        alert(
+          `Product created and pricing updated successfully!\n\nPrintify ID: ${createdProduct.printifyProduct.id}\nDatabase ID: ${createdProduct.databaseProduct.id}`
+        );
+
+        // Reset form
+        setProductData({
+          title: "",
+          description: "",
+          blueprintId: null,
+          printProviderId: null,
+          variants: [],
+          images: [],
+          uploadedImages: [],
+        });
+        setSelectedBlueprint(null);
+        setSelectedPrintProvider(null);
+        setSelectedSite(null);
+        setUploadedImages([]);
+        setVariants([]);
+        setCreatedProduct(null);
+        setActiveStep(1);
+      } else {
+        throw new Error("Failed to update product pricing");
+      }
+    } catch (error) {
+      console.error("Error updating product pricing:", error);
+      alert(`Failed to update product pricing: ${error}`);
     } finally {
       setUploadProgress("");
     }
@@ -563,8 +745,9 @@ export default function CreateTab({
   const steps = [
     { id: 1, title: "Product Info", icon: Package },
     { id: 2, title: "Upload Images", icon: Upload },
-    { id: 3, title: "Customize", icon: Settings },
-    { id: 4, title: "Preview", icon: Eye },
+    { id: 3, title: "Select Variants", icon: Settings },
+    { id: 4, title: "Set Pricing", icon: DollarSign },
+    { id: 5, title: "Preview", icon: Eye },
   ];
 
   if (!selectedShop) {
@@ -581,12 +764,17 @@ export default function CreateTab({
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-semibold text-gray-900">Create Product</h2>
-        {uploadProgress && (
-          <div className="flex items-center gap-2 text-sm text-blue-600">
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-            {uploadProgress}
+        <div className="flex items-center gap-4">
+          <div className="text-sm text-gray-500">
+            Step: {activeStep} | Created: {createdProduct ? "Yes" : "No"}
           </div>
-        )}
+          {uploadProgress && (
+            <div className="flex items-center gap-2 text-sm text-blue-600">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+              {uploadProgress}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Progress Steps */}
@@ -809,10 +997,18 @@ export default function CreateTab({
               Customize Variants
             </h3>
 
+            <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm text-blue-800">
+                <strong>Note:</strong> Select which variants you want to include
+                in your product. Pricing will be set in the next step after the
+                product is created.
+              </p>
+            </div>
+
             <VariantCustomizer
               variants={variants}
               onVariantToggle={toggleVariant}
-              onVariantPriceUpdate={updateVariantPrice}
+              onVariantPriceUpdate={() => {}} // Pricing handled in separate step
               onColorToggle={toggleColorVariants}
               onSizeToggle={toggleSizeVariants}
             />
@@ -826,18 +1022,70 @@ export default function CreateTab({
               Back
             </button>
             <button
-              onClick={() => setActiveStep(4)}
+              onClick={createProductWithDefaultPricing}
               disabled={variants.filter((v) => v.is_enabled).length === 0}
               className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Next: Preview
+              Create Product
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 4: Preview */}
+      {/* Step 4: Pricing */}
       {activeStep === 4 && (
+        <div className="space-y-6">
+          {createdProduct ? (
+            <>
+              <PricingStep
+                variants={variants}
+                onVariantPriceUpdate={updateVariantPrice}
+                loading={loading}
+              />
+
+              <div className="flex justify-between">
+                <button
+                  onClick={() => setActiveStep(3)}
+                  className="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+                >
+                  Back to Customization
+                </button>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setActiveStep(5)}
+                    className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+                  >
+                    Preview Product
+                  </button>
+                  <button
+                    onClick={updateProductPricing}
+                    disabled={loading}
+                    className="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50"
+                  >
+                    {loading ? "Updating..." : "Update Pricing"}
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-12 text-gray-500">
+              <Package className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+              <p>
+                Please complete the previous steps to create a product first.
+              </p>
+              <button
+                onClick={() => setActiveStep(3)}
+                className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+              >
+                Back to Customization
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Step 5: Preview */}
+      {activeStep === 5 && (
         <div className="space-y-6">
           <div className="bg-white rounded-lg border p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
@@ -909,10 +1157,36 @@ export default function CreateTab({
                     key={variant.id}
                     className="flex justify-between items-center p-2 bg-gray-50 rounded"
                   >
-                    <span className="text-sm">{variant.title}</span>
-                    <span className="text-sm font-medium">
-                      ${(variant.price / 100).toFixed(2)}
-                    </span>
+                    <div className="flex-1">
+                      <span className="text-sm">{variant.title}</span>
+                    </div>
+                    <div className="flex items-center gap-4 text-sm">
+                      <span className="text-gray-500">
+                        Cost: $
+                        {variant.manufacturingCost
+                          ? (variant.manufacturingCost / 100).toFixed(2)
+                          : "N/A"}
+                      </span>
+                      <span className="font-medium">
+                        Price: ${(variant.price / 100).toFixed(2)}
+                      </span>
+                      <span
+                        className={`font-medium ${
+                          variant.manufacturingCost &&
+                          variant.price > variant.manufacturingCost
+                            ? "text-green-600"
+                            : "text-red-600"
+                        }`}
+                      >
+                        Profit: $
+                        {variant.manufacturingCost
+                          ? (
+                              (variant.price - variant.manufacturingCost) /
+                              100
+                            ).toFixed(2)
+                          : "N/A"}
+                      </span>
+                    </div>
                   </div>
                 ))}
             </div>
@@ -920,17 +1194,17 @@ export default function CreateTab({
 
           <div className="flex justify-between">
             <button
-              onClick={() => setActiveStep(3)}
+              onClick={() => setActiveStep(4)}
               className="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
             >
               Back
             </button>
             <button
-              onClick={createProduct}
+              onClick={updateProductPricing}
               disabled={loading}
               className="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50"
             >
-              {loading ? "Creating..." : "Create Product"}
+              {loading ? "Updating..." : "Update Product Pricing"}
             </button>
           </div>
         </div>

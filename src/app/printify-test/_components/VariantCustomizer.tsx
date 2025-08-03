@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { Settings, ChevronDown, ChevronRight, DollarSign } from "lucide-react";
+import { Settings, ChevronDown, ChevronRight } from "lucide-react";
 
 interface Variant {
   id: number;
   title: string;
   price: number;
   is_enabled: boolean;
+  manufacturingCost?: number; // Manufacturing cost in cents
 }
 
 interface VariantCustomizerProps {
@@ -83,10 +84,16 @@ const getSizeStatus = (variants: Variant[], size: string) => {
 export default function VariantCustomizer({
   variants,
   onVariantToggle,
-  onVariantPriceUpdate,
+  // onVariantPriceUpdate,
   onColorToggle,
   onSizeToggle,
 }: VariantCustomizerProps) {
+  // Debug logging
+  console.log("VariantCustomizer received variants:", variants);
+  console.log(
+    "Variants with manufacturing cost:",
+    variants.filter((v) => v.manufacturingCost !== undefined)
+  );
   const [collapsedColors, setCollapsedColors] = useState<Set<string>>(
     new Set()
   );
@@ -220,22 +227,13 @@ export default function VariantCustomizer({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <input
-                            type="number"
-                            value={variant.price / 100}
-                            onChange={(e) =>
-                              onVariantPriceUpdate(
-                                variant.id,
-                                Math.round(parseFloat(e.target.value) * 100)
-                              )
-                            }
-                            className="w-20 px-2 py-1 border border-gray-300 rounded text-sm"
-                            min="0"
-                            step="0.01"
-                            disabled={!variant.is_enabled}
-                          />
+                        <div className="flex items-center gap-4">
+                          {/* Variant Status */}
+                          <div className="text-xs text-red-600 bg-red-100 p-2 rounded border-2 border-red-500 font-bold">
+                            🚨 PRICING REMOVED -{" "}
+                            {variant.is_enabled ? "SELECTED" : "NOT SELECTED"}{" "}
+                            🚨
+                          </div>
                         </div>
                       </div>
                     ))}

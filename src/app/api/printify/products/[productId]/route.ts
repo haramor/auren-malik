@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth';
 
 const PRINTIFY_API_BASE = 'https://api.printify.com/v1';
 
@@ -7,6 +8,14 @@ export async function GET(
   { params }: { params: Promise<{ productId: string }> }
 ) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     const apiKey = process.env.PRINTIFY_API_KEY;
     const { productId } = await params;
     const { searchParams } = new URL(request.url);
@@ -33,6 +42,7 @@ export async function GET(
       );
     }
 
+    // Fetch product details from Printify
     const response = await fetch(`${PRINTIFY_API_BASE}/shops/${shopId}/products/${productId}.json`, {
       headers: {
         'Authorization': `Bearer ${apiKey}`,
@@ -51,6 +61,15 @@ export async function GET(
     }
 
     const data = await response.json();
+    
+    // Log the response for debugging
+    console.log('Product details API response:', {
+      productId,
+      shopId,
+      responseStatus: response.status,
+      data: data
+    });
+    
     return NextResponse.json(data);
 
   } catch (error) {

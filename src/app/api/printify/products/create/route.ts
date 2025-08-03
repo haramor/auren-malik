@@ -84,13 +84,18 @@ export async function POST(request: NextRequest) {
     const printifyData = await printifyResponse.json();
 
     // Extract images from the uploaded images
-    const imageUrls = productData.print_areas?.[0]?.placeholders?.[0]?.images?.map((img: any) => ({
+    interface PrintifyImage {
+      preview_url?: string;
+      url?: string;
+    }
+
+    const imageUrls = productData.print_areas?.[0]?.placeholders?.[0]?.images?.map((img: PrintifyImage) => ({
       src: img.preview_url || img.url || '',
       alt: productData.title || '',
       caption: ''
     })) || [];
 
-    // Extract variants from the product data
+    // Extract variants from the product data (prices already include floor pricing from frontend)
     const variants = productData.variants?.map((variant: {
       id?: number;
       title?: string;
@@ -115,6 +120,13 @@ export async function POST(request: NextRequest) {
         quantity: variant.inventory_quantity || 0
       }
     })) || [];
+
+    // Log pricing information for debugging
+    console.log('Product variants with pricing:', variants.map((v: { name: string; price: number }) => ({
+      name: v.name,
+      price: v.price,
+      priceInDollars: (v.price / 100).toFixed(2)
+    })));
 
     // Generate slug from title
     let slug = productData.title

@@ -34,7 +34,7 @@ export async function GET(
     }
 
     // Fetch pricing information for the blueprint and print provider
-    const response = await fetch(`${PRINTIFY_API_BASE}/catalog/blueprints/${blueprintId}/print_providers/${printProviderId}/shipping.json`, {
+    const response = await fetch(`${PRINTIFY_API_BASE}/catalog/blueprints/${blueprintId}/print_providers/${printProviderId}/variants.json`, {
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
@@ -58,10 +58,59 @@ export async function GET(
       blueprintId,
       printProviderId,
       responseStatus: response.status,
-      data: data
+      dataType: typeof data,
+      isArray: Array.isArray(data),
+      dataLength: Array.isArray(data) ? data.length : 'N/A'
     });
     
-    return NextResponse.json(data);
+    // Extract pricing information from variants
+    interface PricingVariant {
+      id: number;
+      title?: string;
+      name?: string;
+      base_price?: number;
+      price?: number;
+      cost?: number;
+      is_enabled?: boolean;
+    }
+
+    if (Array.isArray(data)) {
+      const pricingData = data.map((variant: PricingVariant) => ({
+        id: variant.id,
+        title: variant.title || variant.name || 'Unknown Variant',
+        base_price: variant.base_price || variant.cost || variant.price || 2000,
+        price: variant.price || variant.cost || variant.base_price || 2000,
+        cost: variant.cost || variant.base_price || variant.price || 2000,
+        is_enabled: variant.is_enabled !== false
+      }));
+      
+      return NextResponse.json(pricingData);
+    } else if (data && Array.isArray(data.data)) {
+      const pricingData = data.data.map((variant: PricingVariant) => ({
+        id: variant.id,
+        title: variant.title || variant.name || 'Unknown Variant',
+        base_price: variant.base_price || variant.cost || variant.price || 2000,
+        price: variant.price || variant.cost || variant.base_price || 2000,
+        cost: variant.cost || variant.base_price || variant.price || 2000,
+        is_enabled: variant.is_enabled !== false
+      }));
+      
+      return NextResponse.json(pricingData);
+    } else if (data && Array.isArray(data.variants)) {
+      const pricingData = data.variants.map((variant: PricingVariant) => ({
+        id: variant.id,
+        title: variant.title || variant.name || 'Unknown Variant',
+        base_price: variant.base_price || variant.cost || variant.price || 2000,
+        price: variant.price || variant.cost || variant.base_price || 2000,
+        cost: variant.cost || variant.base_price || variant.price || 2000,
+        is_enabled: variant.is_enabled !== false
+      }));
+      
+      return NextResponse.json(pricingData);
+    } else {
+      console.warn('Unexpected pricing response format:', data);
+      return NextResponse.json([]);
+    }
 
   } catch (error) {
     console.error('Error fetching pricing:', error);
