@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   Plus,
   Upload,
@@ -9,15 +9,23 @@ import {
   CheckCircle,
   Package,
   Settings,
+  Globe,
 } from "lucide-react";
 import Image from "next/image";
 import ProductInfo from "./ProductInfo";
 import VariantCustomizer from "./VariantCustomizer";
+import { builderAPI } from "@/lib/api";
 
 interface CreateTabProps {
   selectedShop: number | null;
   loading: boolean;
   onCreateTestProduct: () => void;
+}
+
+interface Site {
+  id: string;
+  title: string;
+  subdomain: string;
 }
 
 interface ProductCreationData {
@@ -86,6 +94,8 @@ export default function CreateTab({
   );
   const [selectedPrintProvider, setSelectedPrintProvider] =
     useState<PrintProvider | null>(null);
+  const [selectedSite, setSelectedSite] = useState<Site | null>(null);
+  const [sites, setSites] = useState<Site[]>([]);
   const [variants, setVariants] = useState<Variant[]>([]);
   const [uploadedImages, setUploadedImages] = useState<
     Array<{
@@ -121,6 +131,19 @@ export default function CreateTab({
     images: [],
     uploadedImages: [],
   });
+
+  // Fetch user's sites
+  useEffect(() => {
+    const fetchSites = async () => {
+      try {
+        const sitesData = await builderAPI.getSites();
+        setSites(sitesData);
+      } catch (error) {
+        console.error("Error fetching sites:", error);
+      }
+    };
+    fetchSites();
+  }, []);
 
   // Fetch variants for selected blueprint and print provider
   const fetchVariants = async (
@@ -360,8 +383,8 @@ export default function CreateTab({
 
   // Create product
   const createProduct = async () => {
-    if (!selectedShop || !selectedBlueprint || !selectedPrintProvider) {
-      alert("Please select a shop, blueprint, and print provider");
+    if (!selectedShop || !selectedBlueprint || !selectedPrintProvider || !selectedSite) {
+      alert("Please select a shop, blueprint, print provider, and site");
       return;
     }
 
@@ -399,6 +422,7 @@ export default function CreateTab({
         },
         body: JSON.stringify({
           shopId: selectedShop,
+          siteId: selectedSite.id,
           productData: {
             title: productData.title,
             description:
@@ -428,7 +452,7 @@ export default function CreateTab({
       }
 
       const data = await response.json();
-      alert(`Product created successfully! ID: ${data.id}`);
+      alert(`Product created successfully! Printify ID: ${data.printifyProduct.id}, Database ID: ${data.databaseProduct.id}`);
 
       // Reset form
       setProductData({
@@ -442,6 +466,7 @@ export default function CreateTab({
       });
       setSelectedBlueprint(null);
       setSelectedPrintProvider(null);
+      setSelectedSite(null);
       setUploadedImages([]);
       setVariants([]);
       setActiveStep(1);
@@ -614,6 +639,48 @@ export default function CreateTab({
       {/* Step 1: Product Info */}
       {activeStep === 1 && (
         <div className="space-y-6">
+          {/* Site Selection */}
+          <div className="bg-white rounded-lg border p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              Select Site
+            </h3>
+            <div className="space-y-4">
+              <label className="block text-sm font-medium text-gray-700">
+                Choose which site to save this product to:
+              </label>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {sites.map((site) => (
+                  <div
+                    key={site.id}
+                    className={`border-2 rounded-lg p-4 cursor-pointer transition-colors ${
+                      selectedSite?.id === site.id
+                        ? "border-blue-500 bg-blue-50"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                    onClick={() => setSelectedSite(site)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Globe className="w-5 h-5 text-gray-500" />
+                      <div>
+                        <h4 className="font-medium text-gray-900">
+                          {site.title}
+                        </h4>
+                        <p className="text-sm text-gray-500">
+                          {site.subdomain}.yourdomain.com
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {sites.length === 0 && (
+                <p className="text-sm text-gray-500">
+                  No sites found. Please create a site first.
+                </p>
+              )}
+            </div>
+          </div>
+
           <ProductInfo
             selectedShop={selectedShop}
             productData={productData}
@@ -632,6 +699,7 @@ export default function CreateTab({
               disabled={
                 !selectedBlueprint ||
                 !selectedPrintProvider ||
+                !selectedSite ||
                 !productData.title.trim()
               }
               className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -795,6 +863,9 @@ export default function CreateTab({
                   <p>
                     <strong>Print Provider:</strong>{" "}
                     {selectedPrintProvider?.title}
+                  </p>
+                  <p>
+                    <strong>Site:</strong> {selectedSite?.title}
                   </p>
                   <p>
                     <strong>Images:</strong> {uploadedImages.length}
