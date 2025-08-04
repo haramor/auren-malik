@@ -772,15 +772,19 @@ export default function PrintifyTestPage() {
                       );
 
                       // Get user's first site for the test product
-                      const sitesResponse = await fetch("/api/builder/dashboard");
+                      const sitesResponse = await fetch(
+                        "/api/builder/dashboard"
+                      );
                       if (!sitesResponse.ok) {
                         throw new Error("Failed to fetch user sites");
                       }
                       const sitesData = await sitesResponse.json();
                       const userSite = sitesData.sites?.[0];
-                      
+
                       if (!userSite) {
-                        throw new Error("No sites found. Please create a site first.");
+                        throw new Error(
+                          "No sites found. Please create a site first."
+                        );
                       }
 
                       // Now create the product with the uploaded image
