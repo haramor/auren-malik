@@ -771,6 +771,18 @@ export default function PrintifyTestPage() {
                         (variant) => variant.id
                       );
 
+                      // Get user's first site for the test product
+                      const sitesResponse = await fetch("/api/builder/dashboard");
+                      if (!sitesResponse.ok) {
+                        throw new Error("Failed to fetch user sites");
+                      }
+                      const sitesData = await sitesResponse.json();
+                      const userSite = sitesData.sites?.[0];
+                      
+                      if (!userSite) {
+                        throw new Error("No sites found. Please create a site first.");
+                      }
+
                       // Now create the product with the uploaded image
                       const response = await fetch(
                         "/api/printify/products/create",
@@ -781,6 +793,7 @@ export default function PrintifyTestPage() {
                           },
                           body: JSON.stringify({
                             shopId: selectedShop,
+                            siteId: userSite.id,
                             productData: {
                               title: `Test ${testBlueprint.title} Product`,
                               description: "A test product created via API",

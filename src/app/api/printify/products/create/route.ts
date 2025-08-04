@@ -95,6 +95,54 @@ export async function POST(request: NextRequest) {
       caption: ''
     })) || [];
 
+    // Fetch mockup images from Printify after product creation
+    let mockupImages: Array<{ src: string; alt: string; caption: string }> = [];
+    
+    try {
+      // Wait a moment for Printify to generate mockups
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const mockupResponse = await fetch(`${PRINTIFY_API_BASE}/shops/${shopId}/products/${printifyData.id}.json`, {
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'User-Agent': 'Printify-Test-App/1.0'
+        }
+      });
+
+      if (mockupResponse.ok) {
+        const productDetails = await mockupResponse.json();
+        
+        // Extract mockup images from the response
+        if (productDetails.images && Array.isArray(productDetails.images)) {
+          mockupImages = productDetails.images.map((img: any) => ({
+            src: img.src || '',
+            alt: productData.title || '',
+            caption: `Mockup - ${img.position || 'Product'}`
+          }));
+        }
+        
+        // Also check for mockups field if images is empty
+        if (mockupImages.length === 0 && productDetails.mockups && Array.isArray(productDetails.mockups)) {
+          mockupImages = productDetails.mockups.map((img: any) => ({
+            src: img.src || '',
+            alt: productData.title || '',
+            caption: `Mockup - ${img.position || 'Product'}`
+          }));
+        }
+        
+        console.log('Fetched mockup images:', mockupImages.length);
+      } else {
+        console.warn('Failed to fetch mockup images from Printify');
+      }
+    } catch (error) {
+      console.error('Error fetching mockup images:', error);
+      // Continue without mockup images if there's an error
+    }
+
+    // Combine uploaded images and mockup images
+    const allImages = [...imageUrls, ...mockupImages];
+
     // Extract variants from the product data (prices already include floor pricing from frontend)
     const variants = productData.variants?.map((variant: {
       id?: number;
@@ -164,7 +212,7 @@ export async function POST(request: NextRequest) {
         shortDescription: productData.description?.substring(0, 100) || '',
         description: productData.description || '',
         basePrice: variants.length > 0 ? Math.min(...variants.map((v: { price: number }) => v.price)) : 2000,
-        images: imageUrls,
+        images: allImages, // Save both uploaded images and mockup images
         category: 'apparel', // Default category for Printify products
         sku: productData.sku || '',
         available: true,
