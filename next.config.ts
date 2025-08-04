@@ -28,6 +28,21 @@ module.exports = {
         hostname: "images.unsplash.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.printify.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "pfy-prod-image-storage.s3.us-east-2.amazonaws.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images-api.printify.com",
+        pathname: "/**",
+      },
     ],
   },
   async headers() {
