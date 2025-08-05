@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Star, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { SkincareProductGridSection } from "@/types/builder";
@@ -52,32 +52,37 @@ export function SkincareProductGridSectionComponent({
     products = orderedProducts as Product[];
   }
 
+  // If selectedProducts is defined and empty, show no products
+  if (section.selectedProducts && section.selectedProducts.length === 0) {
+    products = [];
+  }
+
   // Debug logging
-  console.log("🔍 SkincareProductGridSection Debug:", {
-    passedProductsCount: passedProducts?.length,
-    fetchedProductsCount: fetchedProducts?.length,
-    selectedProductsCount: section.selectedProducts?.length,
-    filteredProductsCount: products?.length,
-    currentProduct: currentProduct?.id,
-    isPreview,
-    siteId,
-    selectedProducts: section.selectedProducts,
-  });
+  // console.log("🔍 SkincareProductGridSection Debug:", {
+  //   passedProductsCount: passedProducts?.length,
+  //   fetchedProductsCount: fetchedProducts?.length,
+  //   selectedProductsCount: section.selectedProducts?.length,
+  //   filteredProductsCount: products?.length,
+  //   currentProduct: currentProduct?.id,
+  //   isPreview,
+  //   siteId,
+  //   selectedProducts: section.selectedProducts,
+  // });
 
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
-    const originalCount = products.length;
+    // const originalCount = products.length;
     products = products.filter((product: Product) => {
       const currentId = currentProduct.id ?? currentProduct.id;
       const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
-    console.log(
-      "🔍 Filtered skincare products:",
-      originalCount,
-      "->",
-      products.length
-    );
+    // console.log(
+    //   "🔍 Filtered skincare products:",
+    //   originalCount,
+    //   "->",
+    //   products.length
+    // );
   }
 
   return (
@@ -154,11 +159,10 @@ export default function SkincareProductGrid({
   viewAllLink = "/products",
   viewAllText = "View All Products",
   gridCols = 3,
-  showCategory = true,
+  // showCategory = true,
   // showWishlistButton = true,
   emptyStateMessage = "No products available yet.",
   maxProducts = 6,
-  selectedProducts = [],
   showFeaturedOnly = false,
   site,
   className = "",
@@ -167,18 +171,12 @@ export default function SkincareProductGrid({
 // primaryColor,
 // secondaryColor,
 SkincareProductGridProps) {
-  // Filter and limit products
+  // Only filter by showFeaturedOnly and maxProducts, not selectedProducts
   let filteredProducts: Product[] = products ?? [];
 
   if (showFeaturedOnly) {
     filteredProducts = filteredProducts.filter(
       (product: Product) => product.featured
-    );
-  }
-
-  if (selectedProducts.length > 0) {
-    filteredProducts = filteredProducts.filter((product: Product) =>
-      selectedProducts.includes((product.id ?? product.id) as string)
     );
   }
 
@@ -274,14 +272,6 @@ SkincareProductGridProps) {
                     <Heart className="w-5 h-5" />
                   </button>
                 )} */}
-
-                {showCategory && product.category && (
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-green-700 text-sm font-medium rounded-full border border-green-200/50">
-                      {product.category}
-                    </span>
-                  </div>
-                )}
               </div>
 
               <div className="p-6">
@@ -299,27 +289,13 @@ SkincareProductGridProps) {
                         return `$${(price / 100).toFixed(2)}`;
                       })()}
                     </span>
-
-                    <div className="flex items-center space-x-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${
-                            i < 4
-                              ? "text-yellow-400 fill-current"
-                              : "text-gray-300"
-                          }`}
-                        />
-                      ))}
-                      <span className="text-sm text-gray-500 ml-2">(4.8)</span>
-                    </div>
                   </div>
                 </div>
 
                 <Link
                   href={
                     site
-                      ? `https://${site.subdomain}.tryelevyn.com/products/${
+                      ? `https://${site.subdomain}.auren.co/products/${
                           typeof product.slug === "string"
                             ? product.slug
                             : product.slug?.current || "untitled"

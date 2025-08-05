@@ -1,0 +1,470 @@
+# Template Components - Compact Context
+
+Generated on: 2025-07-29T20:06:03.881Z
+Total Files: 53
+Total Lines: 16327
+
+## Theme Structure
+
+### Skincare Theme
+Path: src/builder/themes/skincare
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/themes/skincare/header.tsx
+**Props Interface:**
+```tsx
+interface SkincareHeaderProps {
+  title?: string;
+  logo?: {
+    text?: string;
+    image?: string | { alt: string; src: string }
+```
+
+**Component Signature:**
+```tsx
+export default function SkincareHeader({
+  title = "Glow Beauty",
+  logo,...
+```
+
+#### footer.tsx
+Path: src/builder/themes/skincare/footer.tsx
+#### ecommerce-hero.tsx
+Path: src/builder/themes/skincare/ecommerce-hero.tsx
+**Component Signature:**
+```tsx
+export default function SkincareEcommerceHero({
+  badge = { text: "New Arrival" },
+  title = "Radiant Skincare Collection",...
+```
+
+#### product-grid.tsx
+Path: src/builder/themes/skincare/product-grid.tsx
+**Props Interface:**
+```tsx
+interface SkincareProductGridProps {
+  title?: string;
+  description?: string;
+  products?: Product[];
+  showTitle?: boolean;
+  showDescription?: boolean;
+  showViewAllButton?: boolean;
+  viewAllLink?: string;
+  viewAllText?: string;
+  gridCols?: number;
+  showCategory?: boolean;
+  // showWishlistButton?: boolean;
+  emptyStateMessage?: string;
+  maxProducts?: number;
+  selectedProducts?: string[];
+  showFeaturedOnly?: boolean;
+  site?: { subdomain: string }
+```
+
+**Component Signature:**
+```tsx
+export default function SkincareProductGrid({
+  title = "Our Products",
+  description = "Discover our carefully curated collection of premium skincare essentials",...
+```
+
+### Fashion Theme
+Path: src/builder/themes/fashion
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/themes/fashion/header.tsx
+**Props Interface:**
+```tsx
+interface FashionHeaderProps {
+  title?: string;
+  logo?: {
+    text?: string;
+    image?: string | { alt: string; src: string }
+```
+
+**Component Signature:**
+```tsx
+export default function FashionHeader({
+  title = "LUXE",
+  logo,...
+```
+
+#### footer.tsx
+Path: src/builder/themes/fashion/footer.tsx
+#### ecommerce-hero.tsx
+Path: src/builder/themes/fashion/ecommerce-hero.tsx
+**Component Signature:**
+```tsx
+export default function FashionEcommerceHero({
+  badge = { text: "New Collection" },
+  title = "Luxury Fashion Collection",...
+```
+
+#### product-grid.tsx
+Path: src/builder/themes/fashion/product-grid.tsx
+**Component Signature:**
+```tsx
+export default function FashionProductGrid({
+  title = "Featured Collection",
+  description = "Discover our latest fashion-forward pieces",...
+```
+
+### Fitness Theme
+Path: src/builder/themes/fitness
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/themes/fitness/header.tsx
+**Component Signature:**
+```tsx
+export default function FitnessHeader({
+  title = "FITLIFE",
+  logo = { text: "FITLIFE" },...
+```
+
+#### footer.tsx
+Path: src/builder/themes/fitness/footer.tsx
+**Component Signature:**
+```tsx
+export default function FitnessFooter({
+  logo = { text: "FITLIFE" },
+  description = "Elevate your fitness journey. Gear up with FITLIFE.",...
+```
+
+#### ecommerce-hero.tsx
+Path: src/builder/themes/fitness/ecommerce-hero.tsx
+**Component Signature:**
+```tsx
+export default function FitnessEcommerceHero({
+  title = "Unleash Your Potential",
+  subtitle = "Gear for Every Athlete",...
+```
+
+#### product-grid.tsx
+Path: src/builder/themes/fitness/product-grid.tsx
+**Props Interface:**
+```tsx
+interface FitnessProductGridProps {
+  title?: string;
+  description?: string;
+  products?: DisplayProduct[];
+  showTitle?: boolean;
+  showDescription?: boolean;
+  showViewAllButton?: boolean;
+  viewAllLink?: string;
+  viewAllText?: string;
+  gridCols?: number;
+  showCategory?: boolean;
+  // showWishlistButton?: boolean;
+  emptyStateMessage?: string;
+  maxProducts?: number;
+  selectedProducts?: string[];
+  showFeaturedOnly?: boolean;
+  site?: { subdomain: string }
+```
+
+**Component Signature:**
+```tsx
+export default function FitnessProductGrid({
+  title = "Featured Fitness Gear",
+  description = "Top picks for your workout journey.",...
+```
+
+### Performance Theme
+Path: src/builder/themes/performance
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/themes/performance/header.tsx
+**Component Signature:**
+```tsx
+export default function PerformanceHeader({
+  title = "yourbrand",
+  logo = { text: "yourbrand" },...
+```
+
+#### footer.tsx
+Path: src/builder/themes/performance/footer.tsx
+**Component Signature:**
+```tsx
+export default function PerformanceFooter({
+  logo = {
+    text: "yourbrand",...
+```
+
+#### ecommerce-hero.tsx
+Path: src/builder/themes/performance/ecommerce-hero.tsx
+**Component Signature:**
+```tsx
+export default function PerformanceEcommerceHero({
+  title = "UNLOCK YOUR POTENTIAL",
+  subtitle = "Performance Apparel",...
+```
+
+#### product-grid.tsx
+Path: src/builder/themes/performance/product-grid.tsx
+**Component Signature:**
+```tsx
+export default function PerformanceProductGrid({
+  title = "FEATURED PRODUCTS",
+  description = "Discover our latest high-performance athletic wear",...
+```
+
+### Tavi Theme
+Path: src/builder/themes/tavi
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/themes/tavi/header.tsx
+**Component Signature:**
+```tsx
+export default function TaviHeader({
+  title = "Lazy Rani",
+  logo = { text: "Lazy Rani" },...
+```
+
+#### footer.tsx
+Path: src/builder/themes/tavi/footer.tsx
+**Component Signature:**
+```tsx
+export default function TaviFooter({
+  logo = {
+    text: "Lazy Rani",...
+```
+
+#### ecommerce-hero.tsx
+Path: src/builder/themes/tavi/ecommerce-hero.tsx
+**Component Signature:**
+```tsx
+export default function TaviEcommerceHero({
+  title = "Summer Staples",
+  subtitle = "Effortless elegance for every occasion",...
+```
+
+#### product-grid.tsx
+Path: src/builder/themes/tavi/product-grid.tsx
+### Minimalist Theme
+Path: src/builder/themes/minimalist
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/themes/minimalist/header.tsx
+**Props Interface:**
+```tsx
+interface MinimalistHeaderProps {
+  title?: string;
+  logo?: {
+    image?: string | { alt: string; src: string }
+```
+
+**Component Signature:**
+```tsx
+export default function MinimalistHeader({
+  title = "Minimalist",
+  logo,...
+```
+
+#### footer.tsx
+Path: src/builder/themes/minimalist/footer.tsx
+**Props Interface:**
+```tsx
+interface MinimalistFooterProps {
+  logo?: {
+    text?: string;
+    image?: string | { alt: string; src: string }
+```
+
+**Component Signature:**
+```tsx
+export default function MinimalistFooter({
+  logo,
+  description = "Clean design meets modern functionality.",...
+```
+
+#### ecommerce-hero.tsx
+Path: src/builder/themes/minimalist/ecommerce-hero.tsx
+**Props Interface:**
+```tsx
+interface MinimalistEcommerceHeroProps {
+  navigation?: Array<{
+    name: string;
+    href: string;
+  }
+```
+
+**Component Signature:**
+```tsx
+export default function MinimalistEcommerceHero({
+  navigation = [
+    { name: "All", href: "/products" },...
+```
+
+#### product-grid.tsx
+Path: src/builder/themes/minimalist/product-grid.tsx
+**Component Signature:**
+```tsx
+export default function MinimalistProductGrid({
+  title: _title = "Featured Products",
+  description: _description = "Discover our curated selection",...
+```
+
+### Drinks Theme
+Path: src/builder/themes/drinks
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/themes/drinks/header.tsx
+**Component Signature:**
+```tsx
+export default function DrinksHeader({
+  title = "COMPANY",
+  logo = { text: "COMPANY" },...
+```
+
+#### footer.tsx
+Path: src/builder/themes/drinks/footer.tsx
+**Component Signature:**
+```tsx
+export default function DrinksFooter({
+  logo = { text: "COMPANY" },
+  description = "Experience the perfect blend of premium ingredients and exceptional taste in every cup.",...
+```
+
+#### ecommerce-hero.tsx
+Path: src/builder/themes/drinks/ecommerce-hero.tsx
+**Component Signature:**
+```tsx
+export default function DrinksEcommerceHero({
+  badge = { text: "NEW FLAVOR", color: "#F6FF54" },
+  title = "Refreshing Energy",...
+```
+
+#### product-grid.tsx
+Path: src/builder/themes/drinks/product-grid.tsx
+**Component Signature:**
+```tsx
+export default function DrinksProductGrid({
+  title = "OUR FLAVORS",
+  description = "Discover our premium collection of refreshing vodka sodas",...
+```
+
+### Ecomm Theme
+Path: src/builder/components
+Components: header, footer, ecommerce-hero, product-grid
+
+#### header.tsx
+Path: src/builder/components/header.tsx
+**Props Interface:**
+```tsx
+interface HeaderProps {
+  logo?: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+  }
+```
+
+**Component Signature:**
+```tsx
+export default function Header({
+  logo = {
+    src: "/next.svg",...
+```
+
+#### footer.tsx
+Path: src/builder/components/footer.tsx
+**Props Interface:**
+```tsx
+interface FooterProps {
+  logo?: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+  }
+```
+
+**Component Signature:**
+```tsx
+export default function Footer({
+  logo = {
+    src: "/next.svg",...
+```
+
+#### ecommerce-hero.tsx
+Path: src/builder/components/ecommerce-hero.tsx
+**Props Interface:**
+```tsx
+interface EcommerceHeroProps {
+  badge?: {
+    text: string;
+    variant?: "default" | "secondary" | "destructive" | "outline";
+    color?: string;
+    textColor?: string;
+  }
+```
+
+**Component Signature:**
+```tsx
+export default function EcommerceHero({
+  badge,
+  title,...
+```
+
+#### product-grid.tsx
+Path: src/builder/components/product-grid.tsx
+**Props Interface:**
+```tsx
+interface ProductGridProps {
+  title?: string;
+  description?: string;
+  products: Array<{
+    id?: string;
+    _id?: string; // Add legacy _id field
+    name?: string;
+    title?: string; // Sanity uses 'title' instead of 'name'
+    description?: string | null;
+    priceInCents?: number | null;
+    price?: number; // Sanity stores price as dollars, not cents
+    basePrice?: number; // Alternative price field
+    sku?: string | null;
+    images?: Array<{ src: string; alt?: string; caption?: string }
+```
+
+**Component Signature:**
+```tsx
+export default function ProductGrid({
+  title = "Products",
+  description,...
+```
+
+## Key Files Summary
+
+### section.tsx
+Path: src/builder/components/section.tsx
+Lines: 270
+Purpose: Main section rendering logic and component mapping
+
+### section-editor.tsx
+Path: src/builder/components/section-editor.tsx
+Lines: 437
+Purpose: Section editor component and editor mapping
+
+### builder.ts
+Path: src/types/builder.ts
+Lines: 1275
+Purpose: TypeScript type definitions for all sections and components
+
+### defaultSectionData.generated.ts
+Path: src/builder/defaultSectionData.generated.ts
+Lines: 924
+Purpose: Default data for all section types
+
+### sectionProps.json
+Path: src/builder/sectionProps.json
+Lines: 848
+Purpose: Section properties configuration
+

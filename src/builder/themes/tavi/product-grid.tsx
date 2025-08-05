@@ -3,7 +3,6 @@
 import { TaviProductGridSection } from "@/types/builder";
 import { Button } from "@/components/ui/button";
 import { useProducts, SimplifiedProduct } from "@/hooks/useProducts";
-import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Product } from "@/lib/api";
@@ -60,50 +59,24 @@ function TaviProductGrid({
   gridCols = 4,
   emptyStateMessage = "No products available yet.",
   maxProducts = 6,
-  selectedProducts = [],
   showFeaturedOnly = false,
   products,
   site,
 }: TaviProductGridProps) {
-  const filteredProducts = useMemo(() => {
-    if (!products || !Array.isArray(products)) return [];
+  // Only filter by showFeaturedOnly and maxProducts, not selectedProducts
+  let filteredProducts = products || [];
 
-    let filtered = products;
+  if (showFeaturedOnly) {
+    filteredProducts = filteredProducts.filter((product: DisplayProduct) =>
+      isProductFeatured(product)
+    );
+  }
 
-    // Filter by selected products if specified
-    if (selectedProducts && selectedProducts.length > 0) {
-      const filteredBySelection = filtered.filter((product: DisplayProduct) =>
-        selectedProducts.includes(getProductId(product))
-      );
+  if (maxProducts) {
+    filteredProducts = filteredProducts.slice(0, maxProducts);
+  }
 
-      // Maintain the order specified in selectedProducts
-      const orderedProducts = selectedProducts
-        .map((id) =>
-          filteredBySelection.find(
-            (p: DisplayProduct) => getProductId(p) === id
-          )
-        )
-        .filter(Boolean);
-
-      filtered = orderedProducts as DisplayProduct[];
-    }
-
-    if (showFeaturedOnly) {
-      filtered = filtered.filter((product: DisplayProduct) =>
-        isProductFeatured(product)
-      );
-    }
-
-    if (maxProducts) {
-      filtered = filtered.slice(0, maxProducts);
-    }
-
-    return filtered;
-  }, [products, selectedProducts, showFeaturedOnly, maxProducts]);
-
-  const baseUrl = site?.subdomain
-    ? `https://${site.subdomain}.tryelevyn.com`
-    : "";
+  const baseUrl = site?.subdomain ? `https://${site.subdomain}.auren.co` : "";
 
   return (
     <section className="py-16 px-4 bg-white">
@@ -298,6 +271,11 @@ export function TaviProductGridSectionComponent({
       .filter(Boolean);
 
     products = orderedProducts as DisplayProduct[];
+  }
+
+  // If selectedProducts is defined and empty, show no products
+  if (section.selectedProducts && section.selectedProducts.length === 0) {
+    products = [];
   }
 
   // If we're on a product page, filter out the current product from related products

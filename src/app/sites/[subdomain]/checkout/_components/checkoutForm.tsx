@@ -115,7 +115,7 @@ export default function CheckoutForm({
   });
 
   const onSubmit = (data: CheckoutFormData) => {
-    console.log("Form submitted:", data);
+    // console.log("Form submitted:", data);
     // Store customer info and move to payment tab
     setCustomerInfo(data);
     setActiveTab("payment");

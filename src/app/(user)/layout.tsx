@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
+import ImpersonationBanner from "@/components/ImpersonationBanner";
 
 export default async function UserLayout({
   children,
@@ -23,17 +24,18 @@ export default async function UserLayout({
 
   return (
     <div>
+      <ImpersonationBanner />
       <header className="border-b pt-3 px-6 h-fit relative bg-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <Image
               src="/elevynlogo.png"
-              alt="Elevyn Logo"
+              alt="Auren Logo"
               width={32}
               height={32}
               className="rounded-full"
             />
-            <p className="font-medium text-2xl mb-1">elevyn</p>
+            <p className="font-medium text-2xl mb-1">auren </p>
           </div>
           <div className="flex items-center space-x-2">
             <Button variant="outline">

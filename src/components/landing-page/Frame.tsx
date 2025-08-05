@@ -282,7 +282,7 @@ export const ProductCard1 = () => {
             <div className="flex flex-col items-start gap-[2.31px] relative flex-1 grow">
               <div className="inline-flex items-center gap-[2.31px] relative flex-[0_0_auto]">
                 <div className="relative w-fit mt-[-0.58px] [font-family:'Inter-Medium',Helvetica] font-medium text-tailwindcss-color-black text-[13.9px] tracking-[-0.23px] leading-[16.2px] whitespace-nowrap">
-                  The elevyn sports bra
+                  The auren sports bra
                 </div>
 
                 <div className="relative w-[13.88px] h-[13.88px]" />

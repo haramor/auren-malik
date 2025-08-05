@@ -187,9 +187,9 @@ function SuccessContent() {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const extractedSessionId = urlParams.get("session_id");
-      console.log(
-        `[SuccessPage] Client-side extracted sessionId: ${extractedSessionId}`
-      );
+      // console.log(
+      //   `[SuccessPage] Client-side extracted sessionId: ${extractedSessionId}`
+      // );
       setSessionId(extractedSessionId);
     }
   }, []);
@@ -204,9 +204,9 @@ function SuccessContent() {
 
     const fetchOrderData = async () => {
       try {
-        console.log(
-          `[SuccessPage] Fetching order data for sessionId: ${sessionId}`
-        );
+        // console.log(
+        //   `[SuccessPage] Fetching order data for sessionId: ${sessionId}`
+        // );
 
         const response = await fetch(
           `/api/orders?session_id=${sessionId}&format=email`,
@@ -217,7 +217,7 @@ function SuccessContent() {
 
         if (response.ok) {
           const data = await response.json();
-          console.log(`[SuccessPage] Successfully fetched order data`);
+          // console.log(`[SuccessPage] Successfully fetched order data`);
           setEmailData(data);
         } else {
           console.error(
@@ -248,7 +248,8 @@ function SuccessContent() {
             </h1>
             <p className="text-gray-600 mb-6 max-w-md mx-auto">
               Thank you for your purchase. Your order has been confirmed and is
-              on the way.
+              on the way. Check your email for an order confirmation (if you
+              don&apos;t see it, check your spam folder).
             </p>
           </div>
           <div className="space-y-6">
@@ -363,7 +364,8 @@ function SuccessContent() {
 
           <p className="text-gray-600 mb-6 max-w-md mx-auto">
             Thank you for your purchase. Your order has been confirmed and is on
-            the way.
+            the way. Check your email for an order confirmation (if you
+            don&apos;t see it, check your spam folder).
           </p>
         </div>
 

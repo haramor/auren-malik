@@ -112,11 +112,11 @@ Only respond with valid JSON - no additional text or explanation.`;
 
       // Try to parse the JSON response
       const productDescription = JSON.parse(cleanedText);
-      console.log('Gemini analysis result:', productDescription);
+      // console.log('Gemini analysis result:', productDescription);
       return productDescription;
     } catch (parseError) {
       console.error('Failed to parse JSON from Gemini:', parseError);
-      console.log('Raw response:', analysisText);
+      // console.log('Raw response:', analysisText);
       return getDefaultProductDescription();
     }
   } catch (error) {
@@ -217,11 +217,11 @@ Only respond with valid JSON - no additional text or explanation.`;
       }
 
       const modifiedJson = JSON.parse(cleanedText);
-      console.log('Modified JSON result:', modifiedJson);
+      // console.log('Modified JSON result:', modifiedJson);
       return modifiedJson;
     } catch (parseError) {
       console.error('Failed to parse modified JSON:', parseError);
-      console.log('Raw response:', modifiedText);
+      // console.log('Raw response:', modifiedText);
       return previousJson; // Fallback to original JSON
     }
   } catch (error) {
@@ -348,17 +348,17 @@ export async function POST(request: Request) {
 
     // If we have previous JSON and user feedback, modify the existing JSON
     if (previousImageJson && prompt) {
-      console.log('Modifying existing image description based on user feedback...');
-      console.log('Previous JSON:', JSON.stringify(previousImageJson, null, 2));
-      console.log('User feedback:', prompt);
+      // console.log('Modifying existing image description based on user feedback...');
+      // console.log('Previous JSON:', JSON.stringify(previousImageJson, null, 2));
+      // console.log('User feedback:', prompt);
       productDescription = await modifyProductDescription(previousImageJson, prompt);
-      console.log('Modified JSON:', JSON.stringify(productDescription, null, 2));
+      // console.log('Modified JSON:', JSON.stringify(productDescription, null, 2));
     }
     // If we have conversation history, use Gemini to analyze it
     else if (conversationHistory && conversationHistory.length > 0) {
-      console.log('Analyzing conversation history with Gemini...');
+      // console.log('Analyzing conversation history with Gemini...');
       productDescription = await analyzeConversationHistory(conversationHistory);
-      console.log('Generated JSON:', JSON.stringify(productDescription, null, 2));
+      // console.log('Generated JSON:', JSON.stringify(productDescription, null, 2));
     } else if (prompt) {
       // Fallback to original prompt processing if no conversation history
       productDescription = getDefaultProductDescription(); // Still create JSON for consistency
@@ -370,7 +370,7 @@ export async function POST(request: Request) {
     // Send the JSON as plain text to the image generation API
     const effectivePrompt = `${MASTER_PROMPT}\n\nProduct Description JSON:\n${JSON.stringify(productDescription, null, 2)}`;
 
-    console.log('Sending JSON as text prompt:', effectivePrompt);
+    // console.log('Sending JSON as text prompt:', effectivePrompt);
 
     // Build the payload - single instance only
     interface ImageGenInstance {
@@ -391,10 +391,10 @@ export async function POST(request: Request) {
       payload.instances[0].image_input = {
         bytesBase64Encoded: image
       };
-      console.log('Image provided:');
+      // console.log('Image provided:');
     }
 
-    console.log('Sending payload with effective prompt:', effectivePrompt);
+    // console.log('Sending payload with effective prompt:', effectivePrompt);
 
     const response = await fetch(IMAGE_GENERATION_API_URL, {
       method: 'POST',
@@ -415,14 +415,14 @@ export async function POST(request: Request) {
 
     if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
       const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
-      console.log("Image generated successfully!");
+      // console.log("Image generated successfully!");
 
       let siteCreationResult = null;
 
       // If shouldCreateSite is true and we have conversation history, create a site
       if (shouldCreateSite && conversationHistory && conversationHistory.length > 0) {
         try {
-          console.log('Creating site from conversation and product image...');
+          // console.log('Creating site from conversation and product image...');
           const siteResponse = await fetch(`${process.env.NEXTAUTH_URL}/api/chat-to-site`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -436,7 +436,7 @@ export async function POST(request: Request) {
 
           if (siteResponse.ok) {
             siteCreationResult = await siteResponse.json();
-            console.log('Site created successfully:', siteCreationResult.site?.title);
+            // console.log('Site created successfully:', siteCreationResult.site?.title);
           } else {
             console.error('Site creation failed:', await siteResponse.text());
           }

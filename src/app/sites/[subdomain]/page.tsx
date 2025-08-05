@@ -11,29 +11,29 @@ interface SubdomainPageProps {
 }
 
 // Extract subdomain from host header
-function extractSubdomain(host: string): string | null {
-  console.log("🔍 Extracting subdomain from host:", host);
+// function extractSubdomain(host: string): string | null {
+//   // console.log("🔍 Extracting subdomain from host:", host);
 
-  // Remove port if present
-  const cleanHost = host.split(":")[0];
+//   // Remove port if present
+//   const cleanHost = host.split(":")[0];
 
-  // Handle localhost and IP addresses
-  if (cleanHost === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(cleanHost)) {
-    return null;
-  }
+//   // Handle localhost and IP addresses
+//   if (cleanHost === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(cleanHost)) {
+//     return null;
+//   }
 
-  // Split by dots and check if we have a subdomain
-  const parts = cleanHost.split(".");
+//   // Split by dots and check if we have a subdomain
+//   const parts = cleanHost.split(".");
 
-  // For domains like subdomain.example.com or subdomain.example.co.uk
-  if (parts.length >= 3) {
-    const subdomain = parts[0];
-    console.log("🔍 Extracted subdomain:", subdomain);
-    return subdomain;
-  }
+//   // For domains like subdomain.example.com or subdomain.example.co.uk
+//   if (parts.length >= 3) {
+//     const subdomain = parts[0];
+//     // console.log("🔍 Extracted subdomain:", subdomain);
+//     return subdomain;
+//   }
 
-  return null;
-}
+//   return null;
+// }
 
 export async function generateMetadata({
   params,
@@ -43,7 +43,7 @@ export async function generateMetadata({
   const host = headersList.get("host") || "";
 
   let extractedSubdomain = "";
-  if (host.includes(".tryelevyn.com")) {
+  if (host.includes(".auren.co")) {
     const parts = host.split(".");
     if (parts.length >= 3 && parts[0] !== "www") {
       extractedSubdomain = parts[0];
@@ -67,7 +67,7 @@ export async function generateMetadata({
   } catch {
     return {
       title: "Site",
-      description: "A beautiful site powered by Elevyn",
+      description: "A beautiful site powered by Auren",
     };
   }
 }
@@ -76,38 +76,38 @@ export default async function SubdomainPage({ params }: SubdomainPageProps) {
   try {
     // Get the subdomain from the URL params
     const { subdomain } = await params;
-    console.log("🔍 Subdomain from params:", subdomain);
+    // console.log("🔍 Subdomain from params:", subdomain);
 
     // Also try to extract from headers as a fallback/validation
-    const headersList = await headers();
-    const host = headersList.get("host") || "";
-    const extractedSubdomain = extractSubdomain(host);
+    // const headersList = await headers();
+    // const host = headersList.get("host") || "";
+    // const extractedSubdomain = extractSubdomain(host);
 
-    console.log("🔍 Host header:", host);
-    console.log("🔍 Extracted subdomain from host:", extractedSubdomain);
+    // console.log("🔍 Host header:", host);
+    // console.log("🔍 Extracted subdomain from host:", extractedSubdomain);
 
     // Use the subdomain from params (more reliable in this context)
     const finalSubdomain = subdomain;
 
     if (!finalSubdomain) {
-      console.log("🔍 No subdomain found, showing 404");
+      // console.log("🔍 No subdomain found, showing 404");
       notFound();
     }
 
     // Try to load site data on the server side for better performance
     let initialData = null;
     try {
-      console.log(
-        "🔍 Server: Attempting to load site data for subdomain:",
-        finalSubdomain
-      );
+      // console.log(
+      //   "🔍 Server: Attempting to load site data for subdomain:",
+      //   finalSubdomain
+      // );
       initialData = await builderAPI.getSiteBySubdomain(finalSubdomain);
-      console.log("🔍 Server: Site data loaded successfully");
-    } catch (error) {
-      console.log(
-        "🔍 Server: Failed to load site data, will load on client side:",
-        error
-      );
+      // console.log("🔍 Server: Site data loaded successfully");
+    } catch (_error) {
+      // console.log(
+      //   "🔍 Server: Failed to load site data, will load on client side:",
+      //   error
+      // );
       // Don't throw here - let the client handle the loading and error states
     }
 

@@ -53,7 +53,7 @@ export async function getVectorStoreIndex(indexName: string) {
   const indexList = await pineconeClient.listIndexes();
 
   if (!indexList.indexes || !indexList.indexes.some(i => i.name === indexName)) {
-    console.log(`Index '${indexName}' does not exist, creating it...`);
+    // console.log(`Index '${indexName}' does not exist, creating it...`);
     await pineconeClient.createIndex({
       name: indexName,
       dimension: 3072,
@@ -62,7 +62,7 @@ export async function getVectorStoreIndex(indexName: string) {
         serverless: { cloud: 'aws', region: 'us-east-1' }
       }
     });
-    console.log(`Index '${indexName}' created.`);
+    // console.log(`Index '${indexName}' created.`);
   }
 
   return pineconeClient.Index(indexName);
@@ -88,7 +88,7 @@ export async function upsertData(indexName: string, data: Array<{ id: string; te
   }
 
   await index.upsert(vectors);
-  console.log(`Upserted ${vectors.length} vectors to index '${indexName}'.`);
+  // console.log(`Upserted ${vectors.length} vectors to index '${indexName}'.`);
 }
 
 export async function queryVectorStore(indexName: string, queryText: string, topK: number = 1) {

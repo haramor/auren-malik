@@ -7,7 +7,25 @@ import {
     cacheProduct,
     invalidateUserSitesCache
 } from '@/lib/cache';
-import type { Section } from '@/types/builder';
+import type { 
+    Section,
+    HeaderSection,
+    FooterSection,
+    FashionHeaderSection,
+    FashionFooterSection,
+    SkincareHeaderSection,
+    SkincareFooterSection,
+    FitnessHeaderSection,
+    FitnessFooterSection,
+    PerformanceHeaderSection,
+    PerformanceFooterSection,
+    TaviHeaderSection,
+    TaviFooterSection,
+    MinimalistHeaderSection,
+    MinimalistFooterSection,
+    DrinksHeaderSection,
+    DrinksFooterSection
+} from '@/types/builder';
 
 export interface SiteStructure {
     siteData: {
@@ -141,7 +159,7 @@ Be creative but realistic. The goal is to create a compelling online store that 
         }
 
         const siteStructure = JSON.parse(jsonMatch[0]);
-        console.log('Generated site structure:', siteStructure);
+        // console.log('Generated site structure:', siteStructure);
 
         return siteStructure;
     } catch (error) {
@@ -159,7 +177,7 @@ export async function createSiteWithProduct(
     productImageUrl?: string
 ): Promise<{ site: Awaited<ReturnType<typeof db.site.create>>; product: Awaited<ReturnType<typeof db.product.create>> }> {
     try {
-        console.log('Creating site with structure:', siteStructure);
+        // console.log('Creating site with structure:', siteStructure);
 
         // Check for subdomain availability and generate unique one if needed
         let subdomain = siteStructure.siteData.subdomain;
@@ -175,21 +193,60 @@ export async function createSiteWithProduct(
             subdomain = `${siteStructure.siteData.subdomain}-${attempts}`;
         }
 
+        const template = siteStructure.siteData.template || 'ecomm';
+        const { main: mainPageSections, products: productsPageSections } = buildSections(template, siteStructure);
+
+        // Extract header and footer for site-level storage
+        const defaultHeader = mainPageSections.find(section => 
+            section._type && (section._type.includes('header') || section._type.includes('Header'))
+        );
+        const defaultFooter = mainPageSections.find(section => 
+            section._type && (section._type.includes('footer') || section._type.includes('Footer'))
+        );
+
+        // Type guard to check if a section is a header section
+        function isHeaderSection(section: Section | undefined): section is HeaderSection | FashionHeaderSection | SkincareHeaderSection | FitnessHeaderSection | PerformanceHeaderSection | TaviHeaderSection | MinimalistHeaderSection | DrinksHeaderSection {
+            if (!section) return false;
+            return section._type === 'header' || 
+                   section._type === 'fashionHeader' || 
+                   section._type === 'skincareHeader' || 
+                   section._type === 'fitnessHeader' || 
+                   section._type === 'performanceHeader' || 
+                   section._type === 'taviHeader' || 
+                   section._type === 'minimalistHeader' || 
+                   section._type === 'drinksHeader';
+        }
+
+        // Type guard to check if a section is a footer section
+        function isFooterSection(section: Section | undefined): section is FooterSection | FashionFooterSection | SkincareFooterSection | FitnessFooterSection | PerformanceFooterSection | TaviFooterSection | MinimalistFooterSection | DrinksFooterSection {
+            if (!section) return false;
+            return section._type === 'footer' || 
+                   section._type === 'fashionFooter' || 
+                   section._type === 'skincareFooter' || 
+                   section._type === 'fitnessFooter' || 
+                   section._type === 'performanceFooter' || 
+                   section._type === 'taviFooter' || 
+                   section._type === 'minimalistFooter' || 
+                   section._type === 'drinksFooter';
+        }
+
         // Create the site using Prisma
         const site = await db.site.create({
             data: {
                 userId,
                 subdomain,
-                template: siteStructure.siteData.template || 'ecomm',
+                template,
                 title: siteStructure.siteData.title,
                 description: siteStructure.siteData.description,
                 primaryColor: siteStructure.siteData.primaryColor,
                 secondaryColor: siteStructure.siteData.secondaryColor,
-                isPublished: true
+                isPublished: true,
+                header: isHeaderSection(defaultHeader) ? JSON.parse(JSON.stringify(defaultHeader)) : undefined,
+                footer: isFooterSection(defaultFooter) ? JSON.parse(JSON.stringify(defaultFooter)) : undefined,
             }
         });
 
-        console.log('Site created successfully:', site.id);
+        // console.log('Site created successfully:', site.id);
 
         // Helper to build the correct section types for each template
         function buildSections(template: string, siteStructure: SiteStructure): { main: Section[]; products: Section[] } {
@@ -397,6 +454,41 @@ export async function createSiteWithProduct(
                             { _type: 'minimalistFooter', _key: 'products-footer', logo: { image: '' } }
                         ]
                     };
+                case 'drinks':
+                    return {
+                        main: [
+                            {
+                                _type: 'drinksHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title,
+                                logo: { text: siteStructure.siteData.title }
+                            },
+                            {
+                                _type: 'drinksEcommerceHero',
+                                _key: 'main-hero',
+                                title: siteStructure.marketingContent.heroHeadline,
+                                subtitle: siteStructure.marketingContent.heroSubtext,
+                                primaryButton: { text: 'SHOP NOW', href: '/' },
+                                secondaryButton: { text: 'LEARN MORE', href: '/about' }
+                            },
+                            {
+                                _type: 'drinksProductGrid',
+                                _key: 'main-grid',
+                                title: 'Our Flavors',
+                                showTitle: true
+                            },
+                            {
+                                _type: 'drinksFooter',
+                                _key: 'main-footer',
+                                logo: { text: siteStructure.siteData.title }
+                            }
+                        ],
+                        products: [
+                            { _type: 'drinksHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
+                            { _type: 'drinksProductGrid', _key: 'products-grid', title: 'All Flavors', showTitle: true },
+                            { _type: 'drinksFooter', _key: 'products-footer', logo: { text: siteStructure.siteData.title } }
+                        ]
+                    };
                 default:
                     // ecomm and fallback
                     return {
@@ -432,8 +524,23 @@ export async function createSiteWithProduct(
             }
         }
 
-        const template = siteStructure.siteData.template || 'ecomm';
-        const { main: mainPageSections, products: productsPageSections } = buildSections(template, siteStructure);
+        // Filter out header and footer from page sections since they're now global
+        const filteredMainPageSections = mainPageSections.filter(section => 
+            !section._type || (
+                !section._type.includes('header') && 
+                !section._type.includes('Header') &&
+                !section._type.includes('footer') && 
+                !section._type.includes('Footer')
+            )
+        );
+        const filteredProductsPageSections = productsPageSections.filter(section => 
+            !section._type || (
+                !section._type.includes('header') && 
+                !section._type.includes('Header') &&
+                !section._type.includes('footer') && 
+                !section._type.includes('Footer')
+            )
+        );
 
         // Create pages using Prisma
         const [_mainPage, _productsPage] = await Promise.all([
@@ -442,7 +549,7 @@ export async function createSiteWithProduct(
                     siteId: site.id,
                     title: 'Home',
                     slug: 'home',
-                    sections: JSON.parse(JSON.stringify(mainPageSections)),
+                    sections: JSON.parse(JSON.stringify(filteredMainPageSections)),
                     isHomePage: true,
                     seoTitle: siteStructure.siteData.title,
                     seoDescription: siteStructure.siteData.description
@@ -453,7 +560,7 @@ export async function createSiteWithProduct(
                     siteId: site.id,
                     title: 'Products',
                     slug: 'products',
-                    sections: JSON.parse(JSON.stringify(productsPageSections)),
+                    sections: JSON.parse(JSON.stringify(filteredProductsPageSections)),
                     isHomePage: false,
                     seoTitle: `${siteStructure.siteData.title} Products`,
                     seoDescription: `Browse all ${siteStructure.siteData.title} products`
@@ -468,18 +575,19 @@ export async function createSiteWithProduct(
             .trim();
 
         // Process the product image URL - convert base64 to S3 if needed
-        console.log('=== Site Generator: Processing product image ===');
-        console.log('productImageUrl provided:', !!productImageUrl);
-        console.log('productImageUrl length:', productImageUrl?.length);
-        console.log('productImageUrl preview:', productImageUrl?.substring(0, 100));
-        console.log('Product title:', siteStructure.productData.title);
+        // console.log('=== Site Generator: Processing product image ===');
+        // console.log('productImageUrl provided:', !!productImageUrl);
+        // console.log('productImageUrl length:', productImageUrl?.length);
+        // console.log('productImageUrl preview:', productImageUrl?.substring(0, 100));
+        // console.log('Product title:', siteStructure.productData.title);
 
-        const processedImageUrl = await processProductImageUrl(productImageUrl, siteStructure.productData.title);
+        // const processedImageUrl = await processProductImageUrl(productImageUrl, siteStructure.productData.title);
+        const processedImageUrl = await processProductImageUrl(productImageUrl);
 
-        console.log('=== Site Generator: Image processing complete ===');
-        console.log('Original URL was base64:', productImageUrl?.startsWith('data:image/'));
-        console.log('Processed URL:', processedImageUrl);
-        console.log('Processing successful:', !!processedImageUrl);
+        // console.log('=== Site Generator: Image processing complete ===');
+        // console.log('Original URL was base64:', productImageUrl?.startsWith('data:image/'));
+        // console.log('Processed URL:', processedImageUrl);
+        // console.log('Processing successful:', !!processedImageUrl);
 
         const productImages = processedImageUrl ? [
             {
@@ -517,12 +625,12 @@ export async function createSiteWithProduct(
             }
         });
 
-        console.log('Product created successfully:', product.id);
+        // console.log('Product created successfully:', product.id);
 
         // Cache the site, product, and site structure
         await cacheSite(site.id, site);
         await cacheProduct(product.id, product);
-        await cacheSiteStructure(site.id, mainPageSections);
+        await cacheSiteStructure(site.id, filteredMainPageSections);
         
         // Invalidate user sites cache
         await invalidateUserSitesCache(userId);

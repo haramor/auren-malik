@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, use, useMemo } from "react";
 import { BuilderState } from "@/types/builder";
 import { Section as SectionComponent } from "@/builder/components/section";
-import { SectionEditor } from "@/builder/components/section-editor";
+import SiteLayout from "@/components/SiteLayout";
+// import { SectionEditor } from "@/builder/components/section-editor";
 import {
   createSection,
   getTemplate,
@@ -21,20 +22,22 @@ import {
   Save,
   Settings,
   Globe,
-  Smartphone,
-  Monitor,
-  ArrowLeft,
-  Trash2,
-  Copy,
-  GripVertical,
+  // Smartphone,
+  // Monitor,
+  // ArrowLeft,
+  // ArrowRight,
+  // Trash2,
+  // Copy,
+  // GripVertical,
+  Bot,
+  Package,
 } from "lucide-react";
 import useCurrentUser from "@/hooks/useCurrentUser";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
-  DndContext,
-  closestCenter,
+  // DndContext,
+  // closestCenter,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -43,13 +46,20 @@ import {
 } from "@dnd-kit/core";
 import {
   arrayMove,
-  SortableContext,
+  // SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
+  // verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { Page, Section } from "@/types/builder";
+// import { useSortable } from "@dnd-kit/sortable";
+// import { CSS } from "@dnd-kit/utilities";
+import { Page, Section, Site } from "@/types/builder";
+import ManualSidebar from "./ManualSidebar";
+import AISidebar from "./AISidebar";
+import * as Tooltip from "@radix-ui/react-tooltip";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+
+// Use the Site type directly since it now includes basalt variants
+type ExtendedSite = Site;
 
 interface BuilderPageProps {
   params: Promise<{
@@ -58,104 +68,106 @@ interface BuilderPageProps {
 }
 
 // Sortable Section Item Component
-function SortableSectionItem({
-  section,
-  isSelected,
-  onSelect,
-  onDuplicate,
-  onDelete,
-}: {
-  section: Section;
-  isSelected: boolean;
-  onSelect: (key: string) => void;
-  onDuplicate: (key: string) => void;
-  onDelete: (key: string) => void;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: section._key });
+// function SortableSectionItem({
+//   section,
+//   isSelected,
+//   onSelect,
+//   onDuplicate,
+//   onDelete,
+// }: {
+//   section: Section;
+//   isSelected: boolean;
+//   onSelect: (key: string) => void;
+//   onDuplicate: (key: string) => void;
+//   onDelete: (key: string) => void;
+// }) {
+//   const {
+//     attributes,
+//     listeners,
+//     setNodeRef,
+//     transform,
+//     transition,
+//     isDragging,
+//   } = useSortable({ id: section._key });
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
+//   const style = {
+//     transform: CSS.Transform.toString(transform),
+//     transition,
+//     opacity: isDragging ? 0.5 : 1,
+//   };
 
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`group p-3 rounded-md border ${
-        isSelected
-          ? "border-blue-500 bg-blue-50"
-          : "border-gray-200 hover:border-gray-300"
-      } ${isDragging ? "shadow-lg" : ""}`}
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 flex-1">
-          <div
-            {...attributes}
-            {...listeners}
-            className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-            title="Drag to reorder"
-          >
-            <GripVertical className="w-4 h-4" />
-          </div>
-          <div
-            className="flex-1 cursor-pointer"
-            onClick={() => onSelect(section._key)}
-          >
-            <span className="font-medium text-sm capitalize">
-              {section._type}
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(section._key);
-            }}
-            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-            title="Edit section"
-          >
-            <Settings className="w-3 h-3" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDuplicate(section._key);
-            }}
-            className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
-            title="Duplicate section"
-          >
-            <Copy className="w-3 h-3" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(section._key);
-            }}
-            className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
-            title="Delete section"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+//   return (
+//     <div
+//       ref={setNodeRef}
+//       style={style}
+//       className={`group p-3 rounded-md border ${
+//         isSelected
+//           ? "border-blue-500 bg-blue-50"
+//           : "border-gray-200 hover:border-gray-300"
+//       } ${isDragging ? "shadow-lg" : ""}`}
+//     >
+//       <div className="flex items-center justify-between">
+//         <div className="flex items-center gap-2 flex-1">
+//           <div
+//             {...attributes}
+//             {...listeners}
+//             className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+//             title="Drag to reorder"
+//           >
+//             <GripVertical className="w-4 h-4" />
+//           </div>
+//           <div
+//             className="flex-1 cursor-pointer"
+//             onClick={() => onSelect(section._key)}
+//           >
+//             <span className="font-medium text-sm capitalize">
+//               {section._type}
+//             </span>
+//           </div>
+//         </div>
+//         <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+//           <button
+//             onClick={(e) => {
+//               e.stopPropagation();
+//               onSelect(section._key);
+//             }}
+//             className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+//             title="Edit section"
+//           >
+//             <Settings className="w-3 h-3" />
+//           </button>
+//           <button
+//             onClick={(e) => {
+//               e.stopPropagation();
+//               onDuplicate(section._key);
+//             }}
+//             className="p-1 rounded hover:bg-gray-200 text-gray-500 hover:text-gray-700"
+//             title="Duplicate section"
+//           >
+//             <Copy className="w-3 h-3" />
+//           </button>
+//           <button
+//             onClick={(e) => {
+//               e.stopPropagation();
+//               onDelete(section._key);
+//             }}
+//             className="p-1 rounded hover:bg-red-100 text-gray-500 hover:text-red-600"
+//             title="Delete section"
+//           >
+//             <Trash2 className="w-3 h-3" />
+//           </button>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
 
 export default function BuilderPage({ params }: BuilderPageProps) {
   const { siteId } = use(params);
   const user = useCurrentUser();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const pageIdFromQuery = searchParams.get("pageId");
 
   // Memoize router functions to prevent unnecessary re-renders
   const navigate = useMemo(
@@ -166,7 +178,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     [router]
   );
 
-  const [builderState, setBuilderState] = useState<BuilderState>({
+  const [builderState, setBuilderState] = useState<
+    Omit<BuilderState, "site"> & { site: ExtendedSite | null }
+  >({
     site: null,
     currentPage: null,
     selectedSection: null,
@@ -174,11 +188,20 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     isDragging: false,
   });
 
+  // Track changes for save indicators
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [lastSavedState, setLastSavedState] = useState<string>("");
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [devicePreview, setDevicePreview] = useState<
-    "desktop" | "tablet" | "mobile"
-  >("desktop");
+
+  // Sidebar mode: 'manual' or 'ai'
+  const [sidebarMode, setSidebarMode] = useState<"manual" | "ai">("ai");
+
+  // Preview navigation state
+  const [previewCurrentPage, setPreviewCurrentPage] = useState<string | null>(
+    null
+  );
 
   const currentTemplateId = builderState.site?.template;
   const currentTemplate = templates.find((t) => t.id === currentTemplateId);
@@ -214,54 +237,72 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       setIsLoading(true);
       setError(null);
 
-      const site = await builderAPI.getSite(siteId);
+      const site = (await builderAPI.getSite(siteId)) as ExtendedSite;
       // Deep clone sections of each page to avoid shared references (e.g., selectedProducts arrays)
-      // Also fix any duplicate section keys
+      // Also fix any duplicate section keys and ensure header/footer consistency
       if (site.pages && Array.isArray(site.pages)) {
-        site.pages = site.pages.map((page: Page) => ({
-          ...page,
-          sections: fixDuplicateKeys(
+        site.pages = site.pages.map((page: Page) => {
+          let sections = fixDuplicateKeys(
             (page.sections || []).map((sec: Section) =>
               JSON.parse(JSON.stringify(sec))
             )
-          ),
-        }));
-      }
-      console.log("🔍 LOAD: Site fetched:", site.id);
-      console.log("🔍 LOAD: Site pages count:", site.pages?.length);
-      console.log(
-        "🔍 LOAD: Site pages:",
-        site.pages?.map((p) => ({
-          id: p.id,
-          title: p.title,
-          isHome: p.isHomePage,
-        }))
-      );
+          );
 
-      // Set current page to home page or first page
+          // Remove any header/footer sections from page data since they're site-level only
+          sections = sections.filter(
+            (section) =>
+              !section._type.includes("header") &&
+              !section._type.includes("Header") &&
+              !section._type.includes("footer") &&
+              !section._type.includes("Footer")
+          );
+
+          return {
+            ...page,
+            sections,
+          };
+        });
+      }
+      // console.log("🔍 LOAD: Site fetched:", site.id);
+      // console.log("🔍 LOAD: Site pages count:", site.pages?.length);
+      // console.log(
+      //   "🔍 LOAD: Site pages:",
+      //   site.pages?.map((p) => ({
+      //     id: p.id,
+      //     title: p.title,
+      //     isHome: p.isHomePage,
+      //   }))
+      // );
+
+      // Set current page: prefer pageId from query, then home, then first
       let currentPage =
-        site.pages?.find((p) => p.isHomePage) || site.pages?.[0];
-      console.log(
-        "🔍 LOAD: Current page selected:",
-        currentPage?.id,
-        currentPage?.title
-      );
-      console.log(
-        "🔍 LOAD: Current page sections count:",
-        currentPage?.sections?.length
-      );
+        (pageIdFromQuery &&
+          site.pages?.find((p) => p.id === pageIdFromQuery)) ||
+        site.pages?.find((p) => p.isHomePage) ||
+        site.pages?.[0];
+
+      // No longer need to merge site-level headers/footers since they're handled by SiteLayout
+      // console.log(
+      //   "🔍 LOAD: Current page selected:",
+      //   currentPage?.id,
+      //   currentPage?.title
+      // );
+      // console.log(
+      //   "🔍 LOAD: Current page sections count:",
+      //   currentPage?.sections?.length
+      // );
 
       // If no pages, create a default home page
       if (!currentPage && site.pages?.length === 0) {
-        console.log("🔍 LOAD: No pages found, creating default home page");
-        console.log("🔍 LOAD: Site object pages refs:", site.pages);
+        // console.log("🔍 LOAD: No pages found, creating default home page");
+        // console.log("🔍 LOAD: Site object pages refs:", site.pages);
 
         // Double check - don't create if there are already page references in the site
         // This prevents duplicate page creation when the query fails to load existing pages
         if (site.pages && Array.isArray(site.pages) && site.pages.length > 0) {
-          console.log(
-            "🔍 LOAD: Site has page references but query returned empty - skipping page creation"
-          );
+          // console.log(
+          //   "🔍 LOAD: Site has page references but query returned empty - skipping page creation"
+          // );
           setError("Unable to load existing pages. Please refresh the page.");
           return;
         }
@@ -278,40 +319,217 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           };
 
           currentPage = await builderAPI.createPage(siteId, homePageData);
-          console.log("🔍 LOAD: Created new home page:", currentPage.id);
+          // console.log("🔍 LOAD: Created new home page:", currentPage.id);
           site.pages = [currentPage];
         }
       }
 
-      setBuilderState((prevState) => ({
-        ...prevState,
-        site,
-        currentPage: currentPage || null,
-      }));
+      return site; // Return the site object
     } catch (err) {
       setError("Failed to load site data");
       console.error("Error loading site:", err);
+      return null; // Return null on error
     } finally {
       setIsLoading(false);
     }
-  }, [siteId]);
+  }, [siteId, pageIdFromQuery]);
 
-  // Load site data
+  // 1. Save drafts to localStorage on builderState change
+  useEffect(() => {
+    // Only save if we have a site and currentPage (prevents saving empty state on initial mount)
+    if (builderState.site && builderState.currentPage) {
+      localStorage.setItem(
+        `builderDraft_${builderState.site.id}`,
+        JSON.stringify(builderState)
+      );
+    }
+  }, [builderState]);
+
+  // 2. Load drafts from localStorage on mount
   useEffect(() => {
     if (!user) {
       navigate.toSignIn();
       return;
     }
-
     if (!siteId) {
       navigate.toDashboard();
       return;
     }
+    setIsLoading(true);
+    loadSiteData().then((siteData) => {
+      if (!siteData) {
+        setIsLoading(false);
+        return;
+      }
+      const draft = localStorage.getItem(`builderDraft_${siteId}`);
+      if (draft) {
+        const draftState = JSON.parse(draft);
+        // Merge: use siteData for site/pages, but draft for currentPage/sections
+        setBuilderState({
+          ...draftState,
+          site: {
+            ...siteData,
+            pages: siteData.pages, // always use latest pages array
+          },
+        });
 
-    loadSiteData();
+        // Initialize last saved state with the draft state
+        const draftSavedState = JSON.stringify({
+          sections: draftState.currentPage?.sections || [],
+          title: draftState.currentPage?.title || "",
+          slug: draftState.currentPage?.slug || "",
+          description: draftState.currentPage?.description || "",
+          seoTitle: draftState.currentPage?.seoTitle || "",
+          seoDescription: draftState.currentPage?.seoDescription || "",
+          isHomePage: draftState.currentPage?.isHomePage || false,
+          siteTitle: draftState.site?.title || siteData.title || "",
+          primaryColor:
+            draftState.site?.primaryColor || siteData.primaryColor || "",
+          secondaryColor:
+            draftState.site?.secondaryColor || siteData.secondaryColor || "",
+          siteHeader: draftState.site?.header || siteData.header,
+          siteFooter: draftState.site?.footer || siteData.footer,
+        });
+        setLastSavedState(draftSavedState);
+      } else {
+        setBuilderState({
+          site: siteData,
+          currentPage: siteData.pages?.[0] || null,
+          selectedSection: null,
+          isPreviewMode: false,
+          isDragging: false,
+        });
+      }
+
+      // Initialize last saved state
+      if (siteData) {
+        const initialSavedState = JSON.stringify({
+          sections: siteData.pages?.[0]?.sections || [],
+          title: siteData.pages?.[0]?.title || "",
+          slug: siteData.pages?.[0]?.slug || "",
+          description: siteData.pages?.[0]?.description || "",
+          seoTitle: siteData.pages?.[0]?.seoTitle || "",
+          seoDescription: siteData.pages?.[0]?.seoDescription || "",
+          isHomePage: siteData.pages?.[0]?.isHomePage || false,
+          siteTitle: siteData.title || "",
+          primaryColor: siteData.primaryColor || "",
+          secondaryColor: siteData.secondaryColor || "",
+          siteHeader: siteData.header,
+          siteFooter: siteData.footer,
+        });
+        setLastSavedState(initialSavedState);
+      }
+
+      setIsLoading(false);
+    });
   }, [user, siteId, loadSiteData, navigate]);
 
+  // Disable all <a> tag navigation in builder mode
+  useEffect(() => {
+    if (builderState.isPreviewMode) return;
+    function handleLinkClick(e: MouseEvent) {
+      let el = e.target as HTMLElement | null;
+      // Traverse up to find <a> tag in case of nested elements
+      while (el && el !== document.body) {
+        if (el.tagName === "A") {
+          e.preventDefault();
+          e.stopPropagation();
+          break;
+        }
+        el = el.parentElement;
+      }
+    }
+    document.addEventListener("click", handleLinkClick, true);
+    return () => {
+      document.removeEventListener("click", handleLinkClick, true);
+    };
+  }, [builderState.isPreviewMode]);
+
+  // Handle preview navigation
+  const handlePreviewNavigation = useCallback(
+    (href: string) => {
+      if (!builderState.site?.pages) return;
+
+      // Remove leading slash if present
+      const cleanHref = href.startsWith("/") ? href.slice(1) : href;
+
+      // Find the target page
+      const targetPage = builderState.site.pages.find(
+        (page) =>
+          page.slug === cleanHref || (cleanHref === "" && page.isHomePage)
+      );
+
+      if (targetPage) {
+        // Set the preview page
+        setPreviewCurrentPage(targetPage.id);
+      }
+    },
+    [builderState.site?.pages]
+  );
+
+  // Enhanced link interception for both preview and build modes
+  useEffect(() => {
+    function handleLinkClick(e: MouseEvent) {
+      let el = e.target as HTMLElement | null;
+
+      // Traverse up to find <a> tag (including Next.js Link components)
+      while (el && el !== document.body) {
+        if (el.tagName === "A") {
+          const href = el.getAttribute("href");
+
+          // Skip if href is "#" or empty
+          if (!href || href === "#") {
+            break;
+          }
+
+          if (
+            !href.startsWith("http") &&
+            !href.startsWith("mailto:") &&
+            !href.startsWith("tel:")
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Handle internal navigation
+            handlePreviewNavigation(href);
+            break;
+          }
+        }
+        el = el.parentElement;
+      }
+    }
+
+    document.addEventListener("click", handleLinkClick, true);
+    return () => {
+      document.removeEventListener("click", handleLinkClick, true);
+    };
+  }, [handlePreviewNavigation]);
+
+  // Reset preview navigation when exiting preview mode
+  useEffect(() => {
+    if (!builderState.isPreviewMode) {
+      setPreviewCurrentPage(null);
+    }
+  }, [builderState.isPreviewMode]);
+
+  // Get the current page to display in preview
+  const getPreviewPage = () => {
+    if (!builderState.site?.pages) return builderState.currentPage;
+
+    if (previewCurrentPage) {
+      const page = builderState.site.pages.find(
+        (page) => page.id === previewCurrentPage
+      );
+      return page || builderState.currentPage;
+    }
+
+    return builderState.currentPage;
+  };
+
   const handleSectionSelect = (sectionId: string) => {
+    // Switch to manual mode when a section is clicked
+    setSidebarMode("manual");
+
     setBuilderState({
       ...builderState,
       selectedSection: sectionId,
@@ -324,12 +542,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     if (!builderState.currentPage) return;
 
     const newSection = createSection(sectionType);
-    console.log("🆕 Creating new section:", sectionType);
-    console.log("🆕 New section data:", newSection);
+    // console.log("🆕 Creating new section:", sectionType);
+    // console.log("🆕 New section data:", newSection);
 
     const updatedSections = [...builderState.currentPage.sections, newSection];
-    console.log("🆕 Updated sections array:", updatedSections);
-    console.log("🆕 Updated sections count:", updatedSections.length);
+    // console.log("🆕 Updated sections array:", updatedSections);
+    // console.log("🆕 Updated sections count:", updatedSections.length);
 
     const updatedPage = {
       ...builderState.currentPage,
@@ -353,12 +571,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     //   return
     // }
 
-    console.log("🗑️ Deleting section:", sectionKey);
+    // console.log("🗑️ Deleting section:", sectionKey);
 
     const updatedSections = builderState.currentPage.sections.filter(
       (s) => s._key !== sectionKey
     );
-    console.log("🗑️ Updated sections after deletion:", updatedSections.length);
+    // console.log("🗑️ Updated sections after deletion:", updatedSections.length);
 
     const updatedPage = {
       ...builderState.currentPage,
@@ -394,12 +612,12 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     if (oldIndex !== -1 && newIndex !== -1) {
       const reorderedSections = arrayMove(sections, oldIndex, newIndex);
 
-      console.log("🔄 Reordering sections:", {
-        from: oldIndex,
-        to: newIndex,
-        activeId: active.id,
-        overId: over.id,
-      });
+      // console.log("🔄 Reordering sections:", {
+      //   from: oldIndex,
+      //   to: newIndex,
+      //   activeId: active.id,
+      //   overId: over.id,
+      // });
 
       setBuilderState({
         ...builderState,
@@ -453,6 +671,51 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     });
   };
 
+  // Function to check if there are unsaved changes
+  const checkForChanges = useCallback(() => {
+    if (!builderState.currentPage || !builderState.site) return false;
+
+    const currentState = JSON.stringify({
+      sections: builderState.currentPage.sections,
+      title: builderState.currentPage.title,
+      slug: builderState.currentPage.slug,
+      description: builderState.currentPage.description,
+      seoTitle: builderState.currentPage.seoTitle,
+      seoDescription: builderState.currentPage.seoDescription,
+      isHomePage: builderState.currentPage.isHomePage,
+      siteTitle: builderState.site.title,
+      primaryColor: builderState.site.primaryColor,
+      secondaryColor: builderState.site.secondaryColor,
+      siteHeader: builderState.site.header,
+      siteFooter: builderState.site.footer,
+    });
+
+    const hasChanges = currentState !== lastSavedState;
+    setHasUnsavedChanges(hasChanges);
+    return hasChanges;
+  }, [builderState, lastSavedState]);
+
+  // Check for changes whenever builderState changes
+  useEffect(() => {
+    checkForChanges();
+  }, [checkForChanges]);
+
+  // Helper function to extract header and footer sections (for site-level only)
+  const extractHeaderFooterSections = (sections: Section[]) => {
+    const header = sections.find(
+      (section) =>
+        section._type.includes("header") || section._type.includes("Header")
+    );
+    const footer = sections.find(
+      (section) =>
+        section._type.includes("footer") || section._type.includes("Footer")
+    );
+    return { header, footer };
+  };
+
+  // Helper function to sync header/footer across all pages (no longer needed - site-level only)
+  // Removed unused function to resolve linting errors
+
   const handleSave = async () => {
     if (!builderState.currentPage || !builderState.site) {
       alert("Nothing to save");
@@ -463,38 +726,45 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     try {
       setError(null);
 
-      console.log("=== SAVE DEBUG INFO ===");
-      console.log("Saving page ID:", builderState.currentPage.id);
-      console.log(
-        "Page sections count:",
-        builderState.currentPage.sections.length
-      );
-      console.log("Page title:", builderState.currentPage.title);
-      console.log("Page slug:", builderState.currentPage.slug);
-      console.log("🔍 SAVE: Current page object:", {
-        id: builderState.currentPage.id,
-        title: builderState.currentPage.title,
-        isHomePage: builderState.currentPage.isHomePage,
-        sectionsCount: builderState.currentPage.sections.length,
-      });
-      console.log("📋 All sections being saved:");
-      builderState.currentPage.sections.forEach((section, index) => {
-        const sectionWithTitle = section as {
-          title?: string;
-          headline?: string;
-          content?: string;
-          subheadline?: string;
-        };
-        console.log(`  Section ${index + 1}:`, {
-          _key: section._key,
-          _type: section._type,
-          title:
-            sectionWithTitle.title || sectionWithTitle.headline || "No title",
-          hasContent: !!(
-            sectionWithTitle.content || sectionWithTitle.subheadline
-          ),
-        });
-      });
+      // console.log("=== SAVE DEBUG INFO ===");
+      // console.log("Saving page ID:", builderState.currentPage.id);
+      // console.log(
+      //   "Page sections count:",
+      //   builderState.currentPage.sections.length
+      // );
+      // console.log("Page title:", builderState.currentPage.title);
+      // console.log("Page slug:", builderState.currentPage.slug);
+      // console.log("🔍 SAVE: Current page object:", {
+      //   id: builderState.currentPage.id,
+      //   title: builderState.currentPage.title,
+      //   isHomePage: builderState.currentPage.isHomePage,
+      //   sectionsCount: builderState.currentPage.sections.length,
+      // });
+      // console.log("📋 All sections being saved:");
+      // builderState.currentPage.sections.forEach((section, index) => {
+      //   const sectionWithTitle = section as {
+      //     title?: string;
+      //     headline?: string;
+      //     content?: string;
+      //     subheadline?: string;
+      //   };
+      // builderState.currentPage.sections.forEach((section, index) => {
+      //   const sectionWithTitle = section as {
+      //     title?: string;
+      //     headline?: string;
+      //     content?: string;
+      //     subheadline?: string;
+      //   };
+      // console.log(`  Section ${index + 1}:`, {
+      //   _key: section._key,
+      //   _type: section._type,
+      //   title:
+      //     sectionWithTitle.title || sectionWithTitle.headline || "No title",
+      //   hasContent: !!(
+      //     sectionWithTitle.content || sectionWithTitle.subheadline
+      //   ),
+      // });
+      // });
 
       // Update the current page
       let updatedPage;
@@ -512,18 +782,18 @@ export default function BuilderPage({ params }: BuilderPageProps) {
           isHomePage: builderState.currentPage.isHomePage,
         };
 
-        console.log("Page update data:", pageUpdateData);
+        // console.log("Page update data:", pageUpdateData);
 
         const pageResponse = await builderAPI.updatePage(
           builderState.currentPage.id,
           pageUpdateData
         );
-        console.log("✅ Page update successful:", pageResponse);
-        console.log("📄 Returned page sections:", pageResponse.sections);
-        console.log(
-          "📄 Returned page sections length:",
-          pageResponse.sections?.length
-        );
+        // console.log("✅ Page update successful:", pageResponse);
+        // console.log("📄 Returned page sections:", pageResponse.sections);
+        // console.log(
+        //   "📄 Returned page sections length:",
+        //   pageResponse.sections?.length
+        // );
         updatedPage = pageResponse;
       } catch (pageError) {
         console.error("❌ Page update failed:", pageError);
@@ -537,20 +807,77 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       // Update site settings if they've changed
       let updatedSite;
       try {
-        const siteUpdateData = {
+        // Extract header and footer from current page sections
+        const { header, footer } = extractHeaderFooterSections(
+          builderState.currentPage.sections
+        );
+
+        console.log(
+          "🔍 SAVE DEBUG: Current page sections:",
+          builderState.currentPage.sections.map((s) => s._type)
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Extracted header:",
+          header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Extracted footer:",
+          footer ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Current site header:",
+          builderState.site.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Current site footer:",
+          builderState.site.footer ? "EXISTS" : "NOT FOUND"
+        );
+
+        const siteUpdateData: {
+          title: string;
+          primaryColor: string;
+          secondaryColor: string;
+          header?: Section;
+          footer?: Section;
+        } = {
           title: builderState.site.title,
           primaryColor: builderState.site.primaryColor,
           secondaryColor: builderState.site.secondaryColor,
         };
 
-        console.log("Site update data:", siteUpdateData);
+        // Always include current site-level header/footer in the save request
+        // This ensures custom changes to site-level header/footer are preserved
+        if (builderState.site.header) {
+          siteUpdateData.header = builderState.site.header;
+          console.log(
+            "🔍 SAVE DEBUG: Will update site header with current state"
+          );
+        }
+        if (builderState.site.footer) {
+          siteUpdateData.footer = builderState.site.footer;
+          console.log(
+            "🔍 SAVE DEBUG: Will update site footer with current state"
+          );
+        }
+
+        console.log(
+          "🔍 SAVE DEBUG: Site update data being sent:",
+          JSON.stringify(siteUpdateData, null, 2)
+        );
+
+        // console.log("Site update data:", siteUpdateData);
 
         const siteResponse = await builderAPI.updateSite(
           builderState.site.id,
           siteUpdateData
         );
-        console.log("✅ Site update successful:", siteResponse);
+        console.log(
+          "🔍 SAVE DEBUG: Site update response:",
+          JSON.stringify(siteResponse, null, 2)
+        );
         updatedSite = siteResponse;
+
+        // No longer need to sync since headers/footers are site-level only
       } catch (siteError) {
         console.error("❌ Site update failed:", siteError);
         throw new Error(
@@ -561,21 +888,100 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       }
 
       // Update the local state with the API response data
-      console.log("🔄 Updating state with API responses...");
-      console.log("Updated site from API:", updatedSite);
-      console.log("Updated page from API:", updatedPage);
+      // console.log("🔄 Updating state with API responses...");
+      // console.log("Updated site from API:", updatedSite);
+      // console.log("Updated page from API:", updatedPage);
 
-      setBuilderState((prevState) => ({
-        ...prevState,
-        site: updatedSite || prevState.site,
-        currentPage: updatedPage || prevState.currentPage,
-      }));
+      console.log(
+        "🔍 SAVE DEBUG: About to update builder state with site data"
+      );
+      console.log(
+        "🔍 SAVE DEBUG: Updated site from API:",
+        updatedSite ? "EXISTS" : "NOT FOUND"
+      );
+      if (updatedSite) {
+        console.log(
+          "🔍 SAVE DEBUG: Updated site header:",
+          updatedSite.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: Updated site footer:",
+          updatedSite.footer ? "EXISTS" : "NOT FOUND"
+        );
+      }
+
+      setBuilderState((prevState) => {
+        // Merge the updated page into the pages array
+        let updatedPages = prevState.site?.pages || [];
+        if (updatedPage) {
+          const pageIndex = updatedPages.findIndex(
+            (p) => p.id === updatedPage.id
+          );
+          if (pageIndex !== -1) {
+            updatedPages = [
+              ...updatedPages.slice(0, pageIndex),
+              updatedPage,
+              ...updatedPages.slice(pageIndex + 1),
+            ];
+          } else {
+            updatedPages = [...updatedPages, updatedPage];
+          }
+        }
+
+        const newState = {
+          ...prevState,
+          site: updatedSite
+            ? { ...updatedSite, pages: updatedPages }
+            : prevState.site
+            ? { ...prevState.site, pages: updatedPages }
+            : prevState.site,
+          currentPage: updatedPage || prevState.currentPage,
+        };
+
+        console.log(
+          "🔍 SAVE DEBUG: New builder state site header:",
+          newState.site?.header ? "EXISTS" : "NOT FOUND"
+        );
+        console.log(
+          "🔍 SAVE DEBUG: New builder state site footer:",
+          newState.site?.footer ? "EXISTS" : "NOT FOUND"
+        );
+
+        return newState;
+      });
 
       // Show success feedback
       toast.success("Site saved successfully!", {
         description: "All changes have been saved to the cloud.",
         duration: 3000,
       });
+
+      // Update last saved state
+      const newSavedState = JSON.stringify({
+        sections: updatedPage?.sections || builderState.currentPage?.sections,
+        title: updatedPage?.title || builderState.currentPage?.title,
+        slug: updatedPage?.slug || builderState.currentPage?.slug,
+        description:
+          updatedPage?.description || builderState.currentPage?.description,
+        seoTitle: updatedPage?.seoTitle || builderState.currentPage?.seoTitle,
+        seoDescription:
+          updatedPage?.seoDescription ||
+          builderState.currentPage?.seoDescription,
+        isHomePage:
+          updatedPage?.isHomePage || builderState.currentPage?.isHomePage,
+        siteTitle: updatedSite?.title || builderState.site?.title,
+        primaryColor:
+          updatedSite?.primaryColor || builderState.site?.primaryColor,
+        secondaryColor:
+          updatedSite?.secondaryColor || builderState.site?.secondaryColor,
+        siteHeader: updatedSite?.header || builderState.site?.header,
+        siteFooter: updatedSite?.footer || builderState.site?.footer,
+      });
+      setLastSavedState(newSavedState);
+      setHasUnsavedChanges(false);
+
+      // After successful save
+      localStorage.removeItem(`builderDraft_${builderState.site.id}`);
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : "Unknown error occurred";
@@ -590,17 +996,6 @@ export default function BuilderPage({ params }: BuilderPageProps) {
     }
   };
 
-  const getDeviceClass = () => {
-    switch (devicePreview) {
-      case "mobile":
-        return "max-w-sm mx-auto";
-      case "tablet":
-        return "max-w-2xl mx-auto";
-      default:
-        return "w-full";
-    }
-  };
-
   const handlePageSelect = (pageId: string) => {
     if (!builderState.site) return;
     const page = builderState.site.pages?.find((p) => p.id === pageId);
@@ -610,6 +1005,10 @@ export default function BuilderPage({ params }: BuilderPageProps) {
         currentPage: page,
         selectedSection: null,
       });
+      // Update the URL with the new pageId (replace, not push, to avoid history spam)
+      const url = new URL(window.location.href);
+      url.searchParams.set("pageId", pageId);
+      router.replace(url.pathname + url.search);
     }
   };
 
@@ -680,9 +1079,9 @@ export default function BuilderPage({ params }: BuilderPageProps) {
       <div className="h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <p className="text-red-600 mb-4">{error}</p>
-          <Link href="/dashboard">
-            <Button variant="outline">← Back to Dashboard</Button>
-          </Link>
+          <Button variant="outline" onClick={() => router.push("/dashboard")}>
+            ← Back to Dashboard
+          </Button>
         </div>
       </div>
     );
@@ -691,345 +1090,317 @@ export default function BuilderPage({ params }: BuilderPageProps) {
   return (
     <div className="h-screen flex flex-col bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Link href={`/dashboard/sites/${siteId}`}>
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Site
-              </Button>
-            </Link>
-            <h1 className="text-xl font-semibold text-gray-900">
-              {builderState.site?.title || "Website Builder"}
-            </h1>
-            <div className="flex items-center space-x-2 text-sm text-gray-500">
-              <Globe className="w-4 h-4" />
-              {builderState.site?.isPublished ? (
-                <a
-                  href={`https://${builderState.site?.subdomain}.tryelevyn.com`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline text-blue-600"
+      <header className="bg-white border-b border-gray-200 px-6 py-1">
+        <Tooltip.Provider delayDuration={100}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => router.push(`/dashboard/sites/${siteId}`)}
+                className="flex items-center group"
+              >
+                <span className="text-gray-500 group-hover:text-gray-700 transition-colors mr-1">
+                  ←
+                </span>
+                <span className="text-lg font-bold text-gray-900 group-hover:underline">
+                  {builderState.site?.title || "Website Builder"}
+                </span>
+              </button>
+              <div className="flex items-center space-x-2 text-sm text-gray-500">
+                <Globe className="w-4 h-4" />
+                {builderState.site?.isPublished ? (
+                  <a
+                    href={`https://${builderState.site?.subdomain}.auren.co`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline text-blue-600"
+                  >
+                    {builderState.site?.subdomain}.auren.co
+                  </a>
+                ) : (
+                  <span>{builderState.site?.subdomain}.auren.co</span>
+                )}
+              </div>
+            </div>
+
+            {error && <div className="text-red-600 text-sm">{error}</div>}
+
+            <div className="flex items-center space-x-3">
+              {/* Manage Products Button */}
+              <Tooltip.Root>
+                <Tooltip.Trigger asChild>
+                  <Button
+                    variant="outline"
+                    className="flex items-center gap-2 p-2"
+                    aria-label="Manage Products"
+                    onClick={() =>
+                      router.push(`/dashboard/sites/${siteId}/products`)
+                    }
+                  >
+                    <Package className="w-4 h-4" />
+                  </Button>
+                </Tooltip.Trigger>
+                <Tooltip.Content
+                  side="bottom"
+                  className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
                 >
-                  {builderState.site?.subdomain}.tryelevyn.com
-                </a>
-              ) : (
-                <span>{builderState.site?.subdomain}.tryelevyn.com</span>
-              )}
+                  Manage Products
+                </Tooltip.Content>
+              </Tooltip.Root>
+
+              {/* Manual/AI Toggle Button Group - icon only with tooltips */}
+              <div className="flex items-center gap-2">
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <button
+                      className={`p-2 rounded-l-md font-medium border transition-colors duration-150 ${
+                        sidebarMode === "manual"
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                      }`}
+                      onClick={() => setSidebarMode("manual")}
+                      aria-label="Manual Edit Mode"
+                    >
+                      <Settings className="w-4 h-4" />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content
+                    side="bottom"
+                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                  >
+                    Manual Edit Mode
+                  </Tooltip.Content>
+                </Tooltip.Root>
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <button
+                      className={`p-2 rounded-r-md font-medium border transition-colors duration-150 ${
+                        sidebarMode === "ai"
+                          ? "bg-gray-900 text-white border-gray-900"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+                      }`}
+                      onClick={() => setSidebarMode("ai")}
+                      aria-label="AI Edit Mode"
+                    >
+                      <Bot className="w-4 h-4" />
+                    </button>
+                  </Tooltip.Trigger>
+                  <Tooltip.Content
+                    side="bottom"
+                    className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                  >
+                    AI Edit Mode
+                  </Tooltip.Content>
+                </Tooltip.Root>
+              </div>
+
+              {/* Preview Button - icon only with tooltip */}
+              <Tooltip.Root>
+                <Tooltip.Trigger asChild>
+                  <Button
+                    variant="outline"
+                    onClick={handlePreviewToggle}
+                    className="flex items-center gap-2 p-2"
+                    aria-label={
+                      builderState.isPreviewMode
+                        ? "Switch to Edit Mode"
+                        : "Preview"
+                    }
+                  >
+                    {builderState.isPreviewMode ? (
+                      <Edit3 className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </Button>
+                </Tooltip.Trigger>
+                <Tooltip.Content
+                  side="bottom"
+                  className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                >
+                  {builderState.isPreviewMode
+                    ? "Switch to Edit Mode"
+                    : "Preview"}
+                </Tooltip.Content>
+              </Tooltip.Root>
+              {/* Save Button - icon only with tooltip */}
+              <Tooltip.Root>
+                <Tooltip.Trigger asChild>
+                  <Button
+                    onClick={handleSave}
+                    disabled={isLoading}
+                    className={`flex items-center gap-2 p-2 ${
+                      hasUnsavedChanges
+                        ? "bg-yellow-600 hover:bg-yellow-700 text-white"
+                        : ""
+                    }`}
+                    aria-label="Save"
+                  >
+                    <Save className="w-4 h-4" />
+                    {hasUnsavedChanges && (
+                      <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div>
+                    )}
+                  </Button>
+                </Tooltip.Trigger>
+                <Tooltip.Content
+                  side="bottom"
+                  className="z-[9999] bg-white text-black rounded shadow-lg px-3 py-2 text-sm font-medium"
+                >
+                  {hasUnsavedChanges ? "Save changes" : "Save"}
+                </Tooltip.Content>
+              </Tooltip.Root>
             </div>
           </div>
-
-          {error && <div className="text-red-600 text-sm">{error}</div>}
-
-          <div className="flex items-center space-x-3">
-            {/* Device Preview Selector */}
-            <div className="flex items-center bg-gray-100 rounded-lg p-1">
-              <button
-                onClick={() => setDevicePreview("desktop")}
-                className={`p-2 rounded ${
-                  devicePreview === "desktop" ? "bg-white shadow-sm" : ""
-                }`}
-              >
-                <Monitor className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setDevicePreview("tablet")}
-                className={`p-2 rounded ${
-                  devicePreview === "tablet" ? "bg-white shadow-sm" : ""
-                }`}
-              >
-                <Smartphone className="w-4 h-4 rotate-90" />
-              </button>
-              <button
-                onClick={() => setDevicePreview("mobile")}
-                className={`p-2 rounded ${
-                  devicePreview === "mobile" ? "bg-white shadow-sm" : ""
-                }`}
-              >
-                <Smartphone className="w-4 h-4" />
-              </button>
-            </div>
-
-            <Button
-              variant="outline"
-              onClick={handlePreviewToggle}
-              className="flex items-center gap-2"
-            >
-              {builderState.isPreviewMode ? (
-                <Edit3 className="w-4 h-4" />
-              ) : (
-                <Eye className="w-4 h-4" />
-              )}
-              {builderState.isPreviewMode ? "Edit" : "Preview"}
-            </Button>
-
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={handleSave}
-                disabled={isLoading}
-                className="flex items-center gap-2"
-              >
-                <Save className="w-4 h-4" />
-                {isLoading ? "Saving..." : "Save"}
-              </Button>
-            </div>
-          </div>
-        </div>
+        </Tooltip.Provider>
       </header>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
-        {!builderState.isPreviewMode && (
-          <aside className="w-80 bg-white border-r border-gray-200 flex flex-col overflow-hidden">
-            {/* Pages Panel */}
-            <div className="p-4 border-b border-gray-200">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="font-semibold text-gray-900">Pages</h2>
-                <Button size="sm" variant="outline" onClick={handleCreatePage}>
-                  <Plus className="w-4 h-4" />
-                </Button>
-              </div>
-              <select
-                value={builderState.currentPage?.id || ""}
-                onChange={(e) => handlePageSelect(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="" disabled>
-                  Select a page
-                </option>
-                {(builderState.site?.pages || [])
-                  .filter((p) => !!p && !!p.id)
-                  .filter(
-                    (p, idx, arr) =>
-                      arr.findIndex((pg) => pg.id === p.id) === idx
-                  )
-                  .map((page) => (
-                    <option key={page.id} value={page.id}>
-                      {page.title}
-                    </option>
-                  ))}
-                {(!builderState.site?.pages ||
-                  builderState.site.pages.length === 0) && (
-                  <option value="" disabled>
-                    No pages yet
-                  </option>
-                )}
-              </select>
-            </div>
-            {/* Edit Section Panel */}
-            {builderState.selectedSection ? (
-              <div className="p-4 border-b border-gray-200 overflow-y-auto flex-1">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-semibold text-gray-900">Edit Section</h2>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setBuilderState({
-                        ...builderState,
-                        selectedSection: null,
-                      })
+        <PanelGroup direction="horizontal" className="w-full h-full">
+          {/* Sidebar Panel */}
+          {!builderState.isPreviewMode && (
+            <Panel
+              defaultSize={26}
+              minSize={16}
+              maxSize={45}
+              className="h-full"
+            >
+              <aside className="h-full bg-white border-r border-gray-200 flex flex-col overflow-hidden">
+                {sidebarMode === "manual" ? (
+                  <ManualSidebar
+                    builderState={builderState as BuilderState}
+                    setBuilderState={
+                      setBuilderState as React.Dispatch<
+                        React.SetStateAction<BuilderState>
+                      >
                     }
-                  >
-                    ✕
-                  </Button>
-                </div>
-                <SectionEditor
-                  section={builderState.currentPage?.sections.find(
-                    (s) => s._key === builderState.selectedSection
-                  )}
-                  pages={builderState.site?.pages || []}
-                  siteId={builderState.site?.id}
-                  onUpdate={(updatedSection) => {
-                    if (builderState.currentPage) {
-                      const updatedSections =
-                        builderState.currentPage.sections.map((s) =>
-                          s._key === builderState.selectedSection
-                            ? updatedSection
-                            : s
-                        );
-                      setBuilderState({
-                        ...builderState,
-                        currentPage: {
-                          ...builderState.currentPage,
-                          sections: updatedSections,
-                        },
-                      });
-                    }
-                  }}
-                  onDelete={handleDeleteSection}
-                  onDuplicate={handleDuplicateSection}
-                />
-              </div>
-            ) : (
-              <div className="p-4 border-b border-gray-200">
-                <h2 className="font-semibold text-gray-900 mb-3">
-                  Add Sections
-                </h2>
-                <div className="space-y-2">
-                  {availableSections.map((sectionType) => (
-                    <Button
-                      key={sectionType}
-                      variant="outline"
-                      onClick={() => handleAddSection(sectionType)}
-                      className="w-full justify-start"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      {sectionType
-                        .replace(/([A-Z])/g, " $1")
-                        .replace(/^./, (str) => str.toUpperCase())}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* <div className="p-4 border-b border-gray-200">
-              <h2 className="font-semibold text-gray-900 mb-3">Site Settings</h2>
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Site Title
-                  </label>
-                  <input
-                    type="text"
-                    value={builderState.site?.title || ''}
-                    onChange={(e) => {
-                      if (builderState.site) {
-                        setBuilderState({
-                          ...builderState,
-                          site: { ...builderState.site, title: e.target.value }
-                        })
+                    availableSections={availableSections}
+                    handleCreatePage={handleCreatePage}
+                    handlePageSelect={handlePageSelect}
+                    handleAddSection={handleAddSection}
+                    handleSectionSelect={handleSectionSelect}
+                    handleDeleteSection={handleDeleteSection}
+                    handleDuplicateSection={handleDuplicateSection}
+                    handleDragEnd={handleDragEnd}
+                    sensors={sensors}
+                    hasUnsavedChanges={hasUnsavedChanges}
+                    onSave={handleSave}
+                    isLoading={isLoading}
+                  />
+                ) : (
+                  <AISidebar
+                    siteId={siteId}
+                    pages={builderState.site?.pages || []}
+                    currentPage={builderState.currentPage}
+                    onSiteUpdate={async () => {
+                      // console.log(
+                      //   "🔄 AI triggered site update - reloading data..."
+                      // );
+                      const siteData = await loadSiteData();
+                      if (siteData) {
+                        // console.log(
+                        //   "🔄 Site data reloaded, updating builder state..."
+                        // );
+                        setBuilderState((prev) => ({
+                          ...prev,
+                          site: siteData,
+                          currentPage:
+                            siteData.pages?.find(
+                              (p) => p.id === prev.currentPage?.id
+                            ) ||
+                            siteData.pages?.find((p) => p.isHomePage) ||
+                            siteData.pages?.[0] ||
+                            null,
+                        }));
+                        // console.log("🔄 Builder state updated!");
                       }
                     }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                    placeholder="Enter site title"
+                    onPageSelect={handlePageSelect}
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Primary Color
-                  </label>
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="color"
-                      value={builderState.site?.primaryColor || '#000000'}
-                      onChange={(e) => {
-                        if (builderState.site) {
-                          setBuilderState({
-                            ...builderState,
-                            site: { ...builderState.site, primaryColor: e.target.value }
-                          })
-                        }
+                )}
+              </aside>
+            </Panel>
+          )}
+          {/* Resize Handle */}
+          {!builderState.isPreviewMode && (
+            <PanelResizeHandle className="w-1 bg-gray-200 hover:bg-blue-400 transition-colors cursor-col-resize" />
+          )}
+          {/* Main Canvas Panel */}
+          <Panel minSize={40} defaultSize={78} className="h-full">
+            <main className="flex-1 overflow-auto bg-gray-100 h-full">
+              <div className="w-full h-full">
+                <div className="bg-white min-h-full shadow-lg">
+                  {builderState.site && (
+                    <SiteLayout
+                      site={builderState.site as ExtendedSite}
+                      onHeaderClick={() => {
+                        setSidebarMode("manual");
+                        setBuilderState({
+                          ...builderState,
+                          selectedSection: "site-header",
+                        });
                       }}
-                      className="w-8 h-8 rounded border border-gray-300"
-                    />
-                    <span className="text-sm text-gray-600">
-                      {builderState.site?.primaryColor || '#000000'}
-                    </span>
-                  </div>
+                      onFooterClick={() => {
+                        setSidebarMode("manual");
+                        setBuilderState({
+                          ...builderState,
+                          selectedSection: "site-footer",
+                        });
+                      }}
+                    >
+                      <div className="w-full">
+                        {getPreviewPage()
+                          ?.sections.filter(
+                            (section) =>
+                              // Always filter out header/footer since they're handled by SiteLayout
+                              !section._type.includes("header") &&
+                              !section._type.includes("Header") &&
+                              !section._type.includes("footer") &&
+                              !section._type.includes("Footer")
+                          )
+                          .map((section, index) => (
+                            <SectionComponent
+                              key={`${section._key}_${index}`} // Use index as fallback for uniqueness
+                              section={section}
+                              isPreview={builderState.isPreviewMode}
+                              primaryColor={builderState.site?.primaryColor}
+                              secondaryColor={builderState.site?.secondaryColor}
+                              isSelected={
+                                builderState.selectedSection === section._key
+                              }
+                              onSelect={handleSectionSelect}
+                              siteId={builderState.site?.id}
+                            />
+                          ))}
+
+                        {/* Empty state */}
+                        {(!getPreviewPage()?.sections ||
+                          getPreviewPage()?.sections.length === 0) && (
+                          <div className="flex items-center justify-center h-screen">
+                            <div className="text-center">
+                              <div className="text-6xl mb-4">🎨</div>
+                              <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                                Start Building Your Site
+                              </h2>
+                              <p className="text-gray-600 mb-6">
+                                Add sections from the sidebar to get started
+                              </p>
+                              <Button
+                                onClick={() => handleAddSection("hero")}
+                                className="flex items-center gap-2"
+                              >
+                                <Plus className="w-4 h-4" />
+                                Add Hero Section
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </SiteLayout>
+                  )}
                 </div>
               </div>
-            </div> */}
-
-            <div className="flex-1 p-4 overflow-y-auto">
-              <h2 className="font-semibold text-gray-900 mb-3">
-                Page Sections
-              </h2>
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <SortableContext
-                  items={
-                    builderState.currentPage?.sections.map((s) => s._key) || []
-                  }
-                  strategy={verticalListSortingStrategy}
-                >
-                  <div className="space-y-2">
-                    {builderState.currentPage?.sections.map(
-                      (section, index) => {
-                        // Debug: Log potential duplicate keys
-                        const keys =
-                          builderState.currentPage?.sections.map(
-                            (s) => s._key
-                          ) || [];
-                        const duplicateKeys = keys.filter(
-                          (key, i) => keys.indexOf(key) !== i
-                        );
-                        if (duplicateKeys.length > 0) {
-                          console.warn(
-                            "🚨 Duplicate section keys detected:",
-                            duplicateKeys
-                          );
-                          console.warn("🚨 All section keys:", keys);
-                        }
-
-                        return (
-                          <SortableSectionItem
-                            key={`${section._key}_${index}`} // Use index as fallback for uniqueness
-                            section={section}
-                            isSelected={
-                              builderState.selectedSection === section._key
-                            }
-                            onSelect={handleSectionSelect}
-                            onDuplicate={handleDuplicateSection}
-                            onDelete={handleDeleteSection}
-                          />
-                        );
-                      }
-                    )}
-                  </div>
-                </SortableContext>
-              </DndContext>
-            </div>
-          </aside>
-        )}
-
-        {/* Main Canvas */}
-        <main className="flex-1 overflow-auto bg-gray-100">
-          <div className={`${getDeviceClass()} h-full`}>
-            <div className="bg-white min-h-full shadow-lg">
-              {builderState.currentPage?.sections.map((section, index) => (
-                <SectionComponent
-                  key={`${section._key}_${index}`} // Use index as fallback for uniqueness
-                  section={section}
-                  isPreview={builderState.isPreviewMode}
-                  primaryColor={builderState.site?.primaryColor}
-                  secondaryColor={builderState.site?.secondaryColor}
-                  isSelected={builderState.selectedSection === section._key}
-                  onSelect={handleSectionSelect}
-                  siteId={builderState.site?.id}
-                />
-              ))}
-
-              {/* Empty state */}
-              {(!builderState.currentPage?.sections ||
-                builderState.currentPage.sections.length === 0) && (
-                <div className="flex items-center justify-center h-screen">
-                  <div className="text-center">
-                    <div className="text-6xl mb-4">🎨</div>
-                    <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                      Start Building Your Site
-                    </h2>
-                    <p className="text-gray-600 mb-6">
-                      Add sections from the sidebar to get started
-                    </p>
-                    <Button
-                      onClick={() => handleAddSection("hero")}
-                      className="flex items-center gap-2"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Add Hero Section
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </main>
+            </main>
+          </Panel>
+        </PanelGroup>
       </div>
     </div>
   );

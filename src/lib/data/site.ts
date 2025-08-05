@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
  */
 export async function getSiteOwnerInfo(subdomain: string) {
   try {
-    console.log('Fetching site info for subdomain:', subdomain);
+    // console.log('Fetching site info for subdomain:', subdomain);
     
     // Get the site and its owner from PostgreSQL
     const site = await db.site.findFirst({
@@ -24,7 +24,7 @@ export async function getSiteOwnerInfo(subdomain: string) {
       }
     });
 
-    console.log('Site from database:', site);
+    // console.log('Site from database:', site);
 
     if (!site) {
       throw new Error(`Site not found for subdomain: ${subdomain}`);
@@ -34,7 +34,7 @@ export async function getSiteOwnerInfo(subdomain: string) {
       throw new Error(`Site owner not found for subdomain: ${subdomain}`);
     }
 
-    console.log('User from database:', site.user);
+    // console.log('User from database:', site.user);
 
     return {
       userId: site.user.id,

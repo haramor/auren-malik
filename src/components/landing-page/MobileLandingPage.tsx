@@ -62,13 +62,22 @@ const MobileLandingPage = () => {
 
   return (
     <AuroraBackground className="bg-gradient-to-br from-stone-100 via-stone-50 to-neutral-100">
+      <a
+        href="/auth/login"
+        className="hidden md:block absolute top-4 right-6 z-30"
+        style={{ textDecoration: "none" }}
+      >
+        <Button size="sm" className="bg-gray-400 hover:bg-gray-500 text-white">
+          Log in
+        </Button>
+      </a>
       <div className="relative z-10 w-full font-bold italic">
         {/* Header */}
         <header className="w-full absolute top-0 left-0 right-0 z-20">
           <nav className="px-4 sm:px-6 lg:px-8 py-2">
             <div className="text-center">
               <div className="text-sm font-display tracking-wide text-black">
-                elevyn
+                auren
               </div>
             </div>
           </nav>

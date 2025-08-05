@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "./button";
-import { Badge } from "./badge";
 
 interface VariantDimension {
   name: string;
@@ -121,12 +120,12 @@ export function VariantSelector({
 
       {selectedVariant && (
         <div className="pt-4 border-t">
-          <div className="flex items-center justify-between">
+          {/* <div className="flex items-center justify-between">
             <span className="text-sm text-gray-600">Selected:</span>
             <Badge variant="secondary">
               {Object.values(selectedVariant.dimensions).join(" - ")}
             </Badge>
-          </div>
+          </div> */}
           {selectedVariant.price !== undefined &&
             selectedVariant.price !== basePrice && (
               <div className="mt-2 text-sm text-gray-600">

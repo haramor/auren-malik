@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ShoppingCart, Search, Menu, ExternalLink } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import { builderAPI } from "@/lib/api";
-import { useSecureCart } from "@/hooks/useSecureCart";
+import { ShoppingCart, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
-import { useParams } from "next/navigation";
+import { SearchComponent } from "@/components/ui/search";
+import { useSecureCart } from "@/hooks/useSecureCart";
 
 export interface HeaderProps {
   logo?: {
@@ -34,6 +31,7 @@ export interface HeaderProps {
   isSticky?: boolean;
   isPreview?: boolean;
   siteId?: string;
+  siteSubdomain?: string;
   primaryColor?: string;
   secondaryColor?: string;
 }
@@ -53,145 +51,151 @@ export default function Header({
   isSticky = true,
   isPreview = false,
   siteId,
+  siteSubdomain,
 }: // primaryColor,
 // secondaryColor,
 HeaderProps) {
-  const params = useParams();
-  const subdomain = params?.subdomain as string;
+  // Get subdomain from current URL as fallback for cart functionality
+  const urlSubdomain =
+    typeof window !== "undefined"
+      ? (() => {
+          // Check if we're in development (ngrok) or production
+          const hostname = window.location.hostname;
+          const pathname = window.location.pathname;
+
+          // If hostname contains ngrok or we're in development mode
+          if (
+            hostname.includes("ngrok") ||
+            process.env.NODE_ENV === "development"
+          ) {
+            // Development: extract from path /sites/[subdomain]/...
+            return pathname.split("/")[2];
+          } else {
+            // Production: extract from hostname [subdomain].auren.co
+            return hostname.split(".")[0];
+          }
+        })()
+      : undefined;
+
+  // Use the secure cart hook for cart functionality
+  // Use same pattern as checkout: undefined siteId, subdomain only
   const { isCartOpen, cartCount, openCart, closeCart } = useSecureCart(
-    siteId,
-    subdomain
+    undefined,
+    siteSubdomain || urlSubdomain
   );
-  const [dynamicCategories, setDynamicCategories] = useState<
-    Array<{
-      name: string;
-      slug: string;
-      count?: number;
-    }>
-  >([]);
 
-  // Fetch categories from API when not in preview mode
-  const loadCategories = useCallback(async () => {
-    try {
-      if (!siteId) return;
-      const apiCategories = await builderAPI.getProductCategories(siteId);
-      setDynamicCategories(apiCategories);
-    } catch (error) {
-      console.error("Error loading categories:", error);
-      // Fallback to default categories on error
-      setDynamicCategories([]);
-    }
-  }, [siteId]);
+  // Cart functions are provided by useSecureCart hook
 
-  useEffect(() => {
-    if (!isPreview && siteId) {
-      loadCategories();
-    }
-  }, [isPreview, siteId, loadCategories]);
-
-  const handleOpenCart = () => {
-    if (isPreview) {
-      console.log("Cart clicked in preview mode");
-      return;
-    }
-    openCart();
-  };
-
-  // Use dynamic categories if available, otherwise use default categories
-  const displayCategories =
-    !isPreview && dynamicCategories.length > 0 ? dynamicCategories : categories;
+  // Filter out categories with 0 count for display
+  const displayCategories = categories.filter(
+    (cat) => !cat.count || cat.count > 0
+  );
 
   return (
     <header
-      className={`${
-        isSticky ? "sticky top-0" : ""
-      } z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/95`}
+      className={`bg-white border-b border-gray-200 ${
+        isSticky ? "sticky top-0 z-50" : ""
+      }`}
     >
-      <div className="w-full max-w-[1500px] mx-auto px-8 md:px-16 lg:px-24 xl:px-32 flex h-18 items-center gap-9">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" className="md:hidden">
-            <Menu className="h-5 w-5" />
-          </Button>
-          <Link href="/" className="pt-1.5">
-            {logo.src && logo.src.trim() ? (
-              <Image
-                src={logo.src}
-                alt={logo.alt}
-                width={logo.width || 110}
-                height={logo.height || 110}
-              />
-            ) : (
-              <div
-                className="flex items-center justify-center bg-gray-100 rounded"
-                style={{
-                  width: logo.width || 110,
-                  height: logo.height || 40,
-                }}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <div className="flex-shrink-0">
+            <Link href={isPreview ? "#" : "/"}>
+              {logo.src ? (
+                <div
+                  className="flex items-center justify-center"
+                  style={{
+                    width: logo.width || 110,
+                    height: logo.height || 40,
+                  }}
+                >
+                  <Image
+                    src={logo.src}
+                    alt={logo.alt}
+                    width={logo.width || 110}
+                    height={logo.height || 48}
+                    style={{
+                      maxHeight: "48px",
+                      maxWidth: "160px",
+                      objectFit: "contain",
+                    }}
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex items-center justify-center bg-gray-100 rounded"
+                  style={{
+                    width: logo.width || 110,
+                    height: logo.height || 40,
+                  }}
+                >
+                  <span className="text-sm font-medium text-gray-500">
+                    Logo
+                  </span>
+                </div>
+              )}
+            </Link>
+          </div>
+
+          <nav className="hidden lg:flex items-center gap-6">
+            {displayCategories.map((category, index) => (
+              <Link
+                key={index}
+                href={isPreview ? "#" : `/categories/${category.slug}`}
+                className="text-sm font-medium text-muted-foreground"
               >
-                <span className="text-sm font-medium text-gray-500">Logo</span>
-              </div>
-            )}
-          </Link>
-        </div>
+                {category.name}
+              </Link>
+            ))}
+            {externalLinks.map((link, index) => (
+              <Link
+                key={index}
+                href={isPreview ? "#" : link.href}
+                target={link.external && !isPreview ? "_blank" : undefined}
+                className="text-sm font-medium text-muted-foreground flex items-center gap-1.5"
+              >
+                {link.name}{" "}
+                {link.external && <ExternalLink className="size-3.5" />}
+              </Link>
+            ))}
+          </nav>
 
-        <nav className="hidden lg:flex items-center gap-6">
-          {displayCategories.map((category, index) => (
-            <Link
-              key={index}
-              href={isPreview ? "#" : `/categories/${category.slug}`}
-              className="text-sm font-medium text-muted-foreground"
-            >
-              {category.name}
-            </Link>
-          ))}
-          {externalLinks.map((link, index) => (
-            <Link
-              key={index}
-              href={isPreview ? "#" : link.href}
-              target={link.external && !isPreview ? "_blank" : undefined}
-              className="text-sm font-medium text-muted-foreground flex items-center gap-1.5"
-            >
-              {link.name}{" "}
-              {link.external && <ExternalLink className="size-3.5" />}
-            </Link>
-          ))}
-        </nav>
-
-        {showSearch && (
-          <div className="hidden md:flex flex-1">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
+          {showSearch && (
+            <div className="hidden md:flex flex-1 max-w-md mx-8">
+              <SearchComponent
+                siteId={siteId}
+                subdomain={siteSubdomain || urlSubdomain}
                 placeholder="Search products..."
-                className="pl-10 pr-4"
-                disabled={isPreview}
+                showResults={true}
+                maxResults={5}
               />
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="flex items-center gap-2 ml-auto">
-          {/* {showWishlist && (
+          <div className="flex items-center gap-2 ml-auto">
+            {/* {showWishlist && (
             <Button variant="ghost" size="icon">
               <Heart className="h-5 w-5" />
             </Button>
           )} */}
-          {showCart && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative"
-              onClick={handleOpenCart}
-            >
-              <ShoppingCart className="h-5 w-5" />
-              {/* Cart badge */}
-              {(isPreview || cartCount > 0) && (
-                <span className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-primary text-primary-foreground rounded-full">
-                  {isPreview ? 2 : cartCount}
-                </span>
-              )}
-            </Button>
-          )}
+            {showCart && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative"
+                onClick={openCart}
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {/* Cart badge */}
+                {(isPreview || cartCount > 0) && (
+                  <span className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-primary text-primary-foreground rounded-full">
+                    {isPreview ? 2 : cartCount}
+                  </span>
+                )}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -199,8 +203,8 @@ HeaderProps) {
       <SecureCartSidebar
         isOpen={isCartOpen}
         onClose={closeCart}
-        subdomain={subdomain}
-        siteId={siteId}
+        subdomain={siteSubdomain || urlSubdomain}
+        siteId={undefined}
       />
     </header>
   );

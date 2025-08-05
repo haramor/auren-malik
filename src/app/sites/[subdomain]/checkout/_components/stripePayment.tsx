@@ -47,12 +47,12 @@ export function StripePayment({
           throw new Error("Site owner has not set up payment processing");
         }
 
-        console.log(
-          "Loading Stripe with account:",
-          stripeConnectAccountId,
-          "for subdomain:",
-          subdomain
-        );
+        // console.log(
+        //   "Loading Stripe with account:",
+        //   stripeConnectAccountId,
+        //   "for subdomain:",
+        //   subdomain
+        // );
 
         // Load Stripe with the correct account ID
         const stripe = loadStripe(
@@ -64,7 +64,7 @@ export function StripePayment({
 
         setStripePromise(stripe);
       } catch (err) {
-        console.error("Error loading Stripe:", err);
+        // console.error("Error loading Stripe:", err);
         setError(
           err instanceof Error ? err.message : "Failed to load payment system"
         );
@@ -88,10 +88,10 @@ export function StripePayment({
       timestamp: item.timestamp,
     }));
 
-    console.log(
-      "Sending validated cart items to checkout API:",
-      secureCartItems
-    );
+    // console.log(
+    //   "Sending validated cart items to checkout API:",
+    //   secureCartItems
+    // );
 
     const response = await fetch("/api/stripe/checkout", {
       method: "POST",

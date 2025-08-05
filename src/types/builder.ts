@@ -16,7 +16,7 @@ export interface Site {
     id: string
     userId: string
     subdomain: string
-    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
+    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks' | 'basalt'
     title: string
     description?: string
     logo?: {
@@ -44,6 +44,8 @@ export interface Site {
     productPageTemplate?: {
         sections: Section[]
     }
+    header?: HeaderSection | FashionHeaderSection | SkincareHeaderSection | FitnessHeaderSection | PerformanceHeaderSection | TaviHeaderSection | MinimalistHeaderSection | DrinksHeaderSection | BasaltHeaderSection // Fixed header data for all pages
+    footer?: FooterSection | FashionFooterSection | SkincareFooterSection | FitnessFooterSection | PerformanceFooterSection | TaviFooterSection | MinimalistFooterSection | DrinksFooterSection | BasaltFooterSection // Fixed footer data for all pages
     createdAt: string
     updatedAt: string
 }
@@ -64,20 +66,14 @@ export interface Page {
 
 // Section Types
 export type SectionType =
-    | 'hero'
-    | 'about'
-    | 'services'
-    | 'portfolio'
-    | 'testimonials'
-    | 'contact'
-    | 'blog'
-    | 'custom'
+      | 'hero'
     | 'ecommerceHero'
     | 'productGrid'
     | 'categoryGrid'
     | 'productDetails'
     | 'header'
     | 'footer'
+    | 'searchResults'
     | 'fashionHeader'
     | 'fashionEcommerceHero'
     | 'fashionProductGrid'
@@ -102,6 +98,15 @@ export type SectionType =
     | 'minimalistEcommerceHero'
     | 'minimalistProductGrid'
     | 'minimalistFooter'
+    | 'drinksHeader'
+    | 'drinksEcommerceHero'
+    | 'drinksProductGrid'
+    | 'drinksFooter'
+    | 'basaltHeader'
+    | 'basaltEcommerceHero'
+    | 'basaltProductGrid'
+    | 'basaltBestSellers'
+    | 'basaltFooter'
 
 export interface BaseSection {
     _type: SectionType
@@ -121,102 +126,7 @@ export interface HeroSection extends BaseSection {
     layout: 'center' | 'left' | 'right'
 }
 
-export interface AboutSection extends BaseSection {
-    _type: 'about'
-    title: string
-    content: RichTextBlock[] // Rich text blocks
-    image?: {
-        src: string
-        alt: string
-    }
-    layout: 'image-left' | 'image-right' | 'image-top'
-}
 
-export interface Service {
-    title: string
-    description: string
-    icon?: string
-    price?: string
-}
-
-export interface ServicesSection extends BaseSection {
-    _type: 'services'
-    title: string
-    description?: string
-    services: Service[]
-}
-
-export interface Project {
-    title: string
-    description: string
-    image?: {
-        src: string
-        alt: string
-    }
-    link?: string
-    tags: string[]
-}
-
-export interface PortfolioSection extends BaseSection {
-    _type: 'portfolio'
-    title: string
-    description?: string
-    projects: Project[]
-}
-
-export interface Testimonial {
-    name: string
-    role: string
-    company: string
-    testimonial: string
-    avatar?: {
-        src: string
-        alt: string
-    }
-    rating: number
-}
-
-export interface TestimonialsSection extends BaseSection {
-    _type: 'testimonials'
-    title: string
-    testimonials: Testimonial[]
-}
-
-export interface ContactSection extends BaseSection {
-    _type: 'contact'
-    title: string
-    description?: string
-    email?: string
-    phone?: string
-    address?: string
-    showForm: boolean
-}
-
-export interface BlogPost {
-    title: string
-    excerpt: string
-    image?: {
-        src: string
-        alt: string
-    }
-    date: string
-    slug: string
-}
-
-export interface BlogSection extends BaseSection {
-    _type: 'blog'
-    title: string
-    description?: string
-    posts: BlogPost[]
-}
-
-export interface CustomSection extends BaseSection {
-    _type: 'custom'
-    title?: string
-    content: RichTextBlock[] // Rich text blocks
-    backgroundColor?: string
-    textColor?: string
-}
 
 // E-commerce Section Types
 export interface EcommerceHeroSection extends BaseSection {
@@ -225,6 +135,7 @@ export interface EcommerceHeroSection extends BaseSection {
         text: string
         variant?: "default" | "secondary" | "destructive" | "outline"
         color?: string
+        textColor?: string
     }
     title: string
     subtitle?: string
@@ -252,6 +163,12 @@ export interface EcommerceHeroSection extends BaseSection {
     layout?: "centered" | "split"
     showGlowEffects?: boolean
     fontFamily?: string // <-- Add this line for custom font support
+    showBadge?: boolean
+    showSubtitle?: boolean
+    showDescription?: boolean
+    showPrimaryButton?: boolean
+    showSecondaryButton?: boolean
+    showHeroImage?: boolean
 }
 
 export interface ProductGridSection extends BaseSection {
@@ -320,6 +237,27 @@ export interface HeaderSection extends BaseSection {
         external?: boolean
     }>
     isSticky?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    borderColor?: string
+}
+
+// Standardized link structure matching Footer component props
+interface StandardLinkItem {
+    _type: string;
+    label: string;
+    url: string;
+}
+
+interface StandardLinkGroup {
+    enabled: boolean;
+    title: string;
+    items: StandardLinkItem[];
 }
 
 export interface FooterSection extends BaseSection {
@@ -335,19 +273,41 @@ export interface FooterSection extends BaseSection {
         name: string
         href: string
         icon: string
-    }>
+    }> | StandardLinkGroup
     companyLinks?: Array<{
         name: string
         href: string
-    }>
+    }> | StandardLinkGroup
     supportLinks?: Array<{
         name: string
         href: string
-    }>
+    }> | StandardLinkGroup
     legalLinks?: Array<{
         name: string
         href: string
-    }>
+    }> | StandardLinkGroup
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
+}
+
+export interface SearchResultsSection extends BaseSection {
+    _type: 'searchResults'
+    title?: string
+    description?: string
+    query?: string
+    showFilters?: boolean
+    showPagination?: boolean
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    maxProducts?: number
 }
 
 // Theme-specific Section Types
@@ -356,7 +316,7 @@ export interface FashionHeaderSection extends BaseSection {
     title?: string
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -365,6 +325,16 @@ export interface FashionHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface FashionEcommerceHeroSection extends BaseSection {
@@ -373,6 +343,7 @@ export interface FashionEcommerceHeroSection extends BaseSection {
         text: string
         variant?: "default" | "secondary" | "destructive" | "outline"
         color?: string
+        textColor?: string
     }
     title: string
     subtitle?: string
@@ -381,11 +352,17 @@ export interface FashionEcommerceHeroSection extends BaseSection {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     secondaryButton?: {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     heroImage?: {
         src: string
@@ -395,8 +372,18 @@ export interface FashionEcommerceHeroSection extends BaseSection {
     }
     backgroundColor?: string
     textColor?: string
+    titleColor?: string
+    subtitleColor?: string
+    descriptionColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    showBadge?: boolean
+    showTitle?: boolean
+    showSubtitle?: boolean
+    showDescription?: boolean
+    showPrimaryButton?: boolean
+    showSecondaryButton?: boolean
+    showImage?: boolean
 }
 
 export interface FashionProductGridSection extends BaseSection {
@@ -424,7 +411,9 @@ export interface FashionFooterSection extends BaseSection {
         width?: number
         height?: number
     }
+    companyName?: string;
     description?: string
+    className?: string;
     socialLinks?: Array<{
         name: string
         href: string
@@ -442,6 +431,43 @@ export interface FashionFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showInstagram?: boolean
+    showTwitter?: boolean
+    showFacebook?: boolean
+    instagramHandle?: string
+    twitterHandle?: string
+    facebookHandle?: string
+    showEmail?: boolean
+    showPhone?: boolean
+    showLocation?: boolean
+    email?: string
+    phone?: string
+    location?: string
+    privacyText?: string
+    privacyLink?: string
+    termsText?: string
+    termsLink?: string
+    refundText?: string
+    refundLink?: string
+    showNewsletter?: boolean
+    newsletterHeading?: string
+    newsletterDescription?: string
+    showGetInTouch?: boolean
+    getInTouchTitle?: string
+    emailLabel?: string
+    phoneLabel?: string
+    locationLabel?: string
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export interface SkincareHeaderSection extends BaseSection {
@@ -449,7 +475,7 @@ export interface SkincareHeaderSection extends BaseSection {
     title?: string
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -457,6 +483,15 @@ export interface SkincareHeaderSection extends BaseSection {
     }>
     showCart?: boolean
     showAccount?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface SkincareEcommerceHeroSection extends BaseSection {
@@ -489,6 +524,11 @@ export interface SkincareEcommerceHeroSection extends BaseSection {
     textColor?: string
     layout?: "centered" | "split"
     showGlowEffects?: boolean
+    // Additional color customization props
+    primaryButtonColor?: string
+    secondaryButtonColor?: string
+    badgeBackgroundColor?: string
+    badgeTextColor?: string
 }
 
 export interface SkincareProductGridSection extends BaseSection {
@@ -506,6 +546,9 @@ export interface SkincareProductGridSection extends BaseSection {
     emptyStateMessage?: string
     maxProducts?: number
     selectedProducts?: string[]
+    showFeaturedOnly?: boolean
+    primaryColor?: string
+    secondaryColor?: string
 }
 
 export interface SkincareFooterSection extends BaseSection {
@@ -516,6 +559,7 @@ export interface SkincareFooterSection extends BaseSection {
         width?: number
         height?: number
     }
+    companyName?: string
     description?: string
     socialLinks?: Array<{
         name: string
@@ -534,6 +578,26 @@ export interface SkincareFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showSocial?: boolean
+    showNewsletter?: boolean
+    showGetInTouch?: boolean
+    showEmail?: boolean
+    showPhone?: boolean
+    showLocation?: boolean
+    email?: string
+    phone?: string
+    location?: string
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export interface FitnessHeaderSection extends BaseSection {
@@ -550,6 +614,16 @@ export interface FitnessHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface FitnessEcommerceHeroSection extends BaseSection {
@@ -618,6 +692,19 @@ export interface FitnessFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    showLogo?: boolean // <-- Added for logo toggle
+    showDescription?: boolean // <-- Added for description toggle
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 // Performance Theme Section Types
@@ -635,6 +722,16 @@ export interface PerformanceHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface PerformanceEcommerceHeroSection extends BaseSection {
@@ -710,6 +807,17 @@ export interface PerformanceFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 // Tavi Theme Section Types
@@ -727,6 +835,16 @@ export interface TaviHeaderSection extends BaseSection {
     showCart?: boolean
     showAccount?: boolean
     showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
 }
 
 export interface TaviEcommerceHeroSection extends BaseSection {
@@ -811,6 +929,17 @@ export interface TaviFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 // Minimalist Theme Section Types
@@ -818,7 +947,7 @@ export interface MinimalistHeaderSection extends BaseSection {
     _type: 'minimalistHeader'
     title?: string
     logo?: {
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     navigation?: Array<{
         name: string
@@ -826,8 +955,20 @@ export interface MinimalistHeaderSection extends BaseSection {
     }>
     showCart?: boolean
     showSocial?: boolean
+    showInstagram?: boolean
+    showTwitter?: boolean
     instagramHandle?: string
     twitterHandle?: string
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    cartIconColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export interface MinimalistEcommerceHeroSection extends BaseSection {
@@ -859,7 +1000,7 @@ export interface MinimalistFooterSection extends BaseSection {
     _type: 'minimalistFooter'
     logo?: {
         text?: string
-        image?: string
+        image?: string | { alt: string; src: string }
     }
     description?: string
     socialLinks?: Array<{
@@ -879,23 +1020,331 @@ export interface MinimalistFooterSection extends BaseSection {
         name: string
         href: string
     }>
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
+}
+
+export interface DrinksHeaderSection extends BaseSection {
+    _type: 'drinksHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+    showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
+}
+
+export interface DrinksEcommerceHeroSection extends BaseSection {
+    _type: 'drinksEcommerceHero'
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+        textColor?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split" | "fullBackground"
+    showGlowEffects?: boolean
+    showTitle?: boolean
+    showBadge?: boolean
+    showSubtitle?: boolean
+    showDescription?: boolean
+    showPrimaryButton?: boolean
+    showSecondaryButton?: boolean
+    showHeroImage?: boolean
+    backgroundImage?: {
+        src: string
+        alt: string
+    }
+    useImageAsBackground?: boolean
+    // Additional color customization props
+    titleColor?: string
+    subtitleColor?: string
+    descriptionColor?: string
+    badgeBackgroundColor?: string
+    badgeTextColor?: string
+    primaryButtonColor?: string
+    primaryButtonTextColor?: string
+    secondaryButtonColor?: string
+    secondaryButtonTextColor?: string
+    glowEffectColor1?: string
+    glowEffectColor2?: string
+    glowEffectColor3?: string
+}
+
+export interface DrinksProductGridSection extends BaseSection {
+    _type: 'drinksProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface DrinksFooterSection extends BaseSection {
+    _type: 'drinksFooter'
+    logo?: {
+        text?: string
+        image?: string | { alt: string; src: string }
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+    newsletter?: {
+        title?: string
+        description?: string
+    }
+    copyright?: string
+    showLogoText?: boolean
+    showDescription?: boolean
+    showNewsletter?: boolean
+    showSocialLinks?: boolean
+    showCompanyLinks?: boolean
+    showSupportLinks?: boolean
+    showLegalLinks?: boolean
+    showCopyright?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
+}
+
+export interface BasaltHeaderSection extends BaseSection {
+    _type: 'basaltHeader'
+    title?: string
+    logo?: {
+        text?: string
+        image?: string
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    showAccount?: boolean
+    showSearch?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    searchIconColor?: string
+    cartIconColor?: string
+    accountIconColor?: string
+    borderColor?: string
+}
+
+export interface BasaltEcommerceHeroSection extends BaseSection {
+    _type: 'basaltEcommerceHero'
+    badge?: {
+        text: string
+        variant?: "default" | "secondary" | "destructive" | "outline"
+        color?: string
+        textColor?: string
+    }
+    title: string
+    subtitle?: string
+    description?: string
+    primaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
+    }
+    secondaryButton?: {
+        text: string
+        href: string
+        variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
+    }
+    heroImage?: {
+        src: string
+        alt: string
+        width?: number
+        height?: number
+    }
+    backgroundColor?: string
+    textColor?: string
+    layout?: "centered" | "split"
+    showGlowEffects?: boolean
+    showTitle?: boolean
+    showBadge?: boolean
+    showSubtitle?: boolean
+    showDescription?: boolean
+    showPrimaryButton?: boolean
+    showSecondaryButton?: boolean
+    showHeroImage?: boolean
+}
+
+export interface BasaltProductGridSection extends BaseSection {
+    _type: 'basaltProductGrid'
+    title?: string
+    description?: string
+    showTitle?: boolean
+    showDescription?: boolean
+    showViewAllButton?: boolean
+    viewAllLink?: string
+    viewAllText?: string
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    showCategory?: boolean
+    emptyStateMessage?: string
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface BasaltBestSellersSection extends BaseSection {
+    _type: 'basaltBestSellers'
+    title?: string
+    products?: Array<{
+        id: string
+        name: string
+        price: number
+        image: string
+    }>
+    showTitle?: boolean
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface BasaltFooterSection extends BaseSection {
+    _type: 'basaltFooter'
+    logo?: {
+        text?: string
+        image?: string | { alt: string; src: string }
+    }
+    description?: string
+    socialLinks?: Array<{
+        name: string
+        href: string
+        icon: string
+    }>
+    companyLinks?: Array<{
+        name: string
+        href: string
+    }>
+    supportLinks?: Array<{
+        name: string
+        href: string
+    }>
+    legalLinks?: Array<{
+        name: string
+        href: string
+    }>
+    copyright?: string
+    showLogoText?: boolean
+    showDescription?: boolean
+    showSocialLinks?: boolean
+    showCompanyLinks?: boolean
+    showSupportLinks?: boolean
+    showLegalLinks?: boolean
+    showCopyright?: boolean
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
 }
 
 export type Section =
     | HeroSection
-    | AboutSection
-    | ServicesSection
-    | PortfolioSection
-    | TestimonialsSection
-    | ContactSection
-    | BlogSection
-    | CustomSection
     | EcommerceHeroSection
     | ProductGridSection
     | CategoryGridSection
     | ProductDetailsSection
     | HeaderSection
     | FooterSection
+    | SearchResultsSection
     | FashionHeaderSection
     | FashionEcommerceHeroSection
     | FashionProductGridSection
@@ -920,6 +1369,15 @@ export type Section =
     | MinimalistEcommerceHeroSection
     | MinimalistProductGridSection
     | MinimalistFooterSection
+    | DrinksHeaderSection
+    | DrinksEcommerceHeroSection
+    | DrinksProductGridSection
+    | DrinksFooterSection
+    | BasaltHeaderSection
+    | BasaltEcommerceHeroSection
+    | BasaltProductGridSection
+    | BasaltBestSellersSection
+    | BasaltFooterSection
 
 // Template Types
 export interface Template {
@@ -954,7 +1412,7 @@ export interface APIResponse<T = unknown> {
 }
 
 export interface SiteCreateRequest {
-    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi' | 'minimalist'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks' | 'basalt'
     title: string
     subdomain: string
 }

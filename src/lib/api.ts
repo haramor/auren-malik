@@ -33,6 +33,8 @@ export interface UpdateSiteData {
     }
     customDomain?: string
     productPageTemplate?: { sections: Section[] }
+    header?: Section
+    footer?: Section
 }
 
 // Page API types
@@ -56,6 +58,19 @@ export interface UpdatePageData {
     isHomePage?: boolean
 }
 
+// Add or update this interface:
+export interface OrderItem {
+  id: string;
+  productName: string;
+  productDescription?: string | null;
+  productImages: string[];
+  unitAmount: number;
+  quantity: number;
+  totalAmount: number;
+  status: string; // New field for item status
+  sku?: string | null;
+}
+
 class BuilderAPI {
     private baseUrl = '/api/builder'
 
@@ -69,22 +84,44 @@ class BuilderAPI {
 
     async getSite(siteId: string): Promise<Site> {
         try {
-            console.log('🔍 API: Fetching site with ID:', siteId)
+            // console.log('🔍 API: Fetching site with ID:', siteId)
             const url = `${this.baseUrl}?siteId=${siteId}`
-            console.log('🔍 API: Request URL:', url)
+            // console.log('🔍 API: Request URL:', url)
 
             const response = await fetch(url)
-            console.log('🔍 API: Response status:', response.status)
-            console.log('🔍 API: Response ok:', response.ok)
+            // console.log('🔍 API: Response status:', response.status)
+            // console.log('🔍 API: Response ok:', response.ok)
 
             if (!response.ok) {
-                const errorText = await response.text()
-                console.error('🔍 API: Error response body:', errorText)
-                throw new Error(`Failed to fetch site: ${response.status} ${response.statusText}`)
+                let errorMessage = `Failed to fetch site: ${response.status} ${response.statusText}`
+                
+                try {
+                    const errorData = await response.json()
+                    if (errorData.error) {
+                        errorMessage = errorData.error
+                    }
+                } catch (_parseError) {
+                    // If we can't parse JSON, use the text response
+                    const errorText = await response.text()
+                    console.error('🔍 API: Error response body:', errorText)
+                }
+
+                // Provide more specific error messages based on status code
+                if (response.status === 401) {
+                    errorMessage = 'Authentication required. Please log in again.'
+                } else if (response.status === 403) {
+                    errorMessage = 'Access denied. You may not have permission to view this site.'
+                } else if (response.status === 404) {
+                    errorMessage = 'Site not found. It may have been deleted or you may not have access.'
+                } else if (response.status === 500) {
+                    errorMessage = 'Server error. Please try again later.'
+                }
+
+                throw new Error(errorMessage)
             }
 
             const data = await response.json()
-            console.log('🔍 API: Site data received:', data)
+            // console.log('🔍 API: Site data received:', data)
             return data
         } catch (error) {
             console.error('🔍 API: getSite error:', error)
@@ -101,7 +138,7 @@ class BuilderAPI {
     }
 
     async createSite(data: CreateSiteData): Promise<Site> {
-        console.log('Creating site with data:', data)
+        // console.log('Creating site with data:', data)
 
         const response = await fetch(this.baseUrl, {
             method: 'POST',
@@ -111,8 +148,8 @@ class BuilderAPI {
             body: JSON.stringify({ type: 'site', ...data }),
         })
 
-        console.log('Create site response status:', response.status)
-        console.log('Create site response ok:', response.ok)
+        // console.log('Create site response status:', response.status)
+        // console.log('Create site response ok:', response.ok)
 
         if (!response.ok) {
             let errorData: unknown = {}
@@ -218,7 +255,7 @@ class BuilderAPI {
 
     async getSiteBySubdomain(subdomain: string): Promise<Site> {
         try {
-            console.log('🔍 API: Fetching site with subdomain:', subdomain)
+            // console.log('🔍 API: Fetching site with subdomain:', subdomain)
 
             // Detect if we're on server or client side
             const isServer = typeof window === 'undefined'
@@ -226,16 +263,18 @@ class BuilderAPI {
 
             if (isServer) {
                 // On server side, we need the full URL
-                baseUrl = `https://tryelevyn.com${this.baseUrl}`
+                // Use environment variable for the base URL, fallback to localhost for development
+                const serverBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3000'
+                baseUrl = `${serverBaseUrl}${this.baseUrl}`
             }
 
             const url = `${baseUrl}?subdomain=${subdomain}`
-            console.log('🔍 API: Request URL:', url)
-            console.log('🔍 API: Environment:', isServer ? 'server' : 'client')
+            // console.log('🔍 API: Request URL:', url)
+            // console.log('🔍 API: Environment:', isServer ? 'server' : 'client')
 
             const response = await fetch(url)
-            console.log('🔍 API: Response status:', response.status)
-            console.log('🔍 API: Response ok:', response.ok)
+            // console.log('🔍 API: Response status:', response.status)
+            // console.log('🔍 API: Response ok:', response.ok)
 
             if (!response.ok) {
                 const errorText = await response.text()
@@ -244,7 +283,7 @@ class BuilderAPI {
             }
 
             const data = await response.json()
-            console.log('🔍 API: Site data received:', data)
+            // console.log('🔍 API: Site data received:', data)
             return data
         } catch (error) {
             console.error('🔍 API: getSiteBySubdomain error:', error)
@@ -345,6 +384,73 @@ class BuilderAPI {
         }
         return response.json()
     }
+
+    // Search API method
+    async searchProducts(options: {
+        query?: string
+        siteId?: string
+        subdomain?: string
+        category?: string
+        minPrice?: number
+        maxPrice?: number
+        featured?: boolean
+        available?: boolean
+        limit?: number
+        offset?: number
+        sortBy?: 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'oldest'
+        tags?: string[]
+    }): Promise<{
+        products: Product[]
+        pagination: {
+            total: number
+            totalPages: number
+            currentPage: number
+            limit: number
+            offset: number
+            hasNext: boolean
+            hasPrev: boolean
+        }
+        filters: {
+            categories: Array<{ name: string; count: number }>
+            priceRange: { min: number; max: number }
+        }
+        query: string
+        searchParams: {
+            siteId?: string
+            subdomain?: string
+            category?: string
+            minPrice?: number
+            maxPrice?: number
+            featured?: boolean
+            available?: boolean
+            sortBy?: string
+            tags?: string[]
+        }
+    }> {
+        const params = new URLSearchParams()
+
+        if (options.query) params.append('q', options.query)
+        if (options.siteId) params.append('siteId', options.siteId)
+        if (options.subdomain) params.append('subdomain', options.subdomain)
+        if (options.category) params.append('category', options.category)
+        if (options.minPrice !== undefined) params.append('minPrice', options.minPrice.toString())
+        if (options.maxPrice !== undefined) params.append('maxPrice', options.maxPrice.toString())
+        if (options.featured) params.append('featured', 'true')
+        if (options.available !== undefined) params.append('available', options.available.toString())
+        if (options.limit) params.append('limit', options.limit.toString())
+        if (options.offset) params.append('offset', options.offset.toString())
+        if (options.sortBy) params.append('sortBy', options.sortBy)
+        if (options.tags && options.tags.length > 0) params.append('tags', options.tags.join(','))
+
+        const url = `/api/search?${params.toString()}`
+        const response = await fetch(url)
+        
+        if (!response.ok) {
+            throw new Error('Failed to search products')
+        }
+        
+        return response.json()
+    }
 }
 
 // Product types - updated for Prisma structure
@@ -388,7 +494,6 @@ export interface Product {
         }>;
         inventory?: {
             quantity: number;
-            lowStockAlert: number;
         };
     }>;
     specifications?: Array<{
@@ -421,7 +526,6 @@ export interface CreateProductData {
     inventory?: {
         trackQuantity: boolean
         quantity?: number
-        lowStockAlert?: number
     }
     hasVariants?: boolean
     variantDimensions?: Array<{
@@ -441,7 +545,6 @@ export interface CreateProductData {
         }>;
         inventory?: {
             quantity: number;
-            lowStockAlert: number;
         };
     }>;
     specifications?: Array<{
@@ -472,7 +575,6 @@ export interface UpdateProductData {
     inventory?: {
         trackQuantity: boolean
         quantity?: number
-        lowStockAlert?: number
     }
     hasVariants?: boolean
     variantDimensions?: Array<{
@@ -492,7 +594,6 @@ export interface UpdateProductData {
         }>;
         inventory?: {
             quantity: number;
-            lowStockAlert: number;
         };
     }>;
     specifications?: Array<{

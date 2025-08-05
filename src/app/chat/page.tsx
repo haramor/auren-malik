@@ -524,7 +524,7 @@ export default function BrandBuilderFlow() {
 
   useEffect(() => {
     if (stepHistory.length > 0) {
-      console.log("Step history updated:", stepHistory);
+      // console.log("Step history updated:", stepHistory);
     }
   }, [stepHistory]);
 
@@ -1275,7 +1275,7 @@ export default function BrandBuilderFlow() {
       "instagram", // Action type for routing
       username // Payload with the actual username data
     );
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleInstagramModalClose = useCallback(() => {
     setShowInstagramModal(false);
@@ -1583,7 +1583,7 @@ export default function BrandBuilderFlow() {
                   <span className="font-medium text-gray-900">Website</span>
                 </div>
                 <p className="text-sm text-gray-600 mb-3">
-                  {msg.site?.subdomain}.tryelevyn.com
+                  {msg.site?.subdomain}.auren.co
                 </p>
                 <a
                   href={msg.site?.url}

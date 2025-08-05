@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { SecureCartItem, CartItemWithDetails } from "@/types/cart";
+import { toast } from "sonner";
 
 const CART_STORAGE_KEY = "secure_cart_items";
 
@@ -62,7 +63,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
     setError(null);
 
     try {
-      console.log('Fetching cart details for items:', items.map(item => item.productId));
+      // console.log('Fetching cart details for items:', items.map(item => item.productId));
       
       const response = await fetch('/api/cart', {
         method: 'POST',
@@ -77,11 +78,16 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       });
 
       if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (errorData.error) {
+          toast.error(errorData.error);
+          return; // Don't update cart state on error
+        }
         throw new Error('Failed to fetch cart details');
       }
 
       const detailedItems: CartItemWithDetails[] = await response.json();
-      console.log('Cart API response:', detailedItems);
+      // console.log('Cart API response:', detailedItems);
       
       setCartItemsWithDetails(detailedItems);
       
@@ -89,11 +95,11 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       const validItemCount = detailedItems.reduce((total, item) => total + item.quantity, 0);
       setCartCount(validItemCount);
       
-      console.log('Updated cart details:', {
-        detailedItemsCount: detailedItems.length,
-        validItemCount,
-        detailedItems: detailedItems
-      });
+      // console.log('Updated cart details:', {
+      //   detailedItemsCount: detailedItems.length,
+      //   validItemCount,
+      //   detailedItems: detailedItems
+      // });
       
       // Remove any items that no longer exist or don't belong to this site
       const validProductIds = new Set(detailedItems.map(item => item.productId));
@@ -104,8 +110,8 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
         setCartItems(filteredItems);
         localStorage.setItem(siteCartKey, JSON.stringify(filteredItems));
         
-        const removedCount = items.length - filteredItems.length;
-        console.log(`Removed ${removedCount} invalid/cross-site items from cart`);
+        // const removedCount = items.length - filteredItems.length;
+        // console.log(`Removed ${removedCount} invalid/cross-site items from cart`);
       }
       
     } catch (err) {
@@ -200,7 +206,7 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
       },
     }));
 
-    return updatedItems;
+    return true;
   }, [cartItems, cartItemsWithDetails, siteCartKey, siteId, subdomain, fetchCartDetails]);
 
   // Remove item from cart
@@ -301,18 +307,18 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
 
   // Cart controls
   const openCart = useCallback(() => {
-    console.log('openCart called with:', { cartItemsLength: cartItems.length, siteId, subdomain });
+    // console.log('openCart called with:', { cartItemsLength: cartItems.length, siteId, subdomain });
     setIsCartOpen(true);
     // Always fetch details when cart is opened to ensure sync
     if (cartItems.length > 0) {
-      console.log('Opening cart, fetching details for items:', cartItems.map(item => item.productId));
+      // console.log('Opening cart, fetching details for items:', cartItems.map(item => item.productId));
       fetchCartDetails(cartItems);
     } else {
       // Even if no items, ensure count is correct
       setCartCount(0);
-      console.log('Opening cart with no items');
+      // console.log('Opening cart with no items');
     }
-  }, [cartItems, fetchCartDetails, siteId, subdomain]);
+  }, [cartItems, fetchCartDetails]);
 
   const closeCart = useCallback(() => {
     setIsCartOpen(false);
@@ -364,12 +370,12 @@ export function useSecureCart(siteId?: string, subdomain?: string) {
   useEffect(() => {
     if (cartItems.length > 0) {
       // Validate cart items to sync count with server
-      console.log('Cart items changed, validating:', cartItems.length, 'items');
+      // console.log('Cart items changed, validating:', cartItems.length, 'items');
       fetchCartDetails(cartItems);
     } else {
       // Clear cart details when no items
       setCartItemsWithDetails([]);
-      console.log('No cart items, clearing cart details');
+      // console.log('No cart items, clearing cart details');
     }
   }, [cartItems, fetchCartDetails]); // Watch cartItems array and fetchCartDetails
 

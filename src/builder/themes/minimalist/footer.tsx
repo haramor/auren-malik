@@ -6,7 +6,7 @@ import Image from "next/image";
 interface MinimalistFooterProps {
   logo?: {
     text?: string;
-    image?: string;
+    image?: string | { alt: string; src: string };
   };
   description?: string;
   socialLinks?: Array<{
@@ -52,8 +52,16 @@ export default function MinimalistFooter({
               <div className="mb-4">
                 {logo?.image ? (
                   <Image
-                    src={logo.image}
-                    alt={logo.text || "Logo"}
+                    src={
+                      typeof logo.image === "string"
+                        ? logo.image
+                        : logo.image.src
+                    }
+                    alt={
+                      typeof logo.image === "string"
+                        ? logo.text || "Logo"
+                        : logo.image.alt || logo.text || "Logo"
+                    }
                     width={120}
                     height={32}
                     className="h-8 w-auto mx-auto lg:mx-0"
@@ -64,7 +72,7 @@ export default function MinimalistFooter({
                   </span>
                 )}
               </div>
-              
+
               {/* Description */}
               {description && (
                 <p className="text-gray-600 text-sm max-w-md mx-auto lg:mx-0 mb-6">
@@ -78,7 +86,7 @@ export default function MinimalistFooter({
                   {socialLinks.map((social) => (
                     <Link
                       key={social.name}
-                      href={social.href}
+                      href={social.href || "#"}
                       className="text-gray-400 hover:text-gray-600 transition-colors"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -107,7 +115,7 @@ export default function MinimalistFooter({
                       {companyLinks.map((link) => (
                         <li key={link.name}>
                           <Link
-                            href={link.href}
+                            href={link.href || "#"}
                             className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
                           >
                             {link.name}
@@ -128,7 +136,7 @@ export default function MinimalistFooter({
                       {supportLinks.map((link) => (
                         <li key={link.name}>
                           <Link
-                            href={link.href}
+                            href={link.href || "#"}
                             className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
                           >
                             {link.name}
@@ -149,14 +157,14 @@ export default function MinimalistFooter({
             <p className="text-xs text-gray-500">
               © {new Date().getFullYear()} All rights reserved.
             </p>
-            
+
             {/* Legal Links */}
             {legalLinks.length > 0 && (
               <div className="flex space-x-6">
                 {legalLinks.map((link) => (
                   <Link
                     key={link.name}
-                    href={link.href}
+                    href={link.href || "#"}
                     className="text-xs text-gray-500 hover:text-gray-700 transition-colors"
                   >
                     {link.name}

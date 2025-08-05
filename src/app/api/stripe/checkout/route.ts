@@ -22,6 +22,12 @@ interface ProductImage {
   caption?: string;
 }
 
+interface ProductInventory {
+  trackQuantity?: boolean;
+  quantity?: number;
+  variants?: Record<string, number>;
+}
+
 // Type for the product as returned from the database query
 type DbProductWithSite = {
   id: string;
@@ -54,16 +60,16 @@ type LocalLineItem = {
 }
 
 const CATEGORY_TAX_CODE_MAP: Record<string, string> = {
-  apparel: 'txcd_92010001',        // General - Clothing
-  accessories: 'txcd_62010001',    // General - Accessories
-  electronics: 'txcd_20030000',    // General - Electronics
-  'home-garden': 'txcd_35010000',  // General - Home & Garden
-  'sports-fitness': 'txcd_20080000', // General - Sporting Goods
-  'books-media': 'txcd_10000000',  // General - Books
-  'art-crafts': 'txcd_21010000',   // General - Art & Craft Supplies
-  'beauty-health': 'txcd_31010000',// General - Beauty & Health
-  'toys-games': 'txcd_40010000',   // General - Toys & Games
-  other: 'txcd_99999999',          // General - Tangible Goods
+  apparel: 'txcd_30011000',        // Clothing - General apparel (e.g. hoodie, shirt, jeans)
+  accessories: 'txcd_30090000',    // Clothing - Accessories (e.g. jewelry, bags, hats)
+  electronics: 'txcd_20030000',    // Electronics - General
+  'home-garden': 'txcd_35010000',  // Home & Garden - General
+  'sports-fitness': 'txcd_20080000', // Sporting Goods - General
+  'books-media': 'txcd_10000000',  // Books - General
+  'art-crafts': 'txcd_21010000',   // Art & Craft Supplies - General
+  'beauty-health': 'txcd_31010000',// Health & Beauty - General
+  'toys-games': 'txcd_40010000',   // Toys & Games - General
+  other: 'txcd_99999999',          // General - Tangible Goods (Fallback)
 };
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -121,11 +127,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log('Using Stripe Connect account:', siteOwnerInfo.stripeConnectAccountId, 'for subdomain:', subdomain)
+    // console.log('Using Stripe Connect account:', siteOwnerInfo.stripeConnectAccountId, 'for subdomain:', subdomain)
 
     // Stripe Tax is now enabled on the platform account level
     const isStripeTaxEnabled = true
-    console.log(`Stripe Tax enabled on platform account for ${subdomain}: ${isStripeTaxEnabled}`)
+    // console.log(`Stripe Tax enabled on platform account for ${subdomain}: ${isStripeTaxEnabled}`)
 
     // Fetch and validate products from database
     const productIds = [...new Set(validCartItems.map(item => item.productId))]
@@ -144,7 +150,7 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    console.log(`Checkout API: Requested ${productIds.length} products, found ${products.length} valid products for subdomain ${subdomain}`)
+    // console.log(`Checkout API: Requested ${productIds.length} products, found ${products.length} valid products for subdomain ${subdomain}`)
 
     if (products.length === 0) {
       return NextResponse.json(
@@ -177,14 +183,14 @@ export async function POST(request: NextRequest) {
       // Handle both new multi-variant system and legacy single variant system
       if (cartItem.selectedOptions && Object.keys(cartItem.selectedOptions).length > 0) {
         // New multi-variant system - validate selected options and generate display name
-        console.log(`Processing selectedOptions for product ${cartItem.productId}:`, {
-          selectedOptions: cartItem.selectedOptions,
-          productVariants: (product.variants as ProductVariant[])?.map((v: ProductVariant) => ({ 
-            _key: v._key, 
-            name: v.name, 
-            dimensions: v.dimensions 
-          }))
-        });
+        // console.log(`Processing selectedOptions for product ${cartItem.productId}:`, {
+        //   selectedOptions: cartItem.selectedOptions,
+        //   productVariants: (product.variants as ProductVariant[])?.map((v: ProductVariant) => ({ 
+        //     _key: v._key, 
+        //     name: v.name, 
+        //     dimensions: v.dimensions 
+        //   }))
+        // });
 
         // Validate that all selected options exist as variants
         const isValid = cartItem.selectedOptions && product.variants ? 
@@ -200,11 +206,11 @@ export async function POST(request: NextRequest) {
           // For now, use base price since all variants have the same price in the simplified system
           effectivePrice = product.basePrice;
           
-          console.log(`Valid selectedOptions for ${cartItem.productId}:`, {
-            selectedOptions: cartItem.selectedOptions,
-            variantName,
-            effectivePrice
-          });
+          // console.log(`Valid selectedOptions for ${cartItem.productId}:`, {
+          //   selectedOptions: cartItem.selectedOptions,
+          //   variantName,
+          //   effectivePrice
+          // });
         } else {
           console.warn(`Invalid selectedOptions for product ${cartItem.productId}:`, {
             selectedOptions: cartItem.selectedOptions,
@@ -214,15 +220,15 @@ export async function POST(request: NextRequest) {
         }
       } else if (cartItem.variantId && product.variants) {
         // Legacy system - find variant by variantId
-        console.log(`Looking for legacy variant ${cartItem.variantId} in product ${cartItem.productId}:`, {
-          productVariants: (product.variants as ProductVariant[]).map((v: ProductVariant) => ({ 
-            _key: v._key, 
-            name: v.name, 
-            price: v.price 
-          })),
-          searchingFor: cartItem.variantId,
-          variantType: typeof cartItem.variantId
-        });
+        // console.log(`Looking for legacy variant ${cartItem.variantId} in product ${cartItem.productId}:`, {
+        //   productVariants: (product.variants as ProductVariant[]).map((v: ProductVariant) => ({ 
+        //     _key: v._key, 
+        //     name: v.name, 
+        //     price: v.price 
+        //   })),
+        //   searchingFor: cartItem.variantId,
+        //   variantType: typeof cartItem.variantId
+        // });
         
         // Try matching by _key first, then by name if _key is undefined
         const variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => 
@@ -233,7 +239,7 @@ export async function POST(request: NextRequest) {
             effectivePrice = variant.price
           }
           variantName = variant.name || ''
-          console.log(`Legacy variant found: ${variant.name} with price ${variant.price}`);
+          // console.log(`Legacy variant found: ${variant.name} with price ${variant.price}`);
         } else {
           console.warn(`Legacy variant ${cartItem.variantId} not found for product ${cartItem.productId}`)
           continue // Skip if variant doesn't exist
@@ -253,6 +259,8 @@ export async function POST(request: NextRequest) {
         : productImages.map((img: ProductImage) => img.src as string).filter(Boolean);
 
       // Build Stripe line item using server-validated data
+      const taxCode = CATEGORY_TAX_CODE_MAP[product.category] || 'txcd_99999999';
+      console.log(`Stripe Tax Code for product '${product.title}' (category: '${product.category}'): ${taxCode}`);
       const lineItem = {
         price_data: {
           currency: 'usd',
@@ -260,7 +268,7 @@ export async function POST(request: NextRequest) {
             name: product.title + (variantName ? ` - ${variantName}` : ''),
             description: product.description || undefined,
             images: stripeImages,
-            tax_code: CATEGORY_TAX_CODE_MAP[product.category] || 'txcd_99999999',
+            tax_code: taxCode,
           },
           unit_amount: effectivePrice, // Use server-side price
           tax_behavior: 'exclusive' as const,
@@ -273,7 +281,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Log the line items being sent to Stripe
-    console.log('Line items for Stripe Checkout:', JSON.stringify(lineItems, null, 2));
+    // console.log('Line items for Stripe Checkout:', JSON.stringify(lineItems, null, 2));
 
     if (lineItems.length === 0) {
       return NextResponse.json(
@@ -286,6 +294,41 @@ export async function POST(request: NextRequest) {
     // const taxAmount = 0 // Will be calculated by Stripe Tax
     const totalWithTax = validatedCartTotal // Will be updated by Stripe Tax
 
+    // Validate total cart item quantities against inventory before creating the order
+    const productVariantTotals: Record<string, number> = {};
+    for (const cartItem of validCartItems) {
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      productVariantTotals[key] = (productVariantTotals[key] || 0) + cartItem.quantity;
+    }
+    for (const cartItem of validCartItems) {
+      const product = products.find((p: DbProductWithSite) => p.id === cartItem.productId);
+      if (!product) continue;
+      let inventory: unknown = product.inventory;
+      if (typeof inventory === "string") {
+        try {
+          inventory = JSON.parse(inventory) as ProductInventory;
+        } catch {
+          continue;
+        }
+      }
+      const typedInventory = inventory as ProductInventory;
+      if (!typedInventory || typedInventory.trackQuantity === false) continue;
+      let available = 0;
+      if (product.hasVariants && typedInventory.variants && cartItem.selectedOptions) {
+        const variantKey = Object.values(cartItem.selectedOptions).join("-");
+        available = typedInventory.variants[variantKey] ?? 0;
+      } else {
+        available = typedInventory.quantity ?? 0;
+      }
+      const key = cartItem.productId + '__' + (cartItem.selectedOptions ? Object.values(cartItem.selectedOptions).join('-') : '');
+      if (productVariantTotals[key] > available) {
+        return NextResponse.json({
+          error: `Requested quantity for ${product.title} exceeds available stock (${available})`,
+          productId: product.id,
+        }, { status: 400 });
+      }
+    }
+
     // Calculate application fee
     const defaultFeeRate = siteOwnerInfo.hasPrepaid ? 0.15 : 0.65;
     const applicationFeeRate =
@@ -294,15 +337,15 @@ export async function POST(request: NextRequest) {
         : defaultFeeRate;
     const applicationFeeAmount = Math.round(totalWithTax * applicationFeeRate);
 
-    console.log(
-      `User ${siteOwnerInfo.userId} (${subdomain}) hasPrepaid: ${
-        siteOwnerInfo.hasPrepaid
-      }, custom fee: ${
-        siteOwnerInfo.transactionFeePercent
-      }%, final fee rate: ${
-        applicationFeeRate * 100
-      }%, fee amount: $${applicationFeeAmount / 100}`
-    );
+    // console.log(
+    //   `User ${siteOwnerInfo.userId} (${subdomain}) hasPrepaid: ${
+    //     siteOwnerInfo.hasPrepaid
+    //   }, custom fee: ${
+    //     siteOwnerInfo.transactionFeePercent
+    //   }%, final fee rate: ${
+    //     applicationFeeRate * 100
+    //   }%, fee amount: $${applicationFeeAmount / 100}`
+    // );
 
     // Generate unique order confirmation
     const orderConfirmation = crypto.randomUUID()
@@ -338,9 +381,9 @@ export async function POST(request: NextRequest) {
                 variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => v._key === cartItem.variantId || v.name === cartItem.variantId);
               } else if (cartItem.selectedOptions) {
                 const selectedOptions = cartItem.selectedOptions || {};
-                                  variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => {
-                    return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions![k] === vOpt);
-                  });
+                variant = (product.variants as ProductVariant[]).find((v: ProductVariant) => {
+                  return v.dimensions && Object.entries(selectedOptions).every(([k, vOpt]) => v.dimensions![k] === vOpt);
+                });
               }
               if (variant && variant.sku) sku = variant.sku;
             }
@@ -352,11 +395,15 @@ export async function POST(request: NextRequest) {
               quantity: item.quantity,
               totalAmount: item.price_data.unit_amount * item.quantity,
               sku,
+              status: 'PENDING', // Set status to PENDING on creation
             };
           })
         }
       }
     })
+
+    // --- INVENTORY UPDATE LOGIC ---
+    // (Removed: Inventory will now be decremented in the webhook after payment is confirmed)
 
     // Create the customer **on the platform account** (no stripeAccount param)
     const customer = await stripe.customers.create({
@@ -390,15 +437,10 @@ export async function POST(request: NextRequest) {
       payment_method_types: ["card"],
       return_url: returnUrl,
       payment_intent_data: {
-        // Run the charge on behalf of the seller but keep it on the platform account
-        on_behalf_of: siteOwnerInfo.stripeConnectAccountId,
-        application_fee_amount: applicationFeeAmount,
-        // Transfer net proceeds to the seller's connected account
-        transfer_data: {
-          destination: siteOwnerInfo.stripeConnectAccountId,
-        },
-        // Remove shipping from here to allow automatic tax
+        // No transfer_data or application_fee_amount for platform charge
+        // on_behalf_of: siteOwnerInfo.stripeConnectAccountId, // Optional, for tax compliance
       },
+      
       // Use the created customer with pre-filled shipping
       customer: customer.id,
       customer_update: {
@@ -448,10 +490,10 @@ export async function POST(request: NextRequest) {
 
     // Enable automatic tax on platform account
     sessionConfig.automatic_tax = { enabled: true, liability: { type: 'self' } }
-    console.log('Using Stripe automatic tax calculation on platform account')
+    // console.log('Using Stripe automatic tax calculation on platform account')
     
     // After sessionConfig is built, log it:
-    console.log('Stripe Checkout Session Config:', JSON.stringify(sessionConfig, null, 2));
+    // console.log('Stripe Checkout Session Config:', JSON.stringify(sessionConfig, null, 2));
 
     // Create the Checkout Session on the PLATFORM account; no stripeAccount param is passed.
     const session = await stripe.checkout.sessions.create(sessionConfig)
@@ -462,7 +504,7 @@ export async function POST(request: NextRequest) {
       data: { stripeCheckoutSessionId: session.id }
     })
 
-    console.log(`Created secure checkout session for ${lineItems.length} validated items, total: $${totalWithTax/100}`)
+    // console.log(`Created secure checkout session for ${lineItems.length} validated items, total: $${totalWithTax/100}`)
 
     return NextResponse.json({ 
       client_secret: session.client_secret,

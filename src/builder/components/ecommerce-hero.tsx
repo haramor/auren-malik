@@ -11,6 +11,7 @@ export interface EcommerceHeroProps {
     text: string;
     variant?: "default" | "secondary" | "destructive" | "outline";
     color?: string;
+    textColor?: string;
   };
   title: string;
   subtitle?: string;
@@ -50,7 +51,8 @@ export interface EcommerceHeroProps {
   layout?: "centered" | "split";
   showGlowEffects?: boolean;
   className?: string;
-  fontFamily?: string; // <-- Add this line
+  fontFamily?: string;
+  showHeroImage?: boolean;
 }
 
 export default function EcommerceHero({
@@ -69,6 +71,7 @@ export default function EcommerceHero({
   showGlowEffects = true,
   className = "",
   fontFamily,
+  showHeroImage = true,
 }: EcommerceHeroProps) {
   const glowElements = showGlowEffects && (
     <>
@@ -87,7 +90,9 @@ export default function EcommerceHero({
   // Determine badge color style/class
   const badgeColor = badge?.color;
   const isHexBadge = badgeColor && badgeColor.startsWith("#");
-  const badgeStyle = isHexBadge ? { backgroundColor: badgeColor } : undefined;
+  const badgeStyle: React.CSSProperties = {};
+  if (isHexBadge) badgeStyle.backgroundColor = badgeColor;
+  if (badge?.textColor) badgeStyle.color = badge.textColor;
   const badgeClass = `inline-block px-3 py-1 text-sm rounded-full text-white w-fit mx-auto ${
     !isHexBadge && badgeColor ? `bg-[${badgeColor}]` : ""
   }`;
@@ -165,7 +170,7 @@ export default function EcommerceHero({
                   className="bg-gray-50 text-gray-900 hover:bg-gray-200"
                   asChild
                 >
-                  <Link href={primaryButton.href}>
+                  <Link href={primaryButton.href || "/products"}>
                     {primaryButton.text} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -182,13 +187,13 @@ export default function EcommerceHero({
                 </Button>
               )}
             </div>
-            {heroImage?.src && heroImage.src.trim() && (
-              <div className="!mt-16 relative max-w-[400px] mx-auto">
+            {showHeroImage && heroImage?.src && heroImage.src.trim() && (
+              <div className="!mt-16 relative max-w-[600px] mx-auto">
                 <Image
                   src={heroImage.src}
                   alt={heroImage.alt}
-                  width={heroImage.width || 400}
-                  height={heroImage.height || 400}
+                  width={heroImage.width || 600}
+                  height={heroImage.height || 600}
                   className="w-full h-auto"
                 />
               </div>
@@ -240,7 +245,7 @@ export default function EcommerceHero({
                   className="bg-gray-50 text-gray-900 hover:bg-gray-200"
                   asChild
                 >
-                  <Link href={primaryButton.href}>
+                  <Link href={primaryButton.href || "/products"}>
                     {primaryButton.text} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -258,14 +263,14 @@ export default function EcommerceHero({
               )}
             </div>
           </div>
-          {heroImage?.src && heroImage.src.trim() && (
+          {showHeroImage && heroImage?.src && heroImage.src.trim() && (
             <div className="hidden lg:block relative">
-              <div className="w-full max-w-[400px] lg:w-[400px] rounded-2xl flex items-center justify-center">
+              <div className="w-full max-w-[600px] lg:w-[600px] rounded-2xl flex items-center justify-center">
                 <Image
                   src={heroImage.src}
                   alt={heroImage.alt}
-                  width={heroImage.width || 400}
-                  height={heroImage.height || 400}
+                  width={heroImage.width || 600}
+                  height={heroImage.height || 600}
                   className="w-full h-auto"
                 />
               </div>

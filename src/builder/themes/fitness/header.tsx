@@ -44,18 +44,20 @@ export default function FitnessHeader({
         </nav>
         <div className="flex gap-4 items-center">
           {showSearch && (
-            <span className="material-icons text-2xl cursor-pointer">
-              search
-            </span>
+            <svg className="w-6 h-6 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m21 21-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           )}
           {showAccount && (
-            <span className="material-icons text-2xl cursor-pointer">
-              person
-            </span>
+            <svg className="w-6 h-6 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
           )}
           {showCart && (
             <div className="relative cursor-pointer" onClick={openCart}>
-              <span className="material-icons text-2xl">shopping_cart</span>
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z" />
+              </svg>
               {cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 w-5 h-5 bg-orange-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
                   {cartCount}

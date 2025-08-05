@@ -3,18 +3,18 @@ import { db } from "@/lib/db"
 import { stripe } from "@/lib/stripe"
 
 export async function GET(request: NextRequest) {
-  console.log(`[API /orders] GET request received for URL: ${request.url}`);
+  // console.log(`[API /orders] GET request received for URL: ${request.url}`);
   try {
     const { searchParams } = new URL(request.url)
     const orderConfirmation = searchParams.get("orderConfirmation")
     const sessionId = searchParams.get("session_id")
     const format = searchParams.get("format") // New parameter for email-style formatting
-    console.log(`[API /orders] Searching with params:`, { orderConfirmation, sessionId, format });
+    // console.log(`[API /orders] Searching with params:`, { orderConfirmation, sessionId, format });
 
     // Extract subdomain from host header
     const host = request.headers.get("host");
     let subdomain: string | undefined = undefined;
-    if (host && host.endsWith("tryelevyn.com")) {
+    if (host && host.endsWith("auren.co")) {
       const parts = host.split(".");
       if (parts.length >= 3) {
         subdomain = parts[0]; // e.g., "abcde"
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       ? { orderConfirmation, subdomain }
       : { stripeCheckoutSessionId: sessionId!, subdomain };
 
-    console.log(`[API /orders] Querying database with criteria:`, where);
+    // console.log(`[API /orders] Querying database with criteria:`, where);
     
     const order = await db.order.findFirst({
       where,
@@ -102,9 +102,9 @@ export async function GET(request: NextRequest) {
             },
           });
 
-          console.log(
-            `[API /orders] Updated order ${order.id} with tax=${stripeTaxAmount} total=${stripeTotalAmount} from live Stripe session.`
-          );
+          // console.log(
+          //   `[API /orders] Updated order ${order.id} with tax=${stripeTaxAmount} total=${stripeTotalAmount} from live Stripe session.`
+          // );
         }
       } catch (stripeErr) {
         console.error(
@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    console.log(`[API /orders] Found order ${order.id}. Preparing and returning success response.`);
+    // console.log(`[API /orders] Found order ${order.id}. Preparing and returning success response.`);
 
     // Helper function to format currency (same as in checkout route)
     const formatCurrency = (amount: number) => `$${(amount / 100).toFixed(2)}`;
@@ -262,6 +262,7 @@ export async function GET(request: NextRequest) {
         unitAmount: item.unitAmount,
         quantity: item.quantity,
         totalAmount: item.totalAmount,
+        status: item.status, // Include status in API response
       })),
       siteOwner: liveOrder.siteOwner,
       createdAt: liveOrder.createdAt,

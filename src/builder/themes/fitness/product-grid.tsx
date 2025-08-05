@@ -60,32 +60,37 @@ export function FitnessProductGridSectionComponent({
     products = orderedProducts as DisplayProduct[];
   }
 
+  // If selectedProducts is defined and empty, show no products
+  if (section.selectedProducts && section.selectedProducts.length === 0) {
+    products = [];
+  }
+
   // Debug logging
-  console.log("🔍 FitnessProductGridSection Debug:", {
-    passedProductsCount: passedProducts?.length,
-    fetchedProductsCount: fetchedProducts?.length,
-    selectedProductsCount: section.selectedProducts?.length,
-    filteredProductsCount: products?.length,
-    currentProduct: currentProduct?.id,
-    isPreview,
-    siteId,
-    selectedProducts: section.selectedProducts,
-  });
+  // console.log("🔍 FitnessProductGridSection Debug:", {
+  //   passedProductsCount: passedProducts?.length,
+  //   fetchedProductsCount: fetchedProducts?.length,
+  //   selectedProductsCount: section.selectedProducts?.length,
+  //   filteredProductsCount: products?.length,
+  //   currentProduct: currentProduct?.id,
+  //   isPreview,
+  //   siteId,
+  //   selectedProducts: section.selectedProducts,
+  // });
 
   // If we're on a product page, filter out the current product from related products
   if (currentProduct && products) {
-    const originalCount = products.length;
+    // const originalCount = products.length;
     products = products.filter((product: DisplayProduct) => {
       const currentId = currentProduct.id ?? currentProduct.id;
       const prodId = product.id ?? product.id;
       return prodId !== currentId;
     });
-    console.log(
-      "🔍 Filtered fitness products:",
-      originalCount,
-      "->",
-      products.length
-    );
+    // console.log(
+    //   "🔍 Filtered fitness products:",
+    //   originalCount,
+    //   "->",
+    //   products.length
+    // );
   }
 
   return (
@@ -137,7 +142,6 @@ export default function FitnessProductGrid({
   // showWishlistButton = true,
   emptyStateMessage = "No products available yet.",
   maxProducts = 8,
-  selectedProducts = [],
   showFeaturedOnly = false,
   site,
   className = "",
@@ -146,18 +150,12 @@ export default function FitnessProductGrid({
   primaryColor,
 }: // secondaryColor,
 FitnessProductGridProps) {
-  // Filter and limit products
+  // Only filter by showFeaturedOnly and maxProducts, not selectedProducts
   let filteredProducts: DisplayProduct[] = products ?? [];
 
   if (showFeaturedOnly) {
     filteredProducts = filteredProducts.filter(
       (product: DisplayProduct) => product.featured
-    );
-  }
-
-  if (selectedProducts.length > 0) {
-    filteredProducts = filteredProducts.filter((product: DisplayProduct) =>
-      selectedProducts.includes((product.id ?? product.id) as string)
     );
   }
 
@@ -283,7 +281,7 @@ FitnessProductGridProps) {
                   <Link
                     href={
                       site
-                        ? `https://${site.subdomain}.tryelevyn.com/products/${
+                        ? `https://${site.subdomain}.auren.co/products/${
                             typeof product.slug === "string"
                               ? product.slug
                               : product.slug || "untitled"

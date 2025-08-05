@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
             },
         });
 
-        console.log('Waitlist signup successful:', { id: waitlistEntry.id, email, option });
+        // console.log('Waitlist signup successful:', { id: waitlistEntry.id, email, option });
 
         // You might also want to send a welcome email here
         // await sendWelcomeEmail(email, option);

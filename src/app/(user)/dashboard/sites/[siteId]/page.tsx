@@ -6,8 +6,9 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { builderAPI, Site, Page } from "@/lib/api";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, FileText, Trash2 } from "lucide-react";
+import { Edit, FileText, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 export default function SiteDetailsPage({
   params,
@@ -31,24 +32,59 @@ export default function SiteDetailsPage({
   const user = useCurrentUser();
   const [site, setSite] = useState<Site | null>(null);
   const [loading, setLoading] = useState(true);
-  const [_showCreatePageForm, setShowCreatePageForm] = useState(false);
+  const [_showCreatePageForm, _setShowCreatePageForm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleDeletePage = async (pageId: string, pageTitle: string) => {
     if (!confirm(`Are you sure you want to delete "${pageTitle}"?`)) return;
     // TODO: Implement page deletion
-    console.log("Delete page:", pageId);
+    // console.log("Delete page:", pageId);
   };
 
   const loadSite = useCallback(
     async (id: string) => {
       if (!user || !id) return;
 
+      // Add debugging information
+      // console.log("🔍 Loading site:", {
+      //   siteId: id,
+      //   userId: user.id,
+      //   userEmail: user.email,
+      // });
+
       try {
         const siteData = await builderAPI.getSite(id);
+        // console.log("🔍 Site loaded successfully:", {
+        //   siteId: id,
+        //   siteTitle: siteData.title,
+        // });
         setSite(siteData);
       } catch (error) {
-        console.error("Failed to load site:", error);
-        router.push("/dashboard");
+        // console.error("🔍 Failed to load site:", {
+        //   siteId: id,
+        //   userId: user.id,
+        //   error: error instanceof Error ? error.message : "Unknown error",
+        //   stack: error instanceof Error ? error.stack : undefined,
+        // });
+
+        // Don't automatically redirect on error - show error state instead
+        // This helps debug production issues
+        setError(
+          `Failed to load site: ${
+            error instanceof Error ? error.message : "Unknown error"
+          }`
+        );
+
+        // Only redirect if it's a 401/403 authentication error
+        if (
+          error instanceof Error &&
+          (error.message.includes("401") ||
+            error.message.includes("403") ||
+            error.message.includes("Unauthorized"))
+        ) {
+          // console.log("🔍 Redirecting due to authentication error");
+          router.push("/dashboard");
+        }
       } finally {
         setLoading(false);
       }
@@ -100,6 +136,35 @@ export default function SiteDetailsPage({
     );
   }
 
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center max-w-md">
+          <h1 className="text-2xl font-bold mb-4 text-red-600">
+            Error Loading Site
+          </h1>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <div className="space-y-3">
+            <Button
+              onClick={() => {
+                setError(null);
+                if (siteId) loadSite(siteId);
+              }}
+              className="w-full"
+            >
+              Try Again
+            </Button>
+            <Link href="/dashboard">
+              <Button variant="outline" className="w-full">
+                ← Back to Dashboard
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!site) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -128,17 +193,15 @@ export default function SiteDetailsPage({
             <p className="text-gray-600 mt-1">
               {site.isPublished ? (
                 <a
-                  href={`https://${site.subdomain}.tryelevyn.com`}
+                  href={`https://${site.subdomain}.auren.co`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline text-blue-600"
                 >
-                  {site.subdomain}.tryelevyn.com
+                  {site.subdomain}.auren.co
                 </a>
               ) : (
-                <span className="text-gray-500">
-                  {site.subdomain}.tryelevyn.com
-                </span>
+                <span className="text-gray-500">{site.subdomain}.auren.co</span>
               )}
             </p>
           </div>
@@ -148,7 +211,7 @@ export default function SiteDetailsPage({
             </Link>
             {site.isPublished && (
               <a
-                href={`https://${site.subdomain}.tryelevyn.com`}
+                href={`https://${site.subdomain}.auren.co`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -158,8 +221,34 @@ export default function SiteDetailsPage({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Quick Actions column (skinnier) */}
+          <div className="w-full lg:w-64 flex-shrink-0">
+            <div className="bg-white rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
+              <div className="space-y-3">
+                <Link
+                  href={`/dashboard/sites/${siteId!}/builder`}
+                  className="block"
+                >
+                  <Button className="w-full justify-start">
+                    🎨 Edit Design
+                  </Button>
+                </Link>
+                <Link
+                  href={`/dashboard/sites/${siteId!}/products`}
+                  className="block"
+                >
+                  <Button variant="outline" className="w-full justify-start">
+                    📦 Manage Products
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Site Information/Pages column (move this to the right) */}
+          <div className="flex-1">
             <div className="bg-white rounded-lg shadow p-6 mb-6">
               <h2 className="text-xl font-semibold mb-4">Site Information</h2>
               <div className="grid grid-cols-2 gap-4">
@@ -173,10 +262,42 @@ export default function SiteDetailsPage({
                     )}
                   </p>
                 </div>
+                {/* Site Logo Upload */}
                 <div>
+                  <p className="text-sm text-gray-600 mb-1">Site Logo</p>
+                  <ImageUpload
+                    label="Upload Logo"
+                    value={site.logo?.src || ""}
+                    onChange={async (url) => {
+                      await builderAPI.updateSite(site.id, {
+                        logo: {
+                          src: url,
+                          alt: site.logo?.alt || site.title + " logo",
+                        },
+                      });
+                      // Reload site data to reflect new logo
+                      loadSite(site.id);
+                    }}
+                    onRemove={async () => {
+                      await builderAPI.updateSite(site.id, {
+                        logo: { src: "", alt: "" },
+                      });
+                      loadSite(site.id);
+                    }}
+                    accept="image/*"
+                    maxSizeMB={2}
+                    heightClass="h-24"
+                  />
+                  {/* {site.logo?.src && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Displayed in your site header/footer
+                    </p>
+                  )} */}
+                </div>
+                {/* <div>
                   <p className="text-sm text-gray-600">Template</p>
                   <p className="font-medium capitalize">{site.template}</p>
-                </div>
+                </div> */}
                 <div>
                   <p className="text-sm text-gray-600">Created</p>
                   <p className="font-medium">
@@ -199,10 +320,6 @@ export default function SiteDetailsPage({
             <div className="bg-white rounded-lg shadow-sm border p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold">Pages</h2>
-                <Button onClick={() => setShowCreatePageForm(true)} size="sm">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Page
-                </Button>
               </div>
 
               <div className="mb-6 p-4 border border-dashed border-gray-300 rounded-lg bg-gray-50">
@@ -274,48 +391,6 @@ export default function SiteDetailsPage({
                   ))}
                 </div>
               )}
-            </div>
-          </div>
-
-          <div>
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-              <div className="space-y-3">
-                <Link
-                  href={`/dashboard/sites/${siteId!}/builder`}
-                  className="block"
-                >
-                  <Button className="w-full justify-start">
-                    🎨 Edit Design
-                  </Button>
-                </Link>
-                <Link
-                  href={`/dashboard/sites/${siteId!}/products`}
-                  className="block"
-                >
-                  <Button variant="outline" className="w-full justify-start">
-                    📦 Manage Products
-                  </Button>
-                </Link>
-                {site.isPublished && (
-                  <a
-                    href={`https://${site.subdomain}.tryelevyn.com`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block"
-                  >
-                    <Button variant="outline" className="w-full justify-start">
-                      👀 View Site
-                    </Button>
-                  </a>
-                )}
-                <Button variant="outline" className="w-full justify-start">
-                  ⚙️ Site Settings
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  📊 Analytics
-                </Button>
-              </div>
             </div>
           </div>
         </div>

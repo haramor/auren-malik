@@ -15,8 +15,13 @@ const { auth: nextAuthHandler } = NextAuth(authConfig);
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const RATE_LIMIT_MAX_REQUESTS = 10;
 
+// Stricter rate limiting for testpage and image generation only
+const TESTPAGE_RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+const TESTPAGE_RATE_LIMIT_MAX_REQUESTS = 5; // More restrictive for testpage
+
 type RateEntry = { count: number; expires: number };
 const rateLimitStore = new Map<string, RateEntry>();
+const testpageRateLimitStore = new Map<string, RateEntry>();
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
@@ -34,6 +39,22 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
+function isTestpageRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = testpageRateLimitStore.get(ip);
+  if (entry && entry.expires > now) {
+    if (entry.count >= TESTPAGE_RATE_LIMIT_MAX_REQUESTS) {
+      return true;
+    }
+    entry.count += 1;
+    testpageRateLimitStore.set(ip, entry);
+    return false;
+  }
+  // new window
+  testpageRateLimitStore.set(ip, { count: 1, expires: now + TESTPAGE_RATE_LIMIT_WINDOW_MS });
+  return false;
+}
+
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0].trim();
@@ -42,7 +63,7 @@ function getClientIp(req: NextRequest): string {
   return req.ip || "unknown";
 }
 
-const mainDomainAuth = nextAuthHandler((req) => {
+const mainDomainAuth = nextAuthHandler(async (req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
 
@@ -65,6 +86,26 @@ const mainDomainAuth = nextAuthHandler((req) => {
     return; // show sign-in page
   }
 
+  // Admin route protection (both frontend and API)
+  if (nextUrl.pathname.startsWith("/admin") || nextUrl.pathname.startsWith("/api/admin")) {
+    if (!isLoggedIn) {
+      if (nextUrl.pathname.startsWith("/api/admin")) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      return NextResponse.redirect(new URL("/auth/login", nextUrl));
+    }
+
+    const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').filter(Boolean);
+    const userEmail = req.auth?.user?.email;
+    
+    if (!userEmail || !ADMIN_EMAILS.includes(userEmail)) {
+      if (nextUrl.pathname.startsWith("/api/admin")) {
+        return NextResponse.json({ error: "Unauthorized: Admin access required" }, { status: 403 });
+      }
+      return NextResponse.redirect(new URL("/dashboard", nextUrl));
+    }
+  }
+
   const isTenantSite = nextUrl.pathname.startsWith("/sites/");
   if (!isLoggedIn && !isPublicRoute && !isTenantSite) {
     // protect all non-public, non-tenant routes
@@ -75,7 +116,7 @@ const mainDomainAuth = nextAuthHandler((req) => {
 });
 
 // Main middleware function to handle subdomain routing
-export default function middleware(
+export default async function middleware(
   req: NextRequest,
   ctx: unknown
 ) {
@@ -90,6 +131,17 @@ export default function middleware(
     if (isRateLimited(ip)) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+  }
+
+  // Apply rate limiting specifically for testpage and image generation
+  if (pathname === "/testpage" || (pathname.startsWith("/api/image-gen") && req.method === "POST")) {
+    const ip = getClientIp(req);
+    if (isTestpageRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Testpage rate limit exceeded. Please wait 5 minutes before trying again." },
         { status: 429 }
       );
     }
@@ -119,18 +171,37 @@ export default function middleware(
     "/api/auth",
     "/api/health",
     "/api/sites/",
-    "/api/builder",        // includes "/api/builder/**"
     "/api/products",
+    "/api/search",
     "/api/cart",
     "/api/orders",
     "/api/stripe/checkout",
     "/api/stripe/webhook",
+    "/api/stripe/connect-webhook",
     "/api/waitlist",
     "/api/check-subdomain",
     "/api/site-owner",
     "/api/instagram",      // optional
     "/api/image-gen",      // optional
   ];
+
+  // Special handling for /api/builder - only public for subdomain requests
+  if (pathname.startsWith("/api/builder")) {
+    const url = new URL(req.url);
+    const subdomain = url.searchParams.get('subdomain');
+    // const siteId = url.searchParams.get('siteId');
+    
+    // If it's a subdomain request (public), allow it
+    if (subdomain) {
+      // console.log("🔍 Middleware: Allowing public subdomain request:", subdomain);
+      return NextResponse.next();
+    }
+    
+    // For all other /api/builder requests (siteId, pageId, etc.), require auth
+    // console.log("🔍 Middleware: Requiring auth for builder request:", { siteId, pathname });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mainDomainAuth(req, ctx as any);
+  }
 
   // request is public if path starts with any prefix above
   const isPublicApiRoute = PUBLIC_API_PREFIXES.some(p => pathname.startsWith(p));
@@ -147,7 +218,7 @@ export default function middleware(
   }
 
   const host = req.headers.get("host") || "";
-  const subdomainMatch = host.match(/^([^.]+)\.tryelevyn\.com$/);
+  const subdomainMatch = host.match(/^([^.]+)\.auren\.co$/);
 
   if (
     subdomainMatch &&
@@ -160,7 +231,7 @@ export default function middleware(
         ? `/sites/${subdomain}`
         : `/sites/${subdomain}${pathname}`;
 
-    console.log(`🔍 Middleware: Rewriting ${host}${pathname} → ${rewritePath}`);
+    // console.log(`🔍 Middleware: Rewriting ${host}${pathname} → ${rewritePath}`);
     return NextResponse.rewrite(new URL(rewritePath, req.url));
   }
 

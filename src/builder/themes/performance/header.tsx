@@ -35,7 +35,12 @@ export default function PerformanceHeader({
 
         {/* Navigation */}
         <nav className="hidden md:flex gap-8 text-sm font-medium uppercase tracking-wide">
-          {navigation.map((link, i) => (
+          {(navigation && navigation.length > 0 ? navigation : [
+            { name: "WOMEN", href: "/women" },
+            { name: "MEN", href: "/men" },
+            { name: "ACCESSORIES", href: "/accessories" },
+            { name: "SALE", href: "/sale" },
+          ]).map((link, i) => (
             <a
               key={i}
               href={link.href}

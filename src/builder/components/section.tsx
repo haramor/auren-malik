@@ -1,18 +1,11 @@
 import { Section as SectionType } from "@/types/builder";
-import { Hero } from "@/builder/components/hero";
-import { About } from "@/builder/components/about";
-import { Services } from "@/builder/components/services";
-import { Portfolio } from "@/builder/components/portfolio";
-import { Testimonials } from "@/builder/components/testimonials";
-import { Contact } from "@/builder/components/contact";
-import { Blog } from "@/builder/components/blog";
-import { Custom } from "@/builder/components/custom";
 import { EcommerceHeroSectionComponent } from "@/builder/components/ecommerce-hero-section";
 import { ProductGridSectionComponent } from "@/builder/components/product-grid-section";
 import { CategoryGridSectionComponent } from "@/builder/components/category-grid-section";
 import { ProductDetailsSectionComponent } from "@/builder/components/product-details-section";
 import HeaderSectionComponent from "@/builder/components/sections/header-section";
 import FooterSectionComponent from "@/builder/components/sections/footer-section";
+import { SearchResultsSection } from "@/builder/components/search-results-section";
 
 type _Unused = unknown;
 
@@ -41,6 +34,15 @@ import MinimalistHeader from "@/builder/themes/minimalist/header";
 import MinimalistEcommerceHero from "@/builder/themes/minimalist/ecommerce-hero";
 import { MinimalistProductGridSectionComponent } from "@/builder/themes/minimalist/product-grid";
 import MinimalistFooter from "@/builder/themes/minimalist/footer";
+import DrinksHeader from "@/builder/themes/drinks/header";
+import DrinksEcommerceHero from "@/builder/themes/drinks/ecommerce-hero";
+import { DrinksProductGridSectionComponent } from "@/builder/themes/drinks/product-grid";
+import DrinksFooter from "@/builder/themes/drinks/footer";
+import BasaltHeader from "@/builder/themes/basalt/header";
+import BasaltEcommerceHero from "@/builder/themes/basalt/ecommerce-hero";
+import BasaltProducts from "@/builder/themes/basalt/products";
+import BasaltBestSellers from "@/builder/themes/basalt/best-sellers";
+import BasaltFooter from "@/builder/themes/basalt/footer";
 
 interface SectionProps {
   section: SectionType;
@@ -84,22 +86,6 @@ export function Section({
 
   const renderSection = () => {
     switch (section._type) {
-      case "hero":
-        return <Hero {...section} {...baseProps} />;
-      case "about":
-        return <About {...section} {...baseProps} />;
-      case "services":
-        return <Services {...section} {...baseProps} />;
-      case "portfolio":
-        return <Portfolio {...section} {...baseProps} />;
-      case "testimonials":
-        return <Testimonials {...section} {...baseProps} />;
-      case "contact":
-        return <Contact {...section} {...baseProps} />;
-      case "blog":
-        return <Blog {...section} {...baseProps} />;
-      case "custom":
-        return <Custom {...section} {...baseProps} />;
       case "ecommerceHero":
         return <EcommerceHeroSectionComponent {...section} {...baseProps} />;
       case "productGrid":
@@ -124,9 +110,25 @@ export function Section({
           />
         );
       case "header":
-        return <HeaderSectionComponent section={section} {...baseProps} />;
+        return (
+          <HeaderSectionComponent
+            section={section}
+            {...baseProps}
+            site={site}
+          />
+        );
       case "footer":
         return <FooterSectionComponent section={section} {...baseProps} />;
+      case "searchResults":
+        return (
+          <SearchResultsSection
+            {...section}
+            {...baseProps}
+            site={site}
+            primaryColor={primaryColor}
+            secondaryColor={secondaryColor}
+          />
+        );
       // Fashion theme cases
       case "fashionHeader":
         return <FashionHeader {...section} {...baseProps} />;
@@ -223,6 +225,54 @@ export function Section({
         );
       case "minimalistFooter":
         return <MinimalistFooter {...section} {...baseProps} />;
+      // Drinks theme cases
+      case "drinksHeader":
+        return <DrinksHeader {...section} {...baseProps} />;
+      case "drinksEcommerceHero":
+        return <DrinksEcommerceHero {...section} {...baseProps} />;
+      case "drinksProductGrid":
+        return (
+          <DrinksProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "drinksFooter":
+        return <DrinksFooter {...section} {...baseProps} />;
+      // Basalt theme cases
+      case "basaltHeader":
+        return <BasaltHeader {...section} {...baseProps} />;
+      case "basaltEcommerceHero":
+        return <BasaltEcommerceHero {...section} {...baseProps} />;
+      case "basaltProductGrid":
+        return (
+          <BasaltProducts
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+          />
+        );
+      case "basaltBestSellers":
+        return (
+          <BasaltBestSellers
+            {...section}
+            {...baseProps}
+            products={
+              products?.map((p) => ({
+                id: p.id || p._id || "",
+                name: p.name || p.title || "",
+                price:
+                  typeof p.price === "number" ? `$${p.price}` : p.price || "$0",
+                image: p.image || p.images?.[0] || "",
+              })) || []
+            }
+          />
+        );
+      case "basaltFooter":
+        return <BasaltFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">
@@ -246,7 +296,7 @@ export function Section({
       {/* Edit Overlay (shown when not in preview AND onSelect is provided) */}
       {!isPreview && onSelect && (
         <div className="absolute inset-0 bg-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-          <div className="bg-white px-3 py-1 rounded-md shadow-md text-sm font-medium text-gray-700">
+          <div className="bg-white px-3 py-1 rounded-md shadow-md text-sm font-medium text-gray-700 z-10000">
             Click to edit {section._type}
           </div>
         </div>

@@ -14,9 +14,12 @@ export default function Header({
 }: HeaderProps) {
   return (
     <>
-      <Link href="/" className="hover:opacity-70 transition-opacity w-fit mb-4 flex items-center gap-1.5">
+      <Link
+        href="/"
+        className="hover:opacity-70 transition-opacity w-fit mb-4 flex items-center gap-1.5"
+      >
         <Blocks className="!size-6" />
-        <span className="text-2xl tracking-tight">elevyn</span>
+        <span className="text-2xl tracking-tight">auren</span>
       </Link>
       <h1
         className={`text-${alignment} text-3xl font-bold tracking-tight leading-none`}

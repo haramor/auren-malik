@@ -496,7 +496,7 @@ export async function POST(request: Request) {
         },
       ],
     });
-    console.log("entire prompt", textPromptForGemini);
+    // console.log("entire prompt", textPromptForGemini);
     // --- End of changes for token limit ---
 
     const textResponse = result.response.text();
@@ -543,24 +543,24 @@ export async function POST(request: Request) {
       (step === 'final-launch' && selectedPricing) ||
       (step === 'storefront-preview' && message.toLowerCase().includes('proceed'));
 
-    console.log('Site creation check:', {
-      shouldCreateSite,
-      step,
-      message,
-      messageLower: message.toLowerCase(),
-      includesLoveIt: message.toLowerCase().includes('love it'),
-      includesProceed: message.toLowerCase().includes('proceed'),
-      isStorefrontPreview: step === 'storefront-preview',
-      isFinalLaunch: step === 'final-launch',
-      hasSelectedPricing: !!selectedPricing,
-      hasConversationHistory: !!conversationHistory,
-      hasCurrentDesignImageUrl: !!currentDesignImageUrl,
-      conversationHistoryLength: conversationHistory?.length || 0
-    });
+    // console.log('Site creation check:', {
+    //   shouldCreateSite,
+    //   step,
+    //   message,
+    //   messageLower: message.toLowerCase(),
+    //   includesLoveIt: message.toLowerCase().includes('love it'),
+    //   includesProceed: message.toLowerCase().includes('proceed'),
+    //   isStorefrontPreview: step === 'storefront-preview',
+    //   isFinalLaunch: step === 'final-launch',
+    //   hasSelectedPricing: !!selectedPricing,
+    //   hasConversationHistory: !!conversationHistory,
+    //   hasCurrentDesignImageUrl: !!currentDesignImageUrl,
+    //   conversationHistoryLength: conversationHistory?.length || 0
+    // });
 
     if (shouldCreateSite && conversationHistory && conversationHistory.length > 0) {
       try {
-        console.log('Triggering site creation from chat...');
+        // console.log('Triggering site creation from chat...');
 
         // Get the session for site creation
         const { auth } = await import('@/lib/auth');
@@ -591,7 +591,7 @@ export async function POST(request: Request) {
               id: site.id,
               title: site.title,
               subdomain: site.subdomain,
-              url: `https://${site.subdomain}.tryelevyn.com`,
+              url: `https://${site.subdomain}.auren.co`,
               builderUrl: `/dashboard/sites/${site.id}/builder`,
               dashboardUrl: `/dashboard/sites/${site.id}`
             },
@@ -599,9 +599,9 @@ export async function POST(request: Request) {
               id: product.id,
               title: product.title,
               price: product.basePrice,
-              url: `https://${site.subdomain}.tryelevyn.com/products/${product.slug ?? ''}`
+              url: `https://${site.subdomain}.auren.co/products/${product.slug ?? ''}`
             },
-            message: `Your ${site.title} website has been created! You can view it at ${site.subdomain}.tryelevyn.com`
+            message: `Your ${site.title} website has been created! You can view it at ${site.subdomain}.auren.co`
           };
         }
       } catch (error) {

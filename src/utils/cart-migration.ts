@@ -59,7 +59,7 @@ export function migrateLegacyCartToSecure(siteId?: string, subdomain?: string): 
       localStorage.removeItem(siteLegacyCartKey);
     }
     
-    console.log(`Migrated ${legacyItems.length} cart items to secure format for site ${siteId || subdomain || 'global'}`);
+    // console.log(`Migrated ${legacyItems.length} cart items to secure format for site ${siteId || subdomain || 'global'}`);
     return true;
   } catch (error) {
     console.error("Error migrating legacy cart:", error);
@@ -135,7 +135,7 @@ export function clearAllCartData(siteId?: string, subdomain?: string): void {
       const siteLegacyCartKey = getSiteLegacyCartKey(siteId, subdomain);
       localStorage.removeItem(siteCartKey);
       localStorage.removeItem(siteLegacyCartKey);
-      console.log(`Cleared cart data for site ${siteId || subdomain}`);
+      // console.log(`Cleared cart data for site ${siteId || subdomain}`);
     } else {
       // Clear all cart data (global fallback)
       localStorage.removeItem(CART_STORAGE_KEY);
@@ -151,7 +151,7 @@ export function clearAllCartData(siteId?: string, subdomain?: string): void {
       }
       keysToRemove.forEach(key => localStorage.removeItem(key));
       
-      console.log("Cleared all cart data");
+      // console.log("Cleared all cart data");
     }
   } catch (error) {
     console.error("Error clearing cart data:", error);
