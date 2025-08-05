@@ -1,10 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, RefreshCw, Check, Loader2, MessageSquare, Calendar, ExternalLink } from "lucide-react";
+import Image from "next/image";
+import {
+  ArrowLeft,
+  RefreshCw,
+  Check,
+  Loader2,
+  MessageSquare,
+  Calendar,
+  ExternalLink,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 interface GeneratedDesign {
   id: string;
@@ -16,103 +24,111 @@ interface GeneratedDesign {
 export default function CustomEditorPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  
+
   const [description, setDescription] = useState("");
   const [moodBoardImages, setMoodBoardImages] = useState<string[]>([]);
-  const [generatedDesigns, setGeneratedDesigns] = useState<GeneratedDesign[]>([]);
+  const [generatedDesigns, setGeneratedDesigns] = useState<GeneratedDesign[]>(
+    []
+  );
   const [isGenerating, setIsGenerating] = useState(false);
   const [refinementPrompt, setRefinementPrompt] = useState("");
   const [selectedDesign, setSelectedDesign] = useState<string | null>(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
 
+  const generateDesign = useCallback(
+    async (prompt: string) => {
+      setIsGenerating(true);
+
+      try {
+        const response = await fetch("/api/design-v2/generate-custom", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            description: prompt,
+            moodBoardImages: moodBoardImages,
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const newDesign: GeneratedDesign = {
+            id: Date.now().toString(),
+            imageUrl: data.imageUrl, // Already handled by the API
+            prompt: prompt,
+            timestamp: new Date(),
+          };
+
+          setGeneratedDesigns((prev) => [...prev, newDesign]);
+          setSelectedDesign(newDesign.id);
+        }
+      } catch (error) {
+        console.error("Error generating custom design:", error);
+      } finally {
+        setIsGenerating(false);
+      }
+    },
+    [moodBoardImages]
+  );
+
   useEffect(() => {
     // Load data from URL params
-    const desc = searchParams.get('description') || '';
+    const desc = searchParams.get("description") || "";
     setDescription(desc);
-    
+
     const moodImages: string[] = [];
     for (let i = 0; i < 3; i++) {
       const img = searchParams.get(`mood${i}`);
       if (img) moodImages.push(img);
     }
     setMoodBoardImages(moodImages);
-    
+
     // Generate initial design
     if (desc || moodImages.length > 0) {
       generateDesign(desc);
     }
-  }, []);
-
-  const generateDesign = async (prompt: string) => {
-    setIsGenerating(true);
-    
-    try {
-      const response = await fetch("/api/design-v2/generate-custom", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          description: prompt,
-          moodBoardImages: moodBoardImages
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        const newDesign: GeneratedDesign = {
-          id: Date.now().toString(),
-          imageUrl: data.imageUrl, // Already handled by the API
-          prompt: prompt,
-          timestamp: new Date()
-        };
-        
-        setGeneratedDesigns([...generatedDesigns, newDesign]);
-        setSelectedDesign(newDesign.id);
-      }
-    } catch (error) {
-      console.error('Error generating custom design:', error);
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+  }, [searchParams, generateDesign]);
 
   const handleRefine = () => {
     if (!refinementPrompt.trim()) return;
-    
-    const fullPrompt = selectedDesign 
+
+    const fullPrompt = selectedDesign
       ? `${description}. Additionally: ${refinementPrompt}`
       : refinementPrompt;
-    
+
     generateDesign(fullPrompt);
     setRefinementPrompt("");
   };
 
   const handleProceed = () => {
-    const selected = generatedDesigns.find(d => d.id === selectedDesign);
+    const selected = generatedDesigns.find((d) => d.id === selectedDesign);
     if (!selected) return;
-    
+
     // Show booking modal instead of alert
     setShowBookingModal(true);
   };
 
   const handleBookAppointment = () => {
-    const selected = generatedDesigns.find(d => d.id === selectedDesign);
+    const selected = generatedDesigns.find((d) => d.id === selectedDesign);
     if (!selected) return;
-    
+
     // Save design info to pass to Calendly (you could save this to a database or pass as parameters)
     const designInfo = {
       description: description,
       imageUrl: selected.imageUrl,
-      timestamp: selected.timestamp
+      timestamp: selected.timestamp,
     };
-    
+
     // You can add the design ID as a parameter to track it
     const calendlyUrl = `https://calendly.com/hara-moraitaki/30min?hide_event_type_details=1&text_color=333333&primary_color=0099ff`;
-    
+
     // Open Calendly in a new tab
-    window.open(calendlyUrl, '_blank');
-    
+    window.open(calendlyUrl, "_blank");
+
     // Optional: Save the design info to localStorage so you can reference it later
-    localStorage.setItem('customDesignConsultation', JSON.stringify(designInfo));
+    localStorage.setItem(
+      "customDesignConsultation",
+      JSON.stringify(designInfo)
+    );
   };
 
   const handleCloseModal = () => {
@@ -151,10 +167,12 @@ export default function CustomEditorPage() {
               <h3 className="font-medium mb-3">Mood Board</h3>
               <div className="grid grid-cols-3 gap-2">
                 {moodBoardImages.map((img, index) => (
-                  <img
+                  <Image
                     key={index}
                     src={img}
                     alt={`Mood ${index + 1}`}
+                    width={100}
+                    height={100}
                     className="w-full aspect-square object-cover rounded"
                   />
                 ))}
@@ -205,12 +223,14 @@ export default function CustomEditorPage() {
         <div className="flex-1 bg-neutral-50 overflow-y-auto">
           <div className="p-8">
             <h2 className="text-2xl font-bold mb-6">Generated Designs</h2>
-            
+
             {isGenerating && (
               <div className="flex items-center justify-center h-64">
                 <div className="text-center">
                   <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
-                  <p className="text-neutral-600">Generating your custom design...</p>
+                  <p className="text-neutral-600">
+                    Generating your custom design...
+                  </p>
                 </div>
               </div>
             )}
@@ -228,17 +248,20 @@ export default function CustomEditorPage() {
                   key={design.id}
                   className={`
                     bg-white rounded-lg overflow-hidden border-2 transition-all cursor-pointer
-                    ${selectedDesign === design.id 
-                      ? 'border-blue-500 shadow-lg' 
-                      : 'border-neutral-200 hover:border-neutral-300'
+                    ${
+                      selectedDesign === design.id
+                        ? "border-blue-500 shadow-lg"
+                        : "border-neutral-200 hover:border-neutral-300"
                     }
                   `}
                   onClick={() => setSelectedDesign(design.id)}
                 >
                   <div className="aspect-square">
-                    <img
+                    <Image
                       src={design.imageUrl}
                       alt="Generated design"
+                      width={300}
+                      height={300}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -265,8 +288,10 @@ export default function CustomEditorPage() {
       {showBookingModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg p-6 max-w-md w-full">
-            <h2 className="text-xl font-semibold mb-4">Ready to Bring Your Design to Life?</h2>
-            
+            <h2 className="text-xl font-semibold mb-4">
+              Ready to Bring Your Design to Life?
+            </h2>
+
             <div className="mb-6">
               <p className="text-neutral-600 mb-4">
                 Great choice! Let's schedule a consultation to discuss:
@@ -291,22 +316,27 @@ export default function CustomEditorPage() {
               </ul>
             </div>
 
-            {selectedDesign && generatedDesigns.find(d => d.id === selectedDesign) && (
-              <div className="mb-6 p-3 bg-neutral-50 rounded-lg">
-                <p className="text-sm font-medium mb-2">Your Selected Design:</p>
-                <img
-                  src={generatedDesigns.find(d => d.id === selectedDesign)?.imageUrl}
-                  alt="Selected design"
-                  className="w-full h-32 object-contain rounded"
-                />
-              </div>
-            )}
+            {selectedDesign &&
+              generatedDesigns.find((d) => d.id === selectedDesign) && (
+                <div className="mb-6 p-3 bg-neutral-50 rounded-lg">
+                  <p className="text-sm font-medium mb-2">
+                    Your Selected Design:
+                  </p>
+                  <Image
+                    src={
+                      generatedDesigns.find((d) => d.id === selectedDesign)
+                        ?.imageUrl || ""
+                    }
+                    alt="Selected design"
+                    width={400}
+                    height={128}
+                    className="w-full h-32 object-contain rounded"
+                  />
+                </div>
+              )}
 
             <div className="flex gap-3">
-              <Button
-                onClick={handleBookAppointment}
-                className="flex-1"
-              >
+              <Button onClick={handleBookAppointment} className="flex-1">
                 <Calendar className="w-4 h-4 mr-2" />
                 Book 30-min Call
                 <ExternalLink className="w-3 h-3 ml-1" />

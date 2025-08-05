@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
       imageCount: moodBoardImages?.length || 0
     });
 
-    let input: any = {
+    const input: Record<string, unknown> = {
       prompt: description,
       negative_prompt: "low quality, blurry, distorted, amateur",
       width: 1024,

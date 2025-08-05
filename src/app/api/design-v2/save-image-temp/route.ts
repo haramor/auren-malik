@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile } from 'fs/promises';
+import { existsSync, mkdirSync } from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function POST(request: NextRequest) {
   try {
-    const { imageUrl, type } = await request.json();
+    const { imageUrl } = await request.json();
 
     // Fetch the image
     const response = await fetch(imageUrl);
@@ -21,9 +22,8 @@ export async function POST(request: NextRequest) {
     const filePath = path.join(publicDir, fileName);
     
     // Create directory if it doesn't exist
-    const fs = require('fs');
-    if (!fs.existsSync(publicDir)) {
-      fs.mkdirSync(publicDir, { recursive: true });
+    if (!existsSync(publicDir)) {
+      mkdirSync(publicDir, { recursive: true });
     }
     
     await writeFile(filePath, buffer);

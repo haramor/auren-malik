@@ -113,11 +113,11 @@ export async function POST(request: NextRequest) {
     
     if (response.output && Array.isArray(response.output)) {
       const imageGenerationOutput = response.output.find(
-        (output: any) => output.type === "image_generation_call"
+        (output) => output.type === "image_generation_call"
       );
       
-      if (imageGenerationOutput && (imageGenerationOutput as any).result) {
-        const base64Data = (imageGenerationOutput as any).result;
+      if (imageGenerationOutput && imageGenerationOutput.result) {
+        const base64Data = imageGenerationOutput.result;
         console.log('Found base64 data from image generation call');
         imageUrl = `data:image/png;base64,${base64Data}`;
       }
@@ -139,12 +139,15 @@ export async function POST(request: NextRequest) {
       responseId: response.id // Return the response ID for future refinements
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('OpenAI design generation error:', error);
-    console.error('Error details:', error?.error || error?.message);
+    
+    // Type guard to check if error has the expected structure
+    const errorObj = error as { error?: { code?: string }; status?: number; message?: string };
+    console.error('Error details:', errorObj?.error || errorObj?.message);
     
     // Check if it's a model error and provide helpful feedback
-    if (error?.error?.code === 'model_not_found' || error?.status === 404) {
+    if (errorObj?.error?.code === 'model_not_found' || errorObj?.status === 404) {
       console.error('Model not found error. Make sure you have access to gpt-4o-mini.');
       return NextResponse.json(
         { 

@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Upload, Image as ImageIcon, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, Image as ImageIcon, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function CustomProductPage() {
   const [moodBoardImages, setMoodBoardImages] = useState<string[]>([]);
   const [description, setDescription] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
   const router = useRouter();
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -18,19 +18,21 @@ export default function CustomProductPage() {
     const newImages: string[] = [];
     const fileReadPromises: Promise<void>[] = [];
 
-    Array.from(files).slice(0, 3 - moodBoardImages.length).forEach((file) => {
-      const promise = new Promise<void>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          if (event.target?.result) {
-            newImages.push(event.target.result as string);
-          }
-          resolve();
-        };
-        reader.readAsDataURL(file);
+    Array.from(files)
+      .slice(0, 3 - moodBoardImages.length)
+      .forEach((file) => {
+        const promise = new Promise<void>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            if (event.target?.result) {
+              newImages.push(event.target.result as string);
+            }
+            resolve();
+          };
+          reader.readAsDataURL(file);
+        });
+        fileReadPromises.push(promise);
       });
-      fileReadPromises.push(promise);
-    });
 
     Promise.all(fileReadPromises).then(() => {
       setMoodBoardImages([...moodBoardImages, ...newImages].slice(0, 3));
@@ -43,14 +45,14 @@ export default function CustomProductPage() {
 
   const handleGenerate = () => {
     if (moodBoardImages.length === 0 && !description.trim()) return;
-    
+
     // Navigate to custom editor with mood board data
     const params = new URLSearchParams();
-    params.set('description', description);
+    params.set("description", description);
     moodBoardImages.forEach((img, index) => {
       params.set(`mood${index}`, img);
     });
-    
+
     router.push(`/design-v2/custom/editor?${params.toString()}`);
   };
 
@@ -76,14 +78,18 @@ export default function CustomProductPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold">Create Something Custom</h1>
-              <p className="text-neutral-600">Design unique products from scratch</p>
+              <p className="text-neutral-600">
+                Design unique products from scratch
+              </p>
             </div>
           </div>
 
           <div className="space-y-8">
             {/* Description Section */}
             <div>
-              <h2 className="text-lg font-semibold mb-3">Describe Your Vision</h2>
+              <h2 className="text-lg font-semibold mb-3">
+                Describe Your Vision
+              </h2>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -100,30 +106,44 @@ export default function CustomProductPage() {
                   Upload 0-3 reference images
                 </span>
               </h2>
-              
+
               <div className="grid grid-cols-3 gap-4">
                 {[0, 1, 2].map((index) => (
                   <div key={index} className="aspect-square">
                     {moodBoardImages[index] ? (
                       <div className="relative w-full h-full group">
-                        <img
+                        <Image
                           src={moodBoardImages[index]}
                           alt={`Mood board ${index + 1}`}
+                          width={200}
+                          height={200}
                           className="w-full h-full object-cover rounded-lg"
                         />
                         <button
                           onClick={() => removeImage(index)}
                           className="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M6 18L18 6M6 6l12 12"
+                            />
                           </svg>
                         </button>
                       </div>
                     ) : (
                       <label className="flex flex-col items-center justify-center w-full h-full border-2 border-dashed border-neutral-300 rounded-lg cursor-pointer hover:border-neutral-400 transition-colors">
                         <ImageIcon className="w-8 h-8 text-neutral-400 mb-2" />
-                        <span className="text-sm text-neutral-500">Upload Image</span>
+                        <span className="text-sm text-neutral-500">
+                          Upload Image
+                        </span>
                         <input
                           type="file"
                           className="hidden"
@@ -153,7 +173,9 @@ export default function CustomProductPage() {
             {/* Important Note */}
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
               <p className="text-sm text-yellow-800">
-                <strong>Note:</strong> Custom products require discussion about materials, manufacturing feasibility, and upfront costs. Our team will contact you after design approval.
+                <strong>Note:</strong> Custom products require discussion about
+                materials, manufacturing feasibility, and upfront costs. Our
+                team will contact you after design approval.
               </p>
             </div>
 

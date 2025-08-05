@@ -7,7 +7,7 @@ const replicate = new Replicate({
 
 export async function POST(request: NextRequest) {
   try {
-    const { prompt, messages } = await request.json();
+    const { prompt } = await request.json();
 
     // Generate a simple design and then remove background
     console.log('Generating design with prompt:', prompt);

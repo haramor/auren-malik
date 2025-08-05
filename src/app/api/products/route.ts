@@ -190,7 +190,7 @@ export async function PUT(request: NextRequest) {
         // Filter updateData to only include valid Product fields
         const filteredUpdateData = Object.keys(updateData)
             .filter(key => validProductFields.includes(key))
-            .reduce((obj: any, key) => {
+            .reduce((obj: Record<string, unknown>, key) => {
                 obj[key] = updateData[key]
                 return obj
             }, {})
