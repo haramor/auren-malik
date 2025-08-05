@@ -1279,7 +1279,7 @@ export default function BrandBuilderFlow() {
 
   const handleInstagramModalClose = useCallback(() => {
     setShowInstagramModal(false);
-  }, []);
+  }, [handleStepProgression]);
 
   const handleStartNewConversation = useCallback(() => {
     clearConversation();
