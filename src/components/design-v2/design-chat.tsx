@@ -25,14 +25,21 @@ interface DesignChatProps {
 const INITIAL_MESSAGE: Message = {
   id: "1",
   role: "assistant",
-  content: "Hi! I can help you create design elements for your product. Tell me what you'd like - a logo, text in a specific style, graphics, or patterns. I'll generate them as transparent images you can place on your product.",
+  content:
+    "Hi! I can help you create design elements for your product. Tell me what you'd like - a logo, text in a specific style, graphics, or patterns. I'll generate them as transparent images you can place on your product.",
   timestamp: new Date(),
 };
 
-export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }: DesignChatProps) {
+export function DesignChat({
+  onDesignGenerated,
+  isGenerating,
+  setIsGenerating,
+}: DesignChatProps) {
   const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
-  const [currentDesignContext, setCurrentDesignContext] = useState<string | null>(null);
+  const [currentDesignContext, setCurrentDesignContext] = useState<
+    string | null
+  >(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -63,7 +70,7 @@ export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }:
         prompt: input,
         messages: [...messages, userMessage],
       };
-      
+
       // If currentDesignContext is set, this is a refinement regardless of the text
       if (currentDesignContext) {
         requestBody.prompt = `Based on the previous design, ${input}`;
@@ -79,20 +86,22 @@ export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }:
 
       if (response.ok) {
         const data = await response.json();
-        
+
         const assistantMessage: Message = {
           id: (Date.now() + 1).toString(),
           role: "assistant",
-          content: data.message || "Here's your design! You can use it as-is or ask me to refine it.",
+          content:
+            data.message ||
+            "Here's your design! You can use it as-is or ask me to refine it.",
           imageUrl: data.imageUrl,
           timestamp: new Date(),
           isRefinement: currentDesignContext !== null,
           parentMessageId: currentDesignContext ? userMessage.id : undefined,
           responseId: data.responseId, // Store the OpenAI response ID
         };
-        
+
         setMessages((prev) => [...prev, assistantMessage]);
-        
+
         // Clear context after use
         setCurrentDesignContext(null);
       } else {
@@ -103,7 +112,8 @@ export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }:
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: "Sorry, I couldn't generate that design. Please try again with a different description.",
+        content:
+          "Sorry, I couldn't generate that design. Please try again with a different description.",
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -116,7 +126,9 @@ export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }:
     <div className="flex flex-col h-full bg-white">
       <div className="p-4 border-b border-neutral-200">
         <h3 className="font-semibold">Design Assistant</h3>
-        <p className="text-sm text-neutral-600">Generate custom designs for your product</p>
+        <p className="text-sm text-neutral-600">
+          Generate custom designs for your product
+        </p>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
@@ -138,14 +150,15 @@ export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }:
                 <p className="text-sm">{message.content}</p>
                 {message.imageUrl && message.role === "assistant" && (
                   <div className="mt-3">
-                    <div 
+                    <div
                       className="relative rounded-lg overflow-hidden"
                       style={{
                         backgroundImage: `repeating-conic-gradient(#e5e7eb 0% 25%, white 0% 50%)`,
-                        backgroundPosition: '0 0, 10px 10px',
-                        backgroundSize: '20px 20px'
+                        backgroundPosition: "0 0, 10px 10px",
+                        backgroundSize: "20px 20px",
                       }}
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={message.imageUrl}
                         alt="Generated design"
@@ -158,11 +171,16 @@ export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }:
                         onClick={() => {
                           onDesignGenerated(message.imageUrl!);
                           // Update message to show it was used
-                          setMessages(prev => prev.map(msg => 
-                            msg.id === message.id 
-                              ? { ...msg, content: msg.content + " (Added to canvas)" }
-                              : msg
-                          ));
+                          setMessages((prev) =>
+                            prev.map((msg) =>
+                              msg.id === message.id
+                                ? {
+                                    ...msg,
+                                    content: msg.content + " (Added to canvas)",
+                                  }
+                                : msg
+                            )
+                          );
                         }}
                         className="gap-1"
                       >
@@ -219,7 +237,7 @@ export function DesignChat({ onDesignGenerated, isGenerating, setIsGenerating }:
             <Send className="h-4 w-4" />
           </Button>
         </div>
-        
+
         <div className="flex gap-2 mt-3 flex-wrap">
           <button
             onClick={() => setInput("Bold star design")}

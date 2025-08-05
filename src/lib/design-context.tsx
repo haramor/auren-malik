@@ -5,6 +5,7 @@ export interface ProductDesign {
   logoUrl: string;
   designPreferences: string;
   imageUrl: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   imageJson: any;
 }
 
@@ -24,7 +25,9 @@ interface DesignContextType {
   setProductImageUrl: (url: string) => void;
   isGenerating: boolean;
   setIsGenerating: (generating: boolean) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   imageJson: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setImageJson: (json: any) => void;
   modifications: DesignModification[];
   addModification: (mod: Omit<DesignModification, "id" | "timestamp">) => void;

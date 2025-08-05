@@ -289,6 +289,7 @@ export default function WhiteLabelEditorPage() {
     // Serialize overlay elements (excludes base product image)
     const canvasJSON = fabricRef.current.toJSON();
     const overlayElements = canvasJSON.objects.filter(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (obj: any) =>
         obj.selectable !== false ||
         obj.type !== "image" ||
@@ -586,6 +587,7 @@ export default function WhiteLabelEditorPage() {
                       </label>
                       <input
                         type="text"
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         value={(selectedObject as any).text || ""}
                         onChange={(e) =>
                           updateObjectProperty("text", e.target.value)
@@ -600,6 +602,7 @@ export default function WhiteLabelEditorPage() {
                       </label>
                       <input
                         type="number"
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         value={(selectedObject as any).fontSize || 30}
                         min="10"
                         max="200"
@@ -618,6 +621,7 @@ export default function WhiteLabelEditorPage() {
                         Font Family
                       </label>
                       <select
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         value={(selectedObject as any).fontFamily || "Arial"}
                         onChange={(e) =>
                           updateObjectProperty("fontFamily", e.target.value)
@@ -657,12 +661,14 @@ export default function WhiteLabelEditorPage() {
                           onClick={() =>
                             updateObjectProperty(
                               "fontWeight",
+                              // eslint-disable-next-line @typescript-eslint/no-explicit-any
                               (selectedObject as any).fontWeight === "bold"
                                 ? "normal"
                                 : "bold"
                             )
                           }
                           className={`px-3 py-1 border rounded ${
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             (selectedObject as any).fontWeight === "bold"
                               ? "bg-neutral-900 text-white"
                               : "bg-white"
@@ -674,12 +680,14 @@ export default function WhiteLabelEditorPage() {
                           onClick={() =>
                             updateObjectProperty(
                               "fontStyle",
+                              // eslint-disable-next-line @typescript-eslint/no-explicit-any
                               (selectedObject as any).fontStyle === "italic"
                                 ? "normal"
                                 : "italic"
                             )
                           }
                           className={`px-3 py-1 border rounded ${
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             (selectedObject as any).fontStyle === "italic"
                               ? "bg-neutral-900 text-white"
                               : "bg-white"
@@ -691,10 +699,12 @@ export default function WhiteLabelEditorPage() {
                           onClick={() =>
                             updateObjectProperty(
                               "underline",
+                              // eslint-disable-next-line @typescript-eslint/no-explicit-any
                               !(selectedObject as any).underline
                             )
                           }
                           className={`px-3 py-1 border rounded ${
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             (selectedObject as any).underline
                               ? "bg-neutral-900 text-white"
                               : "bg-white"

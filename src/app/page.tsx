@@ -1,5 +1,57 @@
+"use client";
+
 import SplashCursor from "@/components/landing-page/splash-cursor";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { CheckCircle, ArrowRight } from "lucide-react";
+import { useWaitlistCount } from "@/hooks/use-waitlist-count";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
+
 const Index = () => {
+  const [email, setEmail] = useState("");
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const { count: waitlistCount, incrementCount } = useWaitlistCount();
+
+  const handleWaitlistSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!email || !email.includes("@")) {
+      setError("Please enter a valid email address");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          timestamp: new Date().toISOString(),
+        }),
+      });
+
+      if (response.ok) {
+        setIsSubscribed(true);
+        incrementCount();
+        setEmail("");
+      } else {
+        throw new Error("Failed to join waitlist");
+      }
+    } catch (_error) {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background relative">
       <SplashCursor />
@@ -24,6 +76,57 @@ const Index = () => {
               BY INVITATION ONLY
             </p>
 
+            {/* Waitlist Count */}
+            <div className="text-sm font-light text-foreground">
+              <span className="text-muted-foreground">Join </span>
+              <span className="font-medium">
+                <AnimatedCounter value={waitlistCount} />
+              </span>
+              <span className="text-muted-foreground">
+                {" "}
+                others on the waitlist
+              </span>
+            </div>
+
+            {/* Waitlist Form */}
+            {!isSubscribed ? (
+              <form
+                onSubmit={handleWaitlistSignup}
+                className="max-w-sm mx-auto"
+              >
+                <div className="flex gap-2">
+                  <Input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 h-10 text-sm border-gray-300 bg-white/70 backdrop-blur-sm text-gray-600 placeholder:text-gray-500 focus:border-gray-400 focus:ring-gray-400/20 rounded-md font-light"
+                  />
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="h-10 px-4 bg-foreground hover:bg-foreground/90 rounded-md text-sm tracking-wide shadow-sm hover:shadow-md transition-all duration-200 text-background"
+                  >
+                    {isSubmitting ? (
+                      "Joining..."
+                    ) : (
+                      <ArrowRight className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
+                {error && (
+                  <p className="text-red-500 text-xs mt-2 text-left">{error}</p>
+                )}
+              </form>
+            ) : (
+              <div className="flex items-center justify-center p-3 bg-green-50 border border-green-200 rounded-md max-w-sm mx-auto">
+                <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
+                <span className="text-green-700 text-sm font-light">
+                  You're on the list! We'll be in touch soon.
+                </span>
+              </div>
+            )}
+
             <p className="text-sm font-light text-foreground">
               contact us at{" "}
               <a
@@ -42,4 +145,5 @@ const Index = () => {
     </div>
   );
 };
+
 export default Index;
