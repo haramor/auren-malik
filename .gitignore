@@ -45,3 +45,5 @@ next-env.d.ts
 waitlist-export.json
 
 /config/
+
+/scripts/csv-orders/
