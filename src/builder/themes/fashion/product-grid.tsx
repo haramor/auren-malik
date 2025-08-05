@@ -5,6 +5,33 @@ import Image from "next/image";
 import type { Product } from "@/lib/api";
 import { FashionProductGridSection } from "@/types/builder";
 import { useProducts } from "@/hooks/useProducts";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const FASHION_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Featured Collection' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Discover our latest fashion-forward pieces' },
+  
+  // Grid settings
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { value: 2, label: '2 Columns' },
+    { value: 3, label: '3 Columns' },
+    { value: 4, label: '4 Columns' }
+  ], group: 'Layout' },
+  { type: 'text', key: 'maxProducts', label: 'Max Products to Display', placeholder: '8', group: 'Layout' },
+  
+  // View All button
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'VIEW ALL', group: 'View All Button' },
+  { type: 'linkPicker', key: 'viewAllLink', label: 'View All Button Link', group: 'View All Button' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'Visibility', defaultValue: true },
+  
+  // Note: This component doesn't use selectedProducts or color customization
+];
 
 type DisplayProduct = Product & {
   id?: string;

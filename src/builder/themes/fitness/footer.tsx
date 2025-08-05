@@ -1,6 +1,22 @@
 "use client";
 
 import { FitnessFooterSection } from "@/types/builder";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const FITNESS_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Brand info
+  { type: 'text', key: 'logo.text', label: 'Logo Text', placeholder: 'FITLIFE' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Elevate your fitness journey. Gear up with FITLIFE.' },
+  
+  // Social Links
+  { type: 'navigation', key: 'socialLinks', label: 'Social Links', addButtonText: '+ Add Social Link' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showLogo', label: 'Show Logo', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSocial', label: 'Show Social Links', group: 'Visibility', defaultValue: true },
+];
 
 export default function FitnessFooter({
   logo = { text: "FITLIFE" },

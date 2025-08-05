@@ -7,6 +7,47 @@ import { useSecureCart } from "@/hooks/useSecureCart";
 import { useProducts, SimplifiedProduct } from "@/hooks/useProducts";
 import Image from 'next/image';
 import type { Product } from '@/lib/api';
+import { EditorField } from '@/builder/components/unified-editors/UnifiedSectionEditor';
+
+// Editor configuration - includes properties this component actually supports and uses
+export const DRINKS_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Section Title', placeholder: 'OUR FLAVORS' },
+  { type: 'text', key: 'description', label: 'Section Description', multiline: true, rows: 2, placeholder: 'Discover our premium collection of refreshing vodka sodas' },
+  
+  // Product selection
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Products to Display' },
+  { type: 'select', key: 'maxProducts', label: 'Maximum Products to Show', options: [
+    { value: 3, label: '3 Products' },
+    { value: 6, label: '6 Products' },
+    { value: 9, label: '9 Products' },
+    { value: 12, label: '12 Products' }
+  ]},
+  
+  // Layout
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { value: 1, label: '1 Column' },
+    { value: 2, label: '2 Columns' },
+    { value: 3, label: '3 Columns' },
+    { value: 4, label: '4 Columns' },
+    { value: 5, label: '5 Columns' },
+    { value: 6, label: '6 Columns' }
+  ]},
+  
+  // View All Button
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'VIEW ALL FLAVORS' },
+  { type: 'linkPicker', key: 'viewAllLink', label: 'View All Button Link' },
+  
+  // Empty state
+  { type: 'text', key: 'emptyStateMessage', label: 'No Products Message', placeholder: 'No flavors available' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showTitle', label: 'Show Section Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Section Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'Visibility', defaultValue: true },
+  
+  // Note: Colors are hardcoded (#e3ecf1 background, #003865 titles, #15803d buttons) - no color customization available
+];
 
 // Union type for products that can come from different sources
 type DisplayProduct = Product | SimplifiedProduct;

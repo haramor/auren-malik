@@ -3,6 +3,37 @@
 import { TaviEcommerceHeroSection } from "@/types/builder";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const TAVI_ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Summer Staples' },
+  { type: 'text', key: 'subtitle', label: 'Subtitle', placeholder: 'Effortless elegance for every occasion' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Discover our curated collection of feminine pieces that blend comfort with sophisticated style.' },
+  
+  // Badge
+  { type: 'checkbox', key: 'showBadge', label: 'Show Badge', group: 'Badge', defaultValue: false },
+  { type: 'text', key: 'badge.text', label: 'Badge Text', placeholder: 'New Collection', group: 'Badge' },
+  
+  // Primary Button
+  { type: 'text', key: 'primaryButton.text', label: 'Primary Button Text', placeholder: 'Shop Now', group: 'Primary Button' },
+  { type: 'linkPicker', key: 'primaryButton.href', label: 'Primary Button Link', group: 'Primary Button' },
+  
+  // Secondary Button
+  { type: 'text', key: 'secondaryButton.text', label: 'Secondary Button Text', placeholder: 'View Lookbook', group: 'Secondary Button' },
+  { type: 'linkPicker', key: 'secondaryButton.href', label: 'Secondary Button Link', group: 'Secondary Button' },
+  
+  // Layout
+  { type: 'select', key: 'layout', label: 'Layout', options: [
+    { label: 'Centered', value: 'centered' },
+    { label: 'Split (Text + Image)', value: 'split' }
+  ], group: 'Layout', defaultValue: 'centered' },
+  
+  // Colors - these actually work as the component uses backgroundColor and textColor props
+  { type: 'color', key: 'backgroundColor', label: 'Background Color', group: 'Colors' },
+  { type: 'color', key: 'textColor', label: 'Text Color', group: 'Colors' },
+];
 
 export default function TaviEcommerceHero({
   title = "Summer Staples",

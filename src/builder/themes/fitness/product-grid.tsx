@@ -6,6 +6,50 @@ import Link from "next/link";
 import { FitnessProductGridSection } from "@/types/builder";
 import { useProducts } from "@/hooks/useProducts";
 import type { Product } from "@/lib/api";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const FITNESS_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Featured Fitness Gear' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Top picks for your workout journey.' },
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Products for Grid' },
+  
+  // Grid settings
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { value: 1, label: '1 Column' },
+    { value: 2, label: '2 Columns' },
+    { value: 3, label: '3 Columns' },
+    { value: 4, label: '4 Columns' },
+    { value: 5, label: '5 Columns' },
+    { value: 6, label: '6 Columns' }
+  ], group: 'Layout', defaultValue: 4 },
+  { type: 'select', key: 'maxProducts', label: 'Max Products', options: [
+    { value: 4, label: '4 Products' },
+    { value: 8, label: '8 Products' },
+    { value: 12, label: '12 Products' },
+    { value: 16, label: '16 Products' }
+  ], group: 'Layout', defaultValue: 8 },
+  
+  // View All Button
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'VIEW ALL', group: 'View All Button' },
+  { type: 'linkPicker', key: 'viewAllLink', label: 'View All Link', group: 'View All Button' },
+  
+  // Colors - only primaryColor works for button styling, background uses hardcoded gradient
+  { type: 'color', key: 'primaryColor', label: 'Button Color', group: 'Colors' },
+  
+  // Product Display Options
+  { type: 'checkbox', key: 'showCategory', label: 'Show Product Categories', group: 'Product Display', defaultValue: true },
+  { type: 'checkbox', key: 'showFeaturedOnly', label: 'Show Featured Products Only', group: 'Product Display' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'Visibility', defaultValue: true },
+  
+  // Empty State
+  { type: 'text', key: 'emptyStateMessage', label: 'Empty State Message', placeholder: 'No products available yet.', group: 'Empty State' },
+];
 
 // Local extension of Product to include converted-field aliases used in the grid code
 type DisplayProduct = Product & {

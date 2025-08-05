@@ -3,6 +3,53 @@
 import { PerformanceEcommerceHeroSection } from "@/types/builder";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import Link from "next/link";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const PERFORMANCE_ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'badge.text', label: 'Badge Text', placeholder: 'NEW COLLECTION' },
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'UNLOCK YOUR POTENTIAL' },
+  { type: 'text', key: 'subtitle', label: 'Subtitle', placeholder: 'Performance Apparel' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Elevate your training with premium athletic wear designed for peak performance.' },
+  { type: 'image', key: 'heroImage.src', label: 'Hero Image' },
+  
+  // Primary Button
+  { type: 'text', key: 'primaryButton.text', label: 'Primary Button Text', placeholder: 'SHOP NOW', group: 'Primary Button' },
+  { type: 'linkPicker', key: 'primaryButton.href', label: 'Primary Button Link', group: 'Primary Button' },
+  
+  // Secondary Button
+  { type: 'text', key: 'secondaryButton.text', label: 'Secondary Button Text', placeholder: 'EXPLORE', group: 'Secondary Button' },
+  { type: 'linkPicker', key: 'secondaryButton.href', label: 'Secondary Button Link', group: 'Secondary Button' },
+  { type: 'color', key: 'secondaryButton.backgroundColor', label: 'Secondary Button Background', group: 'Secondary Button' },
+  { type: 'color', key: 'secondaryButton.textColor', label: 'Secondary Button Text Color', group: 'Secondary Button' },
+  { type: 'color', key: 'secondaryButton.borderColor', label: 'Secondary Button Border Color', group: 'Secondary Button' },
+  
+  // Layout
+  { type: 'select', key: 'layout', label: 'Layout', options: [
+    { value: 'centered', label: 'Centered' },
+    { value: 'split', label: 'Split' }
+  ], group: 'Layout' },
+  
+  // Colors
+  { type: 'color', key: 'backgroundColor', label: 'Background Color', group: 'Colors' },
+  { type: 'color', key: 'textColor', label: 'Text Color', group: 'Colors' },
+  { type: 'color', key: 'titleColor', label: 'Title Color', group: 'Colors' },
+  { type: 'color', key: 'subtitleColor', label: 'Subtitle Color', group: 'Colors' },
+  { type: 'color', key: 'descriptionColor', label: 'Description Color', group: 'Colors' },
+  { type: 'color', key: 'badge.color', label: 'Badge Color', group: 'Colors' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showBadge', label: 'Show Badge', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSubtitle', label: 'Show Subtitle', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showPrimaryButton', label: 'Show Primary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSecondaryButton', label: 'Show Secondary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showImage', label: 'Show Hero Image', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showGlowEffects', label: 'Show Glow Effects', group: 'Effects', defaultValue: false },
+];
 
 export default function PerformanceEcommerceHero({
   title = "UNLOCK YOUR POTENTIAL",
@@ -19,10 +66,17 @@ export default function PerformanceEcommerceHero({
   secondaryButton = {
     text: "EXPLORE",
     href: "/collections",
+    variant: "outline",
+    backgroundColor: "transparent",
+    textColor: "#FFFFFF",
+    borderColor: "#FFFFFF",
   },
   layout = "split",
   backgroundColor = "#000000",
   textColor = "#FFFFFF",
+  titleColor = "#FFFFFF",
+  subtitleColor = "#D1D5DB",
+  descriptionColor = "#D1D5DB",
   showBadge = true,
   showTitle = true,
   showSubtitle = true,
@@ -30,6 +84,7 @@ export default function PerformanceEcommerceHero({
   showPrimaryButton = true,
   showSecondaryButton = true,
   showImage = true,
+  showGlowEffects = false,
   heroImage,
   className = "",
 }: PerformanceEcommerceHeroSection & {
@@ -40,6 +95,10 @@ export default function PerformanceEcommerceHero({
   showPrimaryButton?: boolean;
   showSecondaryButton?: boolean;
   showImage?: boolean;
+  showGlowEffects?: boolean;
+  titleColor?: string;
+  subtitleColor?: string;
+  descriptionColor?: string;
   className?: string;
 }) {
   return (
@@ -57,6 +116,18 @@ export default function PerformanceEcommerceHero({
         ></div>
       </div>
 
+      {/* Glow Effects */}
+      {showGlowEffects && (
+        <>
+          {/* Main glow orb */}
+          <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-gradient-to-r from-blue-500/20 via-purple-500/10 to-transparent rounded-full blur-3xl animate-pulse"></div>
+          {/* Secondary glow */}
+          <div className="absolute bottom-1/4 left-1/4 w-64 h-64 bg-gradient-to-br from-pink-500/15 via-orange-500/10 to-transparent rounded-full blur-2xl animate-pulse"></div>
+          {/* Accent glow */}
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-gradient-to-t from-cyan-400/20 to-transparent rounded-full blur-xl animate-bounce"></div>
+        </>
+      )}
+
       <div className="max-w-7xl mx-auto relative z-10">
         {layout === "split" ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -65,7 +136,14 @@ export default function PerformanceEcommerceHero({
               {/* Badge */}
               {badge && showBadge && (
                 <div className="inline-block">
-                  <span className="px-4 py-2 text-xs font-bold tracking-wider uppercase border border-white/30 rounded-full">
+                  <span 
+                    className="px-4 py-2 text-xs font-bold tracking-wider uppercase border rounded-full"
+                    style={{
+                      backgroundColor: badge.color || "#FFFFFF",
+                      color: badge.textColor || "#000000",
+                      borderColor: badge.textColor || "#000000"
+                    }}
+                  >
                     {badge.text}
                   </span>
                 </div>
@@ -75,12 +153,18 @@ export default function PerformanceEcommerceHero({
               {(showTitle || showSubtitle) && (
                 <div className="space-y-4">
                   {showTitle && (
-                    <h1 className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none">
+                    <h1 
+                      className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none"
+                      style={{ color: titleColor || "#FFFFFF" }}
+                    >
                       {title}
                     </h1>
                   )}
                   {showSubtitle && (
-                    <h2 className="text-xl lg:text-2xl font-medium text-gray-300 uppercase tracking-wide">
+                    <h2 
+                      className="text-xl lg:text-2xl font-medium uppercase tracking-wide"
+                      style={{ color: subtitleColor || "#D1D5DB" }}
+                    >
                       {subtitle}
                     </h2>
                   )}
@@ -89,7 +173,10 @@ export default function PerformanceEcommerceHero({
 
               {/* Description */}
               {showDescription && (
-                <p className="text-lg text-gray-300 max-w-md leading-relaxed">
+                <p 
+                  className="text-lg max-w-md leading-relaxed"
+                  style={{ color: descriptionColor || "#D1D5DB" }}
+                >
                   {description}
                 </p>
               )}
@@ -100,18 +187,39 @@ export default function PerformanceEcommerceHero({
                   {showPrimaryButton && (
                     <Button
                       asChild
-                      className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                      variant={primaryButton.variant || "default"}
+                      className="font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                      style={{
+                        backgroundColor: primaryButton.backgroundColor,
+                        color: primaryButton.textColor,
+                        borderColor: primaryButton.borderColor
+                      }}
                     >
-                      <a href={primaryButton.href}>{primaryButton.text}</a>
+                      <Link href={primaryButton.href || "#"}>{primaryButton.text}</Link>
                     </Button>
                   )}
                   {showSecondaryButton && (
                     <Button
                       asChild
-                      variant="outline"
-                      className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                      variant={secondaryButton.variant || "outline"}
+                      className="font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                      style={{
+                        backgroundColor: secondaryButton.backgroundColor || "transparent",
+                        color: secondaryButton.textColor || "#FFFFFF",
+                        borderColor: secondaryButton.borderColor || "#FFFFFF",
+                        // Force override component styles
+                        '--button-color': secondaryButton.textColor || "#FFFFFF"
+                      } as React.CSSProperties}
                     >
-                      <a href={secondaryButton.href}>{secondaryButton.text}</a>
+                      <Link 
+                        href={secondaryButton.href || "#"}
+                        style={{ 
+                          color: secondaryButton.textColor || "#FFFFFF",
+                          textDecoration: 'none'
+                        }}
+                      >
+                        {secondaryButton.text}
+                      </Link>
                     </Button>
                   )}
                 </div>
@@ -130,6 +238,8 @@ export default function PerformanceEcommerceHero({
                           : heroImage.src
                       }
                       alt="Hero"
+                      width={500}
+                      height={500}
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -155,7 +265,14 @@ export default function PerformanceEcommerceHero({
             {/* Badge */}
             {badge && showBadge && (
               <div className="inline-block">
-                <span className="px-4 py-2 text-xs font-bold tracking-wider uppercase border border-white/30 rounded-full">
+                <span 
+                  className="px-4 py-2 text-xs font-bold tracking-wider uppercase border rounded-full"
+                  style={{
+                    backgroundColor: badge.color || "#FFFFFF",
+                    color: badge.textColor || "#000000",
+                    borderColor: badge.textColor || "#000000"
+                  }}
+                >
                   {badge.text}
                 </span>
               </div>
@@ -165,12 +282,18 @@ export default function PerformanceEcommerceHero({
             {(showTitle || showSubtitle) && (
               <div className="space-y-4">
                 {showTitle && (
-                  <h1 className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none">
+                  <h1 
+                    className="text-5xl lg:text-7xl font-black uppercase tracking-tight leading-none"
+                    style={{ color: titleColor || "#FFFFFF" }}
+                  >
                     {title}
                   </h1>
                 )}
                 {showSubtitle && (
-                  <h2 className="text-xl lg:text-2xl font-medium text-gray-300 uppercase tracking-wide">
+                  <h2 
+                    className="text-xl lg:text-2xl font-medium uppercase tracking-wide"
+                    style={{ color: subtitleColor || "#D1D5DB" }}
+                  >
                     {subtitle}
                   </h2>
                 )}
@@ -179,7 +302,10 @@ export default function PerformanceEcommerceHero({
 
             {/* Description */}
             {showDescription && (
-              <p className="text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
+              <p 
+                className="text-lg max-w-2xl mx-auto leading-relaxed"
+                style={{ color: descriptionColor || "#D1D5DB" }}
+              >
                 {description}
               </p>
             )}
@@ -190,18 +316,39 @@ export default function PerformanceEcommerceHero({
                 {showPrimaryButton && (
                   <Button
                     asChild
-                    className="bg-white text-black hover:bg-gray-200 font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                    variant={primaryButton.variant || "default"}
+                    className="font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                    style={{
+                      backgroundColor: primaryButton.backgroundColor,
+                      color: primaryButton.textColor,
+                      borderColor: primaryButton.borderColor
+                    }}
                   >
-                    <a href={primaryButton.href}>{primaryButton.text}</a>
+                    <Link href={primaryButton.href || "#"}>{primaryButton.text}</Link>
                   </Button>
                 )}
                 {showSecondaryButton && (
                   <Button
                     asChild
-                    variant="outline"
-                    className="border-white text-white bg-transparent hover:bg-white hover:text-black font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                    variant={secondaryButton.variant || "outline"}
+                    className="font-bold py-6 px-8 text-lg uppercase tracking-wide"
+                    style={{
+                      backgroundColor: secondaryButton.backgroundColor || "transparent",
+                      color: secondaryButton.textColor || "#FFFFFF",
+                      borderColor: secondaryButton.borderColor || "#FFFFFF",
+                      // Force override component styles
+                      '--button-color': secondaryButton.textColor || "#FFFFFF"
+                    } as React.CSSProperties}
                   >
-                    <a href={secondaryButton.href}>{secondaryButton.text}</a>
+                    <Link 
+                      href={secondaryButton.href || "#"}
+                      style={{ 
+                        color: secondaryButton.textColor || "#FFFFFF",
+                        textDecoration: 'none'
+                      }}
+                    >
+                      {secondaryButton.text}
+                    </Link>
                   </Button>
                 )}
               </div>

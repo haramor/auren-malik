@@ -2,6 +2,22 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const ECOMMERCE_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Logo and branding
+  { type: 'image', key: 'logo', label: 'Logo Image', showAltText: true },
+  { type: 'text', key: 'description', label: 'Footer Description', multiline: true, rows: 2, placeholder: 'Store powered by Auren.' },
+  
+  // Link sections
+  { type: 'navigation', key: 'socialLinks', label: 'Social Media Links', addButtonText: '+ Add Social Link' },
+  { type: 'navigation', key: 'companyLinks', label: 'Company Links', addButtonText: '+ Add Company Link' },
+  { type: 'navigation', key: 'supportLinks', label: 'Support Links', addButtonText: '+ Add Support Link' },
+  { type: 'navigation', key: 'legalLinks', label: 'Legal Links', addButtonText: '+ Add Legal Link' },
+  
+  // Note: Uses system colors and standard styling - no color customization available
+];
 
 export interface FooterProps {
   logo?: {

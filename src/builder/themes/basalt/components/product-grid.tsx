@@ -1,5 +1,33 @@
 import BasaltProductCard from "./product-card";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
 import { BasaltProductGridProps } from "../types";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const BASALT_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Product selection
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Products to Display' },
+  { type: 'select', key: 'maxProducts', label: 'Maximum Products to Show', options: [
+    { value: 3, label: '3 Products' },
+    { value: 6, label: '6 Products' },
+    { value: 9, label: '9 Products' },
+    { value: 12, label: '12 Products' }
+  ]},
+  
+  // Layout
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { value: 1, label: '1 Column' },
+    { value: 2, label: '2 Columns' },
+    { value: 3, label: '3 Columns' },
+    { value: 4, label: '4 Columns' },
+    { value: 5, label: '5 Columns' },
+    { value: 6, label: '6 Columns' }
+  ]},
+  
+  // Category filtering
+  { type: 'text', key: 'selectedCategory', label: 'Filter by Category', placeholder: 'all' },
+  
+  // Note: Uses minimal styling - no color customization available
+];
 
 const BasaltProductGrid = ({
   products = [],

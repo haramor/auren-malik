@@ -7,6 +7,24 @@ import { Button } from "@/components/ui/button";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { SearchComponent } from "@/components/ui/search";
 import { useSecureCart } from "@/hooks/useSecureCart";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const ECOMMERCE_HEADER_EDITOR_CONFIG: EditorField[] = [
+  // Logo
+  { type: 'image', key: 'logo', label: 'Logo Image', showAltText: true },
+  
+  // Navigation
+  { type: 'navigation', key: 'categories', label: 'Category Navigation', addButtonText: '+ Add Category' },
+  { type: 'navigation', key: 'externalLinks', label: 'External Links', addButtonText: '+ Add Link' },
+  
+  // Features
+  { type: 'checkbox', key: 'showSearch', label: 'Show Search', group: 'Features', defaultValue: true },
+  { type: 'checkbox', key: 'showCart', label: 'Show Cart', group: 'Features', defaultValue: true },
+  { type: 'checkbox', key: 'isSticky', label: 'Sticky Header', group: 'Features', defaultValue: true },
+  
+  // Note: This component uses system colors and standard styling - no color customization available
+];
 
 export interface HeaderProps {
   logo?: {

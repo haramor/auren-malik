@@ -4,7 +4,33 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import Image from "next/image";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
 import { BasaltFooterProps } from "./types";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const BASALT_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Brand
+  { type: 'text', key: 'logo.text', label: 'Brand Text', placeholder: '@BASALT' },
+  { type: 'image', key: 'logo.image', label: 'Logo Image', showAltText: true },
+  
+  // Newsletter
+  { type: 'checkbox', key: 'showNewsletter', label: 'Show Newsletter Signup', group: 'Newsletter', defaultValue: true },
+  { type: 'text', key: 'newsletter.title', label: 'Newsletter Title', placeholder: 'Subscribe to our newsletter', group: 'Newsletter' },
+  { type: 'text', key: 'newsletter.placeholder', label: 'Email Placeholder', placeholder: 'Your email', group: 'Newsletter' },
+  { type: 'text', key: 'newsletter.buttonText', label: 'Button Text', placeholder: 'Join', group: 'Newsletter' },
+  
+  // Links
+  { type: 'checkbox', key: 'showNavigation', label: 'Show Navigation Links', group: 'Links', defaultValue: true },
+  { type: 'navigation', key: 'navigation', label: 'Navigation Links', addButtonText: '+ Add Navigation Link', group: 'Links' },
+  { type: 'checkbox', key: 'showSupport', label: 'Show Support Links', group: 'Links', defaultValue: true },
+  { type: 'navigation', key: 'support', label: 'Support Links', addButtonText: '+ Add Support Link', group: 'Links' },
+  
+  // Footer info
+  { type: 'text', key: 'location', label: 'Location/Time', placeholder: 'LOS ANGELES / 11:58:14' },
+  { type: 'text', key: 'copyright', label: 'Copyright Text', placeholder: 'BY FLIGHT SUPPLY ©2023 BASALT LLC' },
+  
+  // Note: Uses standard styling - no color customization available
+];
 
 export default function BasaltFooter({
   logo,

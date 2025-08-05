@@ -2,6 +2,10 @@
 
 import Footer from '../footer';
 import { FooterSection } from '@/types/builder';
+import { ECOMMERCE_FOOTER_EDITOR_CONFIG } from '../footer';
+
+// Re-export the configuration for the unified editor
+export { ECOMMERCE_FOOTER_EDITOR_CONFIG };
 
 interface FooterSectionProps {
   section: FooterSection;

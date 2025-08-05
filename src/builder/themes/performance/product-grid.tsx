@@ -6,6 +6,35 @@ import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
 import OptimizedImage from "@/components/OptimizedImage";
 import type { Product } from "@/lib/api";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const PERFORMANCE_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'FEATURED PRODUCTS' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Discover our latest high-performance athletic wear' },
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Products for Grid' },
+  
+  // Grid settings
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { value: 2, label: '2 Columns' },
+    { value: 3, label: '3 Columns' },
+    { value: 4, label: '4 Columns' }
+  ], group: 'Layout' },
+  
+  // View All button
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'VIEW ALL', group: 'View All Button' },
+  { type: 'linkPicker', key: 'viewAllLink', label: 'View All Button Link', group: 'View All Button' },
+  
+  // Other settings
+  { type: 'text', key: 'emptyStateMessage', label: 'Empty State Message', placeholder: 'No products available yet.' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showCategory', label: 'Show Product Categories', group: 'Visibility', defaultValue: true },
+];
 
 // Union type for products that can come from different sources
 type DisplayProduct = Product | SimplifiedProduct;

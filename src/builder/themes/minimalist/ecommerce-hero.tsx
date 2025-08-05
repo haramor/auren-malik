@@ -1,6 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const MINIMALIST_ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Navigation
+  { type: 'navigation', key: 'navigation', label: 'Category Navigation', addButtonText: '+ Add Category' },
+  
+  // Background color (this actually works)
+  { type: 'color', key: 'backgroundColor', label: 'Background Color', group: 'Colors', placeholder: '#FFFFFF' },
+  
+  // Note: Text colors are hardcoded gray shades, no other color customization available
+];
 
 interface MinimalistEcommerceHeroProps {
   navigation?: Array<{

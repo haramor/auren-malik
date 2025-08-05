@@ -2,6 +2,34 @@ import React from "react";
 import { DrinksFooterSection } from "@/types/builder";
 import { Instagram, Twitter, Facebook, Youtube } from "lucide-react";
 import Image from "next/image";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const DRINKS_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Brand info
+  { type: 'text', key: 'logo.text', label: 'Brand Name', placeholder: 'COMPANY' },
+  { type: 'image', key: 'logo.image', label: 'Logo Image' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Experience the perfect blend of premium ingredients and exceptional taste in every cup.' },
+  
+  // Links
+  { type: 'navigation', key: 'socialLinks', label: 'Social Media Links (with icons)', addButtonText: '+ Add Social Link' },
+  { type: 'navigation', key: 'legalLinks', label: 'Legal Links (Privacy, Terms, etc.)', addButtonText: '+ Add Legal Link' },
+  { type: 'text', key: 'copyright', label: 'Copyright Text', placeholder: '© 2024 Company. All rights reserved. Drink responsibly.' },
+  
+  // Newsletter
+  { type: 'checkbox', key: 'showNewsletter', label: 'Show Newsletter Signup', group: 'Newsletter', defaultValue: false },
+  { type: 'text', key: 'newsletter.title', label: 'Newsletter Title', placeholder: 'Stay Updated', group: 'Newsletter' },
+  { type: 'text', key: 'newsletter.description', label: 'Newsletter Description', placeholder: 'Get the latest updates on new products and exclusive offers.', group: 'Newsletter' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showLogoText', label: 'Show Logo Text', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSocialLinks', label: 'Show Social Links', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showLegalLinks', label: 'Show Legal Links', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showCopyright', label: 'Show Copyright', group: 'Visibility', defaultValue: true },
+  
+  // Note: Colors are hardcoded (white background, black text, gray accents) - no color customization available
+];
 
 export default function DrinksFooter({
   logo = { text: "COMPANY" },
@@ -17,13 +45,18 @@ export default function DrinksFooter({
     { name: "Terms of Service", href: "/terms" },
     { name: "Cookie Policy", href: "/cookies" },
   ],
+  newsletter = {
+    title: "Stay Updated",
+    description: "Get the latest updates on new products and exclusive offers."
+  },
   copyright = "© 2024 Company. All rights reserved. Drink responsibly.",
   showLogoText = true,
   showDescription = true,
   showSocialLinks = true,
   showLegalLinks = true,
   showCopyright = true,
-}: DrinksFooterSection) {
+  showNewsletter = false,
+}: DrinksFooterSection & { showNewsletter?: boolean }) {
   const getSocialIcon = (iconName: string) => {
     switch (iconName.toLowerCase()) {
       case "instagram":
@@ -42,7 +75,7 @@ export default function DrinksFooter({
   return (
     <footer className="bg-white text-black relative overflow-hidden border-t border-gray-100 rounded-t-2xl">
       <div className="container mx-auto px-6 py-16 relative z-10">
-        <div className="grid md:grid-cols-1 gap-8 mb-12">
+        <div className={`grid ${showNewsletter ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-8 mb-12`}>
           {/* Brand Section */}
           <div className="space-y-6 text-center md:text-left">
             <div className="flex items-center space-x-4">
@@ -97,6 +130,40 @@ export default function DrinksFooter({
               </div>
             )}
           </div>
+
+          {/* Newsletter Signup */}
+          {showNewsletter && newsletter && (
+            <div className="space-y-6 text-center md:text-left">
+              <h4
+                className="text-xl font-semibold"
+                style={{ fontFamily: "Georgia, serif" }}
+              >
+                {newsletter.title}
+              </h4>
+              {newsletter.description && (
+                <p
+                  className="text-gray-600 text-base leading-relaxed"
+                  style={{ fontFamily: "Georgia, serif" }}
+                >
+                  {newsletter.description}
+                </p>
+              )}
+              <div className="flex flex-col gap-3 max-w-md">
+                <input
+                  type="email"
+                  placeholder="Enter your email address"
+                  className="bg-gray-50 border border-gray-200 text-black px-4 py-3 rounded focus:outline-none focus:border-gray-400 transition-colors"
+                  style={{ fontFamily: "Georgia, serif" }}
+                />
+                <button
+                  className="bg-black text-white hover:bg-gray-800 font-medium py-3 px-6 rounded transition-colors"
+                  style={{ fontFamily: "Georgia, serif" }}
+                >
+                  Subscribe
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Bottom Bar */}

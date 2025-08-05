@@ -2,8 +2,26 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
 
 import { BasaltEcommerceHeroProps } from "./types";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const BASALT_ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Discover Our Collection' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Explore our curated selection of premium products designed for modern living.' },
+  
+  // Media
+  { type: 'image', key: 'imageSrc', label: 'Background Image', showAltText: false },
+  { type: 'text', key: 'videoSrc', label: 'Background Video URL (optional)', placeholder: 'https://example.com/video.mp4' },
+  
+  // Button
+  { type: 'text', key: 'buttonText', label: 'Button Text', placeholder: 'Shop Now' },
+  { type: 'linkPicker', key: 'buttonHref', label: 'Button Link' },
+  
+  // Note: Uses fixed styling with overlay - no color customization available
+];
 
 const BasaltEcommerceHero = ({
   videoSrc,

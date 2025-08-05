@@ -11,6 +11,50 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const FASHION_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Brand info
+  { type: 'image', key: 'logo.src', label: 'Logo Image' },
+  { type: 'text', key: 'companyName', label: 'Company Name', placeholder: 'Fashion Brand' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Fashion forward. Style conscious. Always ahead.' },
+  
+  // Contact info
+  { type: 'text', key: 'email', label: 'Email Address', placeholder: 'contact@fashionbrand.com', group: 'Contact Info' },
+  { type: 'text', key: 'phone', label: 'Phone Number', placeholder: '+1 (555) 123-4567', group: 'Contact Info' },
+  { type: 'text', key: 'location', label: 'Location', placeholder: 'New York, NY', group: 'Contact Info' },
+  
+  // Social media handles
+  { type: 'text', key: 'instagramHandle', label: 'Instagram Handle', placeholder: '@fashionbrand', group: 'Social Media' },
+  { type: 'text', key: 'twitterHandle', label: 'Twitter Handle', placeholder: '@fashionbrand', group: 'Social Media' },
+  { type: 'text', key: 'facebookHandle', label: 'Facebook Handle', placeholder: 'fashionbrand', group: 'Social Media' },
+  
+  // Legal links
+  { type: 'text', key: 'privacyText', label: 'Privacy Policy Text', placeholder: 'Privacy Policy', group: 'Legal Links' },
+  { type: 'linkPicker', key: 'privacyLink', label: 'Privacy Policy Link', group: 'Legal Links' },
+  { type: 'text', key: 'termsText', label: 'Terms Text', placeholder: 'Terms of Service', group: 'Legal Links' },
+  { type: 'linkPicker', key: 'termsLink', label: 'Terms Link', group: 'Legal Links' },
+  { type: 'text', key: 'refundText', label: 'Refund Text', placeholder: 'Refund Policy', group: 'Legal Links' },
+  { type: 'linkPicker', key: 'refundLink', label: 'Refund Link', group: 'Legal Links' },
+  
+  // Section labels
+  { type: 'text', key: 'getInTouchTitle', label: 'Get In Touch Title', placeholder: 'GET IN TOUCH', group: 'Labels' },
+  { type: 'text', key: 'emailLabel', label: 'Email Label', placeholder: 'Email us', group: 'Labels' },
+  { type: 'text', key: 'phoneLabel', label: 'Phone Label', placeholder: 'Call us', group: 'Labels' },
+  { type: 'text', key: 'locationLabel', label: 'Location Label', placeholder: 'Visit us', group: 'Labels' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showInstagram', label: 'Show Instagram', group: 'Social Media Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showTwitter', label: 'Show Twitter', group: 'Social Media Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showFacebook', label: 'Show Facebook', group: 'Social Media Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showEmail', label: 'Show Email', group: 'Contact Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showPhone', label: 'Show Phone', group: 'Contact Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showLocation', label: 'Show Location', group: 'Contact Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showGetInTouch', label: 'Show Get In Touch Section', group: 'Section Visibility', defaultValue: true },
+  
+  // Note: No color editors because this component uses hardcoded styles
+];
 
 export default function FashionFooter({
   logo = { src: "", alt: "Logo" },
