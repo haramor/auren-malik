@@ -1,7 +1,10 @@
 "use client";
 
 import { EcommerceHeroSection } from "@/types/builder";
-import EcommerceHero from "./ecommerce-hero";
+import EcommerceHero, { ECOMMERCE_HERO_EDITOR_CONFIG } from "./ecommerce-hero";
+
+// Re-export the configuration for the unified editor
+export { ECOMMERCE_HERO_EDITOR_CONFIG };
 
 interface EcommerceHeroSectionProps extends EcommerceHeroSection {
   isPreview?: boolean;

@@ -2,6 +2,23 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const MINIMALIST_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Brand
+  { type: 'text', key: 'logo.text', label: 'Brand Name', placeholder: 'Minimalist' },
+  { type: 'image', key: 'logo.image', label: 'Logo Image' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Clean design meets modern functionality.' },
+  
+  // Links
+  { type: 'navigation', key: 'socialLinks', label: 'Social Media Links' },
+  { type: 'navigation', key: 'companyLinks', label: 'Company Links' },
+  { type: 'navigation', key: 'supportLinks', label: 'Support Links' },
+  { type: 'navigation', key: 'legalLinks', label: 'Legal Links (Privacy, Terms, etc.)' },
+  
+  // Note: No color editors because this component uses hardcoded gray/white styles
+];
 
 interface MinimalistFooterProps {
   logo?: {

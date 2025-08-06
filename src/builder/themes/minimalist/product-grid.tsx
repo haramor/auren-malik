@@ -5,6 +5,48 @@ import Image from "next/image";
 import type { Product } from "@/lib/api";
 import { MinimalistProductGridSection } from "@/types/builder";
 import { useProducts } from "@/hooks/useProducts";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const MINIMALIST_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Section Title', placeholder: 'Featured Products' },
+  { type: 'text', key: 'description', label: 'Section Description', placeholder: 'Discover our curated selection' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Display', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Display', defaultValue: true },
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'Display', defaultValue: true },
+  { type: 'checkbox', key: 'showCategory', label: 'Show Product Categories', group: 'Display', defaultValue: false },
+  
+  // View All Button
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'View All' },
+  { type: 'text', key: 'viewAllLink', label: 'View All Button Link', placeholder: '/products' },
+  
+  // Layout
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', group: 'Layout', options: [
+    { label: '1 Column', value: 1 },
+    { label: '2 Columns', value: 2 },
+    { label: '3 Columns', value: 3 },
+    { label: '4 Columns', value: 4 },
+    { label: '5 Columns', value: 5 },
+    { label: '6 Columns', value: 6 }
+  ], defaultValue: 4 },
+  { type: 'select', key: 'maxProducts', label: 'Maximum Products to Show', options: [
+    { value: 4, label: '4 Products' },
+    { value: 8, label: '8 Products' },
+    { value: 12, label: '12 Products' },
+    { value: 16, label: '16 Products' }
+  ], group: 'Layout', defaultValue: 8 },
+  
+  // Product Selection
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Specific Products (leave empty to show latest products)' },
+  
+  // Empty State
+  { type: 'text', key: 'emptyStateMessage', label: 'Empty State Message', placeholder: 'No products available yet.' },
+  
+  // Note: No color editors because this component uses hardcoded gray/white styles
+];
 
 type DisplayProduct = Product & {
   id?: string;

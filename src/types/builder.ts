@@ -740,6 +740,7 @@ export interface PerformanceEcommerceHeroSection extends BaseSection {
         text: string
         variant?: "default" | "secondary" | "destructive" | "outline"
         color?: string
+        textColor?: string
     }
     title: string
     subtitle?: string
@@ -748,11 +749,17 @@ export interface PerformanceEcommerceHeroSection extends BaseSection {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     secondaryButton?: {
         text: string
         href: string
         variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
+        backgroundColor?: string
+        textColor?: string
+        borderColor?: string
     }
     heroImage?: {
         src: string

@@ -2,6 +2,41 @@
 
 import { FitnessEcommerceHeroSection } from "@/types/builder";
 import Image from "next/image";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const FITNESS_ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'badge.text', label: 'Badge Text', placeholder: 'NEW' },
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Unleash Your Potential' },
+  { type: 'text', key: 'subtitle', label: 'Subtitle', placeholder: 'Gear for Every Athlete' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Shop the latest in fitness apparel and equipment. Built for performance, designed for you.' },
+  { type: 'image', key: 'heroImage.src', label: 'Hero Image' },
+  
+  // Primary Button
+  { type: 'text', key: 'primaryButton.text', label: 'Primary Button Text', placeholder: 'Shop Fitness Gear', group: 'Primary Button' },
+  { type: 'linkPicker', key: 'primaryButton.href', label: 'Primary Button Link', group: 'Primary Button' },
+  
+  // Secondary Button
+  { type: 'text', key: 'secondaryButton.text', label: 'Secondary Button Text', placeholder: 'Explore Programs', group: 'Secondary Button' },
+  { type: 'linkPicker', key: 'secondaryButton.href', label: 'Secondary Button Link', group: 'Secondary Button' },
+  
+  // Colors - these actually work as the component uses backgroundColor and textColor props
+  { type: 'color', key: 'backgroundColor', label: 'Background Color', group: 'Colors' },
+  { type: 'color', key: 'textColor', label: 'Text Color', group: 'Colors' },
+  
+  // Effects
+  { type: 'checkbox', key: 'showGlowEffects', label: 'Show Glow Effects', group: 'Effects', defaultValue: true },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showBadge', label: 'Show Badge', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSubtitle', label: 'Show Subtitle', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showPrimaryButton', label: 'Show Primary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSecondaryButton', label: 'Show Secondary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showImage', label: 'Show Hero Image', group: 'Visibility', defaultValue: true },
+];
 
 export default function FitnessEcommerceHero({
   title = "Unleash Your Potential",

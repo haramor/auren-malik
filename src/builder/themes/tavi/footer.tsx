@@ -1,6 +1,33 @@
 "use client";
 
 import { TaviFooterSection } from "@/types/builder";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const TAVI_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Brand section
+  { type: 'text', key: 'logo.text', label: 'Brand Name', placeholder: 'Lazy Rani' },
+  { type: 'text', key: 'description', label: 'Brand Description', multiline: true, rows: 3, placeholder: 'Effortless elegance for the modern woman. Discover pieces that blend comfort with sophisticated style.' },
+  
+  // Social links
+  { type: 'navigation', key: 'socialLinks', label: 'Social Media Links' },
+  
+  // Company section
+  { type: 'checkbox', key: 'showCompanySection', label: 'Show Company Section', group: 'Company', defaultValue: true },
+  { type: 'text', key: 'companyTitle', label: 'Company Section Title', placeholder: 'Company', group: 'Company' },
+  { type: 'navigation', key: 'companyLinks', label: 'Company Links', group: 'Company' },
+  
+  // Support section
+  { type: 'checkbox', key: 'showSupportSection', label: 'Show Support Section', group: 'Support', defaultValue: true },
+  { type: 'text', key: 'supportTitle', label: 'Support Section Title', placeholder: 'Support', group: 'Support' },
+  { type: 'navigation', key: 'supportLinks', label: 'Support Links', group: 'Support' },
+  
+  // Legal section
+  { type: 'checkbox', key: 'showLegalSection', label: 'Show Legal Section', group: 'Legal', defaultValue: true },
+  { type: 'navigation', key: 'legalLinks', label: 'Legal Links', group: 'Legal' },
+  
+  // Note: No color customization included as this component uses hardcoded Tailwind classes (bg-gradient-to-br from-slate-50 to-gray-50, etc.)
+];
 
 export default function TaviFooter({
   logo = {

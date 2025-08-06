@@ -1,9 +1,12 @@
 "use client";
 
 import { ProductGridSection } from "@/types/builder";
-import ProductGrid from "./product-grid";
+import ProductGrid, { ECOMMERCE_PRODUCT_GRID_EDITOR_CONFIG } from "./product-grid";
 import { useProducts } from "@/hooks/useProducts";
 import type { Product } from "@/lib/api";
+
+// Re-export the configuration for the unified editor
+export { ECOMMERCE_PRODUCT_GRID_EDITOR_CONFIG };
 
 type DisplayProduct = Product & {
   id?: string;

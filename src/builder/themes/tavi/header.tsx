@@ -4,6 +4,23 @@ import { TaviHeaderSection } from "@/types/builder";
 import { useSecureCart } from "@/hooks/useSecureCart";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const TAVI_HEADER_EDITOR_CONFIG: EditorField[] = [
+  // Logo/Brand
+  { type: 'text', key: 'logo.text', label: 'Brand Name', placeholder: 'Lazy Rani' },
+  
+  // Navigation
+  { type: 'navigation', key: 'navigation', label: 'Navigation Menu', addButtonText: '+ Add Menu Item' },
+  
+  // Feature toggles (these actually work)
+  { type: 'checkbox', key: 'showSearch', label: 'Show Search', group: 'Features', defaultValue: true },
+  { type: 'checkbox', key: 'showAccount', label: 'Show Account Button', group: 'Features', defaultValue: true },
+  { type: 'checkbox', key: 'showCart', label: 'Show Cart Button', group: 'Features', defaultValue: true },
+  
+  // Note: No color customization included as this component uses hardcoded Tailwind classes (bg-slate-800, text-white, etc.)
+];
 
 export default function TaviHeader({
   title = "Lazy Rani",

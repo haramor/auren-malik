@@ -4,6 +4,22 @@ import { FitnessHeaderSection } from "@/types/builder";
 import { useSecureCart } from "@/hooks/useSecureCart";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const FITNESS_HEADER_EDITOR_CONFIG: EditorField[] = [
+  // Brand
+  { type: 'text', key: 'title', label: 'Brand Title', placeholder: 'FITLIFE' },
+  { type: 'text', key: 'logo.text', label: 'Logo Text', placeholder: 'FITLIFE' },
+  
+  // Navigation
+  { type: 'navigation', key: 'navigation', label: 'Navigation Menu', addButtonText: '+ Add Menu Item' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showCart', label: 'Show Cart', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showAccount', label: 'Show Account', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSearch', label: 'Show Search', group: 'Visibility', defaultValue: true },
+];
 
 export default function FitnessHeader({
   title = "FITLIFE",

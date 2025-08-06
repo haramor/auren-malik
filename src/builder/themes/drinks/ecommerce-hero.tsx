@@ -3,6 +3,57 @@ import { DrinksEcommerceHeroSection } from "@/types/builder";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - includes all the customizable properties this component supports
+export const DRINKS_ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'badge.text', label: 'Badge Text', placeholder: 'NEW FLAVOR' },
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Refreshing Energy' },
+  { type: 'text', key: 'subtitle', label: 'Subtitle', placeholder: 'Premium Crafted Beverages' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 3, placeholder: 'Discover the perfect blend of premium ingredients and sparkling refreshment.' },
+  
+  // Buttons
+  { type: 'text', key: 'primaryButton.text', label: 'Primary Button Text', placeholder: 'SHOP NOW' },
+  { type: 'linkPicker', key: 'primaryButton.href', label: 'Primary Button Link' },
+  { type: 'text', key: 'secondaryButton.text', label: 'Secondary Button Text', placeholder: 'LEARN MORE' },
+  { type: 'linkPicker', key: 'secondaryButton.href', label: 'Secondary Button Link' },
+  
+  // Image
+  { type: 'image', key: 'heroImage', label: 'Hero Product Image', showAltText: true },
+  
+  // Layout
+  { type: 'select', key: 'layout', label: 'Layout Style', options: [
+    { value: 'split', label: 'Split (Image on side)' },
+    { value: 'centered', label: 'Centered' }
+  ]},
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showBadge', label: 'Show Badge', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSubtitle', label: 'Show Subtitle', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showPrimaryButton', label: 'Show Primary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSecondaryButton', label: 'Show Secondary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showHeroImage', label: 'Show Hero Image', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showGlowEffects', label: 'Show Glow Effects', group: 'Visual Effects', defaultValue: true },
+  
+  // Color customization (this component supports extensive color customization)
+  { type: 'color', key: 'backgroundColor', label: 'Background Color', group: 'Colors', placeholder: '#1E3A8A' },
+  { type: 'color', key: 'textColor', label: 'Default Text Color', group: 'Colors', placeholder: '#FFFFFF' },
+  { type: 'color', key: 'titleColor', label: 'Title Color', group: 'Colors' },
+  { type: 'color', key: 'subtitleColor', label: 'Subtitle Color', group: 'Colors', placeholder: '#FCD34D' },
+  { type: 'color', key: 'descriptionColor', label: 'Description Color', group: 'Colors', placeholder: '#DBEAFE' },
+  { type: 'color', key: 'badgeBackgroundColor', label: 'Badge Background', group: 'Badge Colors', placeholder: '#F6FF54' },
+  { type: 'color', key: 'badgeTextColor', label: 'Badge Text', group: 'Badge Colors', placeholder: '#1E3A8A' },
+  { type: 'color', key: 'primaryButtonColor', label: 'Primary Button Background', group: 'Button Colors', placeholder: '#FCD34D' },
+  { type: 'color', key: 'primaryButtonTextColor', label: 'Primary Button Text', group: 'Button Colors', placeholder: '#1E3A8A' },
+  { type: 'color', key: 'secondaryButtonColor', label: 'Secondary Button Border', group: 'Button Colors', placeholder: '#FFFFFF' },
+  { type: 'color', key: 'secondaryButtonTextColor', label: 'Secondary Button Text', group: 'Button Colors', placeholder: '#FFFFFF' },
+  { type: 'color', key: 'glowEffectColor1', label: 'Glow Effect Color 1', group: 'Glow Effects', placeholder: 'rgba(250, 204, 21, 0.2)' },
+  { type: 'color', key: 'glowEffectColor2', label: 'Glow Effect Color 2', group: 'Glow Effects', placeholder: 'rgba(236, 72, 153, 0.2)' },
+  { type: 'color', key: 'glowEffectColor3', label: 'Glow Effect Color 3', group: 'Glow Effects', placeholder: 'rgba(147, 197, 253, 0.1)' },
+];
 
 export default function DrinksEcommerceHero({
   badge = { text: "NEW FLAVOR", color: "#F6FF54" },

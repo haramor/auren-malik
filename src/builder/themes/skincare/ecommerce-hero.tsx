@@ -1,6 +1,48 @@
 "use client";
 
 import { SkincareEcommerceHeroSection } from "@/types/builder";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const SKINCARE_ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'badge.text', label: 'Badge Text', placeholder: 'New Arrival' },
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Radiant Skincare Collection' },
+  { type: 'text', key: 'subtitle', label: 'Subtitle' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Discover our exclusive collection of premium skincare essentials.' },
+  { type: 'image', key: 'heroImage.src', label: 'Hero Image' },
+  
+  // Primary Button
+  { type: 'text', key: 'primaryButton.text', label: 'Primary Button Text', placeholder: 'Shop Now', group: 'Primary Button' },
+  { type: 'linkPicker', key: 'primaryButton.href', label: 'Primary Button Link', group: 'Primary Button' },
+  
+  // Secondary Button
+  { type: 'text', key: 'secondaryButton.text', label: 'Secondary Button Text', placeholder: 'Learn More', group: 'Secondary Button' },
+  { type: 'linkPicker', key: 'secondaryButton.href', label: 'Secondary Button Link', group: 'Secondary Button' },
+  
+  // Layout
+  { type: 'select', key: 'layout', label: 'Layout', options: [
+    { value: 'centered', label: 'Centered' },
+    { value: 'split', label: 'Split' }
+  ], group: 'Layout' },
+  
+  // Colors (this component supports color customization)
+  { type: 'color', key: 'backgroundColor', label: 'Background Color', group: 'Colors' },
+  { type: 'color', key: 'textColor', label: 'Text Color', group: 'Colors' },
+  { type: 'color', key: 'primaryButtonColor', label: 'Primary Button Color', group: 'Colors' },
+  { type: 'color', key: 'secondaryButtonColor', label: 'Secondary Button Color', group: 'Colors' },
+  { type: 'color', key: 'badgeBackgroundColor', label: 'Badge Background Color', group: 'Colors' },
+  { type: 'color', key: 'badgeTextColor', label: 'Badge Text Color', group: 'Colors' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showBadge', label: 'Show Badge', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSubtitle', label: 'Show Subtitle', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showPrimaryButton', label: 'Show Primary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showSecondaryButton', label: 'Show Secondary Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showImage', label: 'Show Hero Image', group: 'Visibility', defaultValue: true },
+];
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Leaf } from "lucide-react";
 import Image from "next/image";

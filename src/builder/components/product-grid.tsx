@@ -8,6 +8,48 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 // import { formatPriceRange } from "@/lib/utils";
 import ProductCard from "./product-card";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const ECOMMERCE_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Section Title', placeholder: 'Featured Products' },
+  { type: 'text', key: 'description', label: 'Section Description', multiline: true, rows: 2, placeholder: 'Discover our hand-picked selection of premium products' },
+  
+  // Product selection
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Products to Display' },
+  { type: 'select', key: 'maxProducts', label: 'Maximum Products to Show', options: [
+    { value: 4, label: '4 Products' },
+    { value: 8, label: '8 Products' },
+    { value: 12, label: '12 Products' },
+    { value: 16, label: '16 Products' }
+  ]},
+  
+  // Layout
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { value: 1, label: '1 Column' },
+    { value: 2, label: '2 Columns' },
+    { value: 3, label: '3 Columns' },
+    { value: 4, label: '4 Columns' },
+    { value: 5, label: '5 Columns' },
+    { value: 6, label: '6 Columns' }
+  ]},
+  
+  // View All Button
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'View All Products' },
+  { type: 'linkPicker', key: 'viewAllLink', label: 'View All Button Link' },
+  
+  // Empty state
+  { type: 'text', key: 'emptyStateMessage', label: 'No Products Message', placeholder: 'No products available yet.' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showTitle', label: 'Show Section Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Section Description', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showCategory', label: 'Show Product Categories', group: 'Visibility', defaultValue: true },
+  
+  // Note: Uses standard white background and system colors - no color customization available
+];
 
 export interface ProductGridProps {
   title?: string;

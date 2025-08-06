@@ -8,6 +8,24 @@ import { useSecureCart } from "@/hooks/useSecureCart";
 import { SearchComponent } from "@/components/ui/search";
 import SecureCartSidebar from "@/components/ui/secure-cart-sidebar";
 import { useParams } from "next/navigation";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const DRINKS_HEADER_EDITOR_CONFIG: EditorField[] = [
+  // Brand
+  { type: 'text', key: 'title', label: 'Brand Title', placeholder: 'COMPANY' },
+  { type: 'text', key: 'logo.text', label: 'Logo Text', placeholder: 'COMPANY' },
+  
+  // Navigation
+  { type: 'navigation', key: 'navigation', label: 'Navigation Menu', addButtonText: '+ Add Menu Item' },
+  
+  // Feature toggles (these actually work)
+  { type: 'checkbox', key: 'showCart', label: 'Show Cart Button', group: 'Features', defaultValue: true },
+  { type: 'checkbox', key: 'showAccount', label: 'Show Account Button', group: 'Features', defaultValue: true },
+  { type: 'checkbox', key: 'showSearch', label: 'Show Search', group: 'Features', defaultValue: true },
+  
+  // Note: Colors are hardcoded (blue-900 background, yellow-400 accents) - no color customization available
+];
 
 export default function DrinksHeader({
   title = "COMPANY",

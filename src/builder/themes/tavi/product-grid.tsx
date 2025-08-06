@@ -6,6 +6,46 @@ import { useProducts, SimplifiedProduct } from "@/hooks/useProducts";
 import Link from "next/link";
 import Image from "next/image";
 import type { Product } from "@/lib/api";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const TAVI_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Header content
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Header', defaultValue: true },
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Featured Products', group: 'Header' },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Header', defaultValue: true },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Discover our curated selection of elegant pieces', group: 'Header' },
+  
+  // Product selection and display
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Products', group: 'Products' },
+  { type: 'checkbox', key: 'showFeaturedOnly', label: 'Show Only Featured Products', group: 'Products', defaultValue: false },
+  { type: 'select', key: 'maxProducts', label: 'Maximum Products to Show', options: [
+    { value: 4, label: '4 Products' },
+    { value: 6, label: '6 Products' },
+    { value: 8, label: '8 Products' },
+    { value: 12, label: '12 Products' },
+    { value: 16, label: '16 Products' },
+    { value: 20, label: '20 Products' }
+  ], group: 'Products', defaultValue: 6 },
+  
+  // Layout
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { label: '2 Columns', value: 2 },
+    { label: '3 Columns', value: 3 },
+    { label: '4 Columns', value: 4 },
+    { label: '5 Columns', value: 5 }
+  ], group: 'Layout', defaultValue: 4 },
+  
+  // View All Button
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'View All', defaultValue: true },
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'View All', group: 'View All' },
+  { type: 'linkPicker', key: 'viewAllLink', label: 'View All Link', group: 'View All' },
+  
+  // Empty state
+  { type: 'text', key: 'emptyStateMessage', label: 'Empty State Message', placeholder: 'No products available yet.', group: 'Empty State' },
+  
+  // Note: No color customization included as this component uses hardcoded Tailwind classes (bg-white, text-gray-900, etc.)
+];
 
 // Union type for products that can come from different sources
 type DisplayProduct = Product | SimplifiedProduct;

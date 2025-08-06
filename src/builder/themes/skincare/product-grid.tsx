@@ -1,5 +1,44 @@
 "use client";
 
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const SKINCARE_PRODUCT_GRID_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Our Products' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Discover our carefully curated collection of premium skincare essentials' },
+  
+  // Product Selection
+  { type: 'productSelector', key: 'selectedProducts', label: 'Select Products', group: 'Products' },
+  { type: 'checkbox', key: 'showFeaturedOnly', label: 'Show Featured Products Only', group: 'Products', defaultValue: false },
+  
+  // Layout
+  { type: 'select', key: 'gridCols', label: 'Grid Columns', options: [
+    { value: 1, label: '1 Column' },
+    { value: 2, label: '2 Columns' },
+    { value: 3, label: '3 Columns' },
+    { value: 4, label: '4 Columns' }
+  ], group: 'Layout' },
+  { type: 'select', key: 'maxProducts', label: 'Maximum Products', options: [
+    { value: 3, label: '3 Products' },
+    { value: 6, label: '6 Products' },
+    { value: 9, label: '9 Products' },
+    { value: 12, label: '12 Products' }
+  ], group: 'Layout' },
+  
+  // View All Button
+  { type: 'checkbox', key: 'showViewAllButton', label: 'Show View All Button', group: 'View All Button', defaultValue: true },
+  { type: 'text', key: 'viewAllText', label: 'View All Button Text', placeholder: 'View All Products', group: 'View All Button' },
+  { type: 'linkPicker', key: 'viewAllLink', label: 'View All Button Link', group: 'View All Button' },
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showTitle', label: 'Show Title', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showDescription', label: 'Show Description', group: 'Visibility', defaultValue: true },
+  
+  // Other settings
+  { type: 'text', key: 'emptyStateMessage', label: 'Empty State Message', placeholder: 'No products available yet.', group: 'Settings' },
+];
+
 import { Button } from "@/components/ui/button";
 import { ShoppingCart } from "lucide-react";
 import Image from "next/image";

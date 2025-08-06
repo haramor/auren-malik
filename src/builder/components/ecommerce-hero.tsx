@@ -5,6 +5,46 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - includes properties this component actually supports and uses
+export const ECOMMERCE_HERO_EDITOR_CONFIG: EditorField[] = [
+  // Content
+  { type: 'text', key: 'badge.text', label: 'Badge Text', placeholder: 'NEW ARRIVALS' },
+  { type: 'text', key: 'title', label: 'Title', placeholder: 'Discover Amazing Products' },
+  { type: 'text', key: 'subtitle', label: 'Subtitle', placeholder: 'Premium Quality for Everyone' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 3, placeholder: 'Explore our curated collection of high-quality products designed to enhance your lifestyle.' },
+  
+  // Buttons
+  { type: 'text', key: 'primaryButton.text', label: 'Primary Button Text', placeholder: 'Shop Now' },
+  { type: 'linkPicker', key: 'primaryButton.href', label: 'Primary Button Link' },
+  { type: 'text', key: 'secondaryButton.text', label: 'Secondary Button Text', placeholder: 'Learn More' },
+  { type: 'linkPicker', key: 'secondaryButton.href', label: 'Secondary Button Link' },
+  
+  // Image
+  { type: 'image', key: 'heroImage', label: 'Hero Image', showAltText: true },
+  
+  // Layout
+  { type: 'select', key: 'layout', label: 'Layout Style', options: [
+    { value: 'split', label: 'Split (Image on side)' },
+    { value: 'centered', label: 'Centered' }
+  ]},
+  
+  // Visibility toggles
+  { type: 'checkbox', key: 'showHeroImage', label: 'Show Hero Image', group: 'Visibility', defaultValue: true },
+  { type: 'checkbox', key: 'showGlowEffects', label: 'Show Glow Effects', group: 'Visual Effects', defaultValue: true },
+  
+  // Color customization (this component supports extensive color customization)
+  { type: 'color', key: 'backgroundColor', label: 'Background Color', group: 'Colors', placeholder: '#111827' },
+  { type: 'color', key: 'titleColor', label: 'Title Color', group: 'Colors' },
+  { type: 'color', key: 'subtitleColor', label: 'Subtitle Color', group: 'Colors' },
+  { type: 'color', key: 'descriptionColor', label: 'Description Color', group: 'Colors' },
+  { type: 'color', key: 'badge.color', label: 'Badge Background', group: 'Badge Colors' },
+  { type: 'color', key: 'badge.textColor', label: 'Badge Text Color', group: 'Badge Colors' },
+  
+  // Typography
+  { type: 'text', key: 'fontFamily', label: 'Font Family', placeholder: 'Inter, system-ui, sans-serif', group: 'Typography' },
+];
 
 export interface EcommerceHeroProps {
   badge?: {

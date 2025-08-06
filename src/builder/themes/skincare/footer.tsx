@@ -1,6 +1,40 @@
 "use client";
 
 import { SkincareFooterSection } from "@/types/builder";
+import { EditorField } from "@/builder/components/unified-editors/UnifiedSectionEditor";
+
+// Editor configuration - only includes properties this component actually supports and uses
+export const SKINCARE_FOOTER_EDITOR_CONFIG: EditorField[] = [
+  // Brand info
+  { type: 'image', key: 'logo.src', label: 'Logo Image', showAltText: true },
+  { type: 'text', key: 'companyName', label: 'Company Name', placeholder: 'Glow Beauty' },
+  { type: 'text', key: 'description', label: 'Description', multiline: true, rows: 2, placeholder: 'Nurturing your skin with nature\'s finest ingredients.' },
+  
+  // Social Media
+  { type: 'checkbox', key: 'showInstagram', label: 'Show Instagram', group: 'Social Media', defaultValue: true },
+  { type: 'text', key: 'instagramHandle', label: 'Instagram Handle', placeholder: '@glowbeauty', group: 'Social Media' },
+  { type: 'checkbox', key: 'showTwitter', label: 'Show Twitter', group: 'Social Media', defaultValue: true },
+  { type: 'text', key: 'twitterHandle', label: 'Twitter Handle', placeholder: '@glowbeauty', group: 'Social Media' },
+  { type: 'checkbox', key: 'showFacebook', label: 'Show Facebook', group: 'Social Media', defaultValue: true },
+  { type: 'text', key: 'facebookHandle', label: 'Facebook Handle', placeholder: 'glowbeauty', group: 'Social Media' },
+  
+  // Contact Information
+  { type: 'checkbox', key: 'showGetInTouch', label: 'Show Get In Touch Section', group: 'Contact', defaultValue: true },
+  { type: 'checkbox', key: 'showEmail', label: 'Show Email', group: 'Contact', defaultValue: true },
+  { type: 'text', key: 'email', label: 'Email Address', placeholder: 'hello@glowbeauty.com', group: 'Contact' },
+  { type: 'checkbox', key: 'showPhone', label: 'Show Phone', group: 'Contact', defaultValue: true },
+  { type: 'text', key: 'phone', label: 'Phone Number', placeholder: '+1 (555) 123-4567', group: 'Contact' },
+  { type: 'checkbox', key: 'showLocation', label: 'Show Location', group: 'Contact', defaultValue: true },
+  { type: 'text', key: 'location', label: 'Location', placeholder: 'Los Angeles, CA', group: 'Contact' },
+  
+  // Legal Links
+  { type: 'text', key: 'privacyText', label: 'Privacy Policy Text', placeholder: 'Privacy Policy', group: 'Legal Links' },
+  { type: 'linkPicker', key: 'privacyLink', label: 'Privacy Policy Link', group: 'Legal Links' },
+  { type: 'text', key: 'termsText', label: 'Terms Text', placeholder: 'Terms of Service', group: 'Legal Links' },
+  { type: 'linkPicker', key: 'termsLink', label: 'Terms Link', group: 'Legal Links' },
+  { type: 'text', key: 'refundText', label: 'Refund Policy Text', placeholder: 'Refund Policy', group: 'Legal Links' },
+  { type: 'linkPicker', key: 'refundLink', label: 'Refund Policy Link', group: 'Legal Links' },
+];
 import {
   Mail,
   Phone,
