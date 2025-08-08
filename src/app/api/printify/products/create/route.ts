@@ -176,15 +176,18 @@ export async function POST(request: NextRequest) {
       priceInDollars: (v.price / 100).toFixed(2)
     })));
 
-    // Generate slug from title
-    let slug = productData.title
+    // Generate slug from title with timestamp to ensure uniqueness
+    const timestamp = Date.now();
+    const baseSlug = productData.title
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, "")
       .replace(/\s+/g, "-")
       .replace(/-+/g, "-")
       .replace(/^-+|-+$/g, "");
+    
+    let slug = `${baseSlug}-${timestamp}`;
 
-    // Check if product with same slug already exists for this site
+    // Check if product with same slug already exists for this site (shouldn't happen with timestamp)
     const existingProduct = await db.product.findFirst({
       where: { 
         siteId: siteId,
@@ -193,14 +196,9 @@ export async function POST(request: NextRequest) {
     });
 
     if (existingProduct) {
-      // If slug exists, append a number
-      let counter = 1;
-      let newSlug = `${slug}-${counter}`;
-      while (await db.product.findFirst({ where: { siteId, slug: newSlug } })) {
-        counter++;
-        newSlug = `${slug}-${counter}`;
-      }
-      slug = newSlug;
+      // If by some chance the slug exists, append a random string
+      const randomSuffix = Math.random().toString(36).substring(2, 8);
+      slug = `${baseSlug}-${timestamp}-${randomSuffix}`;
     }
 
     // Create product in database

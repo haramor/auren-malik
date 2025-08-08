@@ -28,10 +28,77 @@ import {
   PrintifyImage,
 } from "./_components/types";
 
+// Database Product type (matching the Prisma schema)
+interface DatabaseProduct {
+  id: string;
+  siteId: string;
+  title: string;
+  slug: string;
+  shortDescription?: string;
+  description?: string;
+  basePrice: number; // in cents
+  images: Array<{
+    src: string;
+    alt?: string;
+    caption?: string;
+  }>;
+  category: string;
+  sku?: string;
+  available: boolean;
+  inventory?: {
+    trackQuantity: boolean;
+    quantity?: number;
+    lowStockAlert?: number;
+  };
+  hasVariants: boolean;
+  variantDimensions?: Array<{
+    name: string;
+    options: string[];
+  }>;
+  variants?: Array<{
+    id?: string;
+    name: string;
+    dimensions: Record<string, string>;
+    price?: number; // in cents
+    sku?: string;
+    available?: boolean;
+    images?: Array<{
+      src: string;
+      alt?: string;
+    }>;
+    inventory?: {
+      quantity: number;
+    };
+  }>;
+  specifications?: Array<{
+    name: string;
+    value: string;
+  }>;
+  featured: boolean;
+  tags?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  createdAt: string;
+  updatedAt: string;
+  site?: {
+    subdomain: string;
+    title: string;
+  };
+}
+
+// User Site type
+interface UserSite {
+  id: string;
+  subdomain: string;
+  title: string;
+  template: string;
+  isPublished: boolean;
+}
+
 export default function PrintifyTestPage() {
   const [shops, setShops] = useState<PrintifyShop[]>([]);
   const [blueprints, setBlueprints] = useState<PrintifyBlueprint[]>([]);
-  const [products, setProducts] = useState<PrintifyProduct[]>([]);
+  const [_products, setProducts] = useState<PrintifyProduct[]>([]);
   const [uploads, setUploads] = useState<PrintifyUpload[]>([]);
   const [selectedShop, setSelectedShop] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -39,6 +106,13 @@ export default function PrintifyTestPage() {
   const [activeTab, setActiveTab] = useState<
     "shops" | "catalog" | "products" | "uploads" | "create" | "print-providers"
   >("shops");
+
+  // Database products and sites for the Products tab
+  const [dbProducts, setDbProducts] = useState<DatabaseProduct[]>([]);
+  const [userSites, setUserSites] = useState<UserSite[]>([]);
+  const [selectedSite, setSelectedSite] = useState<string | null>(null);
+  const [selectedDbProduct, setSelectedDbProduct] =
+    useState<DatabaseProduct | null>(null);
 
   // Catalog search and pagination
   const [catalogSearch, setCatalogSearch] = useState("");
@@ -65,7 +139,71 @@ export default function PrintifyTestPage() {
     fetchCatalog();
     fetchUploads();
     fetchPrintProviders();
+    fetchUserSites();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fetch user sites
+  const fetchUserSites = async () => {
+    try {
+      const response = await fetch("/api/builder");
+      if (!response.ok) throw new Error("Failed to fetch user sites");
+      const data = await response.json();
+      setUserSites(data);
+    } catch (err) {
+      console.error("Error fetching user sites:", err);
+      setUserSites([]);
+    }
+  };
+
+  // Fetch user products from database
+  const fetchUserProducts = async (siteId?: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (siteId) {
+        params.append("siteId", siteId);
+      }
+
+      const response = await fetch(`/api/user-products?${params}`);
+      if (!response.ok) throw new Error("Failed to fetch user products");
+      const data = await response.json();
+      setDbProducts(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch user products"
+      );
+      setDbProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Delete user product
+  const deleteUserProduct = async (productId: string) => {
+    if (!confirm("Are you sure you want to delete this product?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/user-products?productId=${productId}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to delete product");
+      }
+
+      // Refresh the products list
+      fetchUserProducts(selectedSite || undefined);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete product");
+    }
+  };
 
   // Fetch shops
   const fetchShops = async () => {
@@ -170,7 +308,7 @@ export default function PrintifyTestPage() {
   };
 
   // Fetch product details
-  const fetchProductDetails = async (productId: string, shopId: number) => {
+  const _fetchProductDetails = async (productId: string, shopId: number) => {
     try {
       const response = await fetch(
         `/api/printify/products/${productId}?shopId=${shopId}`
@@ -336,9 +474,7 @@ export default function PrintifyTestPage() {
         fetchCatalog(1, catalogSearch);
         break;
       case "products":
-        if (selectedShop) {
-          fetchProducts(selectedShop);
-        }
+        fetchUserProducts(selectedSite || undefined);
         break;
       case "uploads":
         fetchUploads();
@@ -359,6 +495,14 @@ export default function PrintifyTestPage() {
     setSelectedShop(shopId);
     if (activeTab === ("products" as const)) {
       fetchProducts(shopId);
+    }
+  };
+
+  // Handle site selection for database products
+  const handleSiteSelect = (siteId: string) => {
+    setSelectedSite(siteId);
+    if (activeTab === "products") {
+      fetchUserProducts(siteId);
     }
   };
 
@@ -388,7 +532,7 @@ export default function PrintifyTestPage() {
             {[
               { id: "shops", label: "Shops", icon: Store },
               { id: "catalog", label: "Catalog", icon: Package },
-              { id: "products", label: "Products", icon: ShoppingBag },
+              { id: "products", label: "Your Products", icon: ShoppingBag },
               { id: "uploads", label: "Uploads", icon: Upload },
               { id: "create", label: "Create", icon: Plus },
               {
@@ -622,22 +766,65 @@ export default function PrintifyTestPage() {
                 />
               )}
 
-              {/* Products Tab */}
+              {/* Products Tab - Now using database products */}
               {(activeTab as string) === "products" && (
-                <ProductsTab
-                  products={products}
-                  selectedShop={selectedShop}
-                  selectedProduct={selectedProduct}
-                  productDetails={productDetails}
-                  _loading={loading}
-                  onRefresh={() => selectedShop && fetchProducts(selectedShop)}
-                  onProductSelect={setSelectedProduct}
-                  onProductDetailsClose={() => {
-                    setSelectedProduct(null);
-                    setProductDetails(null);
-                  }}
-                  onFetchProductDetails={fetchProductDetails}
-                />
+                <div>
+                  {/* Site Selection */}
+                  <div className="mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                      Select a Site
+                    </h3>
+                    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                      {userSites.map((site) => (
+                        <button
+                          key={site.id}
+                          onClick={() => handleSiteSelect(site.id)}
+                          className={`p-4 border rounded-lg text-left transition-colors ${
+                            selectedSite === site.id
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 hover:border-gray-300"
+                          }`}
+                        >
+                          <h4 className="font-medium text-gray-900">
+                            {site.title}
+                          </h4>
+                          <p className="text-sm text-gray-600">
+                            {site.subdomain}
+                          </p>
+                          <p className="text-xs text-gray-500 capitalize">
+                            {site.template}
+                          </p>
+                          <div className="flex items-center gap-2 mt-2">
+                            <div
+                              className={`w-2 h-2 rounded-full ${
+                                site.isPublished
+                                  ? "bg-green-500"
+                                  : "bg-gray-400"
+                              }`}
+                            ></div>
+                            <span className="text-xs text-gray-600">
+                              {site.isPublished ? "Published" : "Draft"}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Products Tab Component */}
+                  <ProductsTab
+                    products={dbProducts}
+                    selectedSite={selectedSite}
+                    selectedProduct={selectedDbProduct}
+                    loading={loading}
+                    onRefresh={() =>
+                      fetchUserProducts(selectedSite || undefined)
+                    }
+                    onProductSelect={setSelectedDbProduct}
+                    onProductDetailsClose={() => setSelectedDbProduct(null)}
+                    onDeleteProduct={deleteUserProduct}
+                  />
+                </div>
               )}
 
               {/* Uploads Tab */}
@@ -840,7 +1027,7 @@ export default function PrintifyTestPage() {
 
                       // Refresh products list
                       if ((activeTab as string) === "products") {
-                        fetchProducts(selectedShop);
+                        fetchUserProducts(selectedSite || undefined);
                       }
                     } catch (err) {
                       setError(
@@ -883,7 +1070,7 @@ export default function PrintifyTestPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-              <span>Products: {products.length}</span>
+              <span>Your Products: {dbProducts.length}</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
@@ -892,6 +1079,10 @@ export default function PrintifyTestPage() {
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
               <span>Print Providers: {printProviders.length}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
+              <span>Your Sites: {userSites.length}</span>
             </div>
           </div>
         </div>
