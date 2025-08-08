@@ -68,7 +68,16 @@ import { BASALT_PRODUCT_GRID_EDITOR_CONFIG } from "../../themes/basalt/component
 
 // Define the structure for editor field configurations
 export interface EditorField {
-  type: 'text' | 'color' | 'image' | 'checkbox' | 'select' | 'navigation' | 'productSelector' | 'linkPicker' | 'custom';
+  type:
+    | "text"
+    | "color"
+    | "image"
+    | "checkbox"
+    | "select"
+    | "navigation"
+    | "productSelector"
+    | "linkPicker"
+    | "custom";
   key: string; // Path to the property (e.g., 'logo.src', 'backgroundColor')
   label: string;
   placeholder?: string;
@@ -84,7 +93,6 @@ export interface EditorField {
   defaultValue?: unknown; // Default value for the field
 }
 
-
 interface UnifiedSectionEditorProps {
   section: Section;
   onUpdate: (section: Section) => void;
@@ -95,25 +103,25 @@ interface UnifiedSectionEditorProps {
 // Helper to migrate old button data format
 const migrateButtonData = (section: Section) => {
   const migrated = { ...section } as Record<string, unknown>;
-  
+
   // Check if primaryButton is a string and migrate it
-  if (typeof migrated.primaryButton === 'string') {
+  if (typeof migrated.primaryButton === "string") {
     migrated.primaryButton = {
-      text: 'Button',
+      text: "Button",
       href: migrated.primaryButton,
-      variant: 'default'
+      variant: "default",
     };
   }
-  
-  // Check if secondaryButton is a string and migrate it  
-  if (typeof migrated.secondaryButton === 'string') {
+
+  // Check if secondaryButton is a string and migrate it
+  if (typeof migrated.secondaryButton === "string") {
     migrated.secondaryButton = {
-      text: 'Button',
+      text: "Button",
       href: migrated.secondaryButton,
-      variant: 'outline'
+      variant: "outline",
     };
   }
-  
+
   return migrated as unknown as Section;
 };
 
@@ -134,117 +142,128 @@ export function UnifiedSectionEditor({
     // Handle all template sections with component-specific configs
     switch (sectionType) {
       // Performance
-      case 'performanceHeader':
+      case "performanceHeader":
         return PERFORMANCE_HEADER_EDITOR_CONFIG;
-      case 'performanceFooter':
+      case "performanceFooter":
         return PERFORMANCE_FOOTER_EDITOR_CONFIG;
-      case 'performanceEcommerceHero':
+      case "performanceEcommerceHero":
         return PERFORMANCE_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'performanceProductGrid':
+      case "performanceProductGrid":
         return PERFORMANCE_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Fashion
-      case 'fashionHeader':
+      case "fashionHeader":
         return FASHION_HEADER_EDITOR_CONFIG;
-      case 'fashionFooter':
+      case "fashionFooter":
         return FASHION_FOOTER_EDITOR_CONFIG;
-      case 'fashionEcommerceHero':
+      case "fashionEcommerceHero":
         return FASHION_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'fashionProductGrid':
+      case "fashionProductGrid":
         return FASHION_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Skincare
-      case 'skincareHeader':
+      case "skincareHeader":
         return SKINCARE_HEADER_EDITOR_CONFIG;
-      case 'skincareFooter':
+      case "skincareFooter":
         return SKINCARE_FOOTER_EDITOR_CONFIG;
-      case 'skincareEcommerceHero':
+      case "skincareEcommerceHero":
         return SKINCARE_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'skincareProductGrid':
+      case "skincareProductGrid":
         return SKINCARE_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Fitness
-      case 'fitnessHeader':
+      case "fitnessHeader":
         return FITNESS_HEADER_EDITOR_CONFIG;
-      case 'fitnessFooter':
+      case "fitnessFooter":
         return FITNESS_FOOTER_EDITOR_CONFIG;
-      case 'fitnessEcommerceHero':
+      case "fitnessEcommerceHero":
         return FITNESS_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'fitnessProductGrid':
+      case "fitnessProductGrid":
         return FITNESS_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Tavi
-      case 'taviHeader':
+      case "taviHeader":
         return TAVI_HEADER_EDITOR_CONFIG;
-      case 'taviFooter':
+      case "taviFooter":
         return TAVI_FOOTER_EDITOR_CONFIG;
-      case 'taviEcommerceHero':
+      case "taviEcommerceHero":
         return TAVI_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'taviProductGrid':
+      case "taviProductGrid":
         return TAVI_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Minimalist
-      case 'minimalistHeader':
+      case "minimalistHeader":
         return MINIMALIST_HEADER_EDITOR_CONFIG;
-      case 'minimalistFooter':
+      case "minimalistFooter":
         return MINIMALIST_FOOTER_EDITOR_CONFIG;
-      case 'minimalistEcommerceHero':
+      case "minimalistEcommerceHero":
         return MINIMALIST_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'minimalistProductGrid':
+      case "minimalistProductGrid":
         return MINIMALIST_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Drinks
-      case 'drinksHeader':
+      case "drinksHeader":
         return DRINKS_HEADER_EDITOR_CONFIG;
-      case 'drinksFooter':
+      case "drinksFooter":
         return DRINKS_FOOTER_EDITOR_CONFIG;
-      case 'drinksEcommerceHero':
+      case "drinksEcommerceHero":
         return DRINKS_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'drinksProductGrid':
+      case "drinksProductGrid":
         return DRINKS_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Ecommerce (default template)
-      case 'header':
+      case "header":
         return ECOMMERCE_HEADER_EDITOR_CONFIG;
-      case 'footer':
+      case "footer":
         return ECOMMERCE_FOOTER_EDITOR_CONFIG;
-      case 'ecommerceHero':
+      case "ecommerceHero":
         return ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'productGrid':
+      case "productGrid":
         return ECOMMERCE_PRODUCT_GRID_EDITOR_CONFIG;
-        
+
       // Basalt
-      case 'basaltHeader':
+      case "basaltHeader":
         return BASALT_HEADER_EDITOR_CONFIG;
-      case 'basaltFooter':
+      case "basaltFooter":
         return BASALT_FOOTER_EDITOR_CONFIG;
-      case 'basaltEcommerceHero':
+      case "basaltEcommerceHero":
         return BASALT_ECOMMERCE_HERO_EDITOR_CONFIG;
-      case 'basaltProductGrid':
+      case "basaltProductGrid":
         return BASALT_PRODUCT_GRID_EDITOR_CONFIG;
     }
-    
+
     return [];
   };
 
   const fieldConfig = getFieldConfig(section._type);
 
   // Helper to get/set nested object properties
-  const getNestedValue = (obj: Record<string, unknown>, path: string): unknown => {
-    return path.split('.').reduce((current: unknown, key) => {
-      if (!current || typeof current !== 'object' || Array.isArray(current)) {
+  const getNestedValue = (
+    obj: Record<string, unknown>,
+    path: string
+  ): unknown => {
+    return path.split(".").reduce((current: unknown, key) => {
+      if (!current || typeof current !== "object" || Array.isArray(current)) {
         return undefined;
       }
       return (current as Record<string, unknown>)[key];
     }, obj);
   };
 
-  const setNestedValue = (obj: Record<string, unknown>, path: string, value: unknown) => {
-    const keys = path.split('.');
+  const setNestedValue = (
+    obj: Record<string, unknown>,
+    path: string,
+    value: unknown
+  ) => {
+    const keys = path.split(".");
     const lastKey = keys.pop()!;
     const target = keys.reduce((current: Record<string, unknown>, key) => {
       // If the current value is not an object (e.g., it's a string), replace it with an empty object
-      if (!current[key] || typeof current[key] !== 'object' || Array.isArray(current[key])) {
+      if (
+        !current[key] ||
+        typeof current[key] !== "object" ||
+        Array.isArray(current[key])
+      ) {
         current[key] = {};
       }
       return current[key] as Record<string, unknown>;
@@ -254,19 +273,30 @@ export function UnifiedSectionEditor({
 
   const handleFieldChange = (field: EditorField, value: unknown) => {
     let updated = { ...localSection };
-    
+
     // Only migrate if we're trying to set a button property and the button is currently a string
-    if (field.key.includes('Button.') && typeof (updated as any)[field.key.split('.')[0]] === 'string') {
+    if (
+      field.key.includes("Button.") &&
+      typeof (updated as Record<string, unknown>)[field.key.split(".")[0]] ===
+        "string"
+    ) {
       updated = migrateButtonData(updated);
     }
-    
-    setNestedValue(updated as unknown as Record<string, unknown>, field.key, value);
+
+    setNestedValue(
+      updated as unknown as Record<string, unknown>,
+      field.key,
+      value
+    );
     setLocalSection(updated);
     onUpdate(updated);
   };
 
   const renderField = (field: EditorField) => {
-    const value = getNestedValue(localSection as unknown as Record<string, unknown>, field.key);
+    const value = getNestedValue(
+      localSection as unknown as Record<string, unknown>,
+      field.key
+    );
 
     // Check condition if provided
     if (field.condition && !field.condition(localSection)) {
@@ -274,7 +304,7 @@ export function UnifiedSectionEditor({
     }
 
     switch (field.type) {
-      case 'text':
+      case "text":
         return (
           <TextEditor
             key={field.key}
@@ -288,7 +318,7 @@ export function UnifiedSectionEditor({
           />
         );
 
-      case 'color':
+      case "color":
         return (
           <ColorEditor
             key={field.key}
@@ -299,29 +329,42 @@ export function UnifiedSectionEditor({
           />
         );
 
-      case 'image':
-        const rawValue = getNestedValue(localSection as unknown as Record<string, unknown>, field.key);
-        
+      case "image":
+        const rawValue = getNestedValue(
+          localSection as unknown as Record<string, unknown>,
+          field.key
+        );
+
         // Handle different image value formats
         let imageUrl: string = "";
         let altText: string = "";
-        
-        if (typeof rawValue === 'string') {
+
+        if (typeof rawValue === "string") {
           // Direct string URL
           imageUrl = rawValue;
-        } else if (rawValue && typeof rawValue === 'object') {
+        } else if (rawValue && typeof rawValue === "object") {
           // Object with src/alt properties
-          const imgObj = rawValue as any;
-          imageUrl = imgObj.src || imgObj.image?.src || "";
-          altText = imgObj.alt || imgObj.image?.alt || "";
+          const imgObj = rawValue as Record<string, unknown>;
+          imageUrl =
+            (imgObj.src as string) ||
+            ((imgObj.image as Record<string, unknown>)?.src as string) ||
+            "";
+          altText =
+            (imgObj.alt as string) ||
+            ((imgObj.image as Record<string, unknown>)?.alt as string) ||
+            "";
         }
-        
+
         // Try to get alt text from a separate field if not found in the image object
         if (!altText) {
-          const altKey = field.key.replace(/\.(src|image)$/, '.alt');
-          altText = (getNestedValue(localSection as unknown as Record<string, unknown>, altKey) as string) || "";
+          const altKey = field.key.replace(/\.(src|image)$/, ".alt");
+          altText =
+            (getNestedValue(
+              localSection as unknown as Record<string, unknown>,
+              altKey
+            ) as string) || "";
         }
-        
+
         return (
           <ImageEditor
             key={field.key}
@@ -330,79 +373,117 @@ export function UnifiedSectionEditor({
             altText={altText}
             onImageChange={(url) => {
               // Update the image URL, preserving the object structure if it exists
-              if (typeof rawValue === 'object' && rawValue) {
-                const updatedImage = { ...rawValue as any, src: url };
+              if (typeof rawValue === "object" && rawValue) {
+                const updatedImage = {
+                  ...(rawValue as Record<string, unknown>),
+                  src: url,
+                };
                 handleFieldChange(field, updatedImage);
               } else {
                 handleFieldChange(field, url);
               }
             }}
-            onAltChange={field.showAltText ? (alt) => {
-              const updated = { ...localSection };
-              if (typeof rawValue === 'object' && rawValue) {
-                const updatedImage = { ...rawValue as any, alt };
-                setNestedValue(updated as unknown as Record<string, unknown>, field.key, updatedImage);
-              } else {
-                const altKey = field.key.replace(/\.(src|image)$/, '.alt');
-                setNestedValue(updated as unknown as Record<string, unknown>, altKey, alt);
-              }
-              setLocalSection(updated);
-              onUpdate(updated);
-            } : undefined}
+            onAltChange={
+              field.showAltText
+                ? (alt) => {
+                    const updated = { ...localSection };
+                    if (typeof rawValue === "object" && rawValue) {
+                      const updatedImage = {
+                        ...(rawValue as Record<string, unknown>),
+                        alt,
+                      };
+                      setNestedValue(
+                        updated as unknown as Record<string, unknown>,
+                        field.key,
+                        updatedImage
+                      );
+                    } else {
+                      const altKey = field.key.replace(
+                        /\.(src|image)$/,
+                        ".alt"
+                      );
+                      setNestedValue(
+                        updated as unknown as Record<string, unknown>,
+                        altKey,
+                        alt
+                      );
+                    }
+                    setLocalSection(updated);
+                    onUpdate(updated);
+                  }
+                : undefined
+            }
             showAltText={field.showAltText}
             className={field.className}
           />
         );
 
-      case 'checkbox':
+      case "checkbox":
         return (
           <CheckboxEditor
             key={field.key}
             label={field.label}
-            checked={(value as boolean) ?? (field.defaultValue as boolean) ?? false}
+            checked={
+              (value as boolean) ?? (field.defaultValue as boolean) ?? false
+            }
             onChange={(val) => handleFieldChange(field, val)}
             className={field.className}
           />
         );
 
-      case 'select':
+      case "select":
         return (
           <SelectEditor
             key={field.key}
             label={field.label}
-            value={(value as string | number) || field.options?.[0]?.value || ""}
+            value={
+              (value as string | number) || field.options?.[0]?.value || ""
+            }
             options={field.options || []}
             onChange={(val) => handleFieldChange(field, val)}
             className={field.className}
           />
         );
 
-      case 'navigation':
+      case "navigation":
         return (
           <NavigationLinksEditor
             key={field.key}
             label={field.label}
-            links={(value as Array<{name: string; href: string; external?: boolean}>) || []}
+            links={
+              (value as Array<{
+                name: string;
+                href: string;
+                external?: boolean;
+              }>) || []
+            }
             onChange={(val) => handleFieldChange(field, val)}
             addButtonText={field.addButtonText}
             className={field.className}
           />
         );
 
-      case 'productSelector':
+      case "productSelector":
         if (!siteId) return null;
         return (
           <ProductSelector
             key={field.key}
             siteId={siteId}
             selectedProductIds={(value as string[]) || []}
-            onProductsChange={(productIds) => handleFieldChange(field, productIds)}
-            maxProducts={getNestedValue(localSection as unknown as Record<string, unknown>, 'maxProducts') as number}
+            onProductsChange={(productIds) =>
+              handleFieldChange(field, productIds)
+            }
+            maxProducts={
+              getNestedValue(
+                localSection as unknown as Record<string, unknown>,
+                "maxProducts"
+              ) as number
+            }
             label={field.label}
           />
         );
 
-      case 'linkPicker':
+      case "linkPicker":
         return (
           <div key={field.key}>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -416,7 +497,7 @@ export function UnifiedSectionEditor({
           </div>
         );
 
-      case 'custom':
+      case "custom":
         if (field.customComponent) {
           const CustomComponent = field.customComponent;
           return (
@@ -425,7 +506,8 @@ export function UnifiedSectionEditor({
               value={value}
               onChange={(val: unknown) => handleFieldChange(field, val)}
               section={localSection}
-              {...((field as unknown as Record<string, unknown>).customProps as Record<string, unknown> || {})}
+              {...(((field as unknown as Record<string, unknown>)
+                .customProps as Record<string, unknown>) || {})}
             />
           );
         }
@@ -438,7 +520,7 @@ export function UnifiedSectionEditor({
 
   // Group fields by their group property
   const groupedFields = fieldConfig.reduce((groups, field) => {
-    const group = field.group || 'General';
+    const group = field.group || "General";
     if (!groups[group]) groups[group] = [];
     groups[group].push(field);
     return groups;
@@ -448,7 +530,9 @@ export function UnifiedSectionEditor({
     return (
       <div className="text-center py-8 text-gray-500">
         <p>Configuration for {section._type} sections coming soon!</p>
-        <p className="text-sm mt-2">Add field configuration to SECTION_FIELD_CONFIGS to enable editing.</p>
+        <p className="text-sm mt-2">
+          Add field configuration to SECTION_FIELD_CONFIGS to enable editing.
+        </p>
       </div>
     );
   }
@@ -457,16 +541,14 @@ export function UnifiedSectionEditor({
     <div className="space-y-6">
       {Object.entries(groupedFields).map(([groupName, fields]) => (
         <div key={groupName}>
-          {groupName !== 'General' && (
+          {groupName !== "General" && (
             <div className="border-t pt-4">
               <h3 className="text-sm font-medium text-gray-700 mb-3">
                 {groupName}
               </h3>
             </div>
           )}
-          <div className="space-y-4">
-            {fields.map(renderField)}
-          </div>
+          <div className="space-y-4">{fields.map(renderField)}</div>
         </div>
       ))}
     </div>

@@ -2,103 +2,213 @@
 
 import React from "react";
 import Image from "next/image";
-import { ShoppingBag, Eye, Trash2 } from "lucide-react";
-import {
-  PrintifyVariant,
-  PrintifyImage,
-  PrintifyProduct,
-  PrintifyProductDetails,
-} from "./types";
+import { ShoppingBag, Eye, Trash2, DollarSign, Tag } from "lucide-react";
+
+// Database Product types (matching the Prisma schema)
+interface DatabaseProduct {
+  id: string;
+  siteId: string;
+  title: string;
+  slug: string;
+  shortDescription?: string;
+  description?: string;
+  basePrice: number; // in cents
+  images: Array<{
+    src: string;
+    alt?: string;
+    caption?: string;
+  }>;
+  category: string;
+  sku?: string;
+  available: boolean;
+  inventory?: {
+    trackQuantity: boolean;
+    quantity?: number;
+    lowStockAlert?: number;
+  };
+  hasVariants: boolean;
+  variantDimensions?: Array<{
+    name: string;
+    options: string[];
+  }>;
+  variants?: Array<{
+    id?: string;
+    name: string;
+    dimensions: Record<string, string>;
+    price?: number; // in cents
+    sku?: string;
+    available?: boolean;
+    images?: Array<{
+      src: string;
+      alt?: string;
+    }>;
+    inventory?: {
+      quantity: number;
+    };
+  }>;
+  specifications?: Array<{
+    name: string;
+    value: string;
+  }>;
+  featured: boolean;
+  tags?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  createdAt: string;
+  updatedAt: string;
+  site?: {
+    subdomain: string;
+    title: string;
+  };
+}
 
 interface ProductsTabProps {
-  products: PrintifyProduct[];
-  selectedShop: number | null;
-  selectedProduct: PrintifyProduct | null;
-  productDetails: PrintifyProductDetails | null;
-  _loading: boolean;
+  products: DatabaseProduct[];
+  selectedSite: string | null;
+  selectedProduct: DatabaseProduct | null;
+  loading: boolean;
   onRefresh: () => void;
-  onProductSelect: (product: PrintifyProduct) => void;
+  onProductSelect: (product: DatabaseProduct) => void;
   onProductDetailsClose: () => void;
-  onFetchProductDetails: (productId: string, shopId: number) => void;
+  onDeleteProduct?: (productId: string) => void;
 }
 
 export default function ProductsTab({
   products,
-  selectedShop,
+  selectedSite,
   selectedProduct,
-  productDetails,
-  _loading,
+  loading,
   onRefresh,
   onProductSelect,
   onProductDetailsClose,
-  onFetchProductDetails,
+  onDeleteProduct,
 }: ProductsTabProps) {
+  const formatPrice = (priceInCents: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(priceInCents / 100);
+  };
+
+  const getVariantCount = (product: DatabaseProduct) => {
+    if (!product.hasVariants || !product.variants) return 0;
+    return product.variants.length;
+  };
+
+  const getMainImage = (product: DatabaseProduct) => {
+    if (product.images && product.images.length > 0) {
+      return product.images[0].src;
+    }
+    return null;
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900">Products</h2>
+        <h2 className="text-2xl font-semibold text-gray-900">Your Products</h2>
         <div className="flex gap-2">
-          {selectedShop && (
+          {selectedSite && (
             <button
               onClick={onRefresh}
-              className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+              disabled={loading}
+              className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
             >
-              Refresh
+              {loading ? "Loading..." : "Refresh"}
             </button>
           )}
         </div>
       </div>
 
-      {!selectedShop ? (
+      {!selectedSite ? (
         <div className="text-center py-12 text-gray-500">
           <ShoppingBag className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-          <p>Please select a shop first to view products.</p>
+          <p>Please select a site first to view products.</p>
         </div>
       ) : products.length === 0 ? (
         <div className="text-center py-12 text-gray-500">
           <ShoppingBag className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-          <p>No products found in this shop.</p>
+          <p>No products found in this site.</p>
+          <p className="text-sm mt-2">
+            Create your first product to get started!
+          </p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {(Array.isArray(products) ? products : []).map((product) => (
+          {products.map((product) => (
             <div
               key={product.id}
-              className="border border-gray-200 rounded-lg p-4"
+              className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
             >
-              <h3 className="font-semibold text-gray-900">{product.title}</h3>
-              <p className="text-sm text-gray-600 line-clamp-2">
-                {product.description}
+              {/* Product Image */}
+              {getMainImage(product) && (
+                <div className="mb-3">
+                  <Image
+                    src={getMainImage(product)!}
+                    alt={product.title}
+                    width={300}
+                    height={200}
+                    className="w-full h-32 object-cover rounded-lg"
+                  />
+                </div>
+              )}
+
+              {/* Product Info */}
+              <h3 className="font-semibold text-gray-900 mb-1">
+                {product.title}
+              </h3>
+              <p className="text-sm text-gray-600 line-clamp-2 mb-2">
+                {product.shortDescription || product.description}
               </p>
-              <div className="mt-2 space-y-1">
+
+              {/* Price */}
+              <div className="flex items-center gap-1 mb-2">
+                <DollarSign className="w-4 h-4 text-green-600" />
+                <span className="font-medium text-green-600">
+                  {formatPrice(product.basePrice)}
+                </span>
+                {product.hasVariants && (
+                  <span className="text-xs text-gray-500">+ variants</span>
+                )}
+              </div>
+
+              {/* Product Details */}
+              <div className="space-y-1 mb-3">
+                <div className="flex items-center gap-1 text-xs text-gray-500">
+                  <Tag className="w-3 h-3" />
+                  <span className="capitalize">{product.category}</span>
+                </div>
+                {product.sku && (
+                  <p className="text-xs text-gray-500">SKU: {product.sku}</p>
+                )}
                 <p className="text-xs text-gray-500">
-                  Blueprint ID: {product.blueprint_id}
+                  Variants: {getVariantCount(product)}
                 </p>
                 <p className="text-xs text-gray-500">
-                  Provider ID: {product.print_provider_id}
+                  Created: {new Date(product.createdAt).toLocaleDateString()}
                 </p>
                 <p className="text-xs text-gray-500">
-                  Variants: {product.variants.length}
-                </p>
-                <p className="text-xs text-gray-500">
-                  Created: {new Date(product.created_at).toLocaleDateString()}
+                  Status: {product.available ? "Available" : "Unavailable"}
                 </p>
               </div>
-              <div className="flex gap-2 mt-3">
+
+              {/* Action Buttons */}
+              <div className="flex gap-2">
                 <button
-                  onClick={() => {
-                    onProductSelect(product);
-                    onFetchProductDetails(product.id, selectedShop!);
-                  }}
-                  className="flex items-center gap-1 text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded hover:bg-gray-200"
+                  onClick={() => onProductSelect(product)}
+                  className="flex items-center gap-1 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition-colors"
                 >
                   <Eye className="w-3 h-3" />
                   View
                 </button>
-                <button className="flex items-center gap-1 text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200">
-                  <Trash2 className="w-3 h-3" />
-                  Delete
-                </button>
+                {onDeleteProduct && (
+                  <button
+                    onClick={() => onDeleteProduct(product.id)}
+                    className="flex items-center gap-1 text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200 transition-colors"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -106,7 +216,7 @@ export default function ProductsTab({
       )}
 
       {/* Product Details Modal */}
-      {selectedProduct && productDetails && (
+      {selectedProduct && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
@@ -133,28 +243,37 @@ export default function ProductsTab({
                       <strong>ID:</strong> {selectedProduct.id}
                     </p>
                     <p>
-                      <strong>Blueprint ID:</strong>{" "}
-                      {selectedProduct.blueprint_id}
+                      <strong>Slug:</strong> {selectedProduct.slug}
                     </p>
                     <p>
-                      <strong>Print Provider ID:</strong>{" "}
-                      {selectedProduct.print_provider_id}
+                      <strong>Category:</strong> {selectedProduct.category}
+                    </p>
+                    <p>
+                      <strong>Base Price:</strong>{" "}
+                      {formatPrice(selectedProduct.basePrice)}
+                    </p>
+                    <p>
+                      <strong>SKU:</strong> {selectedProduct.sku || "Not set"}
+                    </p>
+                    <p>
+                      <strong>Available:</strong>{" "}
+                      {selectedProduct.available ? "Yes" : "No"}
+                    </p>
+                    <p>
+                      <strong>Featured:</strong>{" "}
+                      {selectedProduct.featured ? "Yes" : "No"}
+                    </p>
+                    <p>
+                      <strong>Has Variants:</strong>{" "}
+                      {selectedProduct.hasVariants ? "Yes" : "No"}
                     </p>
                     <p>
                       <strong>Created:</strong>{" "}
-                      {new Date(
-                        selectedProduct.created_at
-                      ).toLocaleDateString()}
+                      {new Date(selectedProduct.createdAt).toLocaleDateString()}
                     </p>
                     <p>
                       <strong>Updated:</strong>{" "}
-                      {new Date(
-                        selectedProduct.updated_at
-                      ).toLocaleDateString()}
-                    </p>
-                    <p>
-                      <strong>Visible:</strong>{" "}
-                      {selectedProduct.visible ? "Yes" : "No"}
+                      {new Date(selectedProduct.updatedAt).toLocaleDateString()}
                     </p>
                   </div>
 
@@ -163,74 +282,92 @@ export default function ProductsTab({
                       Description
                     </h5>
                     <p className="text-sm text-gray-600">
-                      {selectedProduct.description}
+                      {selectedProduct.description ||
+                        "No description available"}
                     </p>
                   </div>
 
-                  <div className="mt-4">
-                    <h5 className="font-semibold text-gray-900 mb-2">
-                      Variants
-                    </h5>
-                    <div className="space-y-1">
-                      {selectedProduct.variants.map(
-                        (variant: PrintifyVariant, index: number) => (
-                          <div key={index} className="text-sm text-gray-600">
-                            <span className="font-medium">
-                              Variant {index + 1}:
-                            </span>{" "}
-                            {variant.title || `ID: ${variant.id}`}
-                          </div>
-                        )
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Product Mockups */}
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">
-                    Product Mockups
-                  </h4>
-                  {productDetails.images && productDetails.images.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-4">
-                      {productDetails.images.map(
-                        (image: PrintifyImage, index: number) => (
+                  {selectedProduct.hasVariants && selectedProduct.variants && (
+                    <div className="mt-4">
+                      <h5 className="font-semibold text-gray-900 mb-2">
+                        Variants ({selectedProduct.variants.length})
+                      </h5>
+                      <div className="space-y-2">
+                        {selectedProduct.variants.map((variant, index) => (
                           <div
                             key={index}
-                            className="border border-gray-200 rounded-lg p-2"
+                            className="text-sm border border-gray-200 rounded p-2"
                           >
-                            <Image
-                              src={image.src}
-                              alt={`Mockup ${index + 1}`}
-                              width={300}
-                              height={128}
-                              className="w-full h-32 object-cover rounded mb-2"
-                            />
-                            <div className="text-xs text-gray-600">
-                              <p>
-                                <strong>Position:</strong> {image.position}
-                              </p>
-                              <p>
-                                <strong>Default:</strong>{" "}
-                                {image.is_default ? "Yes" : "No"}
-                              </p>
-                              {image.variant_ids && (
-                                <p>
-                                  <strong>Variants:</strong>{" "}
-                                  {image.variant_ids.length}
-                                </p>
+                            <div className="font-medium">{variant.name}</div>
+                            <div className="text-gray-600">
+                              {Object.entries(variant.dimensions).map(
+                                ([key, value]) => (
+                                  <span key={key} className="mr-2">
+                                    {key}: {value}
+                                  </span>
+                                )
                               )}
                             </div>
+                            {variant.price && (
+                              <div className="text-green-600 font-medium">
+                                {formatPrice(variant.price)}
+                              </div>
+                            )}
                           </div>
-                        )
-                      )}
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedProduct.tags && selectedProduct.tags.length > 0 && (
+                    <div className="mt-4">
+                      <h5 className="font-semibold text-gray-900 mb-2">Tags</h5>
+                      <div className="flex flex-wrap gap-1">
+                        {selectedProduct.tags.map((tag, index) => (
+                          <span
+                            key={index}
+                            className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Product Images */}
+                <div>
+                  <h4 className="font-semibold text-gray-900 mb-2">
+                    Product Images ({selectedProduct.images.length})
+                  </h4>
+                  {selectedProduct.images &&
+                  selectedProduct.images.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-4">
+                      {selectedProduct.images.map((image, index) => (
+                        <div
+                          key={index}
+                          className="border border-gray-200 rounded-lg p-2"
+                        >
+                          <Image
+                            src={image.src}
+                            alt={image.alt || `Product image ${index + 1}`}
+                            width={300}
+                            height={200}
+                            className="w-full h-32 object-cover rounded mb-2"
+                          />
+                          <div className="text-xs text-gray-600">
+                            {image.caption && (
+                              <p className="font-medium">{image.caption}</p>
+                            )}
+                            <p>Image {index + 1}</p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ) : (
                     <div className="text-center py-8 text-gray-500">
-                      <p>No mockup images available</p>
-                      <p className="text-xs mt-1">
-                        Mockups are generated after product creation
-                      </p>
+                      <p>No images available</p>
                     </div>
                   )}
                 </div>

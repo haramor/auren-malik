@@ -11,11 +11,13 @@ import {
   Settings,
   Globe,
   DollarSign,
+  Sparkles,
 } from "lucide-react";
 import Image from "next/image";
 import ProductInfo from "./ProductInfo";
 import VariantCustomizer from "./VariantCustomizer";
 import PricingStep from "./PricingStep";
+import DesignEditor from "./DesignEditor";
 import { builderAPI } from "@/lib/api";
 
 interface CreateTabProps {
@@ -54,6 +56,18 @@ interface ProductCreationData {
     id: string;
     previewUrl: string;
     fileName: string;
+  }>;
+  designElements?: Array<{
+    id: string;
+    type: "text" | "image";
+    content: string;
+    x: number;
+    y: number;
+    scale: number;
+    angle: number;
+    opacity: number;
+    properties?: Record<string, unknown>;
+    printifyId?: string;
   }>;
 }
 
@@ -115,6 +129,28 @@ interface PrintifyVariant {
   [key: string]: unknown;
 }
 
+// Add proper types for print area elements
+interface PrintAreaElement {
+  id?: string;
+  text?: string;
+  x: number;
+  y: number;
+  scale: number;
+  angle: number;
+  font?: string;
+  fontSize?: number;
+  fill?: string;
+  variant_ids?: number[];
+}
+
+interface PrintArea {
+  variant_ids: number[];
+  placeholders: Array<{
+    position: string;
+    images: PrintAreaElement[];
+  }>;
+}
+
 export default function CreateTab({
   selectedShop,
   loading,
@@ -133,6 +169,7 @@ export default function CreateTab({
       id: string;
       previewUrl: string;
       fileName: string;
+      file?: File;
     }>
   >([]);
   const [uploadProgress, setUploadProgress] = useState<string>("");
@@ -283,37 +320,30 @@ export default function CreateTab({
   const handleFileUpload = useCallback(async (files: FileList | File[]) => {
     const fileArray = Array.from(files);
 
-    // Upload each file to Printify
+    // Process each file locally
     for (const file of fileArray) {
-      await uploadFileToPrintify(file);
+      await processFileLocally(file);
     }
   }, []);
 
-  // Upload file to Printify
-  const uploadFileToPrintify = async (file: File) => {
+  // Process file locally
+  const processFileLocally = async (file: File) => {
     try {
-      setUploadProgress(`Uploading ${file.name}...`);
+      setUploadProgress(`Processing ${file.name}...`);
 
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch("/api/printify/uploads/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to upload ${file.name}`);
-      }
-
-      const data = await response.json();
+      // Create local URL for the file
+      const localUrl = URL.createObjectURL(file);
+      const localId = `local-${Date.now()}-${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
 
       setUploadedImages((prev) => [
         ...prev,
         {
-          id: data.id,
-          previewUrl: data.preview_url || URL.createObjectURL(file),
+          id: localId,
+          previewUrl: localUrl,
           fileName: file.name,
+          file: file, // Store the actual file for later upload
         },
       ]);
 
@@ -322,15 +352,16 @@ export default function CreateTab({
         uploadedImages: [
           ...prev.uploadedImages,
           {
-            id: data.id,
-            previewUrl: data.preview_url || URL.createObjectURL(file),
+            id: localId,
+            previewUrl: localUrl,
             fileName: file.name,
+            file: file, // Store the actual file for later upload
           },
         ],
       }));
     } catch (error) {
-      console.error("Upload error:", error);
-      alert(`Failed to upload ${file.name}: ${error}`);
+      console.error("Processing error:", error);
+      alert(`Failed to process ${file.name}: ${error}`);
     } finally {
       setUploadProgress("");
     }
@@ -474,21 +505,139 @@ export default function CreateTab({
     }
 
     try {
-      setUploadProgress("Creating product with default pricing...");
+      setUploadProgress("Creating product with design elements...");
 
       // Prepare variants data with default pricing
       const enabledVariants = variants.filter((v) => v.is_enabled);
       const variantIds = enabledVariants.map((v) => v.id);
 
-      // Prepare images data
-      const imagesData = uploadedImages.map((img) => ({
-        id: img.id,
-        x: 0.5,
-        y: 0.5,
-        scale: 1,
-        angle: 0,
-        position: "front",
-      }));
+      // Prepare print areas data from individual design elements
+      let printAreas: PrintArea[] = [];
+
+      console.log("Product data for print areas:", {
+        designElements: productData.designElements,
+        uploadedImages: uploadedImages,
+      });
+
+      if (productData.designElements && productData.designElements.length > 0) {
+        // Group design elements by position (front/back)
+        const frontElements: PrintAreaElement[] = [];
+        const backElements: PrintAreaElement[] = [];
+
+        for (const element of productData.designElements) {
+          console.log("Processing design element:", {
+            id: element.id,
+            type: element.type,
+            printifyId: element.printifyId,
+            content: element.content,
+            x: element.x,
+            y: element.y,
+          });
+
+          // Convert canvas coordinates (0-600) to Printify coordinates (0-1)
+          const normalizedX = element.x / 600;
+          const normalizedY = element.y / 600;
+
+          if (element.type === "image") {
+            // For image elements, use the Printify ID and coordinates
+            if (!element.printifyId) {
+              console.warn(
+                `No Printify ID found for image element ${element.id}`
+              );
+              continue; // Skip this element if no Printify ID
+            }
+
+            const printAreaElement: PrintAreaElement = {
+              id: element.printifyId, // Use the Printify image ID
+              x: normalizedX,
+              y: normalizedY,
+              scale: element.scale,
+              angle: element.angle,
+            };
+
+            // Determine position (default to front)
+            const position =
+              (element.properties?.position as string) || "front";
+
+            if (position === "back") {
+              backElements.push(printAreaElement);
+            } else {
+              frontElements.push(printAreaElement);
+            }
+          } else if (element.type === "text") {
+            // For text elements, use the text content and coordinates
+            const printAreaElement: PrintAreaElement = {
+              text: element.content,
+              x: normalizedX,
+              y: normalizedY,
+              scale: element.scale,
+              angle: element.angle,
+              // Add text properties if available
+              ...(element.properties && {
+                font: element.properties.font as string,
+                fontSize: element.properties.fontSize as number,
+                fill: element.properties.fill as string,
+              }),
+            };
+
+            // Determine position (default to front)
+            const position =
+              (element.properties?.position as string) || "front";
+
+            if (position === "back") {
+              backElements.push(printAreaElement);
+            } else {
+              frontElements.push(printAreaElement);
+            }
+          }
+        }
+
+        // Create print areas structure
+        const placeholders = [];
+
+        if (frontElements.length > 0) {
+          placeholders.push({
+            position: "front",
+            images: frontElements,
+          });
+        }
+
+        if (backElements.length > 0) {
+          placeholders.push({
+            position: "back",
+            images: backElements,
+          });
+        }
+
+        // Create the print area structure
+        if (placeholders.length > 0) {
+          printAreas.push({
+            variant_ids: variantIds,
+            placeholders: placeholders,
+          });
+        }
+
+        console.log("Print areas with individual elements:", printAreas);
+      } else {
+        // Fallback: use uploaded images with default positioning
+        printAreas = [
+          {
+            variant_ids: variantIds,
+            placeholders: [
+              {
+                position: "front",
+                images: uploadedImages.map((image) => ({
+                  id: image.previewUrl,
+                  x: 0.5,
+                  y: 0.5,
+                  scale: 1,
+                  angle: 0,
+                })),
+              },
+            ],
+          },
+        ];
+      }
 
       const response = await fetch("/api/printify/products/create", {
         method: "POST",
@@ -506,17 +655,7 @@ export default function CreateTab({
             blueprint_id: selectedBlueprint.id,
             print_provider_id: selectedPrintProvider.id,
             variants: enabledVariants,
-            print_areas: [
-              {
-                variant_ids: variantIds,
-                placeholders: [
-                  {
-                    position: "front",
-                    images: imagesData,
-                  },
-                ],
-              },
-            ],
+            print_areas: printAreas,
           },
         }),
       });
@@ -586,8 +725,8 @@ export default function CreateTab({
       }
 
       // Move to pricing step
-      console.log("Moving to pricing step (step 4)");
-      setActiveStep(4);
+      console.log("Moving to pricing step (step 5)");
+      setActiveStep(5);
     } catch (error) {
       console.error("Error creating product:", error);
       alert(`Failed to create product: ${error}`);
@@ -742,12 +881,55 @@ export default function CreateTab({
     }
   };
 
+  // Handle design completion from DesignEditor
+  const handleDesignComplete = async (
+    designElements: ProductCreationData["designElements"]
+  ) => {
+    try {
+      setUploadProgress("Processing design...");
+
+      // Store the design elements with individual element data
+      setProductData((prev) => ({
+        ...prev,
+        designElements: designElements,
+      }));
+
+      console.log("Design elements with coordinates:", designElements);
+
+      // Show success message
+      alert("Design completed successfully! Proceeding to variant selection.");
+
+      // Advance to next step
+      setActiveStep(4);
+    } catch (error) {
+      console.error("Error processing design:", error);
+      alert(`Failed to process design: ${error}`);
+    } finally {
+      setUploadProgress("");
+    }
+  };
+
+  // Handle new image upload from DesignEditor
+  const handleImageUploaded = (image: {
+    id: string;
+    previewUrl: string;
+    fileName: string;
+    file?: File;
+  }) => {
+    setUploadedImages((prev) => [...prev, image]);
+    setProductData((prev) => ({
+      ...prev,
+      uploadedImages: [...prev.uploadedImages, image],
+    }));
+  };
+
   const steps = [
     { id: 1, title: "Product Info", icon: Package },
     { id: 2, title: "Upload Images", icon: Upload },
-    { id: 3, title: "Select Variants", icon: Settings },
-    { id: 4, title: "Set Pricing", icon: DollarSign },
-    { id: 5, title: "Preview", icon: Eye },
+    { id: 3, title: "Design Editor", icon: Sparkles },
+    { id: 4, title: "Select Variants", icon: Settings },
+    { id: 5, title: "Set Pricing", icon: DollarSign },
+    { id: 6, title: "Preview", icon: Eye },
   ];
 
   if (!selectedShop) {
@@ -980,17 +1162,32 @@ export default function CreateTab({
             </button>
             <button
               onClick={() => setActiveStep(3)}
-              disabled={uploadedImages.length === 0}
-              className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors"
             >
-              Next: Customize
+              Next: Design Editor
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 3: Customize */}
+      {/* Step 3: Design Editor */}
       {activeStep === 3 && (
+        <DesignEditor
+          onDesignComplete={handleDesignComplete}
+          onBack={() => setActiveStep(2)}
+          onNext={() => setActiveStep(4)}
+          onImageUploaded={handleImageUploaded}
+          productImage={
+            selectedBlueprint?.images?.[0] ||
+            "/base-products/tshirt-classic.png"
+          }
+          productName={selectedBlueprint?.title || "Product"}
+          uploadedImages={uploadedImages}
+        />
+      )}
+
+      {/* Step 4: Customize */}
+      {activeStep === 4 && (
         <div className="space-y-6">
           <div className="bg-white rounded-lg border p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
@@ -1016,7 +1213,7 @@ export default function CreateTab({
 
           <div className="flex justify-between">
             <button
-              onClick={() => setActiveStep(2)}
+              onClick={() => setActiveStep(3)}
               className="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
             >
               Back
@@ -1032,8 +1229,8 @@ export default function CreateTab({
         </div>
       )}
 
-      {/* Step 4: Pricing */}
-      {activeStep === 4 && (
+      {/* Step 5: Pricing */}
+      {activeStep === 5 && (
         <div className="space-y-6">
           {createdProduct ? (
             <>
@@ -1045,14 +1242,14 @@ export default function CreateTab({
 
               <div className="flex justify-between">
                 <button
-                  onClick={() => setActiveStep(3)}
+                  onClick={() => setActiveStep(4)}
                   className="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
                 >
                   Back to Customization
                 </button>
                 <div className="flex gap-3">
                   <button
-                    onClick={() => setActiveStep(5)}
+                    onClick={() => setActiveStep(6)}
                     className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors"
                   >
                     Preview Product
@@ -1074,7 +1271,7 @@ export default function CreateTab({
                 Please complete the previous steps to create a product first.
               </p>
               <button
-                onClick={() => setActiveStep(3)}
+                onClick={() => setActiveStep(4)}
                 className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
               >
                 Back to Customization
@@ -1084,8 +1281,8 @@ export default function CreateTab({
         </div>
       )}
 
-      {/* Step 5: Preview */}
-      {activeStep === 5 && (
+      {/* Step 6: Preview */}
+      {activeStep === 6 && (
         <div className="space-y-6">
           <div className="bg-white rounded-lg border p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
@@ -1194,7 +1391,7 @@ export default function CreateTab({
 
           <div className="flex justify-between">
             <button
-              onClick={() => setActiveStep(4)}
+              onClick={() => setActiveStep(5)}
               className="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
             >
               Back

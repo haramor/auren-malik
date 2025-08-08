@@ -5,14 +5,25 @@ import { v4 as uuidv4 } from 'uuid';
 const s3Client = new S3Client({
   region: process.env.AWS_REGION || 'us-east-1',
   credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+    accessKeyId: process.env.S3_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
   },
 });
 
 export async function POST(request: NextRequest) {
   try {
     const { imageUrl, type } = await request.json();
+
+    // Check if we have S3 configuration
+    if (!process.env.S3_BUCKET_NAME) {
+      // Fallback: return the original image URL if S3 is not configured
+      console.log('S3 not configured, returning original image URL');
+      return NextResponse.json({
+        url: imageUrl,
+        fileName: `design-${Date.now()}.png`,
+        message: 'Image URL returned (S3 not configured)',
+      });
+    }
 
     // Fetch the image from the external URL
     const response = await fetch(imageUrl);
@@ -29,7 +40,7 @@ export async function POST(request: NextRequest) {
 
     // Upload to S3
     const uploadParams = {
-      Bucket: process.env.AWS_S3_BUCKET!,
+      Bucket: process.env.S3_BUCKET_NAME!,
       Key: fileName,
       Body: imageBuffer,
       ContentType: contentType,
@@ -45,7 +56,7 @@ export async function POST(request: NextRequest) {
     await s3Client.send(new PutObjectCommand(uploadParams));
 
     // Return the S3 URL
-    const s3Url = `https://${process.env.AWS_S3_BUCKET}.s3.${process.env.AWS_REGION || 'us-east-1'}.amazonaws.com/${fileName}`;
+    const s3Url = `https://${process.env.S3_BUCKET_NAME}.s3.${process.env.AWS_REGION || 'us-east-1'}.amazonaws.com/${fileName}`;
 
     return NextResponse.json({
       url: s3Url,
