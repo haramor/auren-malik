@@ -34,7 +34,7 @@ interface DatabaseProduct {
   variants?: Array<{
     id?: string;
     name: string;
-    dimensions: Record<string, string>;
+    dimensions?: Record<string, string>;
     price?: number; // in cents
     sku?: string;
     available?: boolean;
@@ -62,7 +62,7 @@ interface DatabaseProduct {
   };
 }
 
-interface ProductsTabProps {
+type ProductsTabProps = {
   products: DatabaseProduct[];
   selectedSite: string | null;
   selectedProduct: DatabaseProduct | null;
@@ -71,7 +71,7 @@ interface ProductsTabProps {
   onProductSelect: (product: DatabaseProduct) => void;
   onProductDetailsClose: () => void;
   onDeleteProduct?: (productId: string) => void;
-}
+};
 
 export default function ProductsTab({
   products,
@@ -83,6 +83,17 @@ export default function ProductsTab({
   onProductDetailsClose,
   onDeleteProduct,
 }: ProductsTabProps) {
+  const toProxiedUrl = (url: string | null) => {
+    if (!url) return null;
+    if (url.startsWith("/")) return url;
+    try {
+      const u = new URL(url);
+      // Always proxy remote images to avoid upstream timeouts
+      return `/api/proxy-image?url=${encodeURIComponent(u.toString())}`;
+    } catch {
+      return url;
+    }
+  };
   const formatPrice = (priceInCents: number) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -140,14 +151,18 @@ export default function ProductsTab({
               className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
             >
               {/* Product Image */}
-              {getMainImage(product) && (
+              {toProxiedUrl(getMainImage(product)) && (
                 <div className="mb-3">
                   <Image
-                    src={getMainImage(product)!}
+                    src={toProxiedUrl(getMainImage(product))!}
                     alt={product.title}
                     width={300}
                     height={200}
                     className="w-full h-32 object-cover rounded-lg"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        "/api/placeholder/300/128";
+                    }}
                   />
                 </div>
               )}
@@ -300,7 +315,7 @@ export default function ProductsTab({
                           >
                             <div className="font-medium">{variant.name}</div>
                             <div className="text-gray-600">
-                              {Object.entries(variant.dimensions).map(
+                              {Object.entries(variant.dimensions || {}).map(
                                 ([key, value]) => (
                                   <span key={key} className="mr-2">
                                     {key}: {value}
@@ -350,11 +365,15 @@ export default function ProductsTab({
                           className="border border-gray-200 rounded-lg p-2"
                         >
                           <Image
-                            src={image.src}
+                            src={toProxiedUrl(image.src) || image.src}
                             alt={image.alt || `Product image ${index + 1}`}
                             width={300}
                             height={200}
                             className="w-full h-32 object-cover rounded mb-2"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src =
+                                "/api/placeholder/300/128";
+                            }}
                           />
                           <div className="text-xs text-gray-600">
                             {image.caption && (

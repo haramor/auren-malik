@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
       url?: string;
     }
 
-    const imageUrls = productData.print_areas?.[0]?.placeholders?.[0]?.images?.map((img: PrintifyImage) => ({
+    const rawUploadImages = productData.print_areas?.[0]?.placeholders?.[0]?.images?.map((img: PrintifyImage) => ({
       src: img.preview_url || img.url || '',
       alt: productData.title || '',
       caption: ''
@@ -140,8 +140,31 @@ export async function POST(request: NextRequest) {
       // Continue without mockup images if there's an error
     }
 
-    // Combine uploaded images and mockup images
-    const allImages = [...imageUrls, ...mockupImages];
+    // Helper: proxy remote URLs and drop empties
+    const toProxied = (url: string) => {
+      if (!url || typeof url !== 'string') return '';
+      if (url.startsWith('http')) {
+        return `/api/proxy-image?url=${encodeURIComponent(url)}`;
+      }
+      return url;
+    };
+
+    const imageUrls = rawUploadImages
+      .map((i: { src: string; alt: string; caption: string }) => ({
+        ...i,
+        src: toProxied(i.src),
+      }))
+      .filter((i: { src: string }) => i.src && i.src.trim().length > 0);
+
+    const mockupClean = mockupImages
+      .map((i: { src: string; alt: string; caption: string }) => ({
+        ...i,
+        src: toProxied(i.src),
+      }))
+      .filter((i: { src: string }) => i.src && i.src.trim().length > 0);
+
+    // Combine uploaded images and mockup images (cleaned)
+    const allImages = [...imageUrls, ...mockupClean];
 
     // Extract variants from the product data (prices already include floor pricing from frontend)
     const variants = productData.variants?.map((variant: {

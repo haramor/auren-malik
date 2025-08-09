@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   Plus,
   Upload,
@@ -17,7 +17,8 @@ import Image from "next/image";
 import ProductInfo from "./ProductInfo";
 import VariantCustomizer from "./VariantCustomizer";
 import PricingStep from "./PricingStep";
-import DesignEditor from "./DesignEditor";
+import DesignEditor, { DesignEditorHandle } from "./DesignEditor";
+import { DesignChat } from "@/components/design-v2/design-chat";
 import { builderAPI } from "@/lib/api";
 
 interface CreateTabProps {
@@ -179,6 +180,8 @@ export default function CreateTab({
     printifyProduct: PrintifyProduct;
     databaseProduct: DatabaseProduct;
   } | null>(null);
+  const designEditorRef = useRef<DesignEditorHandle | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   // Debug step changes
   useEffect(() => {
@@ -520,6 +523,7 @@ export default function CreateTab({
       });
 
       if (productData.designElements && productData.designElements.length > 0) {
+        const SCALE_MULTIPLIER = 1.4;
         // Group design elements by position (front/back)
         const frontElements: PrintAreaElement[] = [];
         const backElements: PrintAreaElement[] = [];
@@ -551,7 +555,7 @@ export default function CreateTab({
               id: element.printifyId, // Use the Printify image ID
               x: normalizedX,
               y: normalizedY,
-              scale: element.scale,
+              scale: Math.min(1, (element.scale || 1) * SCALE_MULTIPLIER),
               angle: element.angle,
             };
 
@@ -630,7 +634,7 @@ export default function CreateTab({
                   id: image.previewUrl,
                   x: 0.5,
                   y: 0.5,
-                  scale: 1,
+                  scale: 1.3,
                   angle: 0,
                 })),
               },
@@ -923,6 +927,151 @@ export default function CreateTab({
     }));
   };
 
+  // Import latest overlay from the White Label editor (saved in localStorage)
+  const importWhiteLabelOverlay = async () => {
+    try {
+      setUploadProgress("Importing white label overlay...");
+
+      // Read saved overlays
+      const raw =
+        typeof window !== "undefined"
+          ? localStorage.getItem("designOverlays")
+          : null;
+      if (!raw) {
+        alert(
+          "No saved overlays found. Open the White Label Designer, save an overlay, then try again."
+        );
+        return;
+      }
+
+      const overlays = JSON.parse(raw) as Array<Record<string, unknown>>;
+      if (!Array.isArray(overlays) || overlays.length === 0) {
+        alert(
+          "No saved overlays found. Save an overlay in the White Label Designer first."
+        );
+        return;
+      }
+
+      // Use the most recently saved overlay
+      const latest = overlays[overlays.length - 1] as Record<string, unknown>;
+      const elements =
+        (latest.elements as Array<Record<string, unknown>>) || [];
+      if (elements.length === 0) {
+        alert("Saved overlay has no elements.");
+        return;
+      }
+
+      // Helper to upload an image dataURL/URL to Printify and return {printifyId, url}
+      const uploadImageElement = async (src: string, index: number) => {
+        try {
+          const response = await fetch(src);
+          const blob = await response.blob();
+          const fileName = `overlay-image-${Date.now()}-${index}.png`;
+          const file = new File([blob], fileName, {
+            type: blob.type || "image/png",
+          });
+
+          const formData = new FormData();
+          formData.append("file", file);
+
+          const uploadResp = await fetch("/api/printify/uploads/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!uploadResp.ok) {
+            const errData = await uploadResp.json().catch(() => ({}));
+            throw new Error(
+              (errData as { error?: string }).error || "Upload failed"
+            );
+          }
+
+          const uploadData = (await uploadResp.json()) as {
+            id: string;
+            preview_url?: string;
+            url?: string;
+          };
+          return {
+            printifyId: uploadData.id,
+            url: uploadData.preview_url || uploadData.url || src,
+          };
+        } catch (e) {
+          console.error("Failed to upload overlay image:", e);
+          return { printifyId: undefined as unknown as string, url: src };
+        }
+      };
+
+      // Convert overlay elements to CreateTab design elements, uploading images to Printify
+      const converted: NonNullable<ProductCreationData["designElements"]> = [];
+
+      for (let i = 0; i < elements.length; i++) {
+        const el = elements[i] as Record<string, unknown>;
+        // Skip base images (non-selectable in WL editor)
+        if (el.selectable === false) continue;
+
+        const type = (el.type as string) || "";
+        const left = (el.left as number) ?? 0;
+        const top = (el.top as number) ?? 0;
+        const scaleX = (el.scaleX as number) ?? 1;
+        const angle = (el.angle as number) ?? 0;
+        const opacity = (el.opacity as number) ?? 1;
+
+        if (type === "image" || type === "FabricImage") {
+          const src = (el.src as string) || "";
+          if (!src) continue;
+          const uploaded = await uploadImageElement(src, i);
+          converted.push({
+            id: `wl-image-${i}`,
+            type: "image",
+            content: uploaded.url,
+            x: left,
+            y: top,
+            scale: scaleX,
+            angle: angle,
+            opacity: opacity,
+            properties: { position: "front" },
+            printifyId: uploaded.printifyId,
+          });
+        } else if (
+          type === "text" ||
+          type === "i-text" ||
+          type === "textbox" ||
+          type === "FabricText"
+        ) {
+          converted.push({
+            id: `wl-text-${i}`,
+            type: "text",
+            content: (el as unknown as { text?: string }).text || "",
+            x: left,
+            y: top,
+            scale: scaleX,
+            angle: angle,
+            opacity: opacity,
+            properties: {
+              fontSize: (el as { fontSize?: number }).fontSize ?? 30,
+              font: (el as { fontFamily?: string }).fontFamily ?? "Arial",
+              fill: (el as { fill?: string }).fill ?? "#000000",
+              position: "front",
+            },
+          });
+        }
+      }
+
+      if (converted.length === 0) {
+        alert("No usable elements found in the saved overlay.");
+        return;
+      }
+
+      // Store in product data and advance to variant selection via existing handler
+      await handleDesignComplete(converted);
+    } catch (error) {
+      console.error("Overlay import error:", error);
+      alert(`Failed to import overlay: ${error}`);
+    } finally {
+      setUploadProgress("");
+    }
+  };
+
   const steps = [
     { id: 1, title: "Product Info", icon: Package },
     { id: 2, title: "Upload Images", icon: Upload },
@@ -1172,18 +1321,65 @@ export default function CreateTab({
 
       {/* Step 3: Design Editor */}
       {activeStep === 3 && (
-        <DesignEditor
-          onDesignComplete={handleDesignComplete}
-          onBack={() => setActiveStep(2)}
-          onNext={() => setActiveStep(4)}
-          onImageUploaded={handleImageUploaded}
-          productImage={
-            selectedBlueprint?.images?.[0] ||
-            "/base-products/tshirt-classic.png"
-          }
-          productName={selectedBlueprint?.title || "Product"}
-          uploadedImages={uploadedImages}
-        />
+        <div className="flex gap-4">
+          {/* Chat Sidebar */}
+          <div className="w-[360px] shrink-0 bg-white rounded-lg border overflow-hidden flex flex-col">
+            <DesignChat
+              onDesignGenerated={(imageUrl) => {
+                designEditorRef.current?.addExternalImage(imageUrl);
+                handleImageUploaded({
+                  id: `chat-${Date.now()}`,
+                  previewUrl: imageUrl,
+                  fileName: "chat-generated.png",
+                });
+              }}
+              isGenerating={isGenerating}
+              setIsGenerating={setIsGenerating}
+            />
+          </div>
+
+          {/* Main Column */}
+          <div className="flex-1 space-y-6">
+            <div className="bg-white rounded-lg border p-4">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="text-sm text-gray-700">
+                  Prefer the White Label designer? Open it, save an overlay,
+                  then import it here.
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() =>
+                      window.open("/design-v2/white-label", "_blank")
+                    }
+                    className="px-4 py-2 rounded-lg border text-gray-700 hover:bg-gray-50"
+                  >
+                    Open White Label Designer
+                  </button>
+                  <button
+                    onClick={importWhiteLabelOverlay}
+                    className="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                  >
+                    Import Latest Overlay
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <DesignEditor
+              ref={designEditorRef}
+              onDesignComplete={handleDesignComplete}
+              onBack={() => setActiveStep(2)}
+              onNext={() => setActiveStep(4)}
+              onImageUploaded={handleImageUploaded}
+              productImage={
+                selectedBlueprint?.images?.[0] ||
+                "/base-products/tshirt-classic.png"
+              }
+              productName={selectedBlueprint?.title || "Product"}
+              uploadedImages={uploadedImages}
+            />
+          </div>
+        </div>
       )}
 
       {/* Step 4: Customize */}

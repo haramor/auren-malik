@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import Image from "next/image";
 import {
   Canvas,
@@ -42,15 +48,22 @@ interface DesignEditorProps {
   }>;
 }
 
-export default function DesignEditor({
-  onDesignComplete,
-  onBack,
-  onNext: _onNext,
-  onImageUploaded,
-  productImage = "/base-products/tshirt-classic.png",
-  productName = "T-Shirt",
-  uploadedImages = [],
-}: DesignEditorProps) {
+export type DesignEditorHandle = {
+  addExternalImage: (imageUrl: string) => void;
+};
+
+function DesignEditorInternal(
+  {
+    onDesignComplete,
+    onBack,
+    onNext: _onNext,
+    onImageUploaded,
+    productImage = "/base-products/tshirt-classic.png",
+    productName = "T-Shirt",
+    uploadedImages = [],
+  }: DesignEditorProps,
+  ref: React.Ref<DesignEditorHandle>
+) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fabricRef = useRef<Canvas | null>(null);
   const [selectedObject, setSelectedObject] = useState<FabricObject | null>(
@@ -262,6 +275,13 @@ export default function DesignEditor({
       setIsAddingImage(false);
     }
   };
+
+  // Expose imperative API to parent (CreateTab) to add images directly from chat
+  useImperativeHandle(ref, () => ({
+    addExternalImage: (imageUrl: string) => {
+      void handleAddImage(imageUrl);
+    },
+  }));
 
   // Handle file upload
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -598,6 +618,85 @@ export default function DesignEditor({
                       />
                     </div>
                   </div>
+
+                  {/* Font family selection */}
+                  <div>
+                    <label className="text-sm text-gray-600">Font Family</label>
+                    <select
+                      value={
+                        (selectedObject as FabricText).fontFamily || "Arial"
+                      }
+                      onChange={(e) =>
+                        updateObjectProperty("fontFamily", e.target.value)
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded mt-1"
+                    >
+                      <option value="Arial">Arial</option>
+                      <option value="Helvetica">Helvetica</option>
+                      <option value="Times New Roman">Times New Roman</option>
+                      <option value="Georgia">Georgia</option>
+                      <option value="Verdana">Verdana</option>
+                      <option value="Impact">Impact</option>
+                      <option value="Comic Sans MS">Comic Sans MS</option>
+                    </select>
+                  </div>
+
+                  {/* Style toggles */}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() =>
+                        updateObjectProperty(
+                          "fontWeight",
+                          ((selectedObject as FabricText)
+                            .fontWeight as string) === "bold"
+                            ? "normal"
+                            : "bold"
+                        )
+                      }
+                      className={`px-3 py-1 border rounded ${
+                        ((selectedObject as FabricText)
+                          .fontWeight as string) === "bold"
+                          ? "bg-neutral-900 text-white"
+                          : "bg-white"
+                      }`}
+                    >
+                      Bold
+                    </button>
+                    <button
+                      onClick={() =>
+                        updateObjectProperty(
+                          "fontStyle",
+                          ((selectedObject as FabricText)
+                            .fontStyle as string) === "italic"
+                            ? "normal"
+                            : "italic"
+                        )
+                      }
+                      className={`px-3 py-1 border rounded ${
+                        ((selectedObject as FabricText).fontStyle as string) ===
+                        "italic"
+                          ? "bg-neutral-900 text-white"
+                          : "bg-white"
+                      }`}
+                    >
+                      Italic
+                    </button>
+                    <button
+                      onClick={() =>
+                        updateObjectProperty(
+                          "underline",
+                          !(selectedObject as FabricText).underline
+                        )
+                      }
+                      className={`px-3 py-1 border rounded ${
+                        (selectedObject as FabricText).underline
+                          ? "bg-neutral-900 text-white"
+                          : "bg-white"
+                      }`}
+                    >
+                      Underline
+                    </button>
+                  </div>
                 </div>
               ))}
           </div>
@@ -649,3 +748,9 @@ export default function DesignEditor({
     </div>
   );
 }
+
+const DesignEditor = forwardRef<DesignEditorHandle, DesignEditorProps>(
+  DesignEditorInternal
+);
+
+export default DesignEditor;

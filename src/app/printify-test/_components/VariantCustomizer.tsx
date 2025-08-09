@@ -229,11 +229,6 @@ export default function VariantCustomizer({
 
                         <div className="flex items-center gap-4">
                           {/* Variant Status */}
-                          <div className="text-xs text-red-600 bg-red-100 p-2 rounded border-2 border-red-500 font-bold">
-                            🚨 PRICING REMOVED -{" "}
-                            {variant.is_enabled ? "SELECTED" : "NOT SELECTED"}{" "}
-                            🚨
-                          </div>
                         </div>
                       </div>
                     ))}

@@ -490,6 +490,13 @@ export default function PrintifyTestPage() {
     fetchShops();
   }, []);
 
+  // Auto-select the only shop (or first shop) when available
+  useEffect(() => {
+    if (!selectedShop && shops && shops.length > 0) {
+      setSelectedShop(shops[0].id);
+    }
+  }, [shops]);
+
   // Handle shop selection
   const handleShopSelect = (shopId: number) => {
     setSelectedShop(shopId);
@@ -820,7 +827,15 @@ export default function PrintifyTestPage() {
                     onRefresh={() =>
                       fetchUserProducts(selectedSite || undefined)
                     }
-                    onProductSelect={setSelectedDbProduct}
+                    onProductSelect={(p) =>
+                      setSelectedDbProduct({
+                        ...p,
+                        variants: p.variants?.map((v) => ({
+                          ...v,
+                          dimensions: v.dimensions || {},
+                        })),
+                      })
+                    }
                     onProductDetailsClose={() => setSelectedDbProduct(null)}
                     onDeleteProduct={deleteUserProduct}
                   />
