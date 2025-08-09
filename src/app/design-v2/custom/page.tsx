@@ -46,14 +46,24 @@ export default function CustomProductPage() {
   const handleGenerate = () => {
     if (moodBoardImages.length === 0 && !description.trim()) return;
 
-    // Navigate to custom editor with mood board data
-    const params = new URLSearchParams();
-    params.set("description", description);
-    moodBoardImages.forEach((img, index) => {
-      params.set(`mood${index}`, img);
-    });
+    // Avoid 431 by not putting base64 data in the URL. Store in sessionStorage and pass a short token.
+    const token =
+      typeof crypto !== "undefined" && (crypto as any).randomUUID
+        ? (crypto as any).randomUUID()
+        : String(Date.now());
 
-    router.push(`/design-v2/custom/editor?${params.toString()}`);
+    try {
+      const payload = { description, moodBoardImages };
+      sessionStorage.setItem(`customEditor:${token}`, JSON.stringify(payload));
+    } catch (e) {
+      // If storage fails (quota), fall back to navigation without images
+      console.error(
+        "Failed to store custom editor payload in sessionStorage",
+        e
+      );
+    }
+
+    router.push(`/design-v2/custom/editor?token=${encodeURIComponent(token)}`);
   };
 
   const handleBack = () => {
