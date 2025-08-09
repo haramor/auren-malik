@@ -60,6 +60,27 @@ export default function CustomEditorPage() {
 
           setGeneratedDesigns((prev) => [...prev, newDesign]);
           setSelectedDesign(newDesign.id);
+        } else {
+          if (response.status === 429) {
+            const retryAfter = response.headers.get("Retry-After");
+            let waitSec = retryAfter ? Number(retryAfter) : undefined;
+            if (!waitSec || Number.isNaN(waitSec)) {
+              try {
+                const body = await response.json();
+                waitSec = body?.retryAfter ?? 60;
+              } catch {
+                waitSec = 60;
+              }
+            }
+            alert(
+              `Image generator is busy. Please wait about ${waitSec}s and try again.`
+            );
+          } else {
+            const errorData = await response.json().catch(() => ({}));
+            alert(
+              `Failed to generate design: ${errorData.error || "Unknown error"}`
+            );
+          }
         }
       } catch (error) {
         console.error("Error generating custom design:", error);

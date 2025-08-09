@@ -83,7 +83,37 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Custom design generation error:', error);
+    const err = error as any;
+    const safeMessage = err?.message || 'Unknown error';
+    const safeStatus = err?.status || err?.response?.status;
+    console.error('Custom design generation error', { status: safeStatus, message: safeMessage });
+    // Handle Replicate rate limits explicitly
+    const status = err?.status || err?.response?.status;
+    if (status === 429) {
+      let retryAfterSec: number | undefined;
+      try {
+        const headerValue: string | null = err?.response?.headers?.get?.('retry-after') ?? null;
+        if (headerValue) retryAfterSec = Number(headerValue);
+        if (!retryAfterSec || Number.isNaN(retryAfterSec)) retryAfterSec = 60;
+      } catch {
+        retryAfterSec = 60;
+      }
+      return new NextResponse(
+        JSON.stringify({
+          error: 'Rate limited by image generator',
+          message: `Too many requests. Please wait about ${retryAfterSec}s and try again.`,
+          retryAfter: retryAfterSec,
+        }),
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            'Retry-After': String(retryAfterSec),
+          },
+        }
+      );
+    }
+
     return NextResponse.json(
       { 
         error: 'Failed to generate custom design',

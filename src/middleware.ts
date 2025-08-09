@@ -124,7 +124,10 @@ export default async function middleware(
 
   // Apply rate limiting to specific public APIs
   if (
-    (pathname.startsWith("/api/stripe/checkout") || pathname.startsWith("/api/image-gen")) &&
+    (pathname.startsWith("/api/stripe/checkout") ||
+      pathname.startsWith("/api/image-gen") ||
+      pathname.startsWith("/api/design-v2/generate-custom") ||
+      pathname.startsWith("/api/design-v2/generate-element")) &&
     req.method === "POST"
   ) {
     const ip = getClientIp(req);
