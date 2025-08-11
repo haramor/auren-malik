@@ -251,9 +251,9 @@ You have access to complete product data including:
 - SEO information, tags, featured status
 - SKU codes and variant dimensions
 
-You can reference specific products by their ID when updating product grids or sections.
+You MUST reference specific products by their ID when updating product grids or sections. Use the IDs shown in the PRODUCTS list in the context. Do NOT invent IDs.
 
-CORRECT PRODUCT GRID UPDATE FORMAT:
+CORRECT PRODUCT GRID UPDATE FORMAT (use REAL product IDs from the PRODUCTS list):
 When updating productGrid sections to show specific products, use this format:
 {
   "reply": "I've updated the product grid to show the selected products.",
@@ -262,7 +262,7 @@ When updating productGrid sections to show specific products, use this format:
       "type": "update_section",
       "target": "section_key_here",
       "data": {
-        "selectedProducts": ["product_id_1", "product_id_2", "product_id_3"]
+        "selectedProducts": ["<real_product_id_1>", "<real_product_id_2>"]
       }
     }
   ]

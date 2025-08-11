@@ -46,6 +46,11 @@ export default function WhiteLabelEditorPage() {
   const [savedOverlays, setSavedOverlays] = useState<SavedOverlay[]>([]);
   const [showPortfolio, setShowPortfolio] = useState(false);
   const [overlayName, setOverlayName] = useState("");
+  const [showPriceModal, setShowPriceModal] = useState(false);
+  const [priceCents, setPriceCents] = useState<number>(2999);
+  const [pendingExportDataUrl, setPendingExportDataUrl] = useState<
+    string | null
+  >(null);
 
   const product = PRODUCT_MAP[productId] || PRODUCT_MAP["tshirt-classic"];
 
@@ -252,14 +257,60 @@ export default function WhiteLabelEditorPage() {
     const dataURL = fabricRef.current.toDataURL({
       format: "png",
       quality: 1,
-      multiplier: 2, // 2x resolution
+      multiplier: 2,
     });
-
-    const link = document.createElement("a");
-    link.download = `${productId}-design.png`;
-    link.href = dataURL;
-    link.click();
+    // Open price selection modal before creating site/product
+    setPendingExportDataUrl(dataURL);
+    setShowPriceModal(true);
   };
+
+  const confirmCreateSite = async () => {
+    if (!pendingExportDataUrl) return;
+    try {
+      const response = await fetch("/api/design-v2/export-product-site", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageDataUrl: pendingExportDataUrl,
+          productTitle: `${product.name} Design`,
+          siteTitle: `${product.name} Store`,
+          template: "ecomm",
+          priceCents,
+          category: "other",
+        }),
+      });
+
+      if (!response.ok) {
+        // Fallback: download image
+        const link = document.createElement("a");
+        link.download = `${productId}-design.png`;
+        link.href = pendingExportDataUrl;
+        link.click();
+        setShowPriceModal(false);
+        return;
+      }
+
+      const result = await response.json();
+      setShowPriceModal(false);
+      if (result?.urls?.builderUrl) {
+        router.push(result.urls.builderUrl);
+      } else if (result?.urls?.dashboardUrl) {
+        router.push(result.urls.dashboardUrl);
+      }
+    } catch (_err) {
+      // Fallback: download image
+      if (pendingExportDataUrl) {
+        const link = document.createElement("a");
+        link.download = `${productId}-design.png`;
+        link.href = pendingExportDataUrl;
+        link.click();
+      }
+      setShowPriceModal(false);
+    }
+  };
+
+  const formatPrice = (cents: number) =>
+    `$${(Math.max(0, Math.round(cents)) / 100).toFixed(2)}`;
 
   const handleBack = () => {
     router.push("/design-v2/white-label");
@@ -825,6 +876,73 @@ export default function WhiteLabelEditorPage() {
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Price Modal */}
+      {showPriceModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-lg font-semibold mb-4">Set Product Price</h3>
+            <p className="text-sm text-neutral-600 mb-4">
+              Choose your price before creating the product and site.
+            </p>
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm text-neutral-700">Price</label>
+                <span className="font-medium">{formatPrice(priceCents)}</span>
+              </div>
+              <input
+                type="range"
+                min={500}
+                max={20000}
+                step={50}
+                value={priceCents}
+                onChange={(e) => setPriceCents(parseInt(e.target.value) || 0)}
+                className="w-full"
+              />
+            </div>
+            <div className="flex items-center gap-3 mb-2">
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={priceCents}
+                onChange={(e) =>
+                  setPriceCents(Math.max(0, parseInt(e.target.value) || 0))
+                }
+                className="w-36 px-3 py-2 border border-neutral-200 rounded"
+              />
+              <span className="text-sm text-neutral-500">Cents</span>
+            </div>
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <Button
+                variant="outline"
+                onClick={() => setShowPriceModal(false)}
+              >
+                Cancel
+              </Button>
+              <Button onClick={confirmCreateSite}>
+                Create Site and Product
+              </Button>
+            </div>
+            <div className="mt-4">
+              <button
+                onClick={() => {
+                  if (pendingExportDataUrl) {
+                    const link = document.createElement("a");
+                    link.download = `${productId}-design.png`;
+                    link.href = pendingExportDataUrl;
+                    link.click();
+                  }
+                  setShowPriceModal(false);
+                }}
+                className="text-xs text-neutral-500 hover:text-neutral-700"
+              >
+                Or just download the design image
+              </button>
+            </div>
           </div>
         </div>
       )}

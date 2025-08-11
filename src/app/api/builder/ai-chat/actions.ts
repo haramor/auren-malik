@@ -67,7 +67,39 @@ export async function executeAction(
           if (sectionIndex !== -1) {
             console.log('Before update_section:', JSON.stringify(sections[sectionIndex], null, 2));
             // Update the section with new data
-            sections[sectionIndex] = { ...sections[sectionIndex], ...action.data };
+            const newData = { ...action.data } as Record<string, unknown>;
+            // Map products -> selectedProducts (IDs) for product grids
+            if (Array.isArray((newData as any).products)) { // eslint-disable-line @typescript-eslint/no-explicit-any
+              const productsArr = ((newData as any).products as Array<Record<string, unknown>>);
+              const extractedIds = productsArr
+                .map((p) => (typeof p?.id === 'string' ? p.id : (typeof (p as any)?._id === 'string' ? (p as any)._id : null)))
+                .filter((id: string | null): id is string => !!id);
+              if (extractedIds.length > 0) {
+                (newData as any).selectedProducts = extractedIds; // eslint-disable-line @typescript-eslint/no-explicit-any
+              }
+              delete (newData as any).products; // eslint-disable-line @typescript-eslint/no-explicit-any
+            }
+            // Normalize selectedProducts: ensure real product IDs are used
+            if (Array.isArray((newData as any).selectedProducts)) { // eslint-disable-line @typescript-eslint/no-explicit-any
+              const requested = ((newData as any).selectedProducts as string[]).filter(Boolean);
+              // Filter out obvious placeholders like 'product_id_1'
+              const validIds = requested.filter(
+                (id) => typeof id === 'string' && id.length > 10 && !id.startsWith('product_id_')
+              );
+              if (validIds.length === 0 && requested.length > 0) {
+                // Fallback: select recent products from this site
+                const fallbackProducts = await db.product.findMany({
+                  where: { siteId },
+                  select: { id: true },
+                  orderBy: { createdAt: 'desc' },
+                  take: 8,
+                });
+                (newData as any).selectedProducts = fallbackProducts.map((p) => p.id); // eslint-disable-line @typescript-eslint/no-explicit-any
+              } else {
+                (newData as any).selectedProducts = validIds; // eslint-disable-line @typescript-eslint/no-explicit-any
+              }
+            }
+            sections[sectionIndex] = { ...sections[sectionIndex], ...newData };
             console.log('After update_section:', JSON.stringify(sections[sectionIndex], null, 2));
             // Update the page in database
             await db.page.update({

@@ -369,7 +369,9 @@ function buildTargetedContext(
   if (intentAnalysis.needsProducts && pageContext.products.length > 0) {
     context += `\nPRODUCTS (${pageContext.products.length} total):\n`;
     pageContext.products.forEach((product) => {
-      context += `\nProduct: ${product.title} ($${(product.basePrice / 100).toFixed(2)})\n`;
+      context += `\nID: ${product.id}\n`;
+      context += `Title: ${product.title} ($${(product.basePrice / 100).toFixed(2)})\n`;
+      context += `Slug: ${product.slug}\n`;
       context += `Category: ${product.category}\n`;
       context += `Available: ${product.available ? 'Yes' : 'No'}\n`;
     });

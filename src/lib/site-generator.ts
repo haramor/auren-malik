@@ -179,19 +179,28 @@ export async function createSiteWithProduct(
     try {
         // console.log('Creating site with structure:', siteStructure);
 
-        // Check for subdomain availability and generate unique one if needed
-        let subdomain = siteStructure.siteData.subdomain;
-        let attempts = 0;
-        while (attempts < 5) {
-            const existingSubdomain = await db.site.findFirst({
-                where: { subdomain }
-            });
-
-            if (!existingSubdomain) break;
-
-            attempts++;
-            subdomain = `${siteStructure.siteData.subdomain}-${attempts}`;
+        // Robustly ensure a unique subdomain
+        async function getAvailableSubdomain(baseSubdomain: string): Promise<string> {
+            const base = (baseSubdomain || 'my-design').toLowerCase();
+            let candidate = base;
+            // Try incremental numeric suffixes first
+            for (let i = 0; i < 25; i++) {
+                const existing = await db.site.findFirst({ where: { subdomain: candidate } });
+                if (!existing) return candidate;
+                candidate = `${base}-${i + 1}`;
+            }
+            // Fall back to random short hash attempts
+            for (let i = 0; i < 10; i++) {
+                const rand = Math.random().toString(36).slice(2, 6);
+                const withRand = `${base}-${rand}`;
+                const existing = await db.site.findFirst({ where: { subdomain: withRand } });
+                if (!existing) return withRand;
+            }
+            // Last resort: timestamp-based suffix
+            return `${base}-${Date.now().toString(36)}`;
         }
+
+        let subdomain = await getAvailableSubdomain(siteStructure.siteData.subdomain);
 
         const template = siteStructure.siteData.template || 'ecomm';
         const { main: mainPageSections, products: productsPageSections } = buildSections(template, siteStructure);
@@ -230,21 +239,39 @@ export async function createSiteWithProduct(
                    section._type === 'drinksFooter';
         }
 
-        // Create the site using Prisma
-        const site = await db.site.create({
-            data: {
-                userId,
-                subdomain,
-                template,
-                title: siteStructure.siteData.title,
-                description: siteStructure.siteData.description,
-                primaryColor: siteStructure.siteData.primaryColor,
-                secondaryColor: siteStructure.siteData.secondaryColor,
-                isPublished: true,
-                header: isHeaderSection(defaultHeader) ? JSON.parse(JSON.stringify(defaultHeader)) : undefined,
-                footer: isFooterSection(defaultFooter) ? JSON.parse(JSON.stringify(defaultFooter)) : undefined,
+        // Create the site using Prisma with retry on unique subdomain collisions
+        let site: Awaited<ReturnType<typeof db.site.create>>;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                site = await db.site.create({
+                    data: {
+                        userId,
+                        subdomain,
+                        template,
+                        title: siteStructure.siteData.title,
+                        description: siteStructure.siteData.description,
+                        primaryColor: siteStructure.siteData.primaryColor,
+                        secondaryColor: siteStructure.siteData.secondaryColor,
+                        isPublished: true,
+                        header: isHeaderSection(defaultHeader) ? JSON.parse(JSON.stringify(defaultHeader)) : undefined,
+                        footer: isFooterSection(defaultFooter) ? JSON.parse(JSON.stringify(defaultFooter)) : undefined,
+                    }
+                });
+                break; // success
+            } catch (err: unknown) {
+                // Prisma P2002 = Unique constraint failed (race condition on subdomain)
+                if (typeof err === 'object' && err && (err as { code?: string }).code === 'P2002') {
+                    const rand = Math.random().toString(36).slice(2, 6);
+                    subdomain = await getAvailableSubdomain(`${siteStructure.siteData.subdomain}-${rand}`);
+                    continue;
+                }
+                throw err;
             }
-        });
+        }
+        // @ts-expect-error site is assigned in the try block above
+        if (!site) {
+            throw new Error('Failed to create site after multiple attempts');
+        }
 
         // console.log('Site created successfully:', site.id);
 

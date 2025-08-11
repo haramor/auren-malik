@@ -222,7 +222,7 @@ export async function POST(request: NextRequest) {
             // Create new site
             try {
                 // Get default sections for the template
-                const templateSections = createThemeSections(data.template || 'fashion');
+                const templateSections = createThemeSections(data.template || 'ecomm');
                 const defaultHeader = templateSections.home.find(section => 
                     section._type && (section._type.includes('header') || section._type.includes('Header'))
                 );
@@ -234,7 +234,7 @@ export async function POST(request: NextRequest) {
                     data: {
                         userId: session.user.id,
                         subdomain: data.subdomain,
-                        template: data.template || 'fashion',
+                        template: data.template || 'ecomm',
                         title: data.title,
                         description: data.description || '',
                         primaryColor: data.primaryColor || '#000000',
