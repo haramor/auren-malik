@@ -1398,8 +1398,8 @@ export interface AueSobolGallerySection extends BaseSection {
     gridCols?: 1 | 2 | 3 | 4
     images?: Array<{
         id: string
-        image: string
-        title: string
+        src: string
+        alt: string
     }>
 }
 

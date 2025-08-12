@@ -25,8 +25,8 @@ import type {
     MinimalistFooterSection,
     DrinksHeaderSection,
     DrinksFooterSection,
-    AueSobolHeaderSection,
-    AueSobolFooterSection
+    AueSobolHeaderSection as _AueSobolHeaderSection,
+    AueSobolFooterSection as _AueSobolFooterSection
 } from '@/types/builder';
 
 export interface SiteStructure {

@@ -21,7 +21,7 @@ export const AUE_SOBOL_GALLERY_EDITOR_CONFIG: EditorField[] = [
     type: 'custom', 
     key: 'images', 
     label: 'Gallery Images', 
-    customComponent: DynamicGalleryEditor as React.ComponentType<Record<string, unknown>>,
+    customComponent: DynamicGalleryEditor as unknown as React.ComponentType<Record<string, unknown>>,
     addButtonText: '+ Add Image'
   },
 ];
@@ -31,7 +31,7 @@ export default function AueSobolGallery({
   title = "GALLERY",
   titleColor = "#000000",
   gridCols = 3,
-  isPreview = false,
+  isPreview: _isPreview = false,
   className = "",
 }: AueSobolGalleryProps) {
 

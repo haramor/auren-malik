@@ -15,7 +15,7 @@ export default function AueSobolEcommerceHero({
   quote = "I believe food to be the most eclectic essential: it's an invitation, a sensory experience, a form of expression. So I capture its colors, shapes, and textures as an act of thanks.",
   textColor = "#000000",
   showDivider = true,
-  isPreview = false,
+  isPreview: _isPreview = false,
   className = "",
 }: AueSobolEcommerceHeroProps) {
   return (

@@ -1,4 +1,3 @@
-import React from "react";
 import type { Product as ApiProduct } from '@/lib/api';
 import { SimplifiedProduct } from "@/hooks/useProducts";
 
@@ -82,6 +81,8 @@ export interface AueSobolProductGridProps {
   gridCols?: number;
   isPreview?: boolean;
   className?: string;
+  site?: { subdomain: string };
+  siteId?: string;
   getProductId?: (product: DisplayProduct) => string;
   getProductPrice?: (product: DisplayProduct) => number;
   getProductName?: (product: DisplayProduct) => string;

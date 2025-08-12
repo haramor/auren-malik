@@ -112,15 +112,16 @@ export default function AueSobolProductGrid({
 
   // Default fallback functions
   const safeGetProductId = getProductId || ((product: DisplayProduct) => product.id || String(Math.random()));
-  const safeGetProductName = getProductName || ((product: DisplayProduct) => product.name || 'Untitled Product');
-  const safeGetProductPrice = getProductPrice || ((product: DisplayProduct) => product.price || 0);
+  const safeGetProductName = getProductName || ((product: DisplayProduct) => (product as any).name || (product as any).title || 'Untitled Product');
+  const safeGetProductPrice = getProductPrice || ((product: DisplayProduct) => (product as any).price || (product as any).priceInCents || 0);
   const safeGetProductImage = getProductImage || ((product: DisplayProduct) => {
     // Handle different image formats
-    if (typeof product.image === 'string') {
-      return product.image;
+    const productImage = (product as any).image;
+    if (typeof productImage === 'string') {
+      return productImage;
     }
-    if (product.image && typeof product.image === 'object') {
-      return (product.image as any).src || '/placeholder.jpg';
+    if (productImage && typeof productImage === 'object') {
+      return (productImage as { src?: string }).src || '/placeholder.jpg';
     }
     if (product.images && Array.isArray(product.images) && product.images.length > 0) {
       const firstImage = product.images[0];
@@ -128,7 +129,7 @@ export default function AueSobolProductGrid({
         return firstImage;
       }
       if (firstImage && typeof firstImage === 'object') {
-        return (firstImage as any).src || '/placeholder.jpg';
+        return (firstImage as { src?: string }).src || '/placeholder.jpg';
       }
     }
     return '/placeholder.jpg';
@@ -156,7 +157,7 @@ export default function AueSobolProductGrid({
   else {
     const filteredProducts = selectedCategory && selectedCategory !== 'all'
       ? products.filter(product => {
-          const productCategory = (product as any).category;
+          const productCategory = (product as { category?: string }).category;
           return productCategory === selectedCategory;
         })
       : products;
