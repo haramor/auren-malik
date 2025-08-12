@@ -42,7 +42,8 @@ export function SectionEditor({
       'minimalistHeader', 'minimalistFooter', 'minimalistEcommerceHero', 'minimalistProductGrid',
       'drinksHeader', 'drinksFooter', 'drinksEcommerceHero', 'drinksProductGrid',
       'skincareHeader', 'skincareFooter', 'skincareEcommerceHero', 'skincareProductGrid',
-      'basaltHeader', 'basaltFooter', 'basaltEcommerceHero', 'basaltProductGrid'
+      'basaltHeader', 'basaltFooter', 'basaltEcommerceHero', 'basaltProductGrid',
+      'aueSobolHeader', 'aueSobolFooter', 'aueSobolEcommerceHero', 'aueSobolProductGrid', 'aueSobolGallery'
     ];
     
     // Check if this section type can be handled by the unified editor

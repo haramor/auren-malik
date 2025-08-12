@@ -16,7 +16,7 @@ export interface Site {
     id: string
     userId: string
     subdomain: string
-    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks' | 'basalt'
+    template: 'portfolio' | 'blog' | 'business' | 'ecomm' | 'fashion' | 'skincare' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks' | 'basalt' | 'aue-sobol'
     title: string
     description?: string
     logo?: {
@@ -44,8 +44,8 @@ export interface Site {
     productPageTemplate?: {
         sections: Section[]
     }
-    header?: HeaderSection | FashionHeaderSection | SkincareHeaderSection | FitnessHeaderSection | PerformanceHeaderSection | TaviHeaderSection | MinimalistHeaderSection | DrinksHeaderSection | BasaltHeaderSection // Fixed header data for all pages
-    footer?: FooterSection | FashionFooterSection | SkincareFooterSection | FitnessFooterSection | PerformanceFooterSection | TaviFooterSection | MinimalistFooterSection | DrinksFooterSection | BasaltFooterSection // Fixed footer data for all pages
+    header?: HeaderSection | FashionHeaderSection | SkincareHeaderSection | FitnessHeaderSection | PerformanceHeaderSection | TaviHeaderSection | MinimalistHeaderSection | DrinksHeaderSection | BasaltHeaderSection | AueSobolHeaderSection // Fixed header data for all pages
+    footer?: FooterSection | FashionFooterSection | SkincareFooterSection | FitnessFooterSection | PerformanceFooterSection | TaviFooterSection | MinimalistFooterSection | DrinksFooterSection | BasaltFooterSection | AueSobolFooterSection // Fixed footer data for all pages
     createdAt: string
     updatedAt: string
 }
@@ -107,6 +107,11 @@ export type SectionType =
     | 'basaltProductGrid'
     | 'basaltBestSellers'
     | 'basaltFooter'
+    | 'aueSobolHeader'
+    | 'aueSobolEcommerceHero'
+    | 'aueSobolProductGrid'
+    | 'aueSobolGallery'
+    | 'aueSobolFooter'
 
 export interface BaseSection {
     _type: SectionType
@@ -1343,6 +1348,94 @@ export interface BasaltFooterSection extends BaseSection {
     borderColor?: string
 }
 
+// AUE SOBOL Theme Section Types
+export interface AueSobolHeaderSection extends BaseSection {
+    _type: 'aueSobolHeader'
+    title?: string
+    logo?: {
+        image?: string | { alt: string; src: string }
+    }
+    navigation?: Array<{
+        name: string
+        href: string
+    }>
+    showCart?: boolean
+    titleColor?: string
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    navigationColor?: string
+    navigationHoverColor?: string
+    cartIconColor?: string
+    borderColor?: string
+}
+
+export interface AueSobolEcommerceHeroSection extends BaseSection {
+    _type: 'aueSobolEcommerceHero'
+    quote?: string
+    textColor?: string
+    showDivider?: boolean
+    // Color customization
+    backgroundColor?: string
+}
+
+export interface AueSobolProductGridSection extends BaseSection {
+    _type: 'aueSobolProductGrid'
+    title?: string
+    titleColor?: string
+    showDivider?: boolean
+    gridStyle?: 'books' | 'uniform'
+    gridCols?: 1 | 2 | 3 | 4 | 5 | 6
+    maxProducts?: number
+    selectedProducts?: string[]
+}
+
+export interface AueSobolGallerySection extends BaseSection {
+    _type: 'aueSobolGallery'
+    title?: string
+    titleColor?: string
+    gridCols?: 1 | 2 | 3 | 4
+    images?: Array<{
+        id: string
+        image: string
+        title: string
+    }>
+}
+
+export interface AueSobolFooterSection extends BaseSection {
+    _type: 'aueSobolFooter'
+    newsletter?: {
+        title?: string
+        description?: string
+        placeholder?: string
+        buttonText?: string
+    }
+    showNewsletter?: boolean
+    brandName?: string
+    logo?: {
+        image?: string | { alt: string; src: string }
+    }
+    brandColor?: string
+    showSocial?: boolean
+    social?: {
+        instagram?: string
+        email?: string
+    }
+    credits?: string
+    // Color customization
+    backgroundColor?: string
+    textColor?: string
+    logoColor?: string
+    descriptionColor?: string
+    headingColor?: string
+    linkColor?: string
+    linkHoverColor?: string
+    socialIconColor?: string
+    socialIconHoverColor?: string
+    borderColor?: string
+}
+
 export type Section =
     | HeroSection
     | EcommerceHeroSection
@@ -1385,6 +1478,11 @@ export type Section =
     | BasaltProductGridSection
     | BasaltBestSellersSection
     | BasaltFooterSection
+    | AueSobolHeaderSection
+    | AueSobolEcommerceHeroSection
+    | AueSobolProductGridSection
+    | AueSobolGallerySection
+    | AueSobolFooterSection
 
 // Template Types
 export interface Template {
@@ -1419,7 +1517,7 @@ export interface APIResponse<T = unknown> {
 }
 
 export interface SiteCreateRequest {
-    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks' | 'basalt'
+    template: 'ecomm' | 'fashion' | 'skincare' | 'portfolio' | 'business' | 'blog' | 'fitness' | 'performance' | 'tavi' | 'minimalist' | 'drinks' | 'basalt' | 'aue-sobol'
     title: string
     subdomain: string
 }

@@ -34,6 +34,7 @@ const siteSchema = {
                     { title: 'Minimalist', value: 'minimalist' },
                     { title: 'Drinks & Beverages', value: 'drinks' },
                     { title: 'Basalt', value: 'basalt' },
+                    { title: 'AUE SOBOL', value: 'aue-sobol' },
                     { title: 'Portfolio', value: 'portfolio' },
                     { title: 'Business Services', value: 'business' },
                     { title: 'Blog', value: 'blog' }

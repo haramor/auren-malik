@@ -1021,5 +1021,70 @@ export const defaultSectionData = {
         "href": "/"
       }
     ]
+  },
+  "aueSobolHeader": {
+    "_type": "aueSobolHeader",
+    "title": "AUE SOBOL",
+    "navigation": [
+      {
+        "name": "SHOP",
+        "href": "/products"
+      },
+      {
+        "name": "SERVICES",
+        "href": "/services"
+      },
+      {
+        "name": "GALLERY",
+        "href": "/gallery"
+      },
+      {
+        "name": "CONTACT",
+        "href": "/contact"
+      }
+    ],
+    "showCart": true,
+    "titleColor": "#000000"
+  },
+  "aueSobolEcommerceHero": {
+    "_type": "aueSobolEcommerceHero",
+    "quote": "I believe food to be the most eclectic essential: it's an invitation, a sensory experience, a form of expression. So I capture its colors, shapes, and textures as an act of thanks.",
+    "textColor": "#000000",
+    "showDivider": true
+  },
+  "aueSobolProductGrid": {
+    "_type": "aueSobolProductGrid",
+    "title": "SHOP",
+    "titleColor": "#000000",
+    "showDivider": true,
+    "gridStyle": "books",
+    "gridCols": 3,
+    "maxProducts": 3,
+    "selectedProducts": []
+  },
+  "aueSobolGallery": {
+    "_type": "aueSobolGallery",
+    "title": "GALLERY",
+    "titleColor": "#000000",
+    "gridCols": 3,
+    "images": []
+  },
+  "aueSobolFooter": {
+    "_type": "aueSobolFooter",
+    "newsletter": {
+      "title": "SUBSCRIBE",
+      "description": "Sign up with your email address to receive news and discounts on books and prints.",
+      "placeholder": "Email Address",
+      "buttonText": "SIGN UP"
+    },
+    "showNewsletter": true,
+    "brandName": "AUE SOBOL",
+    "brandColor": "#2563eb",
+    "showSocial": true,
+    "social": {
+      "instagram": "",
+      "email": ""
+    },
+    "credits": "made by devtalhas"
   }
 };

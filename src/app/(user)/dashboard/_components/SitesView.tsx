@@ -54,6 +54,7 @@ export default function SitesView({ user }: SitesViewProps) {
       | "minimalist"
       | "drinks"
       | "basalt"
+      | "aue-sobol"
       | "portfolio"
       | "business"
       | "blog",
@@ -339,6 +340,7 @@ export default function SitesView({ user }: SitesViewProps) {
                   <option value="minimalist">Minimalist</option>
                   <option value="basalt">Basalt</option>
                   <option value="drinks">Drinks & Beverages</option>
+                  <option value="aue-sobol">AUE SOBOL</option>
                 </optgroup>
               </select>
               <p className="text-xs text-gray-500 mt-1">
