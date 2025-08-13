@@ -37,6 +37,19 @@ function createThemeSections(template: string) {
             { ...cloneDefault(`${template}ProductGrid`), _key: 'grid' },
             { ...cloneDefault(`${template}Footer`), _key: 'footer' }
         ];
+    } else if (template === "aue-sobol") {
+        homeSections = [
+            { ...cloneDefault('aueSobolHeader'), _key: 'header' },
+            { ...cloneDefault('aueSobolEcommerceHero'), _key: 'hero' },
+            { ...cloneDefault('aueSobolProductGrid'), _key: 'products' },
+            { ...cloneDefault('aueSobolGallery'), _key: 'gallery' },
+            { ...cloneDefault('aueSobolFooter'), _key: 'footer' }
+        ];
+        productSections = [
+            { ...cloneDefault('aueSobolHeader'), _key: 'header' },
+            { ...cloneDefault('aueSobolProductGrid'), _key: 'grid' },
+            { ...cloneDefault('aueSobolFooter'), _key: 'footer' }
+        ];
     } else {
         homeSections = [
             { ...cloneDefault(`${template}Header`), _key: 'header' },
@@ -250,7 +263,7 @@ export async function POST(request: NextRequest) {
                 // console.log('Site created successfully:', site.id)
 
                                  // Handle template-specific setup
-                 if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist', 'drinks', 'basalt'].includes(site.template)) {
+                 if (['ecomm', 'fashion', 'skincare', 'fitness', 'performance', 'tavi', 'minimalist', 'drinks', 'basalt', 'aue-sobol'].includes(site.template)) {
                      // Create default home page for e-commerce templates
                      const homePageSections = createThemeSections(site.template).home.filter(section => 
                          !section._type || (

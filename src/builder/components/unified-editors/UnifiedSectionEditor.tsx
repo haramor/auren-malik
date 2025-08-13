@@ -66,6 +66,13 @@ import { BASALT_FOOTER_EDITOR_CONFIG } from "../../themes/basalt/footer";
 import { BASALT_ECOMMERCE_HERO_EDITOR_CONFIG } from "../../themes/basalt/ecommerce-hero";
 import { BASALT_PRODUCT_GRID_EDITOR_CONFIG } from "../../themes/basalt/components/product-grid";
 
+// AUE SOBOL
+import { AUE_SOBOL_HEADER_EDITOR_CONFIG } from "../../themes/aue-sobol/header";
+import { AUE_SOBOL_FOOTER_EDITOR_CONFIG } from "../../themes/aue-sobol/footer";
+import { AUE_SOBOL_ECOMMERCE_HERO_EDITOR_CONFIG } from "../../themes/aue-sobol/ecommerce-hero";
+import { AUE_SOBOL_PRODUCT_GRID_EDITOR_CONFIG } from "../../themes/aue-sobol/product-grid";
+import { AUE_SOBOL_GALLERY_EDITOR_CONFIG } from "../../themes/aue-sobol/gallery";
+
 // Define the structure for editor field configurations
 export interface EditorField {
   type:
@@ -230,6 +237,18 @@ export function UnifiedSectionEditor({
         return BASALT_ECOMMERCE_HERO_EDITOR_CONFIG;
       case "basaltProductGrid":
         return BASALT_PRODUCT_GRID_EDITOR_CONFIG;
+
+      // AUE SOBOL
+      case "aueSobolHeader":
+        return AUE_SOBOL_HEADER_EDITOR_CONFIG;
+      case "aueSobolFooter":
+        return AUE_SOBOL_FOOTER_EDITOR_CONFIG;
+      case "aueSobolEcommerceHero":
+        return AUE_SOBOL_ECOMMERCE_HERO_EDITOR_CONFIG;
+      case "aueSobolProductGrid":
+        return AUE_SOBOL_PRODUCT_GRID_EDITOR_CONFIG;
+      case "aueSobolGallery":
+        return AUE_SOBOL_GALLERY_EDITOR_CONFIG;
     }
 
     return [];

@@ -43,6 +43,11 @@ import BasaltEcommerceHero from "@/builder/themes/basalt/ecommerce-hero";
 import BasaltProducts from "@/builder/themes/basalt/products";
 import BasaltBestSellers from "@/builder/themes/basalt/best-sellers";
 import BasaltFooter from "@/builder/themes/basalt/footer";
+import AueSobolHeader from "@/builder/themes/aue-sobol/header";
+import AueSobolEcommerceHero from "@/builder/themes/aue-sobol/ecommerce-hero";
+import { AueSobolProductGridSectionComponent } from "@/builder/themes/aue-sobol/product-grid";
+import AueSobolGallery from "@/builder/themes/aue-sobol/gallery";
+import AueSobolFooter from "@/builder/themes/aue-sobol/footer";
 
 interface SectionProps {
   section: SectionType;
@@ -273,6 +278,39 @@ export function Section({
         );
       case "basaltFooter":
         return <BasaltFooter {...section} {...baseProps} />;
+      // AUE SOBOL theme cases
+      case "aueSobolHeader":
+        return <AueSobolHeader {...section} {...baseProps} />;
+      case "aueSobolEcommerceHero":
+        return <AueSobolEcommerceHero {...section} {...baseProps} />;
+      case "aueSobolProductGrid":
+        return (
+          <AueSobolProductGridSectionComponent
+            {...section}
+            {...baseProps}
+            products={products}
+            site={site}
+            currentProduct={currentProduct}
+            getProductId={(p: any) => p.id}
+            getProductName={(p: any) => p.name}
+            getProductPrice={(p: any) => p.price}
+            getProductImage={(p: any) => {
+              // Handle different image formats
+              if (typeof p.image === 'string') return p.image;
+              if (p.image && typeof p.image === 'object' && p.image.src) return p.image.src;
+              if (p.images && Array.isArray(p.images) && p.images.length > 0) {
+                const firstImage = p.images[0];
+                if (typeof firstImage === 'string') return firstImage;
+                if (firstImage && typeof firstImage === 'object' && firstImage.src) return firstImage.src;
+              }
+              return "";
+            }}
+          />
+        );
+      case "aueSobolGallery":
+        return <AueSobolGallery {...section} {...baseProps} />;
+      case "aueSobolFooter":
+        return <AueSobolFooter {...section} {...baseProps} />;
       default:
         return (
           <div className="min-h-[200px] flex items-center justify-center bg-gray-100">

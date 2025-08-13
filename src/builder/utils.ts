@@ -701,6 +701,14 @@ export const templates: Template[] = [
         preview: '/templates/basalt-preview.jpg',
         sections: ['basaltEcommerceHero', 'basaltBestSellers'],
         defaultSections: [] // Will be generated on demand
+    },
+    {
+        id: 'aue-sobol',
+        name: 'AUE SOBOL',
+        description: 'Food photography template with inspirational quotes, books grid, and gallery sections',
+        preview: '/templates/aue-sobol-preview.jpg',
+        sections: ['aueSobolEcommerceHero', 'aueSobolProductGrid', 'aueSobolGallery'],
+        defaultSections: [] // Will be generated on demand
     }
 ]
 
@@ -776,6 +784,11 @@ export function validateSection(section: Section): boolean {
         case 'drinksEcommerceHero':
         case 'drinksProductGrid':
         case 'drinksFooter':
+        case 'aueSobolHeader':
+        case 'aueSobolEcommerceHero':
+        case 'aueSobolProductGrid':
+        case 'aueSobolGallery':
+        case 'aueSobolFooter':
             return true // Always valid
         default:
             return false

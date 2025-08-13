@@ -24,7 +24,9 @@ import type {
     MinimalistHeaderSection,
     MinimalistFooterSection,
     DrinksHeaderSection,
-    DrinksFooterSection
+    DrinksFooterSection,
+    AueSobolHeaderSection as _AueSobolHeaderSection,
+    AueSobolFooterSection as _AueSobolFooterSection
 } from '@/types/builder';
 
 export interface SiteStructure {
@@ -514,6 +516,37 @@ export async function createSiteWithProduct(
                             { _type: 'drinksHeader', _key: 'products-header', title: siteStructure.siteData.title, logo: { text: siteStructure.siteData.title } },
                             { _type: 'drinksProductGrid', _key: 'products-grid', title: 'All Flavors', showTitle: true },
                             { _type: 'drinksFooter', _key: 'products-footer', logo: { text: siteStructure.siteData.title } }
+                        ]
+                    };
+                case 'aue-sobol':
+                    return {
+                        main: [
+                            {
+                                _type: 'aueSobolHeader',
+                                _key: 'main-header',
+                                title: siteStructure.siteData.title || 'AUE SOBOL'
+                            },
+                            {
+                                _type: 'aueSobolEcommerceHero',
+                                _key: 'main-hero',
+                                quote: siteStructure.marketingContent.heroHeadline || "I believe food to be the most eclectic essential: it's an invitation, a sensory experience, a form of expression. So I capture its colors, shapes, and textures as an act of thanks."
+                            },
+                            {
+                                _type: 'aueSobolProductGrid',
+                                _key: 'main-products',
+                                title: 'SHOP',
+                                gridStyle: 'books'
+                            },
+                            {
+                                _type: 'aueSobolGallery',
+                                _key: 'main-gallery',
+                                title: 'GALLERY'
+                            },
+                            { _type: 'aueSobolFooter', _key: 'main-footer', brandName: siteStructure.siteData.title || 'AUE SOBOL' }
+                        ],
+                        products: [
+                            { _type: 'aueSobolHeader', _key: 'products-header', title: siteStructure.siteData.title || 'AUE SOBOL' },
+                            { _type: 'aueSobolFooter', _key: 'products-footer', brandName: siteStructure.siteData.title || 'AUE SOBOL' }
                         ]
                     };
                 default:
