@@ -5,6 +5,14 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import dynamic from "next/dynamic";
+
+const PrintifyCatalog = dynamic(() => import("./_components/PrintifyCatalog"), {
+  ssr: false,
+});
+const SuplifulCatalog = dynamic(() => import("./_components/SuplifulCatalog"), {
+  ssr: false,
+});
 
 // Product categories based on your existing products
 const PRODUCT_CATEGORIES = [
@@ -192,6 +200,13 @@ const PRODUCT_CATEGORIES = [
 
 export default function WhiteLabelSelectionPage() {
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
+  const [useCatalog, setUseCatalog] = useState<boolean>(true);
+  const [catalogSource, setCatalogSource] = useState<"printify" | "supliful">(
+    "printify"
+  );
+  const [selectedBlueprintId, setSelectedBlueprintId] = useState<number | null>(
+    null
+  );
   const router = useRouter();
 
   const handleProductSelect = (productId: string) => {
@@ -199,7 +214,13 @@ export default function WhiteLabelSelectionPage() {
   };
 
   const handleContinue = () => {
-    if (selectedProduct) {
+    if (useCatalog && selectedBlueprintId) {
+      router.push(
+        `/design-v2/white-label/editor?blueprintId=${selectedBlueprintId}`
+      );
+      return;
+    }
+    if (!useCatalog && selectedProduct) {
       router.push(`/design-v2/white-label/editor?product=${selectedProduct}`);
     }
   };
@@ -220,52 +241,182 @@ export default function WhiteLabelSelectionPage() {
             <ArrowLeft className="w-4 h-4" />
             Back
           </button>
-          <h1 className="text-lg font-semibold">Select a Product</h1>
-          <Button onClick={handleContinue} disabled={!selectedProduct}>
+          <div className="flex items-center gap-4">
+            <button
+              className={`text-sm px-3 py-1 rounded border ${
+                useCatalog
+                  ? "bg-blue-50 border-blue-200 text-blue-700"
+                  : "bg-white border-neutral-200"
+              }`}
+              onClick={() => setUseCatalog(true)}
+            >
+              Catalog
+            </button>
+            <button
+              className={`text-sm px-3 py-1 rounded border ${
+                !useCatalog
+                  ? "bg-blue-50 border-blue-200 text-blue-700"
+                  : "bg-white border-neutral-200"
+              }`}
+              onClick={() => setUseCatalog(false)}
+            >
+              Base Library
+            </button>
+            {useCatalog && (
+              <div className="ml-4 flex items-center gap-2">
+                <button
+                  className={`text-xs px-2 py-1 rounded border ${
+                    catalogSource === "printify"
+                      ? "bg-blue-50 border-blue-200 text-blue-700"
+                      : "bg-white border-neutral-200"
+                  }`}
+                  onClick={() => setCatalogSource("printify")}
+                >
+                  Printify
+                </button>
+                <button
+                  className={`text-xs px-2 py-1 rounded border ${
+                    catalogSource === "supliful"
+                      ? "bg-blue-50 border-blue-200 text-blue-700"
+                      : "bg-white border-neutral-200"
+                  }`}
+                  onClick={() => setCatalogSource("supliful")}
+                >
+                  Supliful
+                </button>
+              </div>
+            )}
+          </div>
+          <Button
+            onClick={handleContinue}
+            disabled={
+              (useCatalog && !selectedBlueprintId) ||
+              (!useCatalog && !selectedProduct)
+            }
+          >
             Continue
           </Button>
         </div>
       </div>
 
-      {/* Product Grid */}
+      {/* Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {PRODUCT_CATEGORIES.map((category) => (
-          <div key={category.name} className="mb-12">
-            <h2 className="text-xl font-semibold mb-6">{category.name}</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {category.products.map((product) => (
-                <button
-                  key={product.id}
-                  onClick={() => handleProductSelect(product.id)}
-                  className={`
-                    bg-white rounded-lg p-4 border-2 transition-all
-                    ${
-                      selectedProduct === product.id
-                        ? "border-blue-500 shadow-md"
-                        : "border-neutral-200 hover:border-neutral-300"
+        {useCatalog ? (
+          catalogSource === "printify" ? (
+            <PrintifyCatalog
+              onSelect={(bp) => {
+                setSelectedBlueprintId(bp.id);
+                const firstImg =
+                  Array.isArray(bp.images) && bp.images.length > 0
+                    ? bp.images[0]
+                    : "";
+                const q = firstImg
+                  ? `&img=${encodeURIComponent(firstImg)}`
+                  : "";
+                router.push(
+                  `/design-v2/white-label/editor?blueprintId=${bp.id}${q}`
+                );
+              }}
+            />
+          ) : (
+            <SuplifulCatalog
+              onStartEdit={(item) => {
+                // Open Canva in a new tab with instruction
+                if (item.canvaUrl) window.open(item.canvaUrl, "_blank", "noopener");
+                const msg =
+                  "1) In Canva, export the label as PDF (Print)\n2) Return here and upload the PDF to map it to this SKU.";
+                alert(msg);
+                // Prompt for PDF upload via file input
+                const input = document.createElement("input");
+                input.type = "file";
+                input.accept = "application/pdf";
+                input.onchange = async () => {
+                  const file = input.files?.[0];
+                  if (!file) return;
+                  try {
+                    // Convert PDF first page to an image using browser canvas via pdf.js is heavy.
+                    // For now, upload the PDF to our uploads endpoint which returns a CDN URL/
+                    const form = new FormData();
+                    form.append("file", file);
+                    const res = await fetch("/api/printify/uploads/upload", {
+                      method: "POST",
+                      body: form,
+                    });
+                    if (!res.ok) {
+                      const e = await res.json().catch(() => ({}));
+                      throw new Error(e.error || "Upload failed");
                     }
-                  `}
-                >
-                  <div className="aspect-square mb-3 bg-neutral-50 rounded flex items-center justify-center">
-                    <Image
-                      src={product.baseImage}
-                      alt={product.name}
-                      width={200}
-                      height={200}
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        // Fallback to placeholder if image doesn't exist
-                        (e.target as HTMLImageElement).src =
-                          "/api/placeholder/200/200";
-                      }}
-                    />
-                  </div>
-                  <p className="font-medium text-sm">{product.name}</p>
-                </button>
-              ))}
-            </div>
+                    const data = await res.json();
+                    // Store PDF URL mapping
+                    try {
+                      localStorage.setItem(`suplifulPdf:${item.sku}`, data?.cdnUrl || data?.preview_url || "");
+                    } catch {}
+                    alert("PDF uploaded. We will now create a product using this artwork.");
+                    // Create a basic site+product using existing flow with this image URL (cdn/preview)
+                    const imageUrl = data?.cdnUrl || data?.preview_url;
+                    if (imageUrl) {
+                      await fetch("/api/design-v2/export-product-site", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          imageUrl,
+                          productTitle: `${item.name} Label`,
+                          siteTitle: `${item.name} Store`,
+                          template: "ecomm",
+                          priceCents: 2999,
+                          category: "other",
+                        }),
+                      });
+                    }
+                  } catch (err) {
+                    console.error(err);
+                    alert(`Failed to upload/create: ${err}`);
+                  }
+                };
+                input.click();
+              }}
+            />
+          )
+        ) : (
+          <div>
+            {PRODUCT_CATEGORIES.map((category) => (
+              <div key={category.name} className="mb-12">
+                <h2 className="text-xl font-semibold mb-6">{category.name}</h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {category.products.map((product) => (
+                    <button
+                      key={product.id}
+                      onClick={() => handleProductSelect(product.id)}
+                      className={`
+                        bg-white rounded-lg p-4 border-2 transition-all
+                        ${
+                          selectedProduct === product.id
+                            ? "border-blue-500 shadow-md"
+                            : "border-neutral-200 hover:border-neutral-300"
+                        }
+                      `}
+                    >
+                      <div className="aspect-square mb-3 bg-neutral-50 rounded flex items-center justify-center">
+                        <Image
+                          src={product.baseImage}
+                          alt={product.name}
+                          width={200}
+                          height={200}
+                          className="w-full h-full object-contain"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src =
+                              "/api/placeholder/200/200";
+                          }}
+                        />
+                      </div>
+                      <p className="font-medium text-sm">{product.name}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

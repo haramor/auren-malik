@@ -77,7 +77,7 @@ const Index = () => {
             </p>
 
             {/* Waitlist Count */}
-            <div className="text-sm font-light text-foreground">
+            {/* <div className="text-sm font-light text-foreground">
               <span className="text-muted-foreground">Join </span>
               <span className="font-medium">
                 <AnimatedCounter value={waitlistCount} />
@@ -86,7 +86,7 @@ const Index = () => {
                 {" "}
                 others on the waitlist
               </span>
-            </div>
+            </div> */}
 
             {/* Waitlist Form */}
             {!isSubscribed ? (

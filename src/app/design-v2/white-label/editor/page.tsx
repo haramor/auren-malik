@@ -34,6 +34,8 @@ interface SavedOverlay {
 export default function WhiteLabelEditorPage() {
   const searchParams = useSearchParams();
   const productId = searchParams.get("product") || "tshirt-classic";
+  const blueprintIdParam = searchParams.get("blueprintId");
+  const imgParam = searchParams.get("img");
   const router = useRouter();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -51,6 +53,21 @@ export default function WhiteLabelEditorPage() {
   const [pendingExportDataUrl, setPendingExportDataUrl] = useState<
     string | null
   >(null);
+  const [blueprintId, setBlueprintId] = useState<number | null>(null);
+  const [printProviders, setPrintProviders] = useState<
+    Array<{ id: number; title: string }>
+  >([]);
+  const [selectedProviderId, setSelectedProviderId] = useState<number | null>(
+    null
+  );
+  const [variants, setVariants] = useState<
+    Array<{ id: number; title?: string }>
+  >([]);
+  const [selectedVariantIds, setSelectedVariantIds] = useState<number[]>([]);
+  const [baseImageUrl, setBaseImageUrl] = useState<string>(
+    PRODUCT_MAP[productId]?.baseImage || "/api/placeholder/600/600"
+  );
+  const [blueprintTitle, setBlueprintTitle] = useState<string | null>(null);
 
   const product = PRODUCT_MAP[productId] || PRODUCT_MAP["tshirt-classic"];
 
@@ -82,6 +99,69 @@ export default function WhiteLabelEditorPage() {
     }
   }, []);
 
+  // Initialize blueprint context if present
+  useEffect(() => {
+    if (blueprintIdParam) {
+      const idNum = Number(blueprintIdParam);
+      if (!Number.isNaN(idNum)) {
+        setBlueprintId(idNum);
+      }
+    }
+    if (imgParam) {
+      // Prefer explicitly provided image URL
+      setBaseImageUrl(`/api/proxy-image?url=${encodeURIComponent(imgParam)}`);
+    }
+  }, [blueprintIdParam]);
+
+  // Fetch providers for blueprint
+  useEffect(() => {
+    const run = async () => {
+      if (!blueprintId) return;
+      try {
+        const res = await fetch(`/api/printify/catalog/${blueprintId}`);
+        if (!res.ok) return;
+        const details = await res.json();
+        const providers: Array<{ id: number; title: string }> =
+          details?.print_providers || [];
+        setPrintProviders(providers);
+        if (providers.length > 0) {
+          setSelectedProviderId(providers[0].id);
+        }
+        // Use blueprint's first image as the base product image in editor
+        if (Array.isArray(details?.images) && details.images.length > 0) {
+          const first = details.images[0] as string;
+          setBaseImageUrl(`/api/proxy-image?url=${encodeURIComponent(first)}`);
+        }
+        if (typeof details?.title === "string") {
+          setBlueprintTitle(details.title as string);
+        }
+      } catch {}
+    };
+    void run();
+  }, [blueprintId]);
+
+  // Fetch variants when provider selected
+  useEffect(() => {
+    const run = async () => {
+      if (!blueprintId || !selectedProviderId) return;
+      try {
+        const res = await fetch(
+          `/api/printify/catalog/${blueprintId}/variants?printProviderId=${selectedProviderId}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const list: Array<{ id: number; title?: string }> = Array.isArray(data)
+          ? data
+          : [];
+        setVariants(list);
+        setSelectedVariantIds(
+          list.slice(0, Math.min(6, list.length)).map((v) => v.id)
+        );
+      } catch {}
+    };
+    void run();
+  }, [blueprintId, selectedProviderId]);
+
   useEffect(() => {
     if (!canvasRef.current) return;
 
@@ -92,12 +172,17 @@ export default function WhiteLabelEditorPage() {
     });
 
     fabricRef.current = canvas;
-    FabricImage.fromURL(product.baseImage, {
+    if (!baseImageUrl)
+      return () => {
+        canvas.dispose();
+      };
+
+    FabricImage.fromURL(baseImageUrl, {
       crossOrigin: "anonymous",
     })
       .then((img) => {
         if (!img || !img.width || !img.height) {
-          console.error("Failed to load image:", product.baseImage);
+          console.error("Failed to load image:", baseImageUrl);
           return;
         }
 
@@ -116,7 +201,7 @@ export default function WhiteLabelEditorPage() {
         canvas.renderAll();
       })
       .catch((error) => {
-        console.error("Error loading product image:", error, product.baseImage);
+        console.error("Error loading product image:", error, baseImageUrl);
       });
 
     canvas.on("selection:created", (e) => {
@@ -138,7 +223,7 @@ export default function WhiteLabelEditorPage() {
     return () => {
       canvas.dispose();
     };
-  }, [product.baseImage]);
+  }, [baseImageUrl]);
 
   const handleAddText = () => {
     if (!fabricRef.current) return;
@@ -272,11 +357,16 @@ export default function WhiteLabelEditorPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           imageDataUrl: pendingExportDataUrl,
-          productTitle: `${product.name} Design`,
-          siteTitle: `${product.name} Store`,
+          productTitle: `${blueprintTitle || product.name} Design`,
+          siteTitle: `${blueprintTitle || product.name} Store`,
           template: "ecomm",
           priceCents,
           category: "other",
+          blueprintId: blueprintId ?? undefined,
+          printProviderId: selectedProviderId ?? undefined,
+          selectedVariants: blueprintId
+            ? variants.filter((v) => selectedVariantIds.includes(v.id))
+            : undefined,
         }),
       });
 
@@ -292,6 +382,135 @@ export default function WhiteLabelEditorPage() {
 
       const result = await response.json();
       setShowPriceModal(false);
+
+      // In parallel, if we have blueprint context, also create the Printify product with precise placements
+      if (
+        blueprintId &&
+        selectedProviderId &&
+        selectedVariantIds.length > 0 &&
+        fabricRef.current
+      ) {
+        // Build images array from fabric objects (only image layers)
+        const canvas = fabricRef.current;
+        const fabricObjects = canvas.getObjects();
+
+        // Helper: export a single fabric image object to a Printify upload and return its id
+        const uploadFabricObject = async (obj: FabricImage) => {
+          const dataUrl = obj.toDataURL({
+            format: "png",
+            quality: 1,
+            multiplier: 2,
+          });
+          const resp = await fetch(dataUrl);
+          const blob = await resp.blob();
+          const file = new File([blob], `layer-${Date.now()}.png`, {
+            type: "image/png",
+          });
+          const formData = new FormData();
+          formData.append("file", file);
+          const uploadRes = await fetch("/api/printify/uploads/upload", {
+            method: "POST",
+            body: formData,
+          });
+          if (!uploadRes.ok) throw new Error("Upload failed");
+          const uploadJson = await uploadRes.json();
+          return uploadJson.id as string;
+        };
+
+        const imageLayers = fabricObjects.filter(
+          (o) => o.type === "image"
+        ) as unknown as FabricImage[];
+
+        // Map each image to Printify placement with normalized x,y,scale and angle
+        const placements: Array<{
+          id: string;
+          x: number;
+          y: number;
+          scale: number;
+          angle: number;
+        }> = [];
+        for (const obj of imageLayers) {
+          try {
+            const width = (obj as unknown as { width: number }).width || 0;
+            const height = (obj as unknown as { height: number }).height || 0;
+            const scaledW = width * (obj.scaleX || 1);
+            const scaledH = height * (obj.scaleY || 1);
+            const centerX = (obj.left || 0) + scaledW / 2;
+            const centerY = (obj.top || 0) + scaledH / 2;
+            const xNorm = Math.max(0, Math.min(1, centerX / canvas.getWidth()));
+            const yNorm = Math.max(
+              0,
+              Math.min(1, centerY / canvas.getHeight())
+            );
+            const scaleNorm = Math.max(0.01, scaledW / canvas.getWidth());
+            const angle = Math.round(obj.angle || 0);
+
+            const id = await uploadFabricObject(obj);
+            placements.push({
+              id,
+              x: xNorm,
+              y: yNorm,
+              scale: scaleNorm,
+              angle,
+            });
+          } catch (e) {
+            console.error("Failed to process layer:", e);
+          }
+        }
+
+        if (placements.length > 0) {
+          try {
+            // Pick a shop id (first available)
+            const shopsRes = await fetch("/api/printify/shops");
+            const shops = (await shopsRes.json()) as Array<{ id: number }>;
+            const shopId = shops?.[0]?.id;
+
+            if (shopId) {
+              const productVariants = selectedVariantIds.map((id) => ({
+                id,
+                price: priceCents,
+                is_enabled: true,
+              }));
+              const body = {
+                shopId,
+                productData: {
+                  title: `${blueprintTitle || product.name} - Custom Product`,
+                  description: `Created via editor`,
+                  blueprint_id: blueprintId,
+                  print_provider_id: selectedProviderId,
+                  variants: productVariants,
+                  print_areas: [
+                    {
+                      variant_ids: selectedVariantIds,
+                      placeholders: [
+                        {
+                          position: "front",
+                          images: placements.map((p) => ({
+                            id: p.id,
+                            x: p.x,
+                            y: p.y,
+                            scale: p.scale,
+                            angle: p.angle,
+                          })),
+                        },
+                      ],
+                    },
+                  ],
+                },
+              };
+
+              await fetch("/api/printify/products/create", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              });
+            }
+          } catch (err) {
+            console.error("Printify product creation failed:", err);
+          }
+        }
+      }
+
       if (result?.urls?.builderUrl) {
         router.push(result.urls.builderUrl);
       } else if (result?.urls?.dashboardUrl) {
@@ -888,6 +1107,60 @@ export default function WhiteLabelEditorPage() {
             <p className="text-sm text-neutral-600 mb-4">
               Choose your price before creating the product and site.
             </p>
+            {blueprintId && (
+              <div className="mb-4 space-y-3">
+                <h4 className="font-medium">Select Provider and Variants</h4>
+                <div>
+                  <label className="text-sm text-neutral-700">
+                    Print Provider
+                  </label>
+                  <select
+                    className="w-full mt-1 border border-neutral-200 rounded px-3 py-2"
+                    value={selectedProviderId ?? ""}
+                    onChange={(e) =>
+                      setSelectedProviderId(Number(e.target.value) || null)
+                    }
+                  >
+                    {printProviders.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm text-neutral-700">Variants</label>
+                  <div className="mt-2 max-h-40 overflow-auto border border-neutral-200 rounded p-2 space-y-1">
+                    {variants.length === 0 ? (
+                      <div className="text-xs text-neutral-500">
+                        No variants available.
+                      </div>
+                    ) : (
+                      variants.map((v) => (
+                        <label
+                          key={v.id}
+                          className="flex items-center gap-2 text-sm"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedVariantIds.includes(v.id)}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setSelectedVariantIds((prev) =>
+                                checked
+                                  ? Array.from(new Set([...prev, v.id]))
+                                  : prev.filter((id) => id !== v.id)
+                              );
+                            }}
+                          />
+                          <span>{v.title || `Variant ${v.id}`}</span>
+                        </label>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-sm text-neutral-700">Price</label>

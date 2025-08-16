@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const ALLOWED_HOSTS = new Set([
   'images-api.printify.com',
+  'images.printify.com',
   'cdn.printify.com',
   'printify.com',
 ]);
