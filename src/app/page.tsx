@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CheckCircle, ArrowRight } from "lucide-react";
 import { useWaitlistCount } from "@/hooks/use-waitlist-count";
-import { AnimatedCounter } from "@/components/ui/animated-counter";
+// import { AnimatedCounter } from "@/components/ui/animated-counter";
 
 const Index = () => {
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const { count: waitlistCount, incrementCount } = useWaitlistCount();
+  const { count: _waitlistCount, incrementCount } = useWaitlistCount();
 
   const handleWaitlistSignup = async (e: React.FormEvent) => {
     e.preventDefault();
